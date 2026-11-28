@@ -1,0 +1,26 @@
+name: PR title
+
+# A squash merge can take the pull request's title as the commit subject, which is all that the release changelog reads
+# (packaging/changelog.sh): without a type the change is left out.
+on:
+  pull_request:
+    types: [ opened, edited, reopened, synchronize ]
+
+permissions: { }
+
+jobs:
+  conventional:
+    name: Conventional Commit title
+    # Crowdin writes its own titles; the changelog reads the translation files it changes, not its commits.
+    if: ${{ !startsWith(github.head_ref, 'l10n_') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }} # through the environment, so a title is never run as a script
+        run: |
+          pattern='^(feat|fix|perf|refactor|docs|style|test|build|ci|chore|revert)(\([^)]+\))?!?: +.+'
+          if ! [[ ${TITLE,,} =~ $pattern ]]; then
+            echo '::error::The title must be a Conventional Commit, such as "feat(audio): add an equalizer". Types: feat, fix, perf, refactor, docs, style, test, build, ci, chore, revert.'
+            exit 1
+          fi

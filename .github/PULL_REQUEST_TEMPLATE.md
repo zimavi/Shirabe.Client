@@ -16,6 +16,7 @@
 
 <!-- Strike through (~like this~) what does not apply. -->
 
+- [ ] The title is a Conventional Commit, such as `fix(library): …` (the release changelog is built from it).
 - [ ] `dotnet test` is green; new behaviour and fixes have tests.
 - [ ] I tried it in the app on a scratch library, not my own music.
 - [ ] No user data can be lost or overwritten by this (scan, import, migration, write).
