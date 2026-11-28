@@ -88,5 +88,8 @@
       <Compile Update="Views\AlbumsView.axaml.cs">
         <DependentUpon>AlbumsView.axaml</DependentUpon>
       </Compile>
+      <Compile Update="Views\ArtistsView.axaml.cs">
+        <DependentUpon>ArtistsView.axaml</DependentUpon>
+      </Compile>
     </ItemGroup>
 </Project>

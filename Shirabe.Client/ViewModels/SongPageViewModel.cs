@@ -35,4 +35,33 @@ public abstract partial class SongPageViewModel(Func<TrackSummary, PropertiesVie
     }
 
     private bool CanShowProperties() => propertiesFactory is not null;
+
+    /// <summary>Where "back" leads when another page sent the person here; null: to this page's own list.</summary>
+    public Func<Task>? Return
+    {
+        get;
+        set
+        {
+            field = value;
+            OnReturnChanged();
+        }
+    }
+
+    protected virtual void OnReturnChanged()
+    {
+    }
+
+    /// <summary>The person pressed an artist's name. The shell shows that artist.</summary>
+    public event EventHandler<string>? ArtistRequested;
+
+    /// <summary>The person opened an album that another page shows. The shell shows it.</summary>
+    public event EventHandler<AlbumSummary>? AlbumRequested;
+
+    [RelayCommand]
+    private void ShowArtist(string? name)
+    {
+        if (name is not null) ArtistRequested?.Invoke(this, name);
+    }
+
+    protected void RequestAlbum(AlbumSummary album) => AlbumRequested?.Invoke(this, album);
 }

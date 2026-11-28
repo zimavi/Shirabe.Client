@@ -164,6 +164,15 @@ public partial class PlayerViewModel : ViewModelBase
 
     public string DurationText => FormatTime(DurationSeconds);
 
+    /// <summary>The person pressed an artist's name in the player bar.</summary>
+    public event EventHandler<string>? ArtistRequested;
+
+    [RelayCommand]
+    private void ShowArtist(string? name)
+    {
+        if (name is not null) ArtistRequested?.Invoke(this, name);
+    }
+
     /// <summary>Plays a file that was not picked from the library (dropped, or passed on the command line).</summary>
     public Task OpenAsync(string path)
     {

@@ -210,6 +210,9 @@ public sealed class StudioApplyTests : IDisposable
 
     private sealed class ThrowingLibrary : ILibrary
     {
+        public Task<IReadOnlyList<ArtistSummary>> GetArtistsAsync(CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("database is locked");
+
         public Task<IReadOnlyList<TrackSummary>> GetTracksAsync(CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("database is locked");
 

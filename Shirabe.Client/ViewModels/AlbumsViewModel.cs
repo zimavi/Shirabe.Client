@@ -5,6 +5,7 @@ using Shirabe.Client.Converters;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Core.Library;
+using Shirabe.Metadata;
 
 namespace Shirabe.Client.ViewModels;
 
@@ -19,8 +20,15 @@ public sealed partial class AlbumTrackRow(AlbumTrack song, string? albumArtist) 
 {
     public AlbumTrack Song => song;
 
-    /// <summary>The song's artist; null when it is the album's own, which is not repeated on every row.</summary>
-    public string? Artist { get; } = string.Equals(song.Track.Artist, albumArtist, StringComparison.OrdinalIgnoreCase)
+    // The album's own artist is not repeated on every row.
+    private readonly bool _sameArtist =
+        string.Equals(song.Track.Artist, albumArtist, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The artists to show as links; none when they are the album's own.</summary>
+    public IReadOnlyList<CreditedArtist> Links => _sameArtist ? [] : song.Track.Artists;
+
+    /// <summary>What to show when there are no links to show; null when there are, or nothing is to be shown.</summary>
+    public string? Artist => _sameArtist || Links.Count > 0
         ? null
         : song.Track.Artist ?? Loc.Get("Common_UnknownArtist");
 
@@ -32,10 +40,6 @@ public sealed partial class AlbumTrackRow(AlbumTrack song, string? albumArtist) 
 /// <summary>The library's albums, as a grid; one of them can be open, showing its songs.</summary>
 public partial class AlbumsViewModel : SongPageViewModel
 {
-    private const double MinCover = 160;
-    private const double TilePadding = 16; // around the cover, both sides together
-    private const double TileGap = 8;
-
     private readonly ILibrary library;
     private readonly PlayerViewModel player;
     private readonly AppSettings settings;
@@ -69,10 +73,10 @@ public partial class AlbumsViewModel : SongPageViewModel
 
     /// <summary>The width and height of a cover in the grid.</summary>
     [ObservableProperty]
-    public partial double CoverSize { get; private set; } = MinCover;
+    public partial double CoverSize { get; private set; } = CoverGrid.MinCover;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsAlbumOpen), nameof(OpenDetails))]
+    [NotifyPropertyChangedFor(nameof(IsAlbumOpen), nameof(OpenDetails), nameof(BackText))]
     public partial AlbumSummary? OpenAlbum { get; private set; }
 
     /// <summary>The songs of the open album, with a heading before each disc when there are several.</summary>
@@ -99,13 +103,12 @@ public partial class AlbumsViewModel : SongPageViewModel
         }
     }
 
+    public string BackText => Loc.Get(Return is null ? "Albums_Back" : "Common_Back");
+
+    protected override void OnReturnChanged() => OnPropertyChanged(nameof(BackText));
+
     /// <summary>Fills a grid this wide: as many columns as fit, the covers stretched over what is left.</summary>
-    public void FitGrid(double width)
-    {
-        var columns = Math.Max(1, (int)((width + TileGap) / (MinCover + TilePadding + TileGap)));
-        CoverSize = Math.Max(1, Math.Floor((width - TileGap * (columns - 1)) / columns) - TilePadding);
-        Columns = columns;
-    }
+    public void FitGrid(double width) => (Columns, CoverSize) = CoverGrid.Fit(width);
 
     partial void OnOpenAlbumChanged(AlbumSummary? value)
     {
@@ -213,11 +216,29 @@ public partial class AlbumsViewModel : SongPageViewModel
     [RelayCommand]
     private void Open(AlbumSummary? album)
     {
-        if (album is not null) OpenAlbum = album;
+        if (album is null) return;
+
+        Return = null; // chosen from the grid, so back leads to the grid
+        OpenAlbum = album;
     }
 
     [RelayCommand]
-    private void Back() => OpenAlbum = null;
+    private Task BackAsync()
+    {
+        if (Return is { } back) return back();
+
+        Close();
+        return Task.CompletedTask;
+    }
+
+    public void Close() => OpenAlbum = null;
+
+    /// <summary>Loads the page with this album open; null, or one that is gone, shows the grid.</summary>
+    public Task ShowAsync(AlbumSummary? album)
+    {
+        OpenAlbum = album;
+        return LoadAsync();
+    }
 
     /// <summary>Plays an album from its first song, in order.</summary>
     [RelayCommand]
