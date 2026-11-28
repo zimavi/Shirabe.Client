@@ -3,6 +3,7 @@ name: Release
 # Push a tag v<version> (it must equal version.txt) to build every package and publish a GitHub Release.
 # "Run workflow" by hand builds everything and keeps the files as workflow artifacts, but publishes nothing.
 # The CI tests run beside the build; nothing is published unless they pass on every platform.
+# Each release also carries a delta update package, built against the update package of an earlier release.
 on:
   push:
     tags: [ "v*" ]
@@ -35,9 +36,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: windows-latest, rid: win-x64, bass: bass.dll, bassfx: bass_fx.dll }
-          - { os: ubuntu-latest, rid: linux-x64, bass: libbass.so, bassfx: libbass_fx.so }
-          - { os: macos-latest, rid: osx-arm64, bass: libbass.dylib, bassfx: libbass_fx.dylib }
+          - { os: windows-latest, rid: win-x64, platform: win, bass: bass.dll, bassfx: bass_fx.dll }
+          - { os: ubuntu-latest, rid: linux-x64, platform: linux, bass: libbass.so, bassfx: libbass_fx.so }
+          - { os: macos-latest, rid: osx-arm64, platform: osx, bass: libbass.dylib, bassfx: libbass_fx.dylib }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20 # a few minutes is normal; without a limit a hung step holds the runner for six hours
     defaults:
@@ -75,6 +76,33 @@ jobs:
             test -f "publish/$library" || { echo "::error::$library is missing from the publish folder"; exit 1; }
           done
 
+      # vpk builds a delta against an older package it finds in dist: that of the newest release for a pre-release,
+      # and of the newest stable release for a stable one, so that stable users, who see only those, can use it.
+      - name: Download the previous update package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          # Newest first, as "<tag> <pre-release> <package>", for the releases that have a package for this platform.
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[]
+            | select(.draft | not) | select(.tag_name != "v" + env.VERSION)
+            | .tag_name as $tag | .prerelease as $pre | .assets[]
+            | select(.name | endswith("-" + env.PLATFORM + "-full.nupkg")) | "\($tag) \($pre) \(.name)"')
+          if [[ "$VERSION" == *-* ]]; then
+            base=$(awk 'NR == 1' <<< "$releases")
+          else
+            base=$(awk '$2 == "false" && !found { print; found = 1 }' <<< "$releases")
+          fi
+          if [[ -z "$base" ]]; then
+            echo "::warning::No earlier $PLATFORM update package, so this release has no delta"
+            exit 0
+          fi
+          read -r tag _ package <<< "$base"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$package" --dir dist
+          echo "BASE_PACKAGE=$package" >> "$GITHUB_ENV"
+          echo "BASE_VERSION=${tag#v}" >> "$GITHUB_ENV"
+          echo "$PLATFORM delta is built against $tag" >> "$GITHUB_STEP_SUMMARY"
+
       # Setup.exe and .msi, plus the feed files (.nupkg, releases.win.json) that installed copies check for updates.
       - name: Pack (Windows)
         if: runner.os == 'Windows'
@@ -89,12 +117,15 @@ jobs:
             --instWelcome packaging/windows/welcome.txt --instLicense "$RUNNER_TEMP/license.rtf" \
             --instConclusion packaging/windows/conclusion.txt
 
-          # vpk leaves the platform out of the Windows package name only (Linux gets -linux-full): add it, in the feed too.
-          old="Shirabe-$VERSION-full.nupkg"
-          new="Shirabe-$VERSION-win-full.nupkg"
-          mv "dist/$old" "dist/$new"
-          sed -i "s/\"$old\"/\"$new\"/" dist/releases.win.json
-          grep -qF "\"$new\"" dist/releases.win.json || { echo "::error::releases.win.json does not name $new"; exit 1; }
+          # vpk leaves the platform out of the Windows package names only (Linux gets -linux-full): add it, in the feed too.
+          for kind in full delta; do
+            old="Shirabe-$VERSION-$kind.nupkg"
+            new="Shirabe-$VERSION-win-$kind.nupkg"
+            [[ $kind == delta && -z "${BASE_PACKAGE:-}" ]] && continue
+            mv "dist/$old" "dist/$new"
+            sed -i "s/\"$old\"/\"$new\"/" dist/releases.win.json
+            grep -qF "\"$new\"" dist/releases.win.json || { echo "::error::releases.win.json does not name $new"; exit 1; }
+          done
 
       # .AppImage and its feed files with vpk; .tar.gz, .deb and .rpm from the same publish folder.
       - name: Pack (Linux)
@@ -142,6 +173,31 @@ jobs:
           hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mnt" dist/Shirabe-osx-arm64.dmg
           codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/mnt/Shirabe.app"
           hdiutil detach "$RUNNER_TEMP/mnt"
+
+      # vpk lists every package in dist in the feed. A release's feed must name only the files that release has.
+      # The delta's entry also gets the version it was built from: without that the app downloads the full package, see
+      # DeltaChain.cs. A delta that vpk did not make fails the build, as nobody would notice otherwise.
+      - name: Check the delta and remove the previous package
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          expected=1
+          if [[ -n "${BASE_PACKAGE:-}" ]]; then
+            test -f "dist/Shirabe-$VERSION-$PLATFORM-delta.nupkg" || { echo "::error::The delta package is missing"; exit 1; }
+            rm "dist/$BASE_PACKAGE"
+            expected=2
+          fi
+          feed="dist/releases.$PLATFORM.json"
+          jq -c '.Assets |= map(select(.Version == env.VERSION)
+            | if .Type == "Delta" then .NotesMarkdown = "delta-base:" + env.BASE_VERSION else . end)' \
+            "$feed" > "$RUNNER_TEMP/feed.json"
+          mv "$RUNNER_TEMP/feed.json" "$feed"
+          jq -e --argjson expected "$expected" '.Assets | length == $expected' "$feed" > /dev/null ||
+            { echo "::error::$feed does not list $expected package(s) for $VERSION"; exit 1; }
+          # Every file the feed names is there.
+          jq -r '.Assets[].FileName' "$feed" | tr -d '\r' | while read -r file; do
+            test -f "dist/$file" || { echo "::error::$feed names $file, which is missing"; exit 1; }
+          done
 
       # Velopack's update feed is .nupkg and releases.*.json. assets.*.json (for vpk upload) and RELEASES* (legacy,
       # still naming the Windows package without its platform) stay out. Globs ignore case on Windows runners, so a
