@@ -1,3 +1,7 @@
+using System.Collections.ObjectModel;
+
+using Shirabe.Metadata;
+
 namespace Shirabe.Core.Library;
 
 /// <summary>What the UI needs to know about a library. The local SQLite library is the only implementation so far.</summary>
@@ -48,7 +52,28 @@ public sealed record TrackSummary(
     string? CoverUrl = null,
     string? LinkUrl = null,
     string? LinkLabel = null,
-    string? CoverSha256 = null);
+    string? CoverSha256 = null)
+{
+    private readonly ArtistList _artists = new([]);
+
+    /// <summary>The artists <see cref="Artist"/> joins, main and featured, one by one; empty for a song outside the library.</summary>
+    public IReadOnlyList<CreditedArtist> Artists
+    {
+        get => _artists;
+        init => _artists = new ArtistList(value);
+    }
+
+    // Equal when the names are: an ordinary list would make two reads of one song differ.
+    private sealed class ArtistList(IReadOnlyList<CreditedArtist> artists)
+        : ReadOnlyCollection<CreditedArtist>([.. artists]), IEquatable<ArtistList>
+    {
+        public bool Equals(ArtistList? other) => other is not null && this.SequenceEqual(other);
+
+        public override bool Equals(object? obj) => Equals(obj as ArtistList);
+
+        public override int GetHashCode() => Count;
+    }
+}
 
 /// <summary>Pictures that metadata documents link to (standard, section 7). Fetching is always the caller's decision.</summary>
 public interface IArtworkLinks

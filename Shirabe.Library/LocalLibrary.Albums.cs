@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 using Shirabe.Core.Library;
 using Shirabe.Library.Model;
+using Shirabe.Metadata;
 
 namespace Shirabe.Library;
 
@@ -36,8 +37,8 @@ public sealed partial class LocalLibrary
                 t.TrackNumber,
                 t.Release.Title,
                 t.Release.Year,
-                Artist = t.Release.Credits.Where(c => c.Role == CreditRoles.AlbumArtist).OrderBy(c => c.SortOrder)
-                    .Select(c => c.Artist.Name).FirstOrDefault(),
+                Artists = t.Release.Credits.Where(c => c.Role == CreditRoles.AlbumArtist).OrderBy(c => c.SortOrder)
+                    .Select(c => c.Artist.Name).ToList(),
             })
             .ToListAsync(cancellationToken);
 
@@ -47,7 +48,8 @@ public sealed partial class LocalLibrary
             var first = release.First();
             var names = release.Select(p => playable[p.RecordingId].Album).Distinct().ToList();
             var album = new AlbumDraft(release.Key, first.Title, names is [{ } agreed] ? agreed : first.Title,
-                first.Artist, first.Year);
+                Resolution.Join([.. first.Artists.Select(n => new CreditedArtist(n, CreditRoles.AlbumArtist))]),
+                first.Year);
             foreach (var place in release)
             {
                 var said = documents.GetValueOrDefault(place.RecordingId);
@@ -66,7 +68,8 @@ public sealed partial class LocalLibrary
             if (onRelease.Contains(track.RecordingId)
                 || !documents.TryGetValue(track.RecordingId, out var said) || said.Album is not { } name) continue;
 
-            var artist = said.AlbumArtist ?? track.Artist;
+            var artist = said.AlbumArtist
+                         ?? Resolution.Join([.. track.Artists.Where(c => c.Role == CreditRoles.Artist)]);
             var album = albums.Find(a => a.IsNamed(name) && Same(a.Artist, artist));
             if (album is null) albums.Add(album = new AlbumDraft(DerivedId(name, artist), name, name, artist, null));
             album.Songs.Add((new AlbumTrack(track, said.Disc, said.Track), said.Year));

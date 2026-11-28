@@ -2,6 +2,7 @@ using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Playback;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -9,7 +10,8 @@ namespace Shirabe.Tests;
 public sealed class PlayerSessionTests : IDisposable
 {
     private static readonly TrackSummary Song =
-        new(Guid.NewGuid(), "Song", "Artist", "Album", TimeSpan.FromSeconds(120), "file:///C:/music/song.flac", "C:/cache/cover.jpg");
+        new(Guid.NewGuid(), "Song", "Artist", "Album", TimeSpan.FromSeconds(120), "file:///C:/music/song.flac",
+            "C:/cache/cover.jpg") { Artists = [new("Artist", "artist")] };
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "shirabe-session-" + Guid.NewGuid());
     private readonly FakeAudioPlayer _player = new();
