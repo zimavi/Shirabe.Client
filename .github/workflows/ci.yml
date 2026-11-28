@@ -40,6 +40,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Test the changelog script
+        if: runner.os == 'Linux' # the release job runs it on Linux
+        run: bash packaging/changelog-test.sh
+
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
