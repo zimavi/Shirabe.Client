@@ -53,6 +53,7 @@
                             <MenuItem Header="{loc:T Player_Play}" Click="OnPlayClick" />
                             <MenuItem Header="{loc:T Songs_PlayNext}" Click="OnPlayNextClick" />
                             <MenuItem Header="{loc:T Songs_AddToQueue}" Click="OnAddToQueueClick" />
+                            <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
                             <Separator />
                             <MenuItem Header="{loc:T Songs_Properties}" Click="OnPropertiesClick" />
                         </ContextMenu>
@@ -73,10 +74,10 @@
                                            VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
                                 <!-- A song with no artist shows a translated placeholder; a binding's TargetNullValue cannot follow the language -->
-                                <TextBlock Grid.Column="2" Text="{Binding Artist}" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource TextSecondaryBrush}"
-                                           TextTrimming="CharacterEllipsis" Margin="0,0,12,0"
-                                           IsVisible="{Binding Artist, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <views:ArtistLinks Grid.Column="2" Artists="{Binding Artists}" LinksFocusable="False"
+                                                   VerticalAlignment="Center" Margin="0,0,12,0"
+                                                   TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   Command="{Binding $parent[ListBox].((vm:SongsViewModel)DataContext).ShowArtistCommand}" />
                                 <TextBlock Grid.Column="2" Text="{loc:T Common_UnknownArtist}"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextSecondaryBrush}"

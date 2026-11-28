@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
@@ -14,7 +15,8 @@ namespace Shirabe.Client.Studio;
 /// </summary>
 /// <param name="library">The songs a document can be applied to. Null: documents can only be looked at.</param>
 /// <param name="documents">Where applying puts the document. Null: documents can only be looked at.</param>
-public partial class StudioViewModel(IFilePicker filePicker, ILibrary? library = null, IDocumentStore? documents = null) : ViewModelBase
+public partial class StudioViewModel(IFilePicker filePicker, ILibrary? library = null, IDocumentStore? documents = null)
+    : ViewModelBase
 {
     /// <summary>Larger files are refused: a document is a few kilobytes, and this keeps a wrong file from being read whole.</summary>
     private const long MaxFileBytes = 4 * 1024 * 1024;
@@ -70,7 +72,8 @@ public partial class StudioViewModel(IFilePicker filePicker, ILibrary? library =
         {
             if (new FileInfo(path).Length > MaxFileBytes)
             {
-                Fail(path, $"The file is larger than {MaxFileBytes / 1024 / 1024} MB, which is far more than a metadata document.");
+                Fail(path,
+                    $"The file is larger than {MaxFileBytes / 1024 / 1024} MB, which is far more than a metadata document.");
                 return;
             }
 
@@ -100,7 +103,8 @@ public partial class StudioViewModel(IFilePicker filePicker, ILibrary? library =
     {
         if (library is null)
         {
-            OpenEditor(DocumentTemplates.New(Guid.NewGuid(), "personal", DateTime.UtcNow).ToJson(), null, "New document");
+            OpenEditor(DocumentTemplates.New(Guid.NewGuid(), "personal", DateTime.UtcNow).ToJson(), null,
+                "New document");
             return;
         }
 
@@ -121,7 +125,8 @@ public partial class StudioViewModel(IFilePicker filePicker, ILibrary? library =
             Picking = null;
             if (picker.SelectedSong is not { } song) return;
 
-            var template = DocumentTemplates.New(song.RecordingId, picker.SelectedLayer, DateTime.UtcNow, song.Title, song.Artist, song.Album);
+            var template = DocumentTemplates.New(song.RecordingId, picker.SelectedLayer, DateTime.UtcNow, song.Title,
+                song.Artists, song.Album);
             OpenEditor(template.ToJson(), song, $"New {picker.SelectedLayer} document for \"{song.Title}\"");
         };
         picker.Closed += (_, _) => Picking = null;

@@ -5,14 +5,22 @@ using Microsoft.EntityFrameworkCore;
 
 using Shirabe.Core.Library;
 using Shirabe.Library.Model;
+using Shirabe.Metadata;
 
 namespace Shirabe.Library;
 
 public sealed partial class LocalLibrary
 {
     /// <summary>An album while its songs are being collected. A song's year is what its document says, to fill a gap.</summary>
-    private sealed record AlbumDraft(Guid Id, string TagTitle, string Title, string? Artist, int? Year)
+    private sealed record AlbumDraft(
+        Guid Id,
+        string TagTitle,
+        string Title,
+        IReadOnlyList<CreditedArtist> Artists,
+        int? Year)
     {
+        public string? Artist => Resolution.Join(Artists);
+
         public List<(AlbumTrack Song, int? Year)> Songs { get; } = [];
 
         public bool IsNamed(string? name) => Same(name, Title) || Same(name, TagTitle);
@@ -24,6 +32,13 @@ public sealed partial class LocalLibrary
         var documents = await ResolveDocumentsAsync(db, cancellationToken);
         // The same list the Songs page shows, so documents and missing files are treated alike on both.
         var tracks = await LoadTracksAsync(db, documents, cancellationToken);
+        return await LoadAlbumsAsync(db, documents, tracks, cancellationToken);
+    }
+
+    private static async Task<IReadOnlyList<AlbumSummary>> LoadAlbumsAsync(
+        LibraryDbContext db, Dictionary<Guid, Resolved> documents, IReadOnlyList<TrackSummary> tracks,
+        CancellationToken cancellationToken)
+    {
         var playable = tracks.ToDictionary(t => t.RecordingId);
 
         var places = await db.ReleaseTracks
@@ -36,8 +51,8 @@ public sealed partial class LocalLibrary
                 t.TrackNumber,
                 t.Release.Title,
                 t.Release.Year,
-                Artist = t.Release.Credits.Where(c => c.Role == CreditRoles.AlbumArtist).OrderBy(c => c.SortOrder)
-                    .Select(c => c.Artist.Name).FirstOrDefault(),
+                Artists = t.Release.Credits.Where(c => c.Role == CreditRoles.AlbumArtist).OrderBy(c => c.SortOrder)
+                    .Select(c => c.Artist.Name).ToList(),
             })
             .ToListAsync(cancellationToken);
 
@@ -47,7 +62,7 @@ public sealed partial class LocalLibrary
             var first = release.First();
             var names = release.Select(p => playable[p.RecordingId].Album).Distinct().ToList();
             var album = new AlbumDraft(release.Key, first.Title, names is [{ } agreed] ? agreed : first.Title,
-                first.Artist, first.Year);
+                [.. first.Artists.Select(n => new CreditedArtist(n, CreditRoles.AlbumArtist))], first.Year);
             foreach (var place in release)
             {
                 var said = documents.GetValueOrDefault(place.RecordingId);
@@ -66,9 +81,12 @@ public sealed partial class LocalLibrary
             if (onRelease.Contains(track.RecordingId)
                 || !documents.TryGetValue(track.RecordingId, out var said) || said.Album is not { } name) continue;
 
-            var artist = said.AlbumArtist ?? track.Artist;
+            IReadOnlyList<CreditedArtist> artists = said.AlbumArtists.Count > 0
+                ? said.AlbumArtists
+                : [.. track.Artists.Where(c => c.Role == CreditRoles.Artist)];
+            var artist = Resolution.Join(artists);
             var album = albums.Find(a => a.IsNamed(name) && Same(a.Artist, artist));
-            if (album is null) albums.Add(album = new AlbumDraft(DerivedId(name, artist), name, name, artist, null));
+            if (album is null) albums.Add(album = new AlbumDraft(DerivedId(name, artist), name, name, artists, null));
             album.Songs.Add((new AlbumTrack(track, said.Disc, said.Track), said.Year));
         }
 
@@ -84,7 +102,7 @@ public sealed partial class LocalLibrary
                     .ToList();
                 return new AlbumSummary(album.Id, album.Title, album.Artist,
                     album.Year ?? songs.Select(s => s.Year).FirstOrDefault(year => year is not null),
-                    [.. songs.Select(s => s.Song)]);
+                    [.. songs.Select(s => s.Song)]) { Artists = album.Artists };
             }),
         ];
     }

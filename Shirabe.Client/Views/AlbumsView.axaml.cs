@@ -56,6 +56,7 @@ public partial class AlbumsView : UserControl
     private void OnTrackMenuOpening(object? sender, CancelEventArgs e)
     {
         if (_menuSong is null) e.Cancel = true; // empty space or a disc heading
+        else ArtistMenu.Fill(GoToArtist, _menuSong.Track, (DataContext as AlbumsViewModel)?.ShowArtistCommand);
     }
 
     private void OnTrackPlayClick(object? sender, RoutedEventArgs e) =>
@@ -122,8 +123,9 @@ public partial class AlbumsView : UserControl
 
     private void OnTrackDoubleTapped(object? sender, TappedEventArgs e)
     {
-        // Ignore double clicks on empty space or the scroll bar: only a row plays.
-        if (e.Source is Visual source && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not null)
+        // Only a row plays: not empty space, the scroll bar, or a button in the row (an artist's name).
+        if (e.Source is Visual source && source.FindAncestorOfType<Button>(includeSelf: true) is null
+                                      && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not null)
             PlaySelected();
     }
 

@@ -1,3 +1,7 @@
+using System.Collections.ObjectModel;
+
+using Shirabe.Metadata;
+
 namespace Shirabe.Core.Library;
 
 /// <summary>What the UI needs to know about a library. The local SQLite library is the only implementation so far.</summary>
@@ -11,6 +15,24 @@ public interface ILibrary
     /// documents name for songs that have none. Songs with neither are not in it.
     /// </summary>
     Task<IReadOnlyList<AlbumSummary>> GetAlbumsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Everyone who is a main or featured artist of a playable recording, or the artist of an album, in no particular order.
+    /// </summary>
+    Task<IReadOnlyList<ArtistSummary>> GetArtistsAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>An artist of the library, known by name.</summary>
+/// <param name="Albums">The albums whose artist (or one of whose artists) this is.</param>
+/// <param name="OtherSongs">The songs crediting this artist that are on none of those albums, sorted by title.</param>
+public sealed record ArtistSummary(
+    string Name,
+    IReadOnlyList<AlbumSummary> Albums,
+    IReadOnlyList<TrackSummary> OtherSongs)
+{
+    /// <summary>A cover to show for the artist: of an album, else of a song; null when there is none.</summary>
+    public string? ArtworkPath => Albums.Select(a => a.ArtworkPath).Concat(OtherSongs.Select(t => t.ArtworkPath))
+        .FirstOrDefault(path => path is not null);
 }
 
 /// <param name="Id">
@@ -27,6 +49,9 @@ public sealed record AlbumSummary(
     int? Year,
     IReadOnlyList<AlbumTrack> Tracks)
 {
+    /// <summary>The artists <see cref="Artist"/> joins, one by one.</summary>
+    public IReadOnlyList<CreditedArtist> Artists { get; init; } = [];
+
     /// <summary>The cover of the first song that has one.</summary>
     public string? ArtworkPath => Tracks.Select(t => t.Track.ArtworkPath).FirstOrDefault(path => path is not null);
 }
@@ -48,7 +73,28 @@ public sealed record TrackSummary(
     string? CoverUrl = null,
     string? LinkUrl = null,
     string? LinkLabel = null,
-    string? CoverSha256 = null);
+    string? CoverSha256 = null)
+{
+    private readonly ArtistList _artists = new([]);
+
+    /// <summary>The artists <see cref="Artist"/> joins, main and featured, one by one; empty for a song outside the library.</summary>
+    public IReadOnlyList<CreditedArtist> Artists
+    {
+        get => _artists;
+        init => _artists = new ArtistList(value);
+    }
+
+    // Equal when the names are: an ordinary list would make two reads of one song differ.
+    private sealed class ArtistList(IReadOnlyList<CreditedArtist> artists)
+        : ReadOnlyCollection<CreditedArtist>([.. artists]), IEquatable<ArtistList>
+    {
+        public bool Equals(ArtistList? other) => other is not null && this.SequenceEqual(other);
+
+        public override bool Equals(object? obj) => Equals(obj as ArtistList);
+
+        public override int GetHashCode() => Count;
+    }
+}
 
 /// <summary>Pictures that metadata documents link to (standard, section 7). Fetching is always the caller's decision.</summary>
 public interface IArtworkLinks

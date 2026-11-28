@@ -98,6 +98,7 @@ public class ReleaseTrack
 public static class CreditRoles
 {
     public const string Artist = "artist";
+    public const string Featured = "featured";
     public const string AlbumArtist = "album-artist";
 }
 
@@ -114,7 +115,7 @@ public class ArtistCredit
 
     public Guid? ReleaseId { get; set; }
 
-    /// <summary>"artist" and "album-artist" for now; instrument and production roles come with credit editing.</summary>
+    /// <summary>"artist", "featured" and "album-artist" for now; instrument and production roles come with credit editing.</summary>
     public required string Role { get; set; }
 
     public int SortOrder { get; set; }

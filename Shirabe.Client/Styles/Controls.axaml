@@ -310,6 +310,22 @@
         <Setter Property="Opacity" Value="1" />
     </Style>
 
+    <!-- An artist's name that can be pressed (ArtistLinks): text, underlined under the pointer or the keyboard -->
+    <Style Selector="Button.artist-link">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.artist-link /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="Button.artist-link:pointerover TextBlock, Button.artist-link:focus-visible TextBlock">
+        <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+
     <!-- Track rows of an open album: the song that is playing -->
     <Style Selector="Grid.album-song.current TextBlock.title">
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />

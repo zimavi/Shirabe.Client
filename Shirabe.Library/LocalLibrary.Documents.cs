@@ -77,6 +77,7 @@ public sealed partial class LocalLibrary : IDocumentStore
             {
                 Title = said.Title ?? track.Title,
                 Artist = said.Artist ?? track.Artist,
+                Artists = said.Artists.Count > 0 ? said.Artists : track.Artists,
                 Album = said.Album ?? track.Album,
                 CoverUrl = said.CoverUrl,
                 CoverSha256 = said.CoverSha256,

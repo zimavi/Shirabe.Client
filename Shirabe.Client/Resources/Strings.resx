@@ -563,6 +563,28 @@
         <comment>Button of the update notification after a failed download: starts the download again. Short.</comment></data>
     <data name="Notification_Dismiss" xml:space="preserve"><value>Dismiss</value>
         <comment>Tooltip and accessible name of the close (X) button of a notification: it removes the notification.</comment></data>
+    <data name="Common_Back" xml:space="preserve"><value>Back</value>
+        <comment>Button that returns to where the person was before following a link.</comment></data>
+    <data name="Songs_GoToArtist" xml:space="preserve"><value>Go to artist</value>
+        <comment>Menu entry of a song; opens a submenu with the names of its artists.</comment></data>
+    <data name="Artists_Summary" xml:space="preserve"><value>In the library: {0}</value>
+        <comment>Under the Artists page heading. {0} is the number of artists.</comment></data>
+    <data name="Artists_Search" xml:space="preserve"><value>Search artists</value>
+        <comment>Placeholder and accessible name of the search box on the Artists page.</comment></data>
+    <data name="Artists_EmptyTitle" xml:space="preserve"><value>No artists yet</value>
+        <comment>Heading shown on the Artists page when the library has no artists.</comment></data>
+    <data name="Artists_EmptyHint" xml:space="preserve"><value>Add a music folder on the Songs page.</value>
+        <comment>Shown under the heading of the empty Artists page. "Songs" is the name of the page.</comment></data>
+    <data name="Artists_NoMatches" xml:space="preserve"><value>No artists match your search.</value>
+        <comment>Shown on the Artists page when the search finds nothing.</comment></data>
+    <data name="Artists_LoadFailed" xml:space="preserve"><value>Could not load the artists: {0}</value>
+        <comment>Error on the Artists page. {0} is the technical reason.</comment></data>
+    <data name="Artists_Back" xml:space="preserve"><value>Back to artists</value>
+        <comment>Button on an open artist that returns to the list of all artists.</comment></data>
+    <data name="Artists_AlbumCount" xml:space="preserve"><value>Albums: {0}</value>
+        <comment>On an open artist: the number of their albums.</comment></data>
+    <data name="Artists_OtherSongs" xml:space="preserve"><value>Other songs</value>
+        <comment>Heading on an open artist over the songs that are not on their albums.</comment></data>
     <data name="Albums_Summary" xml:space="preserve"><value>In the library: {0}</value>
         <comment>Under the Albums page heading. {0} is the number of albums.</comment></data>
     <data name="Albums_Search" xml:space="preserve"><value>Search albums and songs</value>

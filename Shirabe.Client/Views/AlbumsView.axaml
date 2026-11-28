@@ -128,7 +128,7 @@
 
         <!-- The open album -->
         <Grid RowDefinitions="Auto,Auto,*" Margin="32,16,32,0" IsVisible="{Binding IsAlbumOpen}">
-            <Button Grid.Row="0" Classes="quiet" Content="{loc:T Albums_Back}" Command="{Binding BackCommand}"
+            <Button Grid.Row="0" Classes="quiet" Content="{Binding BackText}" Command="{Binding BackCommand}"
                     Padding="14,8" />
 
             <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,16,0,16">
@@ -137,9 +137,8 @@
                 <StackPanel Grid.Column="1" Spacing="4" Margin="24,0,0,0" VerticalAlignment="Bottom">
                     <TextBlock Classes="page-title" Text="{Binding OpenAlbum.Title}" TextWrapping="Wrap"
                                MaxLines="2" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding OpenAlbum.Artist}" FontSize="16"
-                               TextTrimming="CharacterEllipsis"
-                               IsVisible="{Binding OpenAlbum.Artist, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <views:ArtistLinks Artists="{Binding OpenAlbum.Artists}" HorizontalAlignment="Left"
+                                       TextElement.FontSize="16" Command="{Binding ShowArtistCommand}" />
                     <TextBlock Text="{loc:T Common_UnknownArtist}" FontSize="16"
                                IsVisible="{Binding OpenAlbum.Artist, Converter={x:Static ObjectConverters.IsNull}}" />
                     <TextBlock Text="{Binding OpenDetails}" Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -159,6 +158,7 @@
                         <MenuItem Header="{loc:T Player_Play}" Click="OnTrackPlayClick" />
                         <MenuItem Header="{loc:T Songs_PlayNext}" Click="OnTrackPlayNextClick" />
                         <MenuItem Header="{loc:T Songs_AddToQueue}" Click="OnTrackAddToQueueClick" />
+                        <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
                         <Separator />
                         <MenuItem Header="{loc:T Songs_Properties}" Click="OnTrackPropertiesClick" />
                     </ContextMenu>
@@ -187,9 +187,14 @@
                             <TextBlock Grid.Column="1" Classes="title" Text="{Binding Song.Track.Title}"
                                        FontWeight="SemiBold" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                            <views:ArtistLinks Grid.Column="2" Artists="{Binding Links}" LinksFocusable="False"
+                                               VerticalAlignment="Center" Margin="0,0,12,0"
+                                               TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Command="{Binding $parent[ListBox].((vm:AlbumsViewModel)DataContext).ShowArtistCommand}" />
                             <TextBlock Grid.Column="2" Text="{Binding Artist}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
-                                       TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                       TextTrimming="CharacterEllipsis" Margin="0,0,12,0"
+                                       IsVisible="{Binding Artist, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Grid.Column="3" VerticalAlignment="Center"
                                        Text="{Binding Song.Track.Duration, Converter={x:Static conv:TimeSpanTextConverter.Instance}}"
                                        Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />

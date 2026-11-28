@@ -240,7 +240,8 @@ public partial class App : Application
             var shell = new MainViewModel(playerViewModel, songs, null, settings: settings,
                 studioFactory: () => studio(library, new PlayerAwareDocumentStore(library, playerViewModel)),
                 lyricsSource: new LocalLyricsSource(),
-                albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties));
+                albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties),
+                artists: new ArtistsViewModel(library, playerViewModel, properties));
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
             return shell;

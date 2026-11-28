@@ -381,8 +381,8 @@ public class SongPickerViewModelTests
 
 public sealed class StudioNewAndEditTests : IDisposable
 {
-    private static readonly TrackSummary Song = new(Guid.NewGuid(), "Poker Face", "Lady Gaga", "The Fame", null,
-        "file:///C:/music/a.flac");
+    private static readonly TrackSummary Song = new(Guid.NewGuid(), "Poker Face", "Lady Gaga & Kazu", "The Fame", null,
+        "file:///C:/music/a.flac") { Artists = [new("Lady Gaga", "artist"), new("Kazu", "featured")] };
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"shirabe-studio-new-{Guid.NewGuid():N}");
     private readonly FakeFilePicker _picker = new();
@@ -415,7 +415,8 @@ public sealed class StudioNewAndEditTests : IDisposable
         Assert.Contains("canonical", editor.Heading);
         Assert.True(editor.IsValid);
         Assert.Contains("Poker Face", editor.Text);
-        Assert.Contains("Lady Gaga", editor.Text);
+        Assert.True(MetadataDocument.TryParseFile(editor.Text, out var documents, out _));
+        Assert.Equal(Song.Artists, Resolution.Resolve(documents).Artists); // one credit each, not "Lady Gaga & Kazu"
         Assert.Contains("The Fame", editor.Text);
         Assert.Contains(Song.RecordingId.ToString(), editor.Text);
         Assert.True(studio.IsEditing);
@@ -574,6 +575,9 @@ public sealed class StudioNewAndEditTests : IDisposable
 
     private sealed class ThrowingLibrary : ILibrary
     {
+        public Task<IReadOnlyList<ArtistSummary>> GetArtistsAsync(CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("database is locked");
+
         public Task<IReadOnlyList<TrackSummary>> GetTracksAsync(CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("database is locked");
 

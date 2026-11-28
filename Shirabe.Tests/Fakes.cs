@@ -25,6 +25,14 @@ internal sealed class FakeLibrary : ILibrary
         if (Failure is not null) throw Failure;
         return Task.FromResult<IReadOnlyList<AlbumSummary>>(Albums.ToList());
     }
+
+    public List<ArtistSummary> Artists { get; set; } = [];
+
+    public Task<IReadOnlyList<ArtistSummary>> GetArtistsAsync(CancellationToken cancellationToken = default)
+    {
+        if (Failure is not null) throw Failure;
+        return Task.FromResult<IReadOnlyList<ArtistSummary>>(Artists.ToList());
+    }
 }
 
 internal sealed class FakeScanner : IFolderScanner

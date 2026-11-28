@@ -31,9 +31,9 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
     /// <summary>
     /// Bump when the scanner starts reading something new from files: unchanged files that an older version
     /// scanned are then read once more (see <see cref="MediaSource.ScannerVersion"/>).
-    /// 1 = tags and covers. 2 = also the metadata documents (sidecar file and embedded tag).
+    /// 1 = tags and covers. 2 = also the metadata documents (sidecar file and embedded tag). 3 = one credit per artist.
     /// </summary>
-    private const int ScannerVersion = 2;
+    private const int ScannerVersion = 3;
 
     private readonly DbContextOptions<LibraryDbContext> _options;
     private readonly ArtworkCache _artwork;
@@ -81,19 +81,29 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
     private async Task<IReadOnlyList<TrackSummary>> LoadTracksAsync(
         LibraryDbContext db, Dictionary<Guid, Resolved> documents, CancellationToken cancellationToken)
     {
-        var tracks = await db.Recordings
+        var rows = await db.Recordings
             .AsNoTracking()
             .Where(r => r.Sources.Any(s => !s.IsMissing))
-            .Select(r => new TrackSummary(
-                r.Id,
-                r.Title,
-                r.Credits.Where(c => c.Role == CreditRoles.Artist).OrderBy(c => c.SortOrder).Select(c => c.Artist.Name)
-                    .FirstOrDefault(),
-                r.ReleaseTracks.Select(t => t.Release.Title).FirstOrDefault(),
-                r.Duration,
-                r.Sources.Where(s => !s.IsMissing).OrderBy(s => s.Uri).Select(s => s.Uri).First(),
-                r.ArtworkFile == null ? null : Path.Combine(_artwork.Directory, r.ArtworkFile)))
+            .Select(r => new
+            {
+                Track = new TrackSummary(
+                    r.Id,
+                    r.Title,
+                    null, // filled from the credits below
+                    r.ReleaseTracks.Select(t => t.Release.Title).FirstOrDefault(),
+                    r.Duration,
+                    r.Sources.Where(s => !s.IsMissing).OrderBy(s => s.Uri).Select(s => s.Uri).First(),
+                    r.ArtworkFile == null ? null : Path.Combine(_artwork.Directory, r.ArtworkFile)),
+                Credits = r.Credits.Where(c => c.Role == CreditRoles.Artist || c.Role == CreditRoles.Featured)
+                    .OrderBy(c => c.SortOrder).Select(c => new { c.Artist.Name, c.Role }).ToList(),
+            })
             .ToListAsync(cancellationToken);
+
+        var tracks = rows.Select(row =>
+        {
+            CreditedArtist[] artists = [.. row.Credits.Select(c => new CreditedArtist(c.Name, c.Role))];
+            return row.Track with { Artist = Resolution.Join(artists), Artists = artists };
+        }).ToList();
 
         // Sorted here, not by SQLite: it compares character codes, which puts І before А and É after Z.
         return
@@ -136,12 +146,13 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
             {
                 r.Id,
                 r.Title,
-                AlbumArtist = r.Credits.Where(c => c.Role == CreditRoles.AlbumArtist).Select(c => c.Artist.Name)
-                    .FirstOrDefault(),
+                AlbumArtists = r.Credits.Where(c => c.Role == CreditRoles.AlbumArtist).OrderBy(c => c.SortOrder)
+                    .Select(c => c.Artist.Name).ToList(),
             })
             .ToListAsync(ct);
         foreach (var release in existingReleases)
-            releaseIds.TryAdd(ReleaseKey(release.Title, release.AlbumArtist ?? ""), release.Id);
+            releaseIds.TryAdd(ReleaseKey(release.Title, release.AlbumArtists), release.Id);
+        var claimed = new HashSet<Guid>(); // releases a file of this scan belongs to
 
         Guid FindOrCreateArtist(string name)
         {
@@ -151,44 +162,79 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
             return artistIds[name] = created.Id;
         }
 
-        Guid FindOrCreateRelease(FileTags tags)
-        {
-            // Without an album-artist tag the track artist stands in. A compilation without that tag therefore
-            // splits per artist; merging by title alone would glue unrelated "Greatest Hits" together.
-            var albumArtist = tags.AlbumArtist ?? tags.Artist ?? "";
-            var key = ReleaseKey(tags.Album!, albumArtist);
-            if (releaseIds.TryGetValue(key, out var id)) return id;
+        List<ArtistCredit> CreditsFor(IEnumerable<CreditedArtist> artists) =>
+        [
+            .. artists.Select((a, i) => new ArtistCredit
+            {
+                ArtistId = FindOrCreateArtist(a.Name), Role = a.Role, SortOrder = i
+            }),
+        ];
 
-            var created = new Release { Title = tags.Album!, Year = tags.Year };
-            if (albumArtist.Length > 0)
-                created.Credits.Add(new ArtistCredit
+        // sameRelease: where an unchanged file already is. It keeps that release (and its id) when only the way the
+        // artists are read has changed.
+        Guid FindOrCreateRelease(FileTags tags, IReadOnlyList<CreditedArtist> albumArtists, Guid? sameRelease)
+        {
+            var key = ReleaseKey(tags.Album!, albumArtists.Select(a => a.Name));
+            if (!releaseIds.TryGetValue(key, out var id))
+            {
+                if (sameRelease is { } old && !claimed.Contains(old))
                 {
-                    ArtistId = FindOrCreateArtist(albumArtist), Role = CreditRoles.AlbumArtist
-                });
-            db.Releases.Add(created);
-            return releaseIds[key] = created.Id;
+                    id = old;
+                    foreach (var stale in releaseIds.Where(p => p.Value == old).Select(p => p.Key).ToList())
+                        releaseIds.Remove(stale);
+                    db.ArtistCredits.RemoveRange(db.ArtistCredits
+                        .Where(c => c.ReleaseId == old && c.Role == CreditRoles.AlbumArtist));
+                    foreach (var credit in CreditsFor(albumArtists))
+                    {
+                        credit.ReleaseId = old;
+                        db.ArtistCredits.Add(credit);
+                    }
+                }
+                else
+                {
+                    var created = new Release { Title = tags.Album!, Year = tags.Year };
+                    created.Credits.AddRange(CreditsFor(albumArtists));
+                    db.Releases.Add(created);
+                    id = created.Id;
+                }
+
+                releaseIds[key] = id;
+            }
+
+            claimed.Add(id);
+            return id;
         }
 
-        void Apply(Recording recording, FileTags tags)
+        void Apply(Recording recording, FileTags tags, Guid? sameRelease = null)
         {
             recording.Title = tags.Title;
             recording.Duration = tags.Duration;
             recording.ArtworkFile = SaveCover(tags);
 
-            db.ArtistCredits.RemoveRange(recording.Credits.Where(c => c.Role == CreditRoles.Artist));
+            db.ArtistCredits.RemoveRange(recording.Credits.Where(c =>
+                c.Role == CreditRoles.Artist || c.Role == CreditRoles.Featured));
             db.ReleaseTracks.RemoveRange(recording.ReleaseTracks);
-            if (tags.Artist is not null)
-                recording.Credits.Add(new ArtistCredit
-                {
-                    ArtistId = FindOrCreateArtist(tags.Artist), Role = CreditRoles.Artist
-                });
-            if (tags.Album is not null)
-                recording.ReleaseTracks.Add(new ReleaseTrack
-                {
-                    ReleaseId = FindOrCreateRelease(tags),
-                    DiscNumber = tags.DiscNumber,
-                    TrackNumber = tags.TrackNumber,
-                });
+            var artists = ArtistNames.From(tags.Artist, tags.ArtistList, CreditRoles.Artist);
+            recording.Credits.AddRange(CreditsFor(artists));
+            if (tags.Album is null) return;
+
+            // Without an album-artist tag the main track artists stand in. A compilation without that tag therefore
+            // splits per artist; merging by title alone would glue unrelated "Greatest Hits" together.
+            var albumArtists = ArtistNames.From(tags.AlbumArtist, null, CreditRoles.AlbumArtist)
+                .Where(a => a.Role == CreditRoles.AlbumArtist).ToList();
+            if (albumArtists.Count == 0)
+                albumArtists =
+                [
+                    .. artists.Where(a => a.Role == CreditRoles.Artist)
+                        .Select(a => a with { Role = CreditRoles.AlbumArtist }),
+                ];
+
+            recording.ReleaseTracks.Add(new ReleaseTrack
+            {
+                ReleaseId = FindOrCreateRelease(tags, albumArtists, sameRelease),
+                DiscNumber = tags.DiscNumber,
+                TrackNumber = tags.TrackNumber,
+            });
         }
 
         // Writes the batch and forgets it, so the change tracker only ever holds one batch.
@@ -278,7 +324,9 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
                                 .Include(r => r.Credits)
                                 .Include(r => r.ReleaseTracks)
                                 .SingleAsync(r => r.Id == source.RecordingId, ct);
-                            Apply(recording, tags);
+                            var unchangedFile = source.SizeBytes == info.Length && source.ModifiedUtcTicks == modified;
+                            Apply(recording, tags,
+                                unchangedFile ? recording.ReleaseTracks.FirstOrDefault()?.ReleaseId : null);
                             db.MediaSources.Attach(source);
                             source.SizeBytes = info.Length;
                             source.ModifiedUtcTicks = modified;
@@ -335,6 +383,6 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
         }
     }
 
-    private static (string, string) ReleaseKey(string title, string albumArtist) =>
-        (title.ToLowerInvariant(), albumArtist.ToLowerInvariant());
+    private static (string, string) ReleaseKey(string title, IEnumerable<string> albumArtists) =>
+        (title.ToLowerInvariant(), string.Join(TagReader.ValueSeparator, albumArtists).ToLowerInvariant());
 }
