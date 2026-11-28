@@ -168,6 +168,22 @@ public partial class ArtistsViewModel : SongPageViewModel
         if (album is not null) RequestAlbum(album);
     }
 
+    /// <summary>Everything the open artist's page shows, in its order: the albums, then the other songs.</summary>
+    private List<TrackSummary> OpenSongs() =>
+    [
+        .. OpenAlbums.SelectMany(a => a.Tracks.Select(t => t.Track))
+            .Concat(OpenArtist?.OtherSongs ?? [])
+            .DistinctBy(t => t.RecordingId), // a song can be on two albums
+    ];
+
+    /// <summary>Plays the open artist from the top of the page.</summary>
+    [RelayCommand]
+    private Task PlayAsync() => player.PlayAllAsync(OpenSongs(), false);
+
+    /// <summary>Plays the open artist's songs in random order.</summary>
+    [RelayCommand]
+    private Task ShuffleAsync() => player.PlayAllAsync(OpenSongs(), true);
+
     /// <summary>Plays one of the other songs and queues the ones after it.</summary>
     [RelayCommand]
     private Task PlayTrackAsync(TrackSummary? track)

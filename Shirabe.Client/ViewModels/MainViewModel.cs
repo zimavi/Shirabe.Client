@@ -202,6 +202,7 @@ public partial class MainViewModel : ViewModelBase
                     ShortcutAction.Home => ShowHomeCommand,
                     ShortcutAction.Songs => ShowSongsCommand,
                     ShortcutAction.Albums => ShowAlbumsCommand,
+                    ShortcutAction.Artists => ShowArtistsCommand,
                     ShortcutAction.Studio => ShowStudioCommand,
                     ShortcutAction.Settings => ShowSettingsCommand,
                     _ => throw new ArgumentOutOfRangeException(nameof(action)),

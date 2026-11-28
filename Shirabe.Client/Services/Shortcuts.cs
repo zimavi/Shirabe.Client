@@ -18,6 +18,7 @@ public enum ShortcutAction
     Home,
     Songs,
     Albums,
+    Artists,
     Studio,
     Settings,
 }
@@ -51,7 +52,8 @@ public static class Shortcuts
             ShortcutAction.Home => command + "D1",
             ShortcutAction.Songs => command + "D2",
             ShortcutAction.Albums => command + "D3",
-            ShortcutAction.Studio => command + "D4",
+            ShortcutAction.Artists => command + "D4",
+            ShortcutAction.Studio => command + "D5",
             ShortcutAction.Settings => command + "OemComma",
             _ => "",
         };
@@ -75,6 +77,7 @@ public static class Shortcuts
         ShortcutAction.Home => "Nav_Home",
         ShortcutAction.Songs => "Nav_Songs",
         ShortcutAction.Albums => "Nav_Albums",
+        ShortcutAction.Artists => "Nav_Artists",
         ShortcutAction.Studio => "Nav_Studio",
         _ => "Nav_Settings",
     };

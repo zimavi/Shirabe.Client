@@ -124,5 +124,39 @@ public sealed class ArtistsPageTests : IDisposable
         Assert.False(_artists.IsArtistOpen);
     }
 
+    [Fact]
+    public async Task Play_and_shuffle_queue_the_albums_newest_first_then_the_other_songs_each_once()
+    {
+        TrackSummary Song(string title) => new(Guid.NewGuid(), title, "A", null, null, $"file:///C:/{title}.flac");
+
+        AlbumSummary Album(int year, params TrackSummary[] songs) =>
+            new(Guid.NewGuid(), $"{year}", "A", year, [.. songs.Select(s => new AlbumTrack(s, null, null))]);
+
+        var (old, first, second, loose) = (Song("old"), Song("first"), Song("second"), Song("loose"));
+        _library.Artists = [new("A", [Album(1999, old, first), Album(2020, first, second)], [loose])];
+        await _artists.ShowAsync("A");
+
+        await _artists.PlayCommand.ExecuteAsync(null);
+
+        Assert.Equal(["first", "second", "old", "loose"], _player.QueueItems.Select(q => q.Track.Title));
+        Assert.Equal(("first", false), (_player.CurrentTrack?.Title, _player.IsShuffleOn));
+
+        await _artists.ShuffleCommand.ExecuteAsync(null);
+
+        Assert.True(_player.IsShuffleOn);
+        Assert.Equal(4, _player.QueueItems.Count);
+    }
+
+    [Fact]
+    public void The_artists_shortcut_opens_the_page_and_the_numbers_follow_the_sidebar()
+    {
+        Assert.True(_shell.Run(ShortcutAction.Artists));
+
+        Assert.Same(_artists, _shell.CurrentPage);
+        Assert.Equal(["Ctrl+D3", "Ctrl+D4", "Ctrl+D5"],
+            new[] { ShortcutAction.Albums, ShortcutAction.Artists, ShortcutAction.Studio }
+                .Select(a => Shortcuts.Default(a, mac: false)));
+    }
+
     private static ArtistSummary Artist(string name, params AlbumSummary[] albums) => new(name, albums, []);
 }

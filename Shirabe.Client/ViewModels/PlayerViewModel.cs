@@ -184,6 +184,18 @@ public partial class PlayerViewModel : ViewModelBase
 
     public Task PlayAsync(TrackSummary track) => PlayTracksAsync([track], 0);
 
+    /// <summary>
+    /// What a page's Play and Shuffle buttons do: plays the songs from the first one in order, or in random order. The
+    /// shuffle switch is set to match, so that it says what is happening.
+    /// </summary>
+    public Task PlayAllAsync(IReadOnlyList<TrackSummary> tracks, bool shuffle)
+    {
+        if (tracks.Count == 0) return Task.CompletedTask;
+
+        if (IsShuffleOn != shuffle) ToggleShuffleCommand.Execute(null);
+        return PlayTracksAsync(tracks, shuffle ? Random.Shared.Next(tracks.Count) : 0);
+    }
+
     /// <summary>Replaces the queue with <paramref name="tracks"/> and plays the one at <paramref name="startIndex"/>.</summary>
     public async Task PlayTracksAsync(IReadOnlyList<TrackSummary> tracks, int startIndex)
     {

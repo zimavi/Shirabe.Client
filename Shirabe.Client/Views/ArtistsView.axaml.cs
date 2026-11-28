@@ -60,7 +60,7 @@ public partial class ArtistsView : UserControl
         ArtistScroll.Offset = default;
         Dispatcher.UIThread.Post(() =>
         {
-            if (viewModel.IsArtistOpen) BackButton.Focus();
+            if (viewModel.IsArtistOpen) PlayButton.Focus(); // as on an open album
             else _lastTile?.Focus();
         });
     }

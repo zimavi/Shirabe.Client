@@ -242,18 +242,13 @@ public partial class AlbumsViewModel : SongPageViewModel
 
     /// <summary>Plays an album from its first song, in order.</summary>
     [RelayCommand]
-    private Task PlayAsync(AlbumSummary? album) => album is null ? Task.CompletedTask : StartAsync(album, false);
+    private Task PlayAsync(AlbumSummary? album) =>
+        album is null ? Task.CompletedTask : player.PlayAllAsync(Songs(album), false);
 
     /// <summary>Plays an album in random order.</summary>
     [RelayCommand]
-    private Task ShuffleAsync(AlbumSummary? album) => album is null ? Task.CompletedTask : StartAsync(album, true);
-
-    // Both set the player's shuffle switch, so that it says what is happening.
-    private Task StartAsync(AlbumSummary album, bool shuffle)
-    {
-        if (player.IsShuffleOn != shuffle) player.ToggleShuffleCommand.Execute(null);
-        return player.PlayTracksAsync(Songs(album), shuffle ? Random.Shared.Next(album.Tracks.Count) : 0);
-    }
+    private Task ShuffleAsync(AlbumSummary? album) =>
+        album is null ? Task.CompletedTask : player.PlayAllAsync(Songs(album), true);
 
     /// <summary>Plays a song of the open album and queues the album after it, like the Songs page does with its list.</summary>
     [RelayCommand]
