@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Shirabe.Client.Converters;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Core.Library;
@@ -13,10 +14,46 @@ public sealed record AlbumRow(IReadOnlyList<AlbumSummary> Albums);
 /// <summary>Stands before the songs of one disc in the track list of an album with several discs.</summary>
 public sealed record AlbumDiscHeading(string Text);
 
-/// <summary>The library's albums, as a grid; one of them can be open, showing its songs.</summary>
-public partial class AlbumsViewModel(ILibrary library, PlayerViewModel player, AppSettings settings) : ViewModelBase
+/// <summary>A song of the open album, as its row shows it.</summary>
+public sealed partial class AlbumTrackRow(AlbumTrack song, string? albumArtist) : ObservableObject
 {
+    public AlbumTrack Song => song;
+
+    /// <summary>The song's artist; null when it is the album's own, which is not repeated on every row.</summary>
+    public string? Artist { get; } = string.Equals(song.Track.Artist, albumArtist, StringComparison.OrdinalIgnoreCase)
+        ? null
+        : song.Track.Artist ?? Loc.Get("Common_UnknownArtist");
+
+    /// <summary>The player has this song loaded.</summary>
+    [ObservableProperty]
+    public partial bool IsCurrent { get; set; }
+}
+
+/// <summary>The library's albums, as a grid; one of them can be open, showing its songs.</summary>
+public partial class AlbumsViewModel : SongPageViewModel
+{
+    private const double MinCover = 160;
+    private const double TilePadding = 16; // around the cover, both sides together
+    private const double TileGap = 8;
+
+    private readonly ILibrary library;
+    private readonly PlayerViewModel player;
+    private readonly AppSettings settings;
     private IReadOnlyList<AlbumSummary> _all = [];
+
+    public AlbumsViewModel(ILibrary library, PlayerViewModel player, AppSettings settings,
+        Func<TrackSummary, PropertiesViewModel>? propertiesFactory = null) : base(propertiesFactory)
+    {
+        this.library = library;
+        this.player = player;
+        this.settings = settings;
+
+        // Both live as long as the app, so there is nothing to unsubscribe.
+        player.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PlayerViewModel.CurrentTrack)) MarkCurrent();
+        };
+    }
 
     /// <summary>What the search and the sort order leave, in the order shown.</summary>
     [ObservableProperty]
@@ -30,30 +67,69 @@ public partial class AlbumsViewModel(ILibrary library, PlayerViewModel player, A
     [ObservableProperty]
     public partial int Columns { get; set; } = 4;
 
+    /// <summary>The width and height of a cover in the grid.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsAlbumOpen), nameof(OpenRows))]
+    public partial double CoverSize { get; private set; } = MinCover;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAlbumOpen), nameof(OpenDetails))]
     public partial AlbumSummary? OpenAlbum { get; private set; }
+
+    /// <summary>The songs of the open album, with a heading before each disc when there are several.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<object> OpenRows { get; private set; } = [];
 
     [ObservableProperty] public partial string? ErrorMessage { get; private set; }
 
     public bool IsAlbumOpen => OpenAlbum is not null;
 
-    /// <summary>The songs of the open album, with a heading before each disc when there are several.</summary>
-    public IReadOnlyList<object> OpenRows
+    /// <summary>Year, number of songs and total length of the open album; what is not known is left out.</summary>
+    public string OpenDetails
     {
         get
         {
-            if (OpenAlbum is not { } album) return [];
+            if (OpenAlbum is not { } album) return "";
 
-            var discs = album.Tracks.GroupBy(t => t.DiscNumber ?? 1).ToList(); // already in disc order
-            if (discs.Count < 2) return [.. album.Tracks];
-
-            return
-            [
-                .. discs.SelectMany(disc => disc.Cast<object>()
-                    .Prepend(new AlbumDiscHeading(Loc.Get("Albums_Disc", disc.Key)))),
-            ];
+            // A total with a song missing from it would be wrong, so it needs every length.
+            var length = album.Tracks.All(t => t.Track.Duration is not null)
+                ? TimeSpanTextConverter.Format(TimeSpan.FromTicks(album.Tracks.Sum(t => t.Track.Duration!.Value.Ticks)))
+                : null;
+            string?[] parts = [album.Year?.ToString(), Loc.Get("Albums_SongCount", album.Tracks.Count), length];
+            return string.Join(" \u00b7 ", parts.OfType<string>());
         }
+    }
+
+    /// <summary>Fills a grid this wide: as many columns as fit, the covers stretched over what is left.</summary>
+    public void FitGrid(double width)
+    {
+        var columns = Math.Max(1, (int)((width + TileGap) / (MinCover + TilePadding + TileGap)));
+        CoverSize = Math.Max(1, Math.Floor((width - TileGap * (columns - 1)) / columns) - TilePadding);
+        Columns = columns;
+    }
+
+    partial void OnOpenAlbumChanged(AlbumSummary? value)
+    {
+        OpenRows = value is null ? [] : TrackRows(value);
+        MarkCurrent();
+    }
+
+    private static IReadOnlyList<object> TrackRows(AlbumSummary album)
+    {
+        var discs = album.Tracks.GroupBy(t => t.DiscNumber ?? 1).ToList(); // already in disc order
+        return
+        [
+            .. discs.SelectMany(disc =>
+            {
+                var songs = disc.Select(object (t) => new AlbumTrackRow(t, album.Artist));
+                return discs.Count < 2 ? songs : songs.Prepend(new AlbumDiscHeading(Loc.Get("Albums_Disc", disc.Key)));
+            }),
+        ];
+    }
+
+    private void MarkCurrent()
+    {
+        foreach (var row in OpenRows.OfType<AlbumTrackRow>())
+            row.IsCurrent = row.Song.Track.RecordingId == player.CurrentTrack?.RecordingId;
     }
 
     // The page reloads every time it opens (MainViewModel.ShowAlbumsAsync), so this follows a language change by itself.
@@ -107,7 +183,7 @@ public partial class AlbumsViewModel(ILibrary library, PlayerViewModel player, A
         var search = SearchText?.Trim();
         var found = string.IsNullOrEmpty(search) ? _all : _all.Where(a => Matches(a, search));
 
-        var byTitle = StringComparer.OrdinalIgnoreCase;
+        var byTitle = StringComparer.CurrentCultureIgnoreCase;
         var ordered = settings.AlbumSort switch
         {
             AlbumSort.Artist => found.OrderBy(a => a.Artist is null).ThenBy(a => a.Artist, byTitle)
@@ -177,6 +253,14 @@ public partial class AlbumsViewModel(ILibrary library, PlayerViewModel player, A
     [RelayCommand]
     private Task AddToQueueAsync(AlbumSummary? album) =>
         album is null ? Task.CompletedTask : player.EnqueueAsync(Songs(album));
+
+    [RelayCommand]
+    private Task PlayTrackNextAsync(AlbumTrack? track) =>
+        track is null ? Task.CompletedTask : player.PlayNextAsync(track.Track);
+
+    [RelayCommand]
+    private Task AddTrackToQueueAsync(AlbumTrack? track) =>
+        track is null ? Task.CompletedTask : player.EnqueueAsync(track.Track);
 
     private static List<TrackSummary> Songs(AlbumSummary album) => [.. album.Tracks.Select(t => t.Track)];
 }

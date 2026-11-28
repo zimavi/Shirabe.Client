@@ -286,6 +286,7 @@
 
     <!-- Albums grid: a tile is a flat button, with the play button of its cover as a sibling on top -->
     <Style Selector="Button.album">
+        <Setter Property="BorderThickness" Value="0" /> <!-- the grid counts a tile as its cover and the padding -->
         <Setter Property="Padding" Value="8" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
@@ -294,7 +295,8 @@
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
     </Style>
-    <Style Selector="Button.album:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <!-- The whole tile's hover: the play button lies beside the album button, not inside it -->
+    <Style Selector="Panel.album-tile:pointerover Button.album /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     </Style>
     <Style Selector="Panel.album-tile Button.cover-play">
@@ -306,6 +308,11 @@
     </Style>
     <Style Selector="Panel.album-tile:pointerover Button.cover-play">
         <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- Track rows of an open album: the song that is playing -->
+    <Style Selector="Grid.album-song.current TextBlock.title">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
 
     <!-- Queue rows: the song that is playing is highlighted -->

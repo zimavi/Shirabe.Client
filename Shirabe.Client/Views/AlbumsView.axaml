@@ -60,15 +60,18 @@
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
-                                        <!-- 176 wide plus the spacing: AlbumsView.axaml.cs counts columns with that -->
+                                        <!-- AlbumsViewModel.FitGrid counts with the button's padding (8) and the spacing (8) -->
                                         <DataTemplate x:DataType="lib:AlbumSummary">
-                                            <Panel Classes="album-tile" Width="176" Margin="0,0,0,8">
+                                            <Panel Classes="album-tile" Margin="0,0,0,8">
                                                 <Button Classes="album" AutomationProperties.Name="{Binding Title}"
                                                         Command="{Binding $parent[views:AlbumsView].((vm:AlbumsViewModel)DataContext).OpenCommand}"
                                                         CommandParameter="{Binding}">
-                                                    <StackPanel Width="160">
-                                                        <views:CoverView Width="160" Height="160"
-                                                                         ArtworkPath="{Binding ArtworkPath}" />
+                                                    <StackPanel
+                                                        Width="{Binding $parent[views:AlbumsView].((vm:AlbumsViewModel)DataContext).CoverSize}">
+                                                        <views:CoverView
+                                                            Width="{Binding $parent[views:AlbumsView].((vm:AlbumsViewModel)DataContext).CoverSize, FallbackValue=160}"
+                                                            Height="{Binding $parent[views:AlbumsView].((vm:AlbumsViewModel)DataContext).CoverSize}"
+                                                            ArtworkPath="{Binding ArtworkPath}" />
                                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
                                                                    Margin="0,8,0,0"
                                                                    TextTrimming="CharacterEllipsis"
@@ -83,15 +86,20 @@
                                                                    IsVisible="{Binding Artist, Converter={x:Static ObjectConverters.IsNull}}" />
                                                     </StackPanel>
                                                 </Button>
-                                                <!-- In the lower right corner of the cover; visible only while the tile is hovered -->
-                                                <Button Classes="cover-play" Focusable="False"
-                                                        HorizontalAlignment="Left" VerticalAlignment="Top"
-                                                        Margin="116,116,0,0"
-                                                        Command="{Binding $parent[views:AlbumsView].((vm:AlbumsViewModel)DataContext).PlayCommand}"
-                                                        CommandParameter="{Binding}"
-                                                        AutomationProperties.Name="{loc:T Player_Play}">
-                                                    <PathIcon Data="{DynamicResource Icon.Play}" />
-                                                </Button>
+                                                <!-- Lies over the cover (no background, so clicks pass through); the play button
+                                                     is in its lower right corner and visible only while the tile is hovered -->
+                                                <Panel Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                       Width="{Binding $parent[views:AlbumsView].((vm:AlbumsViewModel)DataContext).CoverSize}"
+                                                       Height="{Binding $parent[views:AlbumsView].((vm:AlbumsViewModel)DataContext).CoverSize}">
+                                                    <Button Classes="cover-play" Focusable="False"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                            Margin="8"
+                                                            Command="{Binding $parent[views:AlbumsView].((vm:AlbumsViewModel)DataContext).PlayCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            AutomationProperties.Name="{loc:T Player_Play}">
+                                                        <PathIcon Data="{DynamicResource Icon.Play}" />
+                                                    </Button>
+                                                </Panel>
                                             </Panel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -134,7 +142,7 @@
                                IsVisible="{Binding OpenAlbum.Artist, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Text="{loc:T Common_UnknownArtist}" FontSize="16"
                                IsVisible="{Binding OpenAlbum.Artist, Converter={x:Static ObjectConverters.IsNull}}" />
-                    <TextBlock Text="{Binding OpenAlbum.Year}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding OpenDetails}" Foreground="{DynamicResource TextSecondaryBrush}" />
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
                         <Button x:Name="PlayButton" Classes="accent" Content="{loc:T Player_Play}"
                                 Command="{Binding PlayCommand}" CommandParameter="{Binding OpenAlbum}" />
@@ -146,33 +154,55 @@
 
             <ListBox Grid.Row="2" x:Name="TrackList" Classes="songs" ItemsSource="{Binding OpenRows}"
                      SelectionMode="Single" DoubleTapped="OnTrackDoubleTapped">
+                <ListBox.ContextMenu>
+                    <ContextMenu x:Name="TrackMenu" Opening="OnTrackMenuOpening">
+                        <MenuItem Header="{loc:T Player_Play}" Click="OnTrackPlayClick" />
+                        <MenuItem Header="{loc:T Songs_PlayNext}" Click="OnTrackPlayNextClick" />
+                        <MenuItem Header="{loc:T Songs_AddToQueue}" Click="OnTrackAddToQueueClick" />
+                        <Separator />
+                        <MenuItem Header="{loc:T Songs_Properties}" Click="OnTrackPropertiesClick" />
+                    </ContextMenu>
+                </ListBox.ContextMenu>
                 <ListBox.DataTemplates>
                     <DataTemplate DataType="vm:AlbumDiscHeading">
                         <TextBlock Classes="section" Text="{Binding Text}" Margin="0,12,0,4" />
                     </DataTemplate>
-                    <DataTemplate DataType="lib:AlbumTrack">
-                        <Grid ColumnDefinitions="44,3*,2*,56" Margin="0,4">
-                            <TextBlock Grid.Column="0" Text="{Binding TrackNumber}" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <TextBlock Grid.Column="1" Text="{Binding Track.Title}" FontWeight="SemiBold"
-                                       VerticalAlignment="Center"
+                    <DataTemplate DataType="vm:AlbumTrackRow">
+                        <Grid Classes="album-song" Classes.current="{Binding IsCurrent}"
+                              ColumnDefinitions="44,3*,2*,56" Margin="0,4">
+                            <TextBlock Grid.Column="0" Text="{Binding Song.TrackNumber}" Width="36"
+                                       HorizontalAlignment="Left" TextAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       IsVisible="{Binding !IsCurrent}" />
+                            <PathIcon Grid.Column="0" Data="{DynamicResource Icon.Volume}" Width="16" Height="16"
+                                      HorizontalAlignment="Left" Margin="10,0,0,0"
+                                      Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding IsCurrent}"
+                                      AutomationProperties.Name="{loc:T Albums_NowPlaying}" />
+                            <!-- Over the number; visible only while the row is hovered (see Controls.axaml) -->
+                            <Button Grid.Column="0" Classes="cover-play" HorizontalAlignment="Left" Focusable="False"
+                                    Command="{Binding $parent[ListBox].((vm:AlbumsViewModel)DataContext).PlayTrackCommand}"
+                                    CommandParameter="{Binding Song}" AutomationProperties.Name="{loc:T Player_Play}">
+                                <PathIcon Data="{DynamicResource Icon.Play}" />
+                            </Button>
+                            <TextBlock Grid.Column="1" Classes="title" Text="{Binding Song.Track.Title}"
+                                       FontWeight="SemiBold" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
-                            <TextBlock Grid.Column="2" Text="{Binding Track.Artist}" VerticalAlignment="Center"
+                            <TextBlock Grid.Column="2" Text="{Binding Artist}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
-                                       TextTrimming="CharacterEllipsis" Margin="0,0,12,0"
-                                       IsVisible="{Binding Track.Artist, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <TextBlock Grid.Column="2" Text="{loc:T Common_UnknownArtist}"
-                                       VerticalAlignment="Center"
-                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                       TextTrimming="CharacterEllipsis" Margin="0,0,12,0"
-                                       IsVisible="{Binding Track.Artist, Converter={x:Static ObjectConverters.IsNull}}" />
+                                       TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
                             <TextBlock Grid.Column="3" VerticalAlignment="Center"
-                                       Text="{Binding Track.Duration, Converter={x:Static conv:TimeSpanTextConverter.Instance}}"
+                                       Text="{Binding Song.Track.Duration, Converter={x:Static conv:TimeSpanTextConverter.Instance}}"
                                        Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
                         </Grid>
                     </DataTemplate>
                 </ListBox.DataTemplates>
             </ListBox>
         </Grid>
+
+        <!-- The properties dialog of a song, over the whole page -->
+        <Border Background="#B0000000"
+                IsVisible="{Binding Properties, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ContentControl Content="{Binding Properties}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
     </Panel>
 </UserControl>

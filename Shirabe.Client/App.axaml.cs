@@ -12,6 +12,7 @@ using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
 using Shirabe.Client.ViewModels;
 using Shirabe.Client.Views;
+using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
 using Shirabe.Core.Playback;
 using Shirabe.Library;
@@ -231,13 +232,15 @@ public partial class App : Application
         {
             var library = LocalLibrary.Open(libraryPath);
             _ = new LinkedCovers(playerViewModel, appSettings, library); // subscribes itself
+            Func<TrackSummary, PropertiesViewModel> properties = track =>
+                new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library);
             var songs = new SongsViewModel(library, library, new FolderPicker(GetMainWindow), playerViewModel,
-                track => new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library));
+                properties);
             // Studio writes through the player-aware store: the song that is playing is open, and a file that is open cannot be written to.
             var shell = new MainViewModel(playerViewModel, songs, null, settings: settings,
                 studioFactory: () => studio(library, new PlayerAwareDocumentStore(library, playerViewModel)),
                 lyricsSource: new LocalLyricsSource(),
-                albums: new AlbumsViewModel(library, playerViewModel, appSettings));
+                albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties));
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
             return shell;

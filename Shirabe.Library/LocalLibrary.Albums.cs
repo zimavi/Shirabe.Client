@@ -79,7 +79,7 @@ public sealed partial class LocalLibrary
                 var songs = album.Songs
                     .OrderBy(s => s.Song.DiscNumber ?? 1)
                     .ThenBy(s => s.Song.TrackNumber ?? int.MaxValue)
-                    .ThenBy(s => s.Song.Track.Title, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(s => s.Song.Track.Title, StringComparer.CurrentCultureIgnoreCase)
                     .ThenBy(s => s.Song.Track.RecordingId)
                     .ToList();
                 return new AlbumSummary(album.Id, album.Title, album.Artist,

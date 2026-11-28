@@ -64,11 +64,10 @@ public sealed partial class LocalLibrary : IDocumentStore
     /// fill whatever none of them has. Worked out when the list is read, so a scan, an apply or an edit shows at once and
     /// nothing needs undoing when a document goes away.
     /// </summary>
-    private IReadOnlyList<TrackSummary> WithDocuments(List<TrackSummary> tracks, Dictionary<Guid, Resolved> documents)
+    private List<TrackSummary> WithDocuments(List<TrackSummary> tracks, Dictionary<Guid, Resolved> documents)
     {
         if (documents.Count == 0) return tracks;
 
-        var retitled = false;
         for (var i = 0; i < tracks.Count; i++)
         {
             if (!documents.TryGetValue(tracks[i].RecordingId, out var said)) continue;
@@ -88,13 +87,9 @@ public sealed partial class LocalLibrary : IDocumentStore
                     ? _artwork.PathOf(cached)
                     : track.ArtworkPath,
             };
-            retitled |= tracks[i].Title != track.Title;
         }
 
-        // The query sorted by the tags' titles; only a changed title can break that order.
-        return retitled
-            ? [.. tracks.OrderBy(t => t.Title, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.RecordingId)]
-            : tracks;
+        return tracks;
     }
 
     public async Task<IReadOnlyList<string>> RefreshFromFileAsync(Guid recordingId,

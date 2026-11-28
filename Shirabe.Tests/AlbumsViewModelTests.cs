@@ -47,6 +47,19 @@ public class AlbumsViewModelTests
         Assert.Equal(AlbumSort.Year, _settings.AlbumSort);
     }
 
+    [Fact]
+    public async Task Titles_sort_by_alphabet_not_by_character_code()
+    {
+        _library.Albums =
+            [Album("Яблуко"), Album("Ірис"), Album("Zulu"), Album("Ґанок"), Album("Éclair"), Album("Арка")];
+
+        await _viewModel.LoadAsync();
+
+        // Which alphabet comes first is the system culture's choice, so each is checked on its own.
+        Assert.Equal(["Éclair", "Zulu"], Titles().Where(title => title[0] < 'Ѐ'));
+        Assert.Equal(["Арка", "Ґанок", "Ірис", "Яблуко"], Titles().Where(title => title[0] >= 'Ѐ'));
+    }
+
     [Theory]
     [InlineData("night", "Night Drive")]
     [InlineData("  ARIA ", "Second")]
@@ -100,11 +113,11 @@ public class AlbumsViewModelTests
         await _viewModel.LoadAsync();
 
         _viewModel.OpenCommand.Execute(one);
-        Assert.All(_viewModel.OpenRows, row => Assert.IsType<AlbumTrack>(row));
+        Assert.All(_viewModel.OpenRows, row => Assert.IsType<AlbumTrackRow>(row));
 
         _viewModel.OpenCommand.Execute(two);
         Assert.Equal(["Disc 1", "a", "Disc 2", "b", "c"],
-            _viewModel.OpenRows.Select(r => r is AlbumDiscHeading h ? h.Text : ((AlbumTrack)r).Track.Title));
+            _viewModel.OpenRows.Select(r => r is AlbumDiscHeading h ? h.Text : ((AlbumTrackRow)r).Song.Track.Title));
     }
 
     [Fact]
@@ -211,6 +224,92 @@ public class AlbumsViewModelTests
         Assert.False(_viewModel.IsAlbumOpen);
         Assert.False(shell.GoBack());
     }
+
+    [Theory]
+    [InlineData(100, 1, 84)]
+    [InlineData(360, 2, 160)] // two smallest tiles and the gap, exactly
+    [InlineData(543, 2, 251)] // one pixel short of three
+    [InlineData(1000, 5, 177)]
+    public void The_covers_stretch_to_fill_the_width(double width, int columns, double cover)
+    {
+        _viewModel.FitGrid(width);
+
+        Assert.Equal(columns, _viewModel.Columns);
+        Assert.Equal(cover, _viewModel.CoverSize);
+    }
+
+    [Fact]
+    public void A_row_names_its_artist_only_when_it_is_not_the_albums()
+    {
+        var album = Album("One", "Aria", 2000, Song("own", "aria"), Song("guest", "Kou"), Song("unknown", null));
+
+        _viewModel.OpenCommand.Execute(album);
+
+        Assert.Equal([null, "Kou", "Unknown artist"], Rows().Select(r => r.Artist));
+    }
+
+    [Theory]
+    [InlineData(65, 130, "2000 \u00b7 Songs: 2 \u00b7 3:15")]
+    [InlineData(65, null, "2000 \u00b7 Songs: 2")] // a total without every length would be wrong
+    public void The_open_album_says_its_year_songs_and_length(int first, int? second, string expected)
+    {
+        static AlbumTrack Timed(string title, int? seconds)
+        {
+            var song = Song(title);
+            var duration = seconds is { } s ? TimeSpan.FromSeconds(s) : (TimeSpan?)null;
+            return song with { Track = song.Track with { Duration = duration } };
+        }
+
+        _viewModel.OpenCommand.Execute(Album("One", tracks: [Timed("a", first), Timed("b", second)]));
+
+        Assert.Equal(expected, _viewModel.OpenDetails);
+    }
+
+    [Fact]
+    public async Task The_playing_song_is_marked_in_the_open_album()
+    {
+        var album = Album("One", tracks: [Song("a"), Song("b")]);
+        await _viewModel.PlayCommand.ExecuteAsync(album);
+
+        _viewModel.OpenCommand.Execute(album); // already playing when the album opens
+        Assert.Equal([true, false], Rows().Select(r => r.IsCurrent));
+
+        await _viewModel.PlayTrackCommand.ExecuteAsync(album.Tracks[1]);
+        Assert.Equal([false, true], Rows().Select(r => r.IsCurrent));
+    }
+
+    [Fact]
+    public async Task A_single_song_can_go_next_or_to_the_end_of_the_queue()
+    {
+        await _viewModel.PlayCommand.ExecuteAsync(Album("Playing", tracks: [Song("p1"), Song("p2")]));
+
+        await _viewModel.AddTrackToQueueCommand.ExecuteAsync(Song("last"));
+        await _viewModel.PlayTrackNextCommand.ExecuteAsync(Song("next"));
+
+        Assert.Equal(["p1", "next", "p2", "last"], Queue());
+    }
+
+    [Fact]
+    public async Task Escape_does_not_leave_an_album_from_under_the_properties_dialog()
+    {
+        var albums = new AlbumsViewModel(_library, _player, _settings,
+            track => new PropertiesViewModel(new FakeMetadataStore(), new FakeFileTags(), track));
+        var shell = new MainViewModel(_player, null, null, albums: albums);
+        var album = Album("One");
+        await shell.ShowAlbumsCommand.ExecuteAsync(null);
+        albums.OpenCommand.Execute(album);
+
+        await albums.ShowPropertiesCommand.ExecuteAsync(album.Tracks[0].Track);
+        Assert.NotNull(albums.Properties);
+        Assert.False(shell.GoBack());
+        Assert.True(albums.IsAlbumOpen);
+
+        albums.Properties.CancelCommand.Execute(null);
+        Assert.Null(albums.Properties);
+        Assert.True(shell.GoBack());
+    }
+
+    private IEnumerable<AlbumTrackRow> Rows() => _viewModel.OpenRows.OfType<AlbumTrackRow>();
 
     private string[] Titles() => [.. _viewModel.Albums.Select(a => a.Title)];
 

@@ -84,8 +84,6 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
         var tracks = await db.Recordings
             .AsNoTracking()
             .Where(r => r.Sources.Any(s => !s.IsMissing))
-            .OrderBy(r => EF.Functions.Collate(r.Title, "NOCASE"))
-            .ThenBy(r => r.Id)
             .Select(r => new TrackSummary(
                 r.Id,
                 r.Title,
@@ -97,7 +95,12 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
                 r.ArtworkFile == null ? null : Path.Combine(_artwork.Directory, r.ArtworkFile)))
             .ToListAsync(cancellationToken);
 
-        return WithDocuments(tracks, documents);
+        // Sorted here, not by SQLite: it compares character codes, which puts І before А and É after Z.
+        return
+        [
+            .. WithDocuments(tracks, documents)
+                .OrderBy(t => t.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(t => t.RecordingId),
+        ];
     }
 
     public Task<ScanResult> ScanFolderAsync(

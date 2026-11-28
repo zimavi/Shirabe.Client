@@ -15,19 +15,21 @@ namespace Shirabe.Client.Views;
 
 public partial class AlbumsView : UserControl
 {
-    private const double TileSpace = 184; // a tile and the gap after it
-
     private AlbumsViewModel? _viewModel;
 
-    // The album the context menu was asked for, and the tile that had the keyboard before an album opened.
+    // What a context menu was asked for, and the tile that had the keyboard before an album opened.
     private AlbumSummary? _menuAlbum;
+    private AlbumTrack? _menuSong;
     private Control? _lastTile;
 
     public AlbumsView()
     {
         InitializeComponent();
 
-        GridScroll.SizeChanged += (_, e) => SetColumns(e.NewSize.Width);
+        GridScroll.SizeChanged += (_, e) =>
+        {
+            if (DataContext is AlbumsViewModel viewModel && e.NewSize.Width > 0) viewModel.FitGrid(e.NewSize.Width);
+        };
 
         // Right click and the menu key alike. Tunnelling: this must know the album before the menu opens.
         AlbumGrid.AddHandler(ContextRequestedEvent,
@@ -39,6 +41,39 @@ public partial class AlbumsView : UserControl
             e.Container.IsEnabled = TrackList.Items[e.Index] is not AlbumDiscHeading;
         // Tunnelling: a list item may mark Enter as handled before it bubbles up to the list.
         TrackList.AddHandler(KeyDownEvent, OnTrackKeyDown, RoutingStrategies.Tunnel);
+        TrackList.AddHandler(ContextRequestedEvent, OnTrackMenuRequested, RoutingStrategies.Tunnel);
+    }
+
+    // The row the menu is about becomes the selected one.
+    private void OnTrackMenuRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        var row = (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext
+            as AlbumTrackRow;
+        _menuSong = row?.Song;
+        if (row is not null) TrackList.SelectedItem = row;
+    }
+
+    private void OnTrackMenuOpening(object? sender, CancelEventArgs e)
+    {
+        if (_menuSong is null) e.Cancel = true; // empty space or a disc heading
+    }
+
+    private void OnTrackPlayClick(object? sender, RoutedEventArgs e) =>
+        RunOnSong(viewModel => viewModel.PlayTrackCommand, song => song);
+
+    private void OnTrackPlayNextClick(object? sender, RoutedEventArgs e) =>
+        RunOnSong(viewModel => viewModel.PlayTrackNextCommand, song => song);
+
+    private void OnTrackAddToQueueClick(object? sender, RoutedEventArgs e) =>
+        RunOnSong(viewModel => viewModel.AddTrackToQueueCommand, song => song);
+
+    private void OnTrackPropertiesClick(object? sender, RoutedEventArgs e) =>
+        RunOnSong(viewModel => viewModel.ShowPropertiesCommand, song => song.Track);
+
+    private void RunOnSong(Func<AlbumsViewModel, ICommand> command, Func<AlbumTrack, object> parameter)
+    {
+        if (DataContext is AlbumsViewModel viewModel && _menuSong is { } song)
+            command(viewModel).Execute(parameter(song));
     }
 
     // The view model outlives the view (a new view is built every time the page opens), so let go of it with the view.
@@ -54,12 +89,6 @@ public partial class AlbumsView : UserControl
         base.OnDetachedFromVisualTree(e);
         if (_viewModel is not null) _viewModel.PropertyChanged -= OnViewModelChanged;
         _viewModel = null;
-    }
-
-    private void SetColumns(double width)
-    {
-        if (DataContext is AlbumsViewModel viewModel && width > 0)
-            viewModel.Columns = Math.Max(1, (int)(width / TileSpace));
     }
 
     // The button that was pressed disappears, so the keyboard focus is moved along.
@@ -107,7 +136,7 @@ public partial class AlbumsView : UserControl
 
     private void PlaySelected()
     {
-        if (DataContext is AlbumsViewModel viewModel && TrackList.SelectedItem is AlbumTrack track)
-            viewModel.PlayTrackCommand.Execute(track);
+        if (DataContext is AlbumsViewModel viewModel && TrackList.SelectedItem is AlbumTrackRow row)
+            viewModel.PlayTrackCommand.Execute(row.Song);
     }
 }

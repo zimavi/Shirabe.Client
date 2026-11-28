@@ -47,8 +47,9 @@ public partial class MainViewModel : ViewModelBase
             };
 
         // A document of a song that the person wants to edit goes to Studio.
-        if (songs is not null && studioFactory is not null)
-            songs.EditInStudioRequested += (_, request) => OpenEditorInStudio(request);
+        if (studioFactory is not null)
+            foreach (var page in new SongPageViewModel?[] { songs, albums }.OfType<SongPageViewModel>())
+                page.EditInStudioRequested += (_, request) => OpenEditorInStudio(request);
     }
 
     private void OpenEditorInStudio(StudioEditRequest request)
@@ -150,7 +151,8 @@ public partial class MainViewModel : ViewModelBase
     public bool GoBack()
     {
         if (ClosePanel()) return true;
-        if (CurrentPage is not AlbumsViewModel { IsAlbumOpen: true } albums) return false;
+        // Not from under an open dialog (it handles Escape itself when it has the focus).
+        if (CurrentPage is not AlbumsViewModel { IsAlbumOpen: true, Properties: null } albums) return false;
         albums.BackCommand.Execute(null);
         return true;
     }
