@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Playback;
 

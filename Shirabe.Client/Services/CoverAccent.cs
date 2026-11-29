@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -22,14 +24,15 @@ public static class CoverAccent
     /// <returns>Null when the cover has no real colour (greyscale, mostly transparent).</returns>
     public static Color? FromBitmap(Bitmap bitmap)
     {
-        using var copy = new WriteableBitmap(bitmap.PixelSize, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Unpremul);
+        using var copy = new WriteableBitmap(bitmap.PixelSize, new Vector(96, 96), PixelFormat.Bgra8888,
+            AlphaFormat.Unpremul);
         using var frame = copy.Lock();
         bitmap.CopyPixels(frame);
 
         var width = bitmap.PixelSize.Width * 4;
         var pixels = new byte[width * bitmap.PixelSize.Height];
         for (var row = 0; row < bitmap.PixelSize.Height; row++)
-            System.Runtime.InteropServices.Marshal.Copy(frame.Address + row * frame.RowBytes, pixels, row * width, width);
+            Marshal.Copy(frame.Address + row * frame.RowBytes, pixels, row * width, width);
 
         return FromBgra(pixels);
     }
@@ -59,7 +62,8 @@ public static class CoverAccent
 
         var best = 0;
         for (var bin = 1; bin < HueBins; bin++)
-            if (weight[bin] > weight[best]) best = bin;
+            if (weight[bin] > weight[best])
+                best = bin;
 
         if (pixels[best] < MinColourShare * (bgra.Length / 4)) return null;
 
@@ -72,7 +76,8 @@ public static class CoverAccent
         var value = 0.9;
 
         while (value > 0.4 && Luminance(FromHsv(hue, saturation, value)) > MaxLuminance) value -= 0.02;
-        while (saturation > 0.25 && Luminance(FromHsv(hue, saturation, value)) < MinLuminance) saturation -= 0.02; // blues: wash towards white
+        while (saturation > 0.25 && Luminance(FromHsv(hue, saturation, value)) < MinLuminance)
+            saturation -= 0.02; // blues: wash towards white
 
         return FromHsv(hue, saturation, value);
     }
@@ -96,7 +101,8 @@ public static class CoverAccent
             return value - value * saturation * Math.Clamp(Math.Min(k, 4 - k), 0, 1);
         }
 
-        return Color.FromRgb((byte)Math.Round(Channel(5) * 255), (byte)Math.Round(Channel(3) * 255), (byte)Math.Round(Channel(1) * 255));
+        return Color.FromRgb((byte)Math.Round(Channel(5) * 255), (byte)Math.Round(Channel(3) * 255),
+            (byte)Math.Round(Channel(1) * 255));
     }
 
     public static double Luminance(Color c)

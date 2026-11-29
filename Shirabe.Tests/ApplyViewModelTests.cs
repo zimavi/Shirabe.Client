@@ -1,15 +1,18 @@
 using System.Text.Json;
+
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
 using Shirabe.Metadata;
+
 using Xunit;
 
 namespace Shirabe.Tests;
 
 public class ApplyViewModelTests
 {
-    private static readonly TrackSummary Song = new(Guid.NewGuid(), "Example Song", "Artist", "Album", null, "file:///C:/music/a.flac");
+    private static readonly TrackSummary Song = new(Guid.NewGuid(), "Example Song", "Artist", "Album", null,
+        "file:///C:/music/a.flac");
 
     private readonly FakeDocumentStore _store = new();
 
@@ -17,11 +20,11 @@ public class ApplyViewModelTests
 
     internal static MetadataDocument PersonalDocument(string fields = "\"local:mood\": \"calm\"") =>
         Parse($$"""
-            { "format": "shirabe.metadata", "version": "0.1",
-              "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
-              "layer": "personal", "source": { "kind": "user", "created": "2026-11-22T18:04:00Z" }, "revision": 1,
-              "fields": { {{fields}} } }
-            """);
+                { "format": "shirabe.metadata", "version": "0.1",
+                  "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
+                  "layer": "personal", "source": { "kind": "user", "created": "2026-11-22T18:04:00Z" }, "revision": 1,
+                  "fields": { {{fields}} } }
+                """);
 
     internal static MetadataDocument Parse(string json)
     {
@@ -150,7 +153,8 @@ public class ApplyViewModelTests
 
 public class PropertiesDocumentsTests
 {
-    private static readonly TrackSummary Song = new(Guid.NewGuid(), "Example Song", "Artist", "Album", null, "file:///C:/music/a.flac");
+    private static readonly TrackSummary Song = new(Guid.NewGuid(), "Example Song", "Artist", "Album", null,
+        "file:///C:/music/a.flac");
 
     private readonly FakeMetadataStore _store = new();
     private readonly FakeFileTags _fileTags = new();
@@ -169,16 +173,17 @@ public class PropertiesDocumentsTests
         new(origin, layer, json, revision, errors, DateTime.UtcNow);
 
     private static string Json(string layer, string fields = "\"title\": \"A title\"") => $$"""
-        { "format": "shirabe.metadata", "version": "0.1",
-          "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
-          "layer": "{{layer}}", "source": { "kind": "{{(layer == "personal" ? "user" : "artist")}}", "name": "Someone", "created": "2026-03-02T09:00:00Z" },
-          "revision": 4, "fields": { {{fields}} } }
-        """;
+          { "format": "shirabe.metadata", "version": "0.1",
+            "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
+            "layer": "{{layer}}", "source": { "kind": "{{(layer == "personal" ? "user" : "artist")}}", "name": "Someone", "created": "2026-03-02T09:00:00Z" },
+            "revision": 4, "fields": { {{fields}} } }
+          """;
 
     [Fact]
     public async Task Opening_reads_the_files_again_and_shows_what_the_song_has()
     {
-        _documents.Documents.Add(Stored(DocumentOrigin.Sidecar, "canonical", Json("canonical", "\"title\": \"From the artist\", \"description\": \"Written on a train\""), revision: 4));
+        _documents.Documents.Add(Stored(DocumentOrigin.Sidecar, "canonical",
+            Json("canonical", "\"title\": \"From the artist\", \"description\": \"Written on a train\""), revision: 4));
         _documents.Documents.Add(Stored(DocumentOrigin.Embedded, "community", Json("community")));
 
         var dialog = await Open();
@@ -197,7 +202,8 @@ public class PropertiesDocumentsTests
     [Fact]
     public async Task What_could_not_be_read_is_said_even_when_there_are_no_documents()
     {
-        _documents.RefreshProblems = ["The sidecar file is not a metadata document: Not valid JSON (x) at line 1, column 2."];
+        _documents.RefreshProblems =
+            ["The sidecar file is not a metadata document: Not valid JSON (x) at line 1, column 2."];
 
         var dialog = await Open();
 
@@ -255,7 +261,8 @@ public class PropertiesDocumentsTests
     [InlineData("personal", DocumentOrigin.Applied, true)]
     [InlineData("canonical", DocumentOrigin.Sidecar, false)] // an artist's document is not copied into your own fields
     [InlineData("community", DocumentOrigin.Embedded, false)]
-    public async Task Only_a_valid_personal_document_can_be_copied_into_your_fields(string layer, string origin, bool expected)
+    public async Task Only_a_valid_personal_document_can_be_copied_into_your_fields(string layer, string origin,
+        bool expected)
     {
         _documents.Documents.Add(Stored(origin, layer, Json(layer)));
 
@@ -277,7 +284,8 @@ public class PropertiesDocumentsTests
     [Fact]
     public async Task Copying_shows_a_preview_first_and_applying_puts_the_new_fields_into_the_dialog()
     {
-        _documents.Documents.Add(Stored(DocumentOrigin.Sidecar, "personal", Json("personal", "\"local:mood\": \"calm\"")));
+        _documents.Documents.Add(Stored(DocumentOrigin.Sidecar, "personal",
+            Json("personal", "\"local:mood\": \"calm\"")));
         _documents.OnApply = (_, dryRun) =>
         {
             if (!dryRun) // what the real store would do
@@ -350,10 +358,12 @@ internal sealed class FakeDocumentStore : IDocumentStore
     public Func<MetadataDocument, bool, IReadOnlyList<ApplyOutcome>> OnApply { get; set; } =
         (_, _) => [new ApplyOutcome(ApplyKind.Set, "Set \"Mood\" to \"calm\" (a new field).")];
 
-    public Task<IReadOnlyList<StoredDocument>> GetDocumentsAsync(Guid recordingId, CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlyList<StoredDocument>> GetDocumentsAsync(Guid recordingId,
+        CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<StoredDocument>>([.. Documents]);
 
-    public Task<IReadOnlyList<string>> RefreshFromFileAsync(Guid recordingId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<string>> RefreshFromFileAsync(Guid recordingId,
+        CancellationToken cancellationToken = default)
     {
         Refreshes++;
         if (RefreshFailure is not null) throw RefreshFailure;
@@ -367,7 +377,8 @@ internal sealed class FakeDocumentStore : IDocumentStore
 
     public string WriteMessage { get; set; } = "Written.";
 
-    public Task<string> WriteToFileAsync(Guid recordingId, MetadataDocument document, string origin, CancellationToken cancellationToken = default)
+    public Task<string> WriteToFileAsync(Guid recordingId, MetadataDocument document, string origin,
+        CancellationToken cancellationToken = default)
     {
         if (WriteFailure is not null) throw WriteFailure;
         Writes.Add((recordingId, origin, document.Layer));

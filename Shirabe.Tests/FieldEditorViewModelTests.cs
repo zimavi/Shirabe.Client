@@ -1,7 +1,8 @@
 using System.Text.Json;
+
 using Shirabe.Client.ViewModels;
-using Shirabe.Core.Metadata;
 using Shirabe.Metadata;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -11,7 +12,8 @@ public class FieldEditorViewModelTests
     private static JsonElement Json(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
     private static FieldEditorViewModel New(FieldType type, bool multiple = false, string? stored = null) =>
-        new(new FieldDefinition("local:x", type, multiple), stored is null ? null : Json(stored), isNewDefinition: false);
+        new(new FieldDefinition("local:x", type, multiple), stored is null ? null : Json(stored),
+            isNewDefinition: false);
 
     private static string? Built(FieldEditorViewModel editor, string text)
     {
@@ -93,7 +95,8 @@ public class FieldEditorViewModelTests
         Assert.Equal("late night", New(FieldType.Text, stored: "\"late night\"").Text);
         Assert.Equal("128.5", New(FieldType.Number, stored: "128.5").Text);
         Assert.Equal("1998-07", New(FieldType.Date, stored: "\"1998-07\"").Text);
-        Assert.Equal("https://example.com/a", New(FieldType.Link, stored: """{"url":"https://example.com/a","sha256":"x"}""").Text);
+        Assert.Equal("https://example.com/a",
+            New(FieldType.Link, stored: """{"url":"https://example.com/a","sha256":"x"}""").Text);
         Assert.Equal("a\nb", New(FieldType.Text, multiple: true, stored: """["a","b"]""").Text);
         Assert.True(New(FieldType.Boolean, stored: "true").Flag);
         Assert.False(New(FieldType.Boolean, stored: "false").Flag);
@@ -120,7 +123,8 @@ public class FieldEditorViewModelTests
     [Fact]
     public void The_name_shown_is_the_label_and_a_hint_helps_with_the_format()
     {
-        var editor = new FieldEditorViewModel(new FieldDefinition("local:released", FieldType.Date, Label: "Heard"), null, true);
+        var editor = new FieldEditorViewModel(new FieldDefinition("local:released", FieldType.Date, Label: "Heard"),
+            null, true);
 
         Assert.Equal("Heard", editor.Name);
         Assert.Contains("1998", editor.Hint);

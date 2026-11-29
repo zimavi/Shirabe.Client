@@ -43,7 +43,8 @@ public static partial class TtmlParser
         var voices = new Voices(root);
         var lines = new List<LyricLine>();
         foreach (var p in root.Descendants().Where(e => e.Name.LocalName == "p"))
-            if (ReadLine(p, voices) is { } line) lines.Add(line);
+            if (ReadLine(p, voices) is { } line)
+                lines.Add(line);
 
         return WithInterludes([.. lines.OrderBy(l => l.Start)]);
     }
@@ -57,7 +58,8 @@ public static partial class TtmlParser
         TimeSpan? sungUntil = TimeSpan.Zero; // the latest end so far (lines can overlap a little)
         foreach (var line in lines)
         {
-            if (sungUntil is { } from && line.Start - from >= InterludeLength) result.Add(new LyricLine(from, line.Start, ""));
+            if (sungUntil is { } from && line.Start - from >= InterludeLength)
+                result.Add(new LyricLine(from, line.Start, ""));
             result.Add(line);
             // A line with no end leaves the answer open: no pause is guessed after it.
             sungUntil = line.End is { } end ? (sungUntil is { } before && before > end ? before : end) : null;
@@ -74,7 +76,8 @@ public static partial class TtmlParser
 
         public Voices(XElement root)
         {
-            foreach (var agent in root.Descendants().Where(e => e.Name.LocalName == "agent" && e.Parent?.Name.LocalName == "metadata"))
+            foreach (var agent in root.Descendants()
+                         .Where(e => e.Name.LocalName == "agent" && e.Parent?.Name.LocalName == "metadata"))
                 if (Attribute(agent, "id") is { } id)
                 {
                     var group = Attribute(agent, "type") == "group";
@@ -106,7 +109,8 @@ public static partial class TtmlParser
             {
                 case XText t:
                     text.Append(t.Value);
-                    if (words.Count > 0 && t.Value.Length > 0 && char.IsWhiteSpace(t.Value[0])) MarkSpaceAfterLastWord(words);
+                    if (words.Count > 0 && t.Value.Length > 0 && char.IsWhiteSpace(t.Value[0]))
+                        MarkSpaceAfterLastWord(words);
                     break;
                 case XElement { Name.LocalName: "br" }:
                     text.Append(' ');
@@ -125,7 +129,8 @@ public static partial class TtmlParser
                             // no whitespace at all between word spans reads as one long word, check against a real file
                             text.Append(span.Value);
                             if (Time(span, "begin") is { } from && Time(span, "end") is { } to)
-                                words.Add(new LyricWord(from, to, span.Value.Trim(), span.Value.Length > 0 && char.IsWhiteSpace(span.Value[^1])));
+                                words.Add(new LyricWord(from, to, span.Value.Trim(),
+                                    span.Value.Length > 0 && char.IsWhiteSpace(span.Value[^1])));
                             break;
                     }
 
@@ -156,17 +161,22 @@ public static partial class TtmlParser
         var words = new List<LyricWord>();
         foreach (var node in background.Nodes())
         {
-            if (node is XText t && words.Count > 0 && t.Value.Length > 0 && char.IsWhiteSpace(t.Value[0])) MarkSpaceAfterLastWord(words);
-            else if (node is XElement { Name.LocalName: "span" } span && Time(span, "begin") is { } from && Time(span, "end") is { } to)
-                words.Add(new LyricWord(from, to, span.Value.Trim(), span.Value.Length > 0 && char.IsWhiteSpace(span.Value[^1])));
+            if (node is XText t && words.Count > 0 && t.Value.Length > 0 && char.IsWhiteSpace(t.Value[0]))
+                MarkSpaceAfterLastWord(words);
+            else if (node is XElement { Name.LocalName: "span" } span && Time(span, "begin") is { } from &&
+                     Time(span, "end") is { } to)
+                words.Add(new LyricWord(from, to, span.Value.Trim(),
+                    span.Value.Length > 0 && char.IsWhiteSpace(span.Value[^1])));
         }
 
         if (words.Count > 0 && !words[0].Text.StartsWith('(')) words[0] = words[0] with { Text = "(" + words[0].Text };
-        if (words.Count > 0 && !words[^1].Text.EndsWith(')')) words[^1] = words[^1] with { Text = words[^1].Text + ")" };
+        if (words.Count > 0 && !words[^1].Text.EndsWith(')'))
+            words[^1] = words[^1] with { Text = words[^1].Text + ")" };
         return words;
     }
 
-    private static void MarkSpaceAfterLastWord(List<LyricWord> words) => words[^1] = words[^1] with { SpaceAfter = true };
+    private static void MarkSpaceAfterLastWord(List<LyricWord> words) =>
+        words[^1] = words[^1] with { SpaceAfter = true };
 
     private static string Clean(string text) => Spaces().Replace(text, " ").Trim();
 
@@ -185,7 +195,8 @@ public static partial class TtmlParser
             var hours = clock.Groups[1].Success ? int.Parse(clock.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
             var minutes = int.Parse(clock.Groups[2].Value, CultureInfo.InvariantCulture);
             time = TimeSpan.FromHours(hours) + TimeSpan.FromMinutes(minutes)
-                   + TimeSpan.FromSeconds(double.Parse(clock.Groups[3].Value, CultureInfo.InvariantCulture));
+                                             + TimeSpan.FromSeconds(double.Parse(clock.Groups[3].Value,
+                                                 CultureInfo.InvariantCulture));
             return true;
         }
 

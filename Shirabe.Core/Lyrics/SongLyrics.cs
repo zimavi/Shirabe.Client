@@ -20,8 +20,13 @@ public sealed record LyricWord(TimeSpan Start, TimeSpan End, string Text, bool S
 /// second singer (a duet) is shown on the right, a group (harmony) in the middle.
 /// </summary>
 public sealed record LyricLine(
-    TimeSpan? Start, TimeSpan? End, string Text, IReadOnlyList<LyricWord>? Words = null, string? Background = null,
-    IReadOnlyList<LyricWord>? BackgroundWords = null, LyricVoice Voice = LyricVoice.First);
+    TimeSpan? Start,
+    TimeSpan? End,
+    string Text,
+    IReadOnlyList<LyricWord>? Words = null,
+    string? Background = null,
+    IReadOnlyList<LyricWord>? BackgroundWords = null,
+    LyricVoice Voice = LyricVoice.First);
 
 /// <summary>The lyrics of one song, and where they came from.</summary>
 /// <param name="Source">A sentence for the person: where these lyrics were found.</param>

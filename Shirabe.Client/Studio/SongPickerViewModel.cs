@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 
@@ -33,17 +34,14 @@ public partial class SongPickerViewModel : ViewModelBase
 
     public bool ChooseLayer { get; }
 
-    [ObservableProperty]
-    public partial int SelectedLayerIndex { get; set; }
+    [ObservableProperty] public partial int SelectedLayerIndex { get; set; }
 
     /// <summary>"personal", "canonical" or "community".</summary>
     public string SelectedLayer => LayerKeys[Math.Clamp(SelectedLayerIndex, 0, LayerKeys.Length - 1)];
 
-    [ObservableProperty]
-    public partial string Filter { get; set; } = "";
+    [ObservableProperty] public partial string Filter { get; set; } = "";
 
-    [ObservableProperty]
-    public partial IReadOnlyList<TrackSummary> Songs { get; set; }
+    [ObservableProperty] public partial IReadOnlyList<TrackSummary> Songs { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ChooseCommand))]

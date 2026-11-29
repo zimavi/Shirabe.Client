@@ -13,7 +13,8 @@ public sealed class CoverLookup
     private readonly Dictionary<string, string?> _cache = new();
 
     /// <summary>The cached answer, or false if <see cref="FindAsync"/> has not finished for this album yet.</summary>
-    public bool TryGetCached(string artist, string album, out string? url) => _cache.TryGetValue(Key(artist, album), out url);
+    public bool TryGetCached(string artist, string album, out string? url) =>
+        _cache.TryGetValue(Key(artist, album), out url);
 
     /// <summary>A cover URL, or null when nothing matches. A network failure is not cached, so it is tried again later.</summary>
     public async Task<string?> FindAsync(string artist, string album, CancellationToken cancellationToken = default)
@@ -23,9 +24,11 @@ public sealed class CoverLookup
 
         try
         {
-            var uri = $"https://itunes.apple.com/search?entity=album&limit=5&term={Uri.EscapeDataString($"{artist} {album}")}";
+            var uri =
+                $"https://itunes.apple.com/search?entity=album&limit=5&term={Uri.EscapeDataString($"{artist} {album}")}";
             await using var stream = await Http.GetStreamAsync(uri, cancellationToken).ConfigureAwait(false);
-            using var json = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+            using var json = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
             return _cache[key] = PickCover(json.RootElement, artist, album);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
@@ -41,8 +44,10 @@ public sealed class CoverLookup
 
         foreach (var result in results.EnumerateArray())
         {
-            if (!result.TryGetProperty("collectionName", out var name) || !result.TryGetProperty("artistName", out var by)
-                || !result.TryGetProperty("artworkUrl100", out var art)) continue;
+            if (!result.TryGetProperty("collectionName", out var name) || !result.TryGetProperty("artistName",
+                                                                           out var by)
+                                                                       || !result.TryGetProperty("artworkUrl100",
+                                                                           out var art)) continue;
 
             if (Related(name.GetString(), album) && Related(by.GetString(), artist) && art.GetString() is { } url)
                 return url.Replace("100x100bb", "512x512bb");
@@ -59,7 +64,8 @@ public sealed class CoverLookup
         return x.Length > 0 && y.Length > 0 && (x.Contains(y) || y.Contains(x));
     }
 
-    private static string Normalize(string? text) => new(text?.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+    private static string Normalize(string? text) =>
+        new(text?.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
     private static string Key(string artist, string album) => $"{artist}\n{album}".ToLowerInvariant();
 }

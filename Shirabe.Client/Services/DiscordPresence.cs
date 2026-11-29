@@ -1,5 +1,8 @@
 using System.ComponentModel;
+using System.Text;
+
 using DiscordRPC;
+
 using Shirabe.Client.ViewModels;
 
 namespace Shirabe.Client.Services;
@@ -65,8 +68,8 @@ public sealed class DiscordPresence : IDisposable
 
     private void OnPlayerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(PlayerViewModel.IsPlaying) or 
-            nameof(PlayerViewModel.IsRepeatActive) or 
+        if (e.PropertyName is nameof(PlayerViewModel.IsPlaying) or
+            nameof(PlayerViewModel.IsRepeatActive) or
             nameof(PlayerViewModel.IsRepeatOne)) Update();
     }
 
@@ -76,11 +79,12 @@ public sealed class DiscordPresence : IDisposable
         string? cover = _player.CurrentTrack?.CoverUrl;
         var artist = _player.Subtitle;
         var album = _player.Album;
-        var lookup = cover is null && _settings.CoverLookupEnabled && artist is not (null or "Unknown artist") && !string.IsNullOrWhiteSpace(album);
+        var lookup = cover is null && _settings.CoverLookupEnabled && artist is not (null or "Unknown artist") &&
+                     !string.IsNullOrWhiteSpace(album);
         var cached = lookup && _covers.TryGetCached(artist!, album!, out cover);
 
         SetPresence(cover);
-        
+
         if (!lookup || cached) return;
 
         // Show the card at once, then again with the cover once it is found (if the same song is still playing).
@@ -99,7 +103,9 @@ public sealed class DiscordPresence : IDisposable
     }
 
     /// <summary>Title on the first line, artist on the second, album on the third. Timestamps make the progress bar.</summary>
-    public static RichPresence Build(string title, string? artist, string? album, string? coverUrl, bool isPlaying, bool isRepeat, bool isRepeatOne, TimeSpan position, TimeSpan duration, DateTime now, string? linkUrl = null, string? linkLabel = null)
+    public static RichPresence Build(string title, string? artist, string? album, string? coverUrl, bool isPlaying,
+        bool isRepeat, bool isRepeatOne, TimeSpan position, TimeSpan duration, DateTime now, string? linkUrl = null,
+        string? linkLabel = null)
     {
         var start = now - position;
         var presence = new RichPresence
@@ -107,15 +113,21 @@ public sealed class DiscordPresence : IDisposable
             Type = ActivityType.Listening,
             Details = Fit(title),
             State = Fit(artist),
-            Timestamps = new Timestamps { Start = start, End = duration > TimeSpan.Zero && isPlaying ? start + duration : null },
+            Timestamps = new Timestamps
+            {
+                Start = start, End = duration > TimeSpan.Zero && isPlaying ? start + duration : null
+            },
         };
 
         // A cover must be a public URL (see CoverLookup); without one, show the app's own image uploaded in the portal.
         presence.Assets = new Assets
         {
-            LargeImageKey = coverUrl ?? FallbackImage, LargeImageText = Fit(album),
-            SmallImageKey = isPlaying ? (isRepeatOne ? RepeatId : isRepeat ? PlaylistRepeatId : PlayingId) : PausedId,
-            SmallImageText = isPlaying ? (isRepeatOne ? "On repeat" : isRepeat ? "Playlist on repeat" : "Playing") : "Paused"
+            LargeImageKey = coverUrl ?? FallbackImage,
+            LargeImageText = Fit(album),
+            SmallImageKey =
+                isPlaying ? (isRepeatOne ? RepeatId : isRepeat ? PlaylistRepeatId : PlayingId) : PausedId,
+            SmallImageText =
+                isPlaying ? (isRepeatOne ? "On repeat" : isRepeat ? "Playlist on repeat" : "Playing") : "Paused"
         };
 
         // The link the song's metadata gives, as the card's button (Discord shows it to others, not to you). Its limits: a
@@ -132,7 +144,7 @@ public sealed class DiscordPresence : IDisposable
         if (string.IsNullOrWhiteSpace(text)) return null;
 
         text = text.Trim();
-        while (System.Text.Encoding.UTF8.GetByteCount(text) > maxBytes) text = text[..^1];
+        while (Encoding.UTF8.GetByteCount(text) > maxBytes) text = text[..^1];
         return text.Length < 2 ? text + "​" : text;
     }
 }

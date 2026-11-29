@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
@@ -45,21 +46,21 @@ public partial class StudioEditorViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(SaveAsSidecarCommand), nameof(StartEmbedCommand), nameof(ApplyToLibraryCommand))]
     public partial TrackSummary? Target { get; set; }
 
-    public string TargetText => Target is { } song ? $"Song: {song.Title}" : "No song chosen: it can still be saved as a file.";
+    public string TargetText =>
+        Target is { } song ? $"Song: {song.Title}" : "No song chosen: it can still be saved as a file.";
 
     public bool CanChooseSong => _library is not null && _store is not null;
 
-    [ObservableProperty]
-    public partial IReadOnlyList<DocumentProblem> Problems { get; set; } = [];
+    [ObservableProperty] public partial IReadOnlyList<DocumentProblem> Problems { get; set; } = [];
 
     public bool HasProblems => Problems.Count > 0;
 
-    [ObservableProperty]
-    public partial string Status { get; set; } = "";
+    [ObservableProperty] public partial string Status { get; set; } = "";
 
     /// <summary>The text is one document and breaks no rule of the standard: it can be saved.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveAsFileCommand), nameof(SaveAsSidecarCommand), nameof(StartEmbedCommand), nameof(ApplyToLibraryCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveAsFileCommand), nameof(SaveAsSidecarCommand), nameof(StartEmbedCommand),
+        nameof(ApplyToLibraryCommand))]
     public partial bool IsValid { get; set; }
 
     [ObservableProperty]
@@ -78,8 +79,7 @@ public partial class StudioEditorViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool ConfirmingEmbed { get; set; }
 
-    [ObservableProperty]
-    public partial bool IsBusy { get; set; }
+    [ObservableProperty] public partial bool IsBusy { get; set; }
 
     /// <summary>The panel that shows what applying the document to the song would do, while one is open.</summary>
     [ObservableProperty]
@@ -90,7 +90,8 @@ public partial class StudioEditorViewModel : ViewModelBase
     public partial SongPickerViewModel? Picking { get; set; }
 
     /// <summary>The audio file's name, for the confirmation sentence.</summary>
-    public string TargetFileName => Target is { } song && Uri.TryCreate(song.MediaUri, UriKind.Absolute, out var uri) && uri.IsFile
+    public string TargetFileName => Target is { } song && Uri.TryCreate(song.MediaUri, UriKind.Absolute, out var uri) &&
+                                    uri.IsFile
         ? Path.GetFileName(uri.LocalPath)
         : "the audio file";
 
@@ -149,8 +150,10 @@ public partial class StudioEditorViewModel : ViewModelBase
         if (!TryGetDocument(out var document)) return;
 
         var title = document.Title is { Length: > 0 } t ? t : "metadata";
-        var name = string.Concat(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim().TrimEnd('.');
-        var path = await _picker.PickSaveAsync("Save this document", $"{(name.Length == 0 ? "metadata" : name)}{SidecarFile.Extension}", "Shirabe metadata", "*.json");
+        var name = string.Concat(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim()
+            .TrimEnd('.');
+        var path = await _picker.PickSaveAsync("Save this document",
+            $"{(name.Length == 0 ? "metadata" : name)}{SidecarFile.Extension}", "Shirabe metadata", "*.json");
         if (path is null) return;
 
         Notice = null;
@@ -200,7 +203,8 @@ public partial class StudioEditorViewModel : ViewModelBase
         {
             Notice = await _store.WriteToFileAsync(Target.RecordingId, document, origin);
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FileNotFoundException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FileNotFoundException
+                                       or IOException or UnauthorizedAccessException)
         {
             Error = ex.Message;
         }

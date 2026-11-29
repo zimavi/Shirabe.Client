@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
+
 using CommunityToolkit.Mvvm.ComponentModel;
-using Shirabe.Core.Metadata;
+
 using Shirabe.Metadata;
 
 namespace Shirabe.Client.ViewModels;
@@ -56,11 +57,9 @@ public partial class FieldEditorViewModel : ViewModelBase
         _ => "",
     };
 
-    [ObservableProperty]
-    public partial string Text { get; set; } = "";
+    [ObservableProperty] public partial string Text { get; set; } = "";
 
-    [ObservableProperty]
-    public partial bool Flag { get; set; }
+    [ObservableProperty] public partial bool Flag { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
@@ -92,7 +91,9 @@ public partial class FieldEditorViewModel : ViewModelBase
 
         var lines = Definition.Multiple
             ? Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            : Text.Trim().Length > 0 ? [Text.Trim()] : [];
+            : Text.Trim().Length > 0
+                ? [Text.Trim()]
+                : [];
         if (lines.Length == 0) return true;
 
         var items = new List<JsonElement>();
@@ -117,7 +118,8 @@ public partial class FieldEditorViewModel : ViewModelBase
         {
             case FieldType.Number:
                 // shortcut: a comma is read as a decimal point, so "1,234" is 1.234; fine for tempos and ratings, revisit with real quantities
-                if (!double.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+                if (!double.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture,
+                        out var number)
                     || !double.IsFinite(number))
                 {
                     error = "Needs a number.";
@@ -127,7 +129,8 @@ public partial class FieldEditorViewModel : ViewModelBase
                 item = JsonSerializer.SerializeToElement(number);
                 return true;
 
-            case FieldType.Boolean: // only reachable for a list of yes/no values, which the dialog cannot create but a file may hold
+            case FieldType.Boolean
+                : // only reachable for a list of yes/no values, which the dialog cannot create but a file may hold
                 if (text.ToLowerInvariant() is "yes" or "true") item = JsonSerializer.SerializeToElement(true);
                 else if (text.ToLowerInvariant() is "no" or "false") item = JsonSerializer.SerializeToElement(false);
                 else

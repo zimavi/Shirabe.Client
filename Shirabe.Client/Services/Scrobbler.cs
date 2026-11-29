@@ -117,7 +117,8 @@ public sealed class Scrobbler
 
     private static bool IsFileName(TrackSummary track) =>
         Uri.TryCreate(track.MediaUri, UriKind.Absolute, out var uri) && uri.IsFile
-        && Path.GetFileNameWithoutExtension(uri.LocalPath).Trim() == track.Title.Trim();
+                                                                     && Path.GetFileNameWithoutExtension(uri.LocalPath)
+                                                                         .Trim() == track.Title.Trim();
 
     // Many well-tagged files are named after their title, so the file itself has to say whether it has one.
     private async Task<bool> HasTitleTagAsync(Guid recordingId)

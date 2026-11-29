@@ -1,5 +1,8 @@
+using ATL;
+
 using Shirabe.Core.Lyrics;
 using Shirabe.Library;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -8,10 +11,10 @@ namespace Shirabe.Tests;
 public sealed class LocalLyricsSourceTests : IDisposable
 {
     private const string Ttml = """
-        <tt xmlns="http://www.w3.org/ns/ttml"><body><div>
-          <p begin="1s" end="3s"><span begin="1s" end="2s">Sung</span> <span begin="2s" end="3s">words</span></p>
-        </div></body></tt>
-        """;
+                                <tt xmlns="http://www.w3.org/ns/ttml"><body><div>
+                                  <p begin="1s" end="3s"><span begin="1s" end="2s">Sung</span> <span begin="2s" end="3s">words</span></p>
+                                </div></body></tt>
+                                """;
 
     private const string Lrc = "[00:01.00]from lrc\n[00:05.00]second";
 
@@ -34,9 +37,9 @@ public sealed class LocalLyricsSourceTests : IDisposable
 
     private Task<SongLyrics?> Find(string audio) => _source.FindAsync(new Uri(audio).AbsoluteUri, Ct);
 
-    private static void WriteTag(string audio, Action<ATL.Track> change)
+    private static void WriteTag(string audio, Action<Track> change)
     {
-        var track = new ATL.Track(audio);
+        var track = new Track(audio);
         change(track);
         Assert.True(track.Save());
     }
@@ -72,7 +75,7 @@ public sealed class LocalLyricsSourceTests : IDisposable
     {
         var audio = Song("a1.flac");
         File.WriteAllText(Path.ChangeExtension(audio, ".lrc"), "just words\nno times");
-        WriteTag(audio, t => t.Lyrics.Add(new ATL.LyricsInfo { UnsynchronizedLyrics = Lrc }));
+        WriteTag(audio, t => t.Lyrics.Add(new LyricsInfo { UnsynchronizedLyrics = Lrc }));
 
         var lyrics = await Find(audio);
 
@@ -86,7 +89,7 @@ public sealed class LocalLyricsSourceTests : IDisposable
     {
         var audio = Song("a1.flac");
         File.WriteAllText(Path.ChangeExtension(audio, ".lrc"), "[00:01.00]sidecar");
-        WriteTag(audio, t => t.Lyrics.Add(new ATL.LyricsInfo { UnsynchronizedLyrics = Lrc }));
+        WriteTag(audio, t => t.Lyrics.Add(new LyricsInfo { UnsynchronizedLyrics = Lrc }));
 
         Assert.Equal(["sidecar"], Texts(await Find(audio)));
     }
@@ -97,7 +100,7 @@ public sealed class LocalLyricsSourceTests : IDisposable
     public async Task Plain_lyrics_in_the_tags_are_found(string fixture)
     {
         var audio = Song(fixture);
-        WriteTag(audio, t => t.Lyrics.Add(new ATL.LyricsInfo { UnsynchronizedLyrics = "first line\nsecond line" }));
+        WriteTag(audio, t => t.Lyrics.Add(new LyricsInfo { UnsynchronizedLyrics = "first line\nsecond line" }));
 
         var lyrics = await Find(audio);
 
@@ -109,7 +112,7 @@ public sealed class LocalLyricsSourceTests : IDisposable
     public async Task Ttml_inside_a_tag_is_recognised_by_its_content()
     {
         var audio = Song("a1.flac");
-        WriteTag(audio, t => t.Lyrics.Add(new ATL.LyricsInfo { UnsynchronizedLyrics = Ttml }));
+        WriteTag(audio, t => t.Lyrics.Add(new LyricsInfo { UnsynchronizedLyrics = Ttml }));
 
         var lyrics = await Find(audio);
 
@@ -121,12 +124,13 @@ public sealed class LocalLyricsSourceTests : IDisposable
     public async Task Timed_lyrics_in_an_id3_tag_are_found()
     {
         var audio = Song("c1.mp3");
-        WriteTag(audio, t => t.Lyrics.Add(new ATL.LyricsInfo
-        {
-            ContentType = ATL.LyricsInfo.LyricsType.LYRICS,
-            Format = ATL.LyricsInfo.LyricsFormat.LRC,
-            SynchronizedLyrics = [new(2000, "later"), new(1000, "earlier")],
-        }));
+        WriteTag(audio,
+            t => t.Lyrics.Add(new LyricsInfo
+            {
+                ContentType = LyricsInfo.LyricsType.LYRICS,
+                Format = LyricsInfo.LyricsFormat.LRC,
+                SynchronizedLyrics = [new(2000, "later"), new(1000, "earlier")],
+            }));
 
         var lyrics = await Find(audio);
 

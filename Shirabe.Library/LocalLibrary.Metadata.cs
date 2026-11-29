@@ -1,8 +1,10 @@
 using System.Text.Json;
+
 using Microsoft.EntityFrameworkCore;
+
 using Shirabe.Core.Metadata;
-using Shirabe.Metadata;
 using Shirabe.Library.Model;
+using Shirabe.Metadata;
 
 namespace Shirabe.Library;
 
@@ -24,7 +26,8 @@ public sealed partial class LocalLibrary
     {
         RequireExtensionKey(definition.Key);
         if (!Enum.IsDefined(definition.Type)) throw new ArgumentException("Unknown field type.", nameof(definition));
-        if (definition.Label is { Length: > MaxLabelLength } || definition.Description is { Length: > MaxDescriptionLength })
+        if (definition.Label is { Length: > MaxLabelLength } ||
+            definition.Description is { Length: > MaxDescriptionLength })
             throw new ArgumentException("The label or description is too long.", nameof(definition));
 
         await using var db = new LibraryDbContext(_options);
@@ -58,27 +61,36 @@ public sealed partial class LocalLibrary
         await db.MetadataDefinitions.Where(d => d.Key == key).ExecuteDeleteAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<FieldValue>> GetFieldsAsync(Guid recordingId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<FieldValue>> GetFieldsAsync(Guid recordingId,
+        CancellationToken cancellationToken = default)
     {
         await using var db = new LibraryDbContext(_options);
         var entries = await db.MetadataEntries.AsNoTracking()
             .Where(e => e.RecordingId == recordingId && e.Layer == MetadataLayers.Personal)
             .OrderBy(e => e.Key)
             .ToListAsync(cancellationToken);
-        var definitions = (await db.MetadataDefinitions.AsNoTracking().ToListAsync(cancellationToken)).ToDictionary(d => d.Key);
+        var definitions =
+            (await db.MetadataDefinitions.AsNoTracking().ToListAsync(cancellationToken)).ToDictionary(d => d.Key);
 
         // An entry without a definition cannot be shown properly; none can exist yet, because SetFieldAsync requires one.
-        return [.. entries.Where(e => definitions.ContainsKey(e.Key))
-            .Select(e => new FieldValue(ToDefinition(definitions[e.Key]), JsonDocument.Parse(e.ValueJson).RootElement.Clone()))];
+        return
+        [
+            .. entries.Where(e => definitions.ContainsKey(e.Key))
+                .Select(e => new FieldValue(ToDefinition(definitions[e.Key]),
+                    JsonDocument.Parse(e.ValueJson).RootElement.Clone()))
+        ];
     }
 
-    public async Task SetFieldAsync(Guid recordingId, string key, JsonElement value, CancellationToken cancellationToken = default)
+    public async Task SetFieldAsync(Guid recordingId, string key, JsonElement value,
+        CancellationToken cancellationToken = default)
     {
         RequireExtensionKey(key);
 
         await using var db = new LibraryDbContext(_options);
-        var definition = await db.MetadataDefinitions.AsNoTracking().SingleOrDefaultAsync(d => d.Key == key, cancellationToken)
-                         ?? throw new InvalidOperationException($"\"{key}\" has no definition yet. Define the field first.");
+        var definition = await db.MetadataDefinitions.AsNoTracking()
+                             .SingleOrDefaultAsync(d => d.Key == key, cancellationToken)
+                         ?? throw new InvalidOperationException(
+                             $"\"{key}\" has no definition yet. Define the field first.");
 
         // The personal layer: links to local files are allowed (standard, section 7.2).
         if (!ToDefinition(definition).Validate(value, allowFileLinks: true, out var error))
@@ -94,7 +106,11 @@ public sealed partial class LocalLibrary
         if (entry is null)
             db.MetadataEntries.Add(new MetadataEntry
             {
-                RecordingId = recordingId, Layer = MetadataLayers.Personal, Key = key, ValueJson = json, UpdatedUtc = DateTime.UtcNow,
+                RecordingId = recordingId,
+                Layer = MetadataLayers.Personal,
+                Key = key,
+                ValueJson = json,
+                UpdatedUtc = DateTime.UtcNow,
             });
         else
         {
@@ -113,7 +129,8 @@ public sealed partial class LocalLibrary
             .ExecuteDeleteAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<FileTag>> ReadFileTagsAsync(Guid recordingId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<FileTag>> ReadFileTagsAsync(Guid recordingId,
+        CancellationToken cancellationToken = default)
     {
         await using var db = new LibraryDbContext(_options);
         // A file that is still there first; a missing one is read anyway so the person is told it is gone.
@@ -140,6 +157,7 @@ public sealed partial class LocalLibrary
     {
         if (!FieldKey.IsExtension(key))
             throw new ArgumentException(
-                $"\"{key}\" is not a custom field name. Use namespace:name, for example local:mood (see the Shirabe Metadata Format).", nameof(key));
+                $"\"{key}\" is not a custom field name. Use namespace:name, for example local:mood (see the Shirabe Metadata Format).",
+                nameof(key));
     }
 }

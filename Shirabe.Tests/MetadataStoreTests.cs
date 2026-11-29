@@ -1,11 +1,13 @@
 using System.Text.Json;
+
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Shirabe.Core.Metadata;
-using Shirabe.Metadata;
+
 using Shirabe.Library;
+using Shirabe.Metadata;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -52,11 +54,13 @@ public class MetadataStoreTests : IDisposable
         await Define("local:mood", FieldType.Text, multiple: true, label: "  Mood ");
         await Define("example.com:bpm", FieldType.Number);
 
-        await _library.SaveDefinitionAsync(new FieldDefinition("local:mood", FieldType.Text, true, "Feeling", "How it feels"), Ct);
+        await _library.SaveDefinitionAsync(
+            new FieldDefinition("local:mood", FieldType.Text, true, "Feeling", "How it feels"), Ct);
 
         var definitions = await _library.GetDefinitionsAsync(Ct);
         Assert.Equal(["example.com:bpm", "local:mood"], definitions.Select(d => d.Key));
-        Assert.Equal(new FieldDefinition("local:mood", FieldType.Text, true, "Feeling", "How it feels"), definitions[1]);
+        Assert.Equal(new FieldDefinition("local:mood", FieldType.Text, true, "Feeling", "How it feels"),
+            definitions[1]);
         Assert.Null(definitions[0].Label);
     }
 
@@ -72,7 +76,7 @@ public class MetadataStoreTests : IDisposable
     }
 
     [Theory]
-    [InlineData("title")]            // a core field of the standard, not a custom field
+    [InlineData("title")] // a core field of the standard, not a custom field
     [InlineData("mood")]
     [InlineData("Local:Mood")]
     [InlineData("example:mood")]
@@ -95,11 +99,13 @@ public class MetadataStoreTests : IDisposable
         await _library.SetFieldAsync(_song, "local:bpm", Json("128.5"), Ct);
         await _library.SetFieldAsync(_song, "local:live", Json("true"), Ct);
         await _library.SetFieldAsync(_song, "local:heard", Json("\"2026-11\""), Ct);
-        await _library.SetFieldAsync(_song, "local:source", Json("""{ "url": "https://example.com/a", "label": "Where" }"""), Ct);
+        await _library.SetFieldAsync(_song, "local:source",
+            Json("""{ "url": "https://example.com/a", "label": "Where" }"""), Ct);
 
         var fields = await _library.GetFieldsAsync(_song, Ct);
 
-        Assert.Equal(["local:bpm", "local:heard", "local:live", "local:mood", "local:source"], fields.Select(f => f.Definition.Key));
+        Assert.Equal(["local:bpm", "local:heard", "local:live", "local:mood", "local:source"],
+            fields.Select(f => f.Definition.Key));
         string Raw(string key) => fields.Single(f => f.Definition.Key == key).Value.GetRawText();
         Assert.Equal("""["late night","driving"]""", Raw("local:mood"));
         Assert.Equal("128.5", Raw("local:bpm"));
@@ -137,10 +143,12 @@ public class MetadataStoreTests : IDisposable
     [Fact]
     public async Task A_field_needs_a_definition_and_a_value_that_fits_it()
     {
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _library.SetFieldAsync(_song, "local:mood", Json("\"x\""), Ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _library.SetFieldAsync(_song, "local:mood", Json("\"x\""), Ct));
 
         await Define("local:bpm", FieldType.Number);
-        var ex = await Assert.ThrowsAsync<ArgumentException>(() => _library.SetFieldAsync(_song, "local:bpm", Json("\"fast\""), Ct));
+        var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
+            _library.SetFieldAsync(_song, "local:bpm", Json("\"fast\""), Ct));
         Assert.Contains("local:bpm", ex.Message);
         Assert.Contains("number", ex.Message);
         Assert.Empty(await _library.GetFieldsAsync(_song, Ct)); // a refused value changes nothing
@@ -154,8 +162,8 @@ public class MetadataStoreTests : IDisposable
         await _library.SetFieldAsync(_song, "local:cover", Json("""{ "url": "file:///C:/Music/cover.jpg" }"""), Ct);
 
         Assert.Single(await _library.GetFieldsAsync(_song, Ct));
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => _library.SetFieldAsync(_song, "local:cover", Json("""{ "url": "http://example.com/cover.jpg" }"""), Ct));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            _library.SetFieldAsync(_song, "local:cover", Json("""{ "url": "http://example.com/cover.jpg" }"""), Ct));
     }
 
     [Fact]
@@ -163,8 +171,8 @@ public class MetadataStoreTests : IDisposable
     {
         await Define("local:mood", FieldType.Text);
 
-        var ex = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _library.SetFieldAsync(Guid.NewGuid(), "local:mood", Json("\"x\""), Ct));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _library.SetFieldAsync(Guid.NewGuid(), "local:mood", Json("\"x\""), Ct));
 
         Assert.Contains("not in the library", ex.Message);
     }
@@ -178,7 +186,7 @@ public class MetadataStoreTests : IDisposable
         await _library.SetFieldAsync(_song, "local:b", Json("\"2\""), Ct);
 
         await _library.RemoveFieldAsync(_song, "local:a", Ct);
-        await _library.RemoveFieldAsync(_song, "local:a", Ct);          // already gone
+        await _library.RemoveFieldAsync(_song, "local:a", Ct); // already gone
         await _library.RemoveFieldAsync(_song, "local:never-set", Ct);
 
         Assert.Equal(["local:b"], (await _library.GetFieldsAsync(_song, Ct)).Select(f => f.Definition.Key));
@@ -192,7 +200,8 @@ public class MetadataStoreTests : IDisposable
         await _library.SetFieldAsync(_song, "local:bpm", Json("120"), Ct);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => Define("local:bpm", FieldType.Text));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Define("local:bpm", FieldType.Number, multiple: true));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Define("local:bpm", FieldType.Number, multiple: true));
         await Define("local:bpm", FieldType.Number, label: "Tempo");
 
         Assert.Equal("Tempo", (await _library.GetFieldsAsync(_song, Ct)).Single().Definition.Label);
@@ -227,7 +236,8 @@ public class MetadataStoreTests : IDisposable
         await _library.SetFieldAsync(_song, "local:mood", Json("[ \"a\" ,\n \"b\" ]"), Ct);
 
         await using var db = OpenDb();
-        Assert.Equal("""["a","b"]""", await db.Database.SqlQueryRaw<string>("SELECT ValueJson AS Value FROM MetadataEntries").SingleAsync(Ct));
+        Assert.Equal("""["a","b"]""",
+            await db.Database.SqlQueryRaw<string>("SELECT ValueJson AS Value FROM MetadataEntries").SingleAsync(Ct));
     }
 
     [Fact]
@@ -277,9 +287,11 @@ public class MetadataStoreTests : IDisposable
         {
             old.GetService<IMigrator>().Migrate("AddArtwork"); // the schema before custom fields existed
             await old.Database.ExecuteSqlInterpolatedAsync(
-                $"INSERT INTO Recordings (Id, Title, Duration, ArtworkFile) VALUES ({recordingId.ToString().ToUpperInvariant()}, 'Old Song', NULL, NULL)", Ct);
+                $"INSERT INTO Recordings (Id, Title, Duration, ArtworkFile) VALUES ({recordingId.ToString().ToUpperInvariant()}, 'Old Song', NULL, NULL)",
+                Ct);
             await old.Database.ExecuteSqlInterpolatedAsync(
-                $"INSERT INTO MediaSources (Id, RecordingId, Uri, SizeBytes, ModifiedUtcTicks, IsMissing, ScannerVersion) VALUES ({Guid.CreateVersion7().ToString().ToUpperInvariant()}, {recordingId.ToString().ToUpperInvariant()}, 'file:///old.flac', 1, 1, 0, 1)", Ct);
+                $"INSERT INTO MediaSources (Id, RecordingId, Uri, SizeBytes, ModifiedUtcTicks, IsMissing, ScannerVersion) VALUES ({Guid.CreateVersion7().ToString().ToUpperInvariant()}, {recordingId.ToString().ToUpperInvariant()}, 'file:///old.flac', 1, 1, 0, 1)",
+                Ct);
         }
 
         var upgraded = LocalLibrary.Open(oldPath);

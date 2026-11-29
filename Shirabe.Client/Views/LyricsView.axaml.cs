@@ -1,8 +1,10 @@
 using System.ComponentModel;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+
 using Shirabe.Client.ViewModels;
 
 namespace Shirabe.Client.Views;

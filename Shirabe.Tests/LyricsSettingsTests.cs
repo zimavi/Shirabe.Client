@@ -1,5 +1,6 @@
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -38,7 +39,8 @@ public class LyricsSettingsTests
 
             var again = AppSettings.Load(path);
 
-            Assert.Equal((24, true, false, 80), (again.LyricsTextSize, again.ShowBackgroundVocals, again.ShowPauseMarkers, again.LyricsDelayMs));
+            Assert.Equal((24, true, false, 80),
+                (again.LyricsTextSize, again.ShowBackgroundVocals, again.ShowPauseMarkers, again.LyricsDelayMs));
         }
         finally
         {

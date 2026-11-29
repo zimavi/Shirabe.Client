@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+
 using Shirabe.Library.Model;
 
 namespace Shirabe.Library;
@@ -27,7 +29,7 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
     {
         // Ids are generated in code (GUID v7), never by the database.
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
-            entity.FindProperty("Id")!.ValueGenerated = Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.Never;
+            entity.FindProperty("Id")!.ValueGenerated = ValueGenerated.Never;
 
         modelBuilder.Entity<MediaSource>(e =>
         {

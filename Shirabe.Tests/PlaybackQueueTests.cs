@@ -1,5 +1,6 @@
 using Shirabe.Core.Library;
 using Shirabe.Core.Playback;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -80,13 +81,24 @@ public class PlaybackQueueTests
         }
 
         AssertOneCurrent();
-        _queue.MoveNext(false); AssertOneCurrent();
-        _queue.MovePrevious(); AssertOneCurrent();
-        _queue.Shuffle = true; AssertOneCurrent();
-        for (var i = 0; i < 6; i++) { _queue.MoveNext(true); AssertOneCurrent(); } // crosses a new round
-        _queue.Shuffle = false; AssertOneCurrent();
-        _queue.JumpTo(_queue.Items[2]); AssertOneCurrent();
-        _queue.SetQueue(Tracks("X", "Y"), 1); AssertOneCurrent();
+        _queue.MoveNext(false);
+        AssertOneCurrent();
+        _queue.MovePrevious();
+        AssertOneCurrent();
+        _queue.Shuffle = true;
+        AssertOneCurrent();
+        for (var i = 0; i < 6; i++)
+        {
+            _queue.MoveNext(true);
+            AssertOneCurrent();
+        } // crosses a new round
+
+        _queue.Shuffle = false;
+        AssertOneCurrent();
+        _queue.JumpTo(_queue.Items[2]);
+        AssertOneCurrent();
+        _queue.SetQueue(Tracks("X", "Y"), 1);
+        AssertOneCurrent();
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using System.Text.Json;
+
 using Shirabe.Core.Metadata;
 using Shirabe.Metadata;
 
@@ -16,7 +17,9 @@ public sealed class FileDocumentViewModel
     {
         _canEdit = canEdit;
         Stored = stored;
-        Document = MetadataDocument.TryParseFile(stored.Json, out var documents, out _) && documents.Count == 1 ? documents[0] : null;
+        Document = MetadataDocument.TryParseFile(stored.Json, out var documents, out _) && documents.Count == 1
+            ? documents[0]
+            : null;
     }
 
     public StoredDocument Stored { get; }
@@ -38,11 +41,14 @@ public sealed class FileDocumentViewModel
     };
 
     /// <summary>Who wrote it and which revision, as far as the document says.</summary>
-    public string Details => string.Join(" · ", new[]
-    {
-        Document?.SourceKind is { } kind ? $"{kind}{(Document.SourceName is { } name ? $", {name}" : "")}" : null,
-        Stored.Revision is { } revision ? $"revision {revision}" : null,
-    }.Where(s => s is not null));
+    public string Details => string.Join(" · ",
+        new[]
+        {
+            Document?.SourceKind is { } kind
+                ? $"{kind}{(Document.SourceName is { } name ? $", {name}" : "")}"
+                : null,
+            Stored.Revision is { } revision ? $"revision {revision}" : null,
+        }.Where(s => s is not null));
 
     public string Status => Stored.IsValid
         ? "Follows the standard"

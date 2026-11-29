@@ -1,4 +1,5 @@
 using Shirabe.Core.Media;
+
 using Xunit;
 
 namespace Shirabe.Tests;

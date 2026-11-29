@@ -12,9 +12,13 @@ internal static class SongFilter
     public static IReadOnlyList<TrackSummary> Filter(IReadOnlyList<TrackSummary> all, string filter)
     {
         var terms = filter.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return [.. all
-            .Where(t => terms.All(term => $"{t.Title} {t.Artist} {t.Album}".Contains(term, StringComparison.CurrentCultureIgnoreCase)))
-            .Take(MaxListed)];
+        return
+        [
+            .. all
+                .Where(t => terms.All(term =>
+                    $"{t.Title} {t.Artist} {t.Album}".Contains(term, StringComparison.CurrentCultureIgnoreCase)))
+                .Take(MaxListed)
+        ];
     }
 }
 

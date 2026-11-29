@@ -4,6 +4,7 @@ using Avalonia.Animation.Easings;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+
 using Shirabe.Client.ViewModels;
 
 namespace Shirabe.Client.Services;
@@ -57,7 +58,15 @@ public sealed class Appearance
     private void UpdateMotion() =>
         _accentBrush.Transitions = _settings.ReduceMotion
             ? null
-            : [new ColorTransition { Property = SolidColorBrush.ColorProperty, Duration = TimeSpan.FromMilliseconds(350), Easing = new CubicEaseOut() }];
+            :
+            [
+                new ColorTransition
+                {
+                    Property = SolidColorBrush.ColorProperty,
+                    Duration = TimeSpan.FromMilliseconds(350),
+                    Easing = new CubicEaseOut()
+                }
+            ];
 
     private void Apply()
     {

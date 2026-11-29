@@ -26,7 +26,8 @@ public static class ArtworkBitmaps
             using var stream = File.OpenRead(path);
             bitmap = Bitmap.DecodeToWidth(stream, width, BitmapInterpolationMode.HighQuality);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
+                                       or NotSupportedException)
         {
             // A cover that is gone or damaged just means "no cover".
         }

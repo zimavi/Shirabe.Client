@@ -1,11 +1,14 @@
 using System.Net;
 using System.Security.Cryptography;
+
 using Microsoft.Data.Sqlite;
+
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Library;
 using Shirabe.Metadata;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -40,9 +43,11 @@ public sealed class LinkedArtworkTests : IDisposable
     {
         public int Requests { get; private set; }
 
-        public Func<HttpResponseMessage> Respond { get; set; } = () => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Picture) };
+        public Func<HttpResponseMessage> Respond { get; set; } = () =>
+            new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Picture) };
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
         {
             Requests++;
             return Task.FromResult(Respond());
@@ -74,7 +79,8 @@ public sealed class LinkedArtworkTests : IDisposable
     [Fact]
     public async Task Something_that_is_not_an_image_or_a_failed_download_gives_nothing()
     {
-        _web.Respond = () => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<html>not a picture</html>") };
+        _web.Respond = () =>
+            new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<html>not a picture</html>") };
         Assert.Null(await _library.FetchAsync(Url, null, Ct));
 
         _web.Respond = () => new HttpResponseMessage(HttpStatusCode.NotFound);
@@ -102,11 +108,11 @@ public sealed class LinkedArtworkTests : IDisposable
         var audio = Path.Combine(_root, "music", "a1.flac");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "a1.flac"), audio);
         File.WriteAllText(SidecarFile.PathFor(audio), $$"""
-            { "format": "shirabe.metadata", "version": "0.1",
-              "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
-              "layer": "canonical", "source": { "kind": "artist", "created": "2026-03-02T09:00:00Z" }, "revision": 1,
-              "fields": { "artwork": [ { "url": "{{Url}}", "role": "front", "sha256": "{{PictureHash}}" } ] } }
-            """);
+                                                        { "format": "shirabe.metadata", "version": "0.1",
+                                                          "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
+                                                          "layer": "canonical", "source": { "kind": "artist", "created": "2026-03-02T09:00:00Z" }, "revision": 1,
+                                                          "fields": { "artwork": [ { "url": "{{Url}}", "role": "front", "sha256": "{{PictureHash}}" } ] } }
+                                                        """);
         await _library.ScanFolderAsync(Path.Combine(_root, "music"), cancellationToken: Ct);
 
         var before = Assert.Single(await _library.GetTracksAsync(Ct));
@@ -135,7 +141,8 @@ public sealed class LinkedArtworkTests : IDisposable
     }
 
     private static TrackSummary Track(string title, string? coverUrl) =>
-        new(Guid.NewGuid(), title, "Artist", null, null, new Uri(Path.Combine(Path.GetTempPath(), title + ".mp3")).AbsoluteUri,
+        new(Guid.NewGuid(), title, "Artist", null, null,
+            new Uri(Path.Combine(Path.GetTempPath(), title + ".mp3")).AbsoluteUri,
             CoverUrl: coverUrl, CoverSha256: "abc");
 
     [Fact]

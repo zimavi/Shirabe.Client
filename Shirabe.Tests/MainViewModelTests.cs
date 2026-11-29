@@ -1,5 +1,6 @@
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -62,7 +63,8 @@ public class MainViewModelTests
     [Fact]
     public void Without_a_library_songs_is_unavailable_and_the_reason_is_on_the_home_page()
     {
-        var viewModel = new MainViewModel(_player, songs: null, startupError: null, libraryNotice: "library is damaged");
+        var viewModel =
+            new MainViewModel(_player, songs: null, startupError: null, libraryNotice: "library is damaged");
 
         Assert.False(viewModel.HasLibrary);
         Assert.False(viewModel.ShowSongsCommand.CanExecute(null));

@@ -1,7 +1,13 @@
+using System.Reflection;
+
+using ManagedBass;
+
 using Shirabe.Audio;
 using Shirabe.Core.Media;
-using Shirabe.Core.Playback;
+
 using Xunit;
+
+using PlaybackState = Shirabe.Core.Playback.PlaybackState;
 
 namespace Shirabe.Tests;
 
@@ -98,8 +104,8 @@ public class BassAudioPlayerTests : IDisposable
         var path = NewTempPath(".mp3");
         await File.WriteAllTextAsync(path, "this is not audio", TestContext.Current.CancellationToken);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
-            () => player.LoadAsync(new LocalFileSource(path), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            player.LoadAsync(new LocalFileSource(path), TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -216,7 +222,7 @@ public class BassAudioPlayerTests : IDisposable
         await player.LoadAsync(new LocalFileSource(path), TestContext.Current.CancellationToken);
         // The player does not hand out its BASS handle, and nothing else can read the processed samples.
         var handle = (int)typeof(BassAudioPlayer)
-            .GetField("_handle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .GetField("_handle", BindingFlags.NonPublic | BindingFlags.Instance)!
             .GetValue(player)!;
 
         player.Play();
@@ -225,8 +231,8 @@ public class BassAudioPlayerTests : IDisposable
         while (player.State == PlaybackState.Playing && player.Position.TotalSeconds < 1.4)
         {
             var inTail = player.Position.TotalSeconds > 0.85;
-            var bytes = ManagedBass.Bass.ChannelGetData(handle, samples,
-                (int)ManagedBass.DataFlags.Float | samples.Length * sizeof(float));
+            var bytes = Bass.ChannelGetData(handle, samples,
+                (int)DataFlags.Float | samples.Length * sizeof(float));
             if (inTail && bytes > 0) echo = Math.Max(echo, samples.Take(bytes / sizeof(float)).Max(Math.Abs));
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }
@@ -279,7 +285,7 @@ public class BassAudioPlayerTests : IDisposable
     {
         try
         {
-            _ = ManagedBass.Bass.Version;
+            _ = Bass.Version;
             return true;
         }
         catch (DllNotFoundException)

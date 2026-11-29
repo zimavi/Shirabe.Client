@@ -10,9 +10,11 @@ namespace Shirabe.Client.Views;
 /// </summary>
 public class SettingRow : ContentControl
 {
-    public static readonly StyledProperty<string?> TitleProperty = AvaloniaProperty.Register<SettingRow, string?>(nameof(Title));
+    public static readonly StyledProperty<string?> TitleProperty =
+        AvaloniaProperty.Register<SettingRow, string?>(nameof(Title));
 
-    public static readonly StyledProperty<string?> DescriptionProperty = AvaloniaProperty.Register<SettingRow, string?>(nameof(Description));
+    public static readonly StyledProperty<string?> DescriptionProperty =
+        AvaloniaProperty.Register<SettingRow, string?>(nameof(Description));
 
     public string? Title
     {

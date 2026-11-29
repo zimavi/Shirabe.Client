@@ -1,7 +1,13 @@
+using System.Text;
+
+using ATL;
+
 using Microsoft.Data.Sqlite;
+
 using Shirabe.Core.Metadata;
 using Shirabe.Library;
 using Shirabe.Metadata;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -41,9 +47,11 @@ public sealed class WriteDocumentsTests : IDisposable
 
     private static MetadataDocument Doc(string layer, string title, int revision = 1)
     {
-        var document = DocumentTemplates.New(Guid.Parse("0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55"), layer, new DateTime(2026, 11, 23, 9, 0, 0, DateTimeKind.Utc), title: title);
+        var document = DocumentTemplates.New(Guid.Parse("0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55"), layer,
+            new DateTime(2026, 11, 23, 9, 0, 0, DateTimeKind.Utc), title: title);
         document.Root["revision"] = revision;
-        document.Root["fields"]!["title"] = title; // a personal template starts empty; the tests want to tell documents apart
+        document.Root["fields"]!["title"] =
+            title; // a personal template starts empty; the tests want to tell documents apart
         return document;
     }
 
@@ -53,7 +61,8 @@ public sealed class WriteDocumentsTests : IDisposable
         return documents;
     }
 
-    private IEnumerable<string> LeftoverBackups() => Directory.GetFiles(Path.GetTempPath(), "shirabe-backup-*").Where(f => !_backupsBefore.Contains(f));
+    private IEnumerable<string> LeftoverBackups() => Directory.GetFiles(Path.GetTempPath(), "shirabe-backup-*")
+        .Where(f => !_backupsBefore.Contains(f));
 
     [Fact]
     public async Task A_file_without_a_title_tag_does_not_get_its_file_name_as_one()
@@ -62,6 +71,7 @@ public sealed class WriteDocumentsTests : IDisposable
         TestAudio.WriteWav(path, 1);
         var (tagged, _) = await Song("cover-a1.flac", "Covered One"); // the scan picks up both files
         var untitled = (await _library.GetTracksAsync(Ct)).Single(t => t.Title == "Untitled take").RecordingId;
+
         async Task<bool> HasTitleTag(Guid id) => (await _library.ReadFileTagsAsync(id, Ct))
             .Any(t => t is { Group: FileTag.TagsGroup, Name: "Title" });
 
@@ -73,7 +83,7 @@ public sealed class WriteDocumentsTests : IDisposable
         var bytes = await File.ReadAllBytesAsync(path, Ct);
         Assert.True(bytes.AsSpan().IndexOf("SHIRABE_METADATA"u8) >= 0);
         Assert.True(bytes.AsSpan().IndexOf("Untitled take"u8) < 0);
-        Assert.True(bytes.AsSpan().IndexOf(System.Text.Encoding.Unicode.GetBytes("Untitled take")) < 0);
+        Assert.True(bytes.AsSpan().IndexOf(Encoding.Unicode.GetBytes("Untitled take")) < 0);
         Assert.False(await HasTitleTag(untitled));
     }
 
@@ -114,8 +124,8 @@ public sealed class WriteDocumentsTests : IDisposable
         var (id, path) = await Song("a1.flac", "First Song");
         File.WriteAllText(SidecarFile.PathFor(path), "{ a hand-edited file with a typo");
 
-        var ex = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _library.WriteToFileAsync(id, Doc("personal", "Mine"), DocumentOrigin.Sidecar, Ct));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _library.WriteToFileAsync(id, Doc("personal", "Mine"), DocumentOrigin.Sidecar, Ct));
 
         Assert.Contains("left alone", ex.Message);
         Assert.Equal("{ a hand-edited file with a typo", File.ReadAllText(SidecarFile.PathFor(path)));
@@ -127,12 +137,14 @@ public sealed class WriteDocumentsTests : IDisposable
     [InlineData("a1.flac", "First Song")]
     [InlineData("c1.mp3", "Sunrise")]
     [InlineData("cover-a1.flac", "Covered One")]
-    public async Task A_tag_is_written_into_the_audio_file_and_nothing_else_about_the_song_changes(string fixture, string title)
+    public async Task A_tag_is_written_into_the_audio_file_and_nothing_else_about_the_song_changes(string fixture,
+        string title)
     {
         var (id, path) = await Song(fixture, title);
         var before = (await _library.ReadFileTagsAsync(id, Ct)).Where(t => t.Name != "SHIRABE_METADATA").ToList();
 
-        var message = await _library.WriteToFileAsync(id, Doc("canonical", "Embedded title"), DocumentOrigin.Embedded, Ct);
+        var message =
+            await _library.WriteToFileAsync(id, Doc("canonical", "Embedded title"), DocumentOrigin.Embedded, Ct);
 
         Assert.Equal($"Written into the audio file {fixture}.", message);
         var after = (await _library.ReadFileTagsAsync(id, Ct)).Where(t => t.Name != "SHIRABE_METADATA").ToList();
@@ -141,7 +153,7 @@ public sealed class WriteDocumentsTests : IDisposable
         Assert.Equal((DocumentOrigin.Embedded, "canonical"), (stored.Origin, stored.Layer));
         Assert.Contains("Embedded title", stored.Json);
         Assert.Empty(LeftoverBackups());
-        Assert.True(new ATL.Track(path).DurationMs > 0);
+        Assert.True(new Track(path).DurationMs > 0);
     }
 
     [Fact]
@@ -167,8 +179,8 @@ public sealed class WriteDocumentsTests : IDisposable
         var original = await File.ReadAllBytesAsync(path, Ct);
         File.SetAttributes(path, FileAttributes.ReadOnly);
 
-        var ex = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _library.WriteToFileAsync(id, Doc("canonical", "x"), DocumentOrigin.Embedded, Ct));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _library.WriteToFileAsync(id, Doc("canonical", "x"), DocumentOrigin.Embedded, Ct));
 
         Assert.Contains("left as it was", ex.Message);
         Assert.Equal(original, await File.ReadAllBytesAsync(path, Ct));
@@ -180,13 +192,13 @@ public sealed class WriteDocumentsTests : IDisposable
     public async Task A_tag_that_is_already_there_but_cannot_be_read_stops_the_write()
     {
         var (id, path) = await Song("a1.flac", "First Song");
-        var track = new ATL.Track(path);
+        var track = new Track(path);
         track.AdditionalFields["SHIRABE_METADATA"] = "{ not json";
         Assert.True(track.Save());
         var original = await File.ReadAllBytesAsync(path, Ct);
 
-        var ex = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _library.WriteToFileAsync(id, Doc("personal", "x"), DocumentOrigin.Embedded, Ct));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _library.WriteToFileAsync(id, Doc("personal", "x"), DocumentOrigin.Embedded, Ct));
 
         Assert.Contains("left alone", ex.Message);
         Assert.Equal(original, await File.ReadAllBytesAsync(path, Ct)); // not even rewritten
@@ -202,8 +214,10 @@ public sealed class WriteDocumentsTests : IDisposable
         var broken = Doc("personal", "x");
         broken.Root["layer"] = "private";
 
-        await Assert.ThrowsAsync<ArgumentException>(() => _library.WriteToFileAsync(id, broken, DocumentOrigin.Sidecar, Ct));
-        await Assert.ThrowsAsync<ArgumentException>(() => _library.WriteToFileAsync(id, broken, DocumentOrigin.Embedded, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            _library.WriteToFileAsync(id, broken, DocumentOrigin.Sidecar, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            _library.WriteToFileAsync(id, broken, DocumentOrigin.Embedded, Ct));
 
         Assert.False(File.Exists(SidecarFile.PathFor(path)));
     }
@@ -213,18 +227,20 @@ public sealed class WriteDocumentsTests : IDisposable
     {
         var (id, _) = await Song("a1.flac", "First Song");
 
-        await Assert.ThrowsAsync<ArgumentException>(() => _library.WriteToFileAsync(id, Doc("personal", "x"), DocumentOrigin.Applied, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            _library.WriteToFileAsync(id, Doc("personal", "x"), DocumentOrigin.Applied, Ct));
     }
 
     [Fact]
     public async Task A_song_that_is_not_in_the_library_or_whose_file_is_gone_is_refused()
     {
         var (id, path) = await Song("a1.flac", "First Song");
-        await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _library.WriteToFileAsync(Guid.NewGuid(), Doc("personal", "x"), DocumentOrigin.Sidecar, Ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _library.WriteToFileAsync(Guid.NewGuid(), Doc("personal", "x"), DocumentOrigin.Sidecar, Ct));
 
         File.Delete(path);
 
-        await Assert.ThrowsAsync<FileNotFoundException>(() => _library.WriteToFileAsync(id, Doc("personal", "x"), DocumentOrigin.Sidecar, Ct));
+        await Assert.ThrowsAsync<FileNotFoundException>(() =>
+            _library.WriteToFileAsync(id, Doc("personal", "x"), DocumentOrigin.Sidecar, Ct));
     }
 }

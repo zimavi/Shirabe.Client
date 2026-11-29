@@ -23,7 +23,7 @@ public sealed class FileDocumentsTests : IDisposable
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"shirabe-docs-{Guid.NewGuid():N}");
     private readonly string _music;
     private readonly string _dbPath;
-    private LocalLibrary _library;
+    private readonly LocalLibrary _library;
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     public FileDocumentsTests()

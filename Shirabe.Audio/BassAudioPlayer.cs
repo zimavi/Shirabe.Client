@@ -1,8 +1,11 @@
 using System.Runtime.InteropServices;
+
 using ManagedBass;
 using ManagedBass.Fx;
+
 using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
+
 using PlaybackState = Shirabe.Core.Playback.PlaybackState; // ManagedBass has one too
 
 namespace Shirabe.Audio;
@@ -53,7 +56,10 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
 
     public PlaybackState State
     {
-        get { lock (_gate) return _state; }
+        get
+        {
+            lock (_gate) return _state;
+        }
     }
 
     public TimeSpan Position
@@ -228,7 +234,8 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
     private static IEnumerable<(int Index, DeviceInfo Info)> Devices()
     {
         for (var i = 1; Bass.GetDeviceInfo(i, out var info); i++)
-            if (info.IsEnabled && !IsDefaultEntry(i, info)) yield return (i, info);
+            if (info.IsEnabled && !IsDefaultEntry(i, info))
+                yield return (i, info);
     }
 
     private static bool IsDefaultEntry(int index, DeviceInfo info) =>
@@ -300,7 +307,11 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
             // because the sum peaks far above the dry signal: loud songs get about 5 dB quieter instead of clipping.
             Bass.FXSetParameters(_reverbEffect, new ReverbParameters
             {
-                fDryMix = 0.4f, fWetMix = 1f, fRoomSize = 0.8f, fDamp = 0.45f, fWidth = 1,
+                fDryMix = 0.4f,
+                fWetMix = 1f,
+                fRoomSize = 0.8f,
+                fDamp = 0.45f,
+                fWidth = 1,
                 lChannel = FXChannelFlags.All,
             });
         }
@@ -539,7 +550,11 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
                 },
                 Length = _ => Guarded(() => _stream.Length, 0),
                 Read = (buffer, length, _) => Guarded(() => Read(buffer, length), 0),
-                Seek = (offset, _) => Guarded(() => { _stream.Position = offset; return true; }, false),
+                Seek = (offset, _) => Guarded(() =>
+                {
+                    _stream.Position = offset;
+                    return true;
+                }, false),
             };
         }
 

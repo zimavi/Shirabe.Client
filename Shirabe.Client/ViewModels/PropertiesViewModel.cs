@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+
 using Shirabe.Client.Services;
 using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
@@ -30,7 +32,8 @@ public partial class PropertiesViewModel : ViewModelBase
     /// <param name="filePicker">Where "Export" asks for a file. Null: no export (tests).</param>
     /// <param name="documents">The documents that came with the song's files. Null: the section is not shown (tests).</param>
     public PropertiesViewModel(
-        IMetadataStore store, IFileTags fileTags, TrackSummary track, IFilePicker? filePicker = null, IDocumentStore? documents = null)
+        IMetadataStore store, IFileTags fileTags, TrackSummary track, IFilePicker? filePicker = null,
+        IDocumentStore? documents = null)
     {
         _store = store;
         _fileTags = fileTags;
@@ -51,15 +54,15 @@ public partial class PropertiesViewModel : ViewModelBase
 
     public string Title => Track.Title;
 
-    public string Subtitle => string.Join(" · ", new[] { Track.Artist, Track.Album }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    public string Subtitle =>
+        string.Join(" · ", new[] { Track.Artist, Track.Album }.Where(s => !string.IsNullOrWhiteSpace(s)));
 
     /// <summary>Raised when the dialog should close: after a save, and on cancel.</summary>
     public event EventHandler? Closed;
 
     public ObservableCollection<FieldEditorViewModel> Fields { get; } = [];
 
-    [ObservableProperty]
-    public partial bool HasFields { get; set; }
+    [ObservableProperty] public partial bool HasFields { get; set; }
 
     /// <summary>Fields that exist in the library but not on this song, offered in the "add" list.</summary>
     [ObservableProperty]
@@ -72,18 +75,15 @@ public partial class PropertiesViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(AddSelectedCommand))]
     public partial FieldDefinition? SelectedAvailable { get; set; }
 
-    [ObservableProperty]
-    public partial bool IsAddingNew { get; set; }
+    [ObservableProperty] public partial bool IsAddingNew { get; set; }
 
-    [ObservableProperty]
-    public partial string NewLabel { get; set; } = "";
+    [ObservableProperty] public partial string NewLabel { get; set; } = "";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanBeMultiple))]
     public partial int NewTypeIndex { get; set; }
 
-    [ObservableProperty]
-    public partial bool NewMultiple { get; set; }
+    [ObservableProperty] public partial bool NewMultiple { get; set; }
 
     /// <summary>A yes/no field holds one value; the others can hold several.</summary>
     public bool CanBeMultiple => NewTypeIndex != BooleanTypeIndex;
@@ -94,11 +94,9 @@ public partial class PropertiesViewModel : ViewModelBase
 
     public bool HasNewFieldError => NewFieldError is not null;
 
-    [ObservableProperty]
-    public partial IReadOnlyList<FileTag> Tags { get; set; } = [];
+    [ObservableProperty] public partial IReadOnlyList<FileTag> Tags { get; set; } = [];
 
-    [ObservableProperty]
-    public partial IReadOnlyList<FileTag> Audio { get; set; } = [];
+    [ObservableProperty] public partial IReadOnlyList<FileTag> Audio { get; set; } = [];
 
     /// <summary>Why the file could not be read, shown in place of its tags.</summary>
     [ObservableProperty]
@@ -159,7 +157,8 @@ public partial class PropertiesViewModel : ViewModelBase
         {
             TagsError = "The file was moved or deleted. Add its folder again to update the library.";
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException
+                                       or InvalidOperationException)
         {
             TagsError = $"Could not read the file's tags: {ex.Message}";
         }
@@ -173,7 +172,8 @@ public partial class PropertiesViewModel : ViewModelBase
         try
         {
             _definitions = await _store.GetDefinitionsAsync();
-            foreach (var field in (await _store.GetFieldsAsync(Track.RecordingId)).OrderBy(f => f.Definition.DisplayName, StringComparer.CurrentCultureIgnoreCase))
+            foreach (var field in (await _store.GetFieldsAsync(Track.RecordingId)).OrderBy(
+                         f => f.Definition.DisplayName, StringComparer.CurrentCultureIgnoreCase))
                 Fields.Add(new FieldEditorViewModel(field.Definition, field.Value, isNewDefinition: false));
         }
         catch (Exception ex)
@@ -193,7 +193,11 @@ public partial class PropertiesViewModel : ViewModelBase
         try
         {
             var problems = await _documents.RefreshFromFileAsync(Track.RecordingId);
-            Documents = [.. (await _documents.GetDocumentsAsync(Track.RecordingId)).Select(d => new FileDocumentViewModel(d, CanEditInStudio))];
+            Documents =
+            [
+                .. (await _documents.GetDocumentsAsync(Track.RecordingId)).Select(d =>
+                    new FileDocumentViewModel(d, CanEditInStudio))
+            ];
             DocumentsNotice = problems.Count > 0 ? string.Join('\n', problems) : null;
         }
         catch (Exception ex)
@@ -283,7 +287,8 @@ public partial class PropertiesViewModel : ViewModelBase
             return;
         }
 
-        var key = FieldKey.FromLabel(label, _definitions.Select(d => d.Key).Concat(Fields.Select(f => f.Definition.Key)));
+        var key = FieldKey.FromLabel(label,
+            _definitions.Select(d => d.Key).Concat(Fields.Select(f => f.Definition.Key)));
         var definition = new FieldDefinition(key, (FieldType)NewTypeIndex, NewMultiple && CanBeMultiple, label);
         Fields.Add(new FieldEditorViewModel(definition, null, isNewDefinition: true));
         IsAddingNew = false;
@@ -325,7 +330,8 @@ public partial class PropertiesViewModel : ViewModelBase
                 field.Error = error;
                 valid = false;
             }
-            else if (!(field.IsNewDefinition && value is null)) // a new field nothing was typed into is simply not created
+            else if
+                (!(field.IsNewDefinition && value is null)) // a new field nothing was typed into is simply not created
             {
                 plan.Add((field, value));
             }
@@ -365,7 +371,8 @@ public partial class PropertiesViewModel : ViewModelBase
         if (_filePicker is null || BuildDocument() is not { } document) return;
 
         var path = await _filePicker.PickSaveAsync(
-            "Export the custom fields of this song", $"{FileNameOf(Title)}{SidecarFile.Extension}", "Shirabe metadata", "*.json");
+            "Export the custom fields of this song", $"{FileNameOf(Title)}{SidecarFile.Extension}", "Shirabe metadata",
+            "*.json");
         if (path is null) return;
 
         try
@@ -452,7 +459,8 @@ public partial class PropertiesViewModel : ViewModelBase
 
     private static string FileNameOf(string title)
     {
-        var name = string.Concat(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim().TrimEnd('.');
+        var name = string.Concat(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim()
+            .TrimEnd('.');
         return name.Length == 0 ? "song" : name;
     }
 
@@ -463,9 +471,12 @@ public partial class PropertiesViewModel : ViewModelBase
     {
         var shown = Fields.Where(f => !f.IsRemoved).ToList();
         HasFields = shown.Count > 0;
-        AvailableFields = [.. _definitions
-            .Where(d => shown.All(f => f.Definition.Key != d.Key))
-            .OrderBy(d => d.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
+        AvailableFields =
+        [
+            .. _definitions
+                .Where(d => shown.All(f => f.Definition.Key != d.Key))
+                .OrderBy(d => d.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+        ];
         SelectedAvailable = null;
     }
 }

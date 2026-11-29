@@ -2,6 +2,7 @@ using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -86,7 +87,8 @@ public class PlayerQueueViewModelTests
     public async Task A_song_that_cannot_be_loaded_is_skipped_when_playing_on_automatically()
     {
         _audio.FailWhen = source => source is LocalFileSource { Path: var path } && path.EndsWith("B.flac")
-            ? new FileNotFoundException() : null;
+            ? new FileNotFoundException()
+            : null;
         await _player.PlayTracksAsync(Tracks("A", "B", "C"), 0);
 
         _audio.RaiseEnded(); // B is broken: C plays instead

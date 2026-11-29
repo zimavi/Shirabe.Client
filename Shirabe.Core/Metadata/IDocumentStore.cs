@@ -18,7 +18,13 @@ public static class DocumentOrigin
 /// <summary>A document that belongs to a song, kept exactly as it was written.</summary>
 /// <param name="Layer">The document's layer, or <c>invalid</c> when it does not name a valid one.</param>
 /// <param name="ErrorCount">How many rules of the standard the document breaks; such documents are kept and shown, but not relied on.</param>
-public sealed record StoredDocument(string Origin, string Layer, string Json, int? Revision, int ErrorCount, DateTime LoadedUtc)
+public sealed record StoredDocument(
+    string Origin,
+    string Layer,
+    string Json,
+    int? Revision,
+    int ErrorCount,
+    DateTime LoadedUtc)
 {
     public bool IsValid => ErrorCount == 0;
 }
@@ -45,7 +51,8 @@ public sealed record ApplyOutcome(ApplyKind Kind, string Text);
 public interface IDocumentStore
 {
     /// <summary>The documents of a song, the person's own layer first, then canonical and community.</summary>
-    Task<IReadOnlyList<StoredDocument>> GetDocumentsAsync(Guid recordingId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<StoredDocument>> GetDocumentsAsync(Guid recordingId,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Reads the song's sidecar file and embedded tag now and stores what they hold, replacing what they held when the
@@ -65,7 +72,8 @@ public interface IDocumentStore
     /// <exception cref="ArgumentException">The document breaks the standard, or the origin is not sidecar or embedded.</exception>
     /// <exception cref="InvalidOperationException">The song is not a local file, what is already there cannot be read, or writing failed (the message says whether the file was left as it was).</exception>
     /// <exception cref="FileNotFoundException">The audio file was moved or deleted.</exception>
-    Task<string> WriteToFileAsync(Guid recordingId, MetadataDocument document, string origin, CancellationToken cancellationToken = default);
+    Task<string> WriteToFileAsync(Guid recordingId, MetadataDocument document, string origin,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Applies a document to a song. A <c>personal</c> document puts its custom fields into the person's own fields; a

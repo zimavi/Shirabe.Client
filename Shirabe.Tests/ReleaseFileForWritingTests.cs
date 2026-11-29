@@ -1,13 +1,18 @@
+using ManagedBass;
+
 using Microsoft.Data.Sqlite;
+
 using Shirabe.Audio;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
-using Shirabe.Core.Playback;
 using Shirabe.Library;
 using Shirabe.Metadata;
+
 using Xunit;
+
+using PlaybackState = Shirabe.Core.Playback.PlaybackState;
 
 namespace Shirabe.Tests;
 
@@ -15,7 +20,8 @@ namespace Shirabe.Tests;
 public sealed class ReleaseFileForWritingTests
 {
     private static TrackSummary Track(string title) =>
-        new(Guid.NewGuid(), title, "Artist", null, null, new Uri(Path.Combine(Path.GetTempPath(), title + ".mp3")).AbsoluteUri);
+        new(Guid.NewGuid(), title, "Artist", null, null,
+            new Uri(Path.Combine(Path.GetTempPath(), title + ".mp3")).AbsoluteUri);
 
     // ---- the player view model, with a fake engine ----
 
@@ -88,7 +94,8 @@ public sealed class ReleaseFileForWritingTests
         await player.PlayAsync(track);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            player.WithFileReleasedAsync<int>(track.RecordingId, () => throw new InvalidOperationException("write failed")));
+            player.WithFileReleasedAsync<int>(track.RecordingId,
+                () => throw new InvalidOperationException("write failed")));
 
         Assert.Equal(2, audio.Loads.Count);
         Assert.Equal(PlaybackState.Playing, audio.State);
@@ -122,23 +129,29 @@ public sealed class ReleaseFileForWritingTests
             out var documents, out _));
         var store = new PlayerAwareDocumentStore(new RecordingStore(), player);
 
-        await store.WriteToFileAsync(track.RecordingId, documents[0], DocumentOrigin.Sidecar);
+        await store.WriteToFileAsync(track.RecordingId, documents[0], DocumentOrigin.Sidecar,
+            TestContext.Current.CancellationToken);
         Assert.Equal(0, audio.Releases);
 
-        await store.WriteToFileAsync(track.RecordingId, documents[0], DocumentOrigin.Embedded);
+        await store.WriteToFileAsync(track.RecordingId, documents[0], DocumentOrigin.Embedded,
+            TestContext.Current.CancellationToken);
         Assert.Equal(1, audio.Releases);
     }
 
     private sealed class RecordingStore : IDocumentStore
     {
-        public Task<IReadOnlyList<StoredDocument>> GetDocumentsAsync(Guid recordingId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<StoredDocument>> GetDocumentsAsync(Guid recordingId,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<IReadOnlyList<string>> RefreshFromFileAsync(Guid recordingId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<string>> RefreshFromFileAsync(Guid recordingId,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<string> WriteToFileAsync(Guid recordingId, MetadataDocument document, string origin, CancellationToken cancellationToken = default) =>
+        public Task<string> WriteToFileAsync(Guid recordingId, MetadataDocument document, string origin,
+            CancellationToken cancellationToken = default) =>
             Task.FromResult("ok");
 
-        public Task<IReadOnlyList<ApplyOutcome>> ApplyAsync(Guid recordingId, MetadataDocument document, bool dryRun, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<ApplyOutcome>> ApplyAsync(Guid recordingId, MetadataDocument document, bool dryRun,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 }
 
@@ -169,7 +182,8 @@ public sealed class FileOpenElsewhereTests : IDisposable
         InvalidOperationException error;
         using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) // what a player does
             error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                library.WriteToFileAsync(id, DocumentTemplates.New(id, "canonical", DateTime.UtcNow), DocumentOrigin.Embedded, ct));
+                library.WriteToFileAsync(id, DocumentTemplates.New(id, "canonical", DateTime.UtcNow),
+                    DocumentOrigin.Embedded, ct));
 
         Assert.Contains("open in another program", error.Message);
         Assert.Equal(before, await File.ReadAllBytesAsync(path, ct));
@@ -196,7 +210,7 @@ public sealed class WriteIntoPlayingSongTests : IDisposable
         var ct = TestContext.Current.CancellationToken;
         try
         {
-            _ = ManagedBass.Bass.Version;
+            _ = Bass.Version;
         }
         catch (DllNotFoundException)
         {
@@ -222,7 +236,8 @@ public sealed class WriteIntoPlayingSongTests : IDisposable
         // Without the release, the file is open for playing and this throws "being used by another process".
         await store.WriteToFileAsync(track.RecordingId, documents[0], DocumentOrigin.Embedded, ct);
 
-        var written = Assert.Single(await library.GetDocumentsAsync(track.RecordingId, ct), d => d.Origin == DocumentOrigin.Embedded);
+        var written = Assert.Single(await library.GetDocumentsAsync(track.RecordingId, ct),
+            d => d.Origin == DocumentOrigin.Embedded);
         Assert.Contains("canonical", written.Layer);
         Assert.Equal(PlaybackState.Playing, engine.State);
         Assert.InRange(engine.Position.TotalSeconds, before - 0.01, 0.5);
@@ -230,8 +245,8 @@ public sealed class WriteIntoPlayingSongTests : IDisposable
     }
 
     private static string Doc(Guid id) => $$"""
-        { "format": "shirabe.metadata", "version": "0.1", "subject": { "type": "recording", "id": "{{id}}" },
-          "layer": "canonical", "source": { "kind": "artist", "created": "2026-03-02T09:00:00Z" }, "revision": 1,
-          "fields": { "title": "Written while playing" } }
-        """;
+                                            { "format": "shirabe.metadata", "version": "0.1", "subject": { "type": "recording", "id": "{{id}}" },
+                                              "layer": "canonical", "source": { "kind": "artist", "created": "2026-03-02T09:00:00Z" }, "revision": 1,
+                                              "fields": { "title": "Written while playing" } }
+                                            """;
 }

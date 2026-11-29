@@ -22,5 +22,9 @@ public sealed record ScanFailure(string Path, string Reason);
 /// <param name="MarkedMissing">Previously known files in this folder that were not found. Their data is kept.</param>
 /// <param name="DocumentProblems">Metadata documents (sidecar or embedded) that could not be read; the audio itself was scanned fine.</param>
 public sealed record ScanResult(
-    int Added, int Updated, int Unchanged, int MarkedMissing, IReadOnlyList<ScanFailure> Failed,
+    int Added,
+    int Updated,
+    int Unchanged,
+    int MarkedMissing,
+    IReadOnlyList<ScanFailure> Failed,
     IReadOnlyList<ScanFailure>? DocumentProblems = null);

@@ -1,4 +1,5 @@
 using System.Text;
+
 using Shirabe.Core.Lyrics;
 
 namespace Shirabe.Library;
@@ -25,7 +26,8 @@ public sealed class LocalLyricsSource : ILyricsSource
         foreach (var extension in new[] { ".ttml", ".lrc" })
         {
             var path = Path.ChangeExtension(audio, extension);
-            if (ReadText(path) is { } text && Parse(text, $"beside the song: {Path.GetFileName(path)}") is { } lyrics) found.Add(lyrics);
+            if (ReadText(path) is { } text && Parse(text, $"beside the song: {Path.GetFileName(path)}") is { } lyrics)
+                found.Add(lyrics);
         }
 
         // Opening the audio file is the costly part: skip it when a sidecar already has timed lyrics.
@@ -49,7 +51,8 @@ public sealed class LocalLyricsSource : ILyricsSource
 
         if (SongLyrics.Of(tags.Synced, where) is { } synced) yield return synced;
         foreach (var text in tags.Texts)
-            if (text.Length <= MaxSize && Parse(text, where) is { } lyrics) yield return lyrics;
+            if (text.Length <= MaxSize && Parse(text, where) is { } lyrics)
+                yield return lyrics;
     }
 
     // Judged by content, not by extension: tags and files are often not what their name says.

@@ -1,4 +1,5 @@
 using Shirabe.Core.Media;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -13,7 +14,8 @@ public class LocalFileSourceTests
         {
             await File.WriteAllBytesAsync(path, [1, 2, 3, 4], TestContext.Current.CancellationToken);
 
-            await using var stream = await new LocalFileSource(path).OpenReadAsync(TestContext.Current.CancellationToken);
+            await using var stream =
+                await new LocalFileSource(path).OpenReadAsync(TestContext.Current.CancellationToken);
 
             Assert.True(stream.CanSeek);
             Assert.Equal(4, stream.Length);
@@ -29,7 +31,7 @@ public class LocalFileSourceTests
     {
         var source = new LocalFileSource(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
 
-        await Assert.ThrowsAsync<FileNotFoundException>(
-            () => source.OpenReadAsync(TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<FileNotFoundException>(() =>
+            source.OpenReadAsync(TestContext.Current.CancellationToken));
     }
 }
