@@ -1,0 +1,241 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:lib="using:Shirabe.Core.Library"
+             xmlns:conv="using:Shirabe.Client.Converters"
+             xmlns:views="using:Shirabe.Client.Views"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="500"
+             x:Class="Shirabe.Client.Views.PlaylistsView"
+             x:DataType="vm:PlaylistsViewModel">
+    <Panel>
+        <!-- All playlists -->
+        <Grid RowDefinitions="Auto,Auto,*" Margin="32,16,32,0" IsVisible="{Binding !IsPlaylistOpen}">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Spacing="2">
+                    <TextBlock Classes="page-title" Text="{loc:T Nav_Playlists}" />
+                    <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBox Width="240" Text="{Binding SearchText}" PlaceholderText="{loc:T Playlists_Search}"
+                             AutomationProperties.Name="{loc:T Playlists_Search}" />
+                    <Button Classes="accent" Content="{loc:T Playlists_New}" Command="{Binding NewCommand}" />
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Grid.Row="1" Text="{Binding ErrorMessage}" FontSize="12" Foreground="IndianRed"
+                       TextWrapping="Wrap" Margin="0,12,0,0"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <Panel Grid.Row="2" Margin="-8,12,-8,0">
+                <ScrollViewer x:Name="GridScroll" HorizontalScrollBarVisibility="Disabled">
+                    <!-- A list of rows: the stack panel builds only the rows in sight, however many playlists there are. -->
+                    <ItemsControl x:Name="PlaylistGrid" ItemsSource="{Binding Rows}">
+                        <ItemsControl.ContextMenu>
+                            <ContextMenu x:Name="PlaylistMenu" Opening="OnMenuOpening">
+                                <MenuItem Header="{loc:T Player_Play}" Click="OnPlayClick" />
+                                <MenuItem Header="{loc:T Songs_PlayNext}" Click="OnPlayNextClick" />
+                                <MenuItem Header="{loc:T Songs_AddToQueue}" Click="OnAddToQueueClick" />
+                            </ContextMenu>
+                        </ItemsControl.ContextMenu>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PlaylistRow">
+                                <ItemsControl ItemsSource="{Binding Playlists}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <!-- CoverGrid.Fit counts with the button's padding (8) and the spacing (8) -->
+                                        <DataTemplate x:DataType="lib:PlaylistSummary">
+                                            <Panel Classes="album-tile" Margin="0,0,0,8">
+                                                <Button Classes="album" AutomationProperties.Name="{Binding Name}"
+                                                        Command="{Binding $parent[views:PlaylistsView].((vm:PlaylistsViewModel)DataContext).OpenCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <StackPanel
+                                                        Width="{Binding $parent[views:PlaylistsView].((vm:PlaylistsViewModel)DataContext).CoverSize}">
+                                                        <views:CoverView
+                                                            Width="{Binding $parent[views:PlaylistsView].((vm:PlaylistsViewModel)DataContext).CoverSize, FallbackValue=160}"
+                                                            Height="{Binding $parent[views:PlaylistsView].((vm:PlaylistsViewModel)DataContext).CoverSize}"
+                                                            ArtworkPath="{Binding ArtworkPath}" />
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                                   Margin="0,8,0,0"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   ToolTip.Tip="{Binding Name}" />
+                                                        <TextBlock
+                                                            Text="{Binding SongCount, Converter={x:Static conv:SongCountConverter.Instance}}"
+                                                            FontSize="12"
+                                                            Foreground="{DynamicResource TextSecondaryBrush}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <!-- Lies over the cover (no background, so clicks pass through); the play button
+                                                     is in its lower right corner and visible only while the tile is hovered -->
+                                                <Panel Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                       Width="{Binding $parent[views:PlaylistsView].((vm:PlaylistsViewModel)DataContext).CoverSize}"
+                                                       Height="{Binding $parent[views:PlaylistsView].((vm:PlaylistsViewModel)DataContext).CoverSize}">
+                                                    <Button Classes="cover-play" Focusable="False"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                            Margin="8"
+                                                            Command="{Binding $parent[views:PlaylistsView].((vm:PlaylistsViewModel)DataContext).PlayCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            AutomationProperties.Name="{loc:T Player_Play}">
+                                                        <PathIcon Data="{DynamicResource Icon.Play}" />
+                                                    </Button>
+                                                </Panel>
+                                            </Panel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- No playlist yet -->
+                <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            IsVisible="{Binding ShowEmptyState}">
+                    <PathIcon Data="{DynamicResource Icon.Playlist}" Width="40" Height="40"
+                              Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{loc:T Playlists_EmptyTitle}" FontSize="18" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{loc:T Playlists_EmptyHint}" TextWrapping="Wrap" TextAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock Text="{loc:T Playlists_NoMatches}" IsVisible="{Binding ShowNoMatches}"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Panel>
+        </Grid>
+
+        <!-- The open playlist -->
+        <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="32,16,32,0" IsVisible="{Binding IsPlaylistOpen}">
+            <Button Grid.Row="0" Classes="quiet" Content="{Binding BackText}" Command="{Binding BackCommand}"
+                    Padding="14,8" />
+
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,16,0,16">
+                <views:CoverView Grid.Column="0" Width="180" Height="180"
+                                 ArtworkPath="{Binding OpenSummary.ArtworkPath}" />
+                <StackPanel Grid.Column="1" Spacing="4" Margin="24,0,0,0" VerticalAlignment="Bottom">
+                    <TextBlock Classes="page-title" Text="{Binding OpenSummary.Name}" TextWrapping="Wrap"
+                               MaxLines="2" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding OpenDetails}" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button x:Name="PlayButton" Classes="accent" Content="{loc:T Player_Play}" Margin="0,0,8,0"
+                                IsEnabled="{Binding CanPlayOpen}"
+                                Command="{Binding PlayCommand}" CommandParameter="{Binding OpenSummary}" />
+                        <Button Classes="quiet" Content="{loc:T Playlists_Shuffle}" Padding="16,8" Margin="0,0,8,0"
+                                IsEnabled="{Binding CanPlayOpen}"
+                                Command="{Binding ShuffleCommand}" CommandParameter="{Binding OpenSummary}" />
+                        <Button Classes="quiet" Content="{loc:T Playlists_Rename}" Padding="16,8" Margin="0,0,8,0"
+                                Command="{Binding RenameCommand}" />
+                        <Button Classes="quiet" Content="{loc:T Playlists_Delete}" Padding="16,8"
+                                Command="{Binding DeleteCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Row="2" Spacing="12">
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12" Foreground="IndianRed" TextWrapping="Wrap"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <!-- Deleting cannot be undone: ask first -->
+                <Border IsVisible="{Binding IsConfirmingDelete}" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="{DynamicResource RadiusSmall}" Padding="16" Margin="0,0,0,12">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{Binding DeleteQuestion}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{loc:T Playlists_DeleteHint}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Classes="quiet" Content="{loc:T Playlists_Cancel}" Padding="14,8"
+                                    Command="{Binding CancelDeleteCommand}" />
+                            <Button Classes="accent" Content="{loc:T Playlists_Delete}"
+                                    Command="{Binding ConfirmDeleteCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Panel Grid.Row="3">
+                <ListBox x:Name="EntryList" Classes="songs" ItemsSource="{Binding OpenRows}"
+                         SelectionMode="Single" DoubleTapped="OnEntryDoubleTapped">
+                    <ListBox.ContextMenu>
+                        <ContextMenu x:Name="EntryMenu" Opening="OnEntryMenuOpening">
+                            <MenuItem x:Name="EntryPlay" Header="{loc:T Player_Play}" Click="OnEntryPlayClick" />
+                            <MenuItem x:Name="EntryPlayNext" Header="{loc:T Songs_PlayNext}"
+                                      Click="OnEntryPlayNextClick" />
+                            <MenuItem x:Name="EntryAddToQueue" Header="{loc:T Songs_AddToQueue}"
+                                      Click="OnEntryAddToQueueClick" />
+                            <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
+                            <Separator />
+                            <MenuItem Header="{loc:T Playlists_RemoveSong}" Click="OnEntryRemoveClick" />
+                            <MenuItem x:Name="EntryProperties" Header="{loc:T Songs_Properties}"
+                                      Click="OnEntryPropertiesClick" />
+                        </ContextMenu>
+                    </ListBox.ContextMenu>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PlaylistEntryRow">
+                            <!-- Transparent, so that the tooltip and clicks work between the texts too -->
+                            <Grid Classes="album-song" Classes.current="{Binding IsCurrent}"
+                                  Classes.unavailable="{Binding !Entry.IsAvailable}" Background="Transparent"
+                                  ColumnDefinitions="44,3*,2*,2*,56" Margin="0,4">
+                                <views:CoverView Grid.Column="0" Width="36" Height="36" HorizontalAlignment="Left"
+                                                 ArtworkPath="{Binding Entry.Track.ArtworkPath}" />
+                                <Button Grid.Column="0" Classes="cover-play" HorizontalAlignment="Left"
+                                        Focusable="False" IsVisible="{Binding Entry.IsAvailable}"
+                                        Command="{Binding $parent[ListBox].((vm:PlaylistsViewModel)DataContext).PlayEntryCommand}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{loc:T Player_Play}">
+                                    <PathIcon Data="{DynamicResource Icon.Play}" />
+                                </Button>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Classes="title" Text="{Binding Entry.Track.Title}"
+                                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{loc:T Playlists_Unavailable}" FontSize="12"
+                                               IsVisible="{Binding !Entry.IsAvailable}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <views:ArtistLinks Grid.Column="2" Artists="{Binding Entry.Track.Artists}"
+                                                   LinksFocusable="False" VerticalAlignment="Center"
+                                                   Margin="0,0,12,0" IsEnabled="{Binding Entry.IsAvailable}"
+                                                   TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   Command="{Binding $parent[ListBox].((vm:PlaylistsViewModel)DataContext).ShowArtistCommand}" />
+                                <TextBlock Grid.Column="2" Text="{loc:T Common_UnknownArtist}"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis" Margin="0,0,12,0"
+                                           IsVisible="{Binding Entry.Track.Artist, Converter={x:Static ObjectConverters.IsNull}}" />
+                                <TextBlock Grid.Column="3" Text="{Binding Entry.Track.Album}"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="4" VerticalAlignment="Center"
+                                           Text="{Binding Entry.Track.Duration, Converter={x:Static conv:TimeSpanTextConverter.Instance}}"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Text="{loc:T Playlists_NoSongs}" IsVisible="{Binding IsOpenEmpty}"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Panel>
+        </Grid>
+
+        <!-- The properties dialog of a song, over the whole page -->
+        <Border Background="#B0000000"
+                IsVisible="{Binding Properties, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ContentControl Content="{Binding Properties}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+    </Panel>
+</UserControl>

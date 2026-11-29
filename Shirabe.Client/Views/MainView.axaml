@@ -51,6 +51,12 @@
             <views:PlayerBarView Grid.Row="1" DataContext="{Binding Player}" />
         </Grid>
 
+        <!-- A dialog over the whole shell, sidebar and player bar included -->
+        <Border Background="#B0000000"
+                IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ContentControl Content="{Binding Dialog}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+
         <!-- Outside the shell, so the window can still be moved and closed when the audio engine failed to start -->
         <views:TitleBarView VerticalAlignment="Top" />
     </Grid>

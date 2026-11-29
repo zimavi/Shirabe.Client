@@ -49,6 +49,47 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public async Task Escape_closes_the_playlist_dialog_before_leaving_the_open_playlist()
+    {
+        var store = new FakePlaylistStore();
+        store.Add("Mix");
+        var playlists = new PlaylistsViewModel(store, _player);
+        var viewModel = new MainViewModel(_player, _songs, null, playlists: playlists);
+        await viewModel.ShowPlaylistsCommand.ExecuteAsync(null);
+        Assert.True(viewModel.IsPlaylistsSelected);
+        await playlists.OpenCommand.ExecuteAsync(Assert.Single(playlists.Playlists));
+        playlists.RenameCommand.Execute(null);
+        Assert.NotNull(viewModel.Dialog);
+
+        Assert.True(viewModel.GoBack());
+
+        Assert.Null(viewModel.Dialog);
+        Assert.True(playlists.IsPlaylistOpen);
+        Assert.True(viewModel.GoBack());
+        Assert.False(playlists.IsPlaylistOpen);
+    }
+
+    [Fact]
+    public async Task Going_back_from_an_artist_returns_to_the_playlist_that_led_there()
+    {
+        var store = new FakePlaylistStore();
+        store.Add("Mix");
+        var playlists = new PlaylistsViewModel(store, _player);
+        var artists = new ArtistsViewModel(_library, _player);
+        _library.Artists = [new ArtistSummary("Aria", [], [])];
+        var viewModel = new MainViewModel(_player, _songs, null, artists: artists, playlists: playlists);
+        await viewModel.ShowPlaylistsCommand.ExecuteAsync(null);
+        await playlists.OpenCommand.ExecuteAsync(Assert.Single(playlists.Playlists));
+
+        playlists.ShowArtistCommand.Execute("Aria");
+        Assert.Same(artists, viewModel.CurrentPage);
+        await artists.BackCommand.ExecuteAsync(null);
+
+        Assert.Same(playlists, viewModel.CurrentPage);
+        Assert.Equal("Mix", playlists.OpenSummary?.Name);
+    }
+
+    [Fact]
     public void Showing_settings_navigates_there_and_selects_the_sidebar_entry()
     {
         var viewModel = new MainViewModel(_player, _songs, null);
@@ -68,6 +109,7 @@ public class MainViewModelTests
 
         Assert.False(viewModel.HasLibrary);
         Assert.False(viewModel.ShowSongsCommand.CanExecute(null));
+        Assert.False(viewModel.ShowPlaylistsCommand.CanExecute(null));
         Assert.Equal("library is damaged", Assert.IsType<HomeViewModel>(viewModel.CurrentPage).Notice);
     }
 }

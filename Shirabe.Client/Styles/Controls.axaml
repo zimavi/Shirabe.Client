@@ -326,6 +326,11 @@
         <Setter Property="TextDecorations" Value="Underline" />
     </Style>
 
+    <!-- A playlist entry whose file is missing -->
+    <Style Selector="Grid.album-song.unavailable">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
     <!-- Track rows of an open album: the song that is playing -->
     <Style Selector="Grid.album-song.current TextBlock.title">
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />

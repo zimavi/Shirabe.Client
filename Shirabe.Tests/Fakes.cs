@@ -69,3 +69,134 @@ internal sealed class FakeFolderPicker : IFolderPicker
 
     public Task<string?> PickFolderAsync() => Task.FromResult(Choice);
 }
+
+/// <summary>Playlists in memory. Songs are whatever <see cref="Songs"/> knows; unknown ids get a placeholder.</summary>
+internal sealed class FakePlaylistStore : IPlaylistStore
+{
+    private readonly List<(Guid Id, string Name, string? Description, List<PlaylistEntrySummary> Entries)> _playlists =
+        [];
+
+    public Dictionary<Guid, TrackSummary> Songs { get; } = [];
+
+    /// <summary>Songs reported as unavailable.</summary>
+    public HashSet<Guid> Missing { get; } = [];
+
+    public Exception? Failure { get; set; }
+
+    public event EventHandler? PlaylistsChanged;
+
+    public Guid Add(string name, params TrackSummary[] tracks)
+    {
+        foreach (var track in tracks) Songs[track.RecordingId] = track;
+        var id = Guid.CreateVersion7();
+        _playlists.Add((id, name, null, [.. tracks.Select(t => Entry(t.RecordingId))]));
+        return id;
+    }
+
+    public Task<IReadOnlyList<PlaylistSummary>> GetPlaylistsAsync(CancellationToken cancellationToken = default)
+    {
+        Fail();
+        return Task.FromResult<IReadOnlyList<PlaylistSummary>>(
+            [.. _playlists.Select(p => Details(p.Id)!.Summary).OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)]);
+    }
+
+    public Task<PlaylistDetails?> GetPlaylistAsync(Guid playlistId, CancellationToken cancellationToken = default)
+    {
+        Fail();
+        return Task.FromResult(Details(playlistId));
+    }
+
+    public Task<Guid> CreateAsync(string name, IReadOnlyList<Guid>? recordingIds = null,
+        CancellationToken cancellationToken = default)
+    {
+        Fail();
+        var id = Guid.CreateVersion7();
+        _playlists.Add((id, name.Trim(), null, [.. (recordingIds ?? []).Select(Entry)]));
+        Changed();
+        return Task.FromResult(id);
+    }
+
+    public Task UpdateAsync(Guid playlistId, string name, string? description,
+        CancellationToken cancellationToken = default)
+    {
+        Fail();
+        var i = Index(playlistId);
+        _playlists[i] = (playlistId, name.Trim(), description, _playlists[i].Entries);
+        Changed();
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteAsync(Guid playlistId, CancellationToken cancellationToken = default)
+    {
+        Fail();
+        if (_playlists.RemoveAll(p => p.Id == playlistId) > 0) Changed();
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<Guid>> AddAsync(Guid playlistId, IReadOnlyList<Guid> recordingIds, bool allowDuplicates,
+        CancellationToken cancellationToken = default)
+    {
+        Fail();
+        var entries = _playlists[Index(playlistId)].Entries;
+        var skipped = new List<Guid>();
+        foreach (var id in recordingIds)
+        {
+            if (!allowDuplicates && entries.Any(e => e.Track.RecordingId == id)) skipped.Add(id);
+            else entries.Add(Entry(id));
+        }
+
+        Changed();
+        return Task.FromResult<IReadOnlyList<Guid>>(skipped);
+    }
+
+    public Task RemoveEntryAsync(Guid playlistId, Guid entryId, CancellationToken cancellationToken = default)
+    {
+        Fail();
+        _playlists[Index(playlistId)].Entries.RemoveAll(e => e.EntryId == entryId);
+        Changed();
+        return Task.CompletedTask;
+    }
+
+    public Task MoveEntryAsync(Guid playlistId, Guid entryId, int newIndex,
+        CancellationToken cancellationToken = default)
+    {
+        Fail();
+        var entries = _playlists[Index(playlistId)].Entries;
+        var entry = entries.Single(e => e.EntryId == entryId);
+        entries.Remove(entry);
+        entries.Insert(Math.Clamp(newIndex, 0, entries.Count), entry);
+        Changed();
+        return Task.CompletedTask;
+    }
+
+    private PlaylistDetails? Details(Guid id)
+    {
+        if (_playlists.All(p => p.Id != id)) return null;
+
+        var playlist = _playlists[Index(id)];
+        PlaylistEntrySummary[] entries =
+        [
+            .. playlist.Entries.Select(e => e with { IsAvailable = !Missing.Contains(e.Track.RecordingId) }),
+        ];
+        var duration = entries.Aggregate(TimeSpan.Zero, (sum, e) => sum + (e.Track.Duration ?? TimeSpan.Zero));
+        return new PlaylistDetails(
+            new PlaylistSummary(id, playlist.Name, playlist.Description, null, entries.Length, duration), entries);
+    }
+
+    private PlaylistEntrySummary Entry(Guid recordingId) => new(
+        Guid.CreateVersion7(),
+        Songs.GetValueOrDefault(recordingId)
+        ?? new TrackSummary(recordingId, "Song", null, null, null, "file:///song.flac"),
+        true);
+
+    private int Index(Guid id) => _playlists.FindIndex(p => p.Id == id) is var i and >= 0
+        ? i
+        : throw new InvalidOperationException("No such playlist.");
+
+    private void Fail()
+    {
+        if (Failure is not null) throw Failure;
+    }
+
+    private void Changed() => PlaylistsChanged?.Invoke(this, EventArgs.Empty);
+}

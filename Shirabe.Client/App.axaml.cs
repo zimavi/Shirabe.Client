@@ -253,7 +253,8 @@ public partial class App : Application
                 studioFactory: () => studio(library, new PlayerAwareDocumentStore(library, playerViewModel)),
                 lyricsSource: new LocalLyricsSource(),
                 albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties),
-                artists: new ArtistsViewModel(library, playerViewModel, properties));
+                artists: new ArtistsViewModel(library, playerViewModel, properties),
+                playlists: new PlaylistsViewModel(library, playerViewModel, properties));
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
             return shell;

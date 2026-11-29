@@ -27,7 +27,7 @@
     <data name="Nav_Artists" xml:space="preserve"><value>Artists</value>
         <comment>Sidebar entry for the page that will list artists (singers, bands, musicians). Shown greyed out for now.</comment></data>
     <data name="Nav_Playlists" xml:space="preserve"><value>Playlists</value>
-        <comment>Sidebar entry for the page that will list the user's own playlists. Shown greyed out for now.</comment></data>
+        <comment>Sidebar entry and heading of the page that lists the user's own playlists.</comment></data>
     <data name="Nav_Studio" xml:space="preserve"><value>Studio</value>
         <comment>Sidebar entry for the editor where music metadata (credits, covers, custom fields) is created. "Studio" means a creative workspace; a feature name, so a commonly used loanword is fine.</comment></data>
     <data name="Nav_Settings" xml:space="preserve"><value>Settings</value>
@@ -615,4 +615,50 @@
         <comment>Under the title of an open album, next to the year and the total length. {0} is the number of songs.</comment></data>
     <data name="Albums_NowPlaying" xml:space="preserve"><value>Now playing</value>
         <comment>Accessible name of the icon that marks the song being played in an open album.</comment></data>
+    <data name="Playlists_Summary" xml:space="preserve"><value>Playlists: {0}</value>
+        <comment>Under the Playlists page heading. {0} is the number of playlists.</comment></data>
+    <data name="Playlists_Search" xml:space="preserve"><value>Search playlists</value>
+        <comment>Placeholder and accessible name of the search box on the Playlists page.</comment></data>
+    <data name="Playlists_New" xml:space="preserve"><value>New playlist</value>
+        <comment>Button that creates a playlist, and the title of the dialog it opens.</comment></data>
+    <data name="Playlists_RenameTitle" xml:space="preserve"><value>Rename playlist</value>
+        <comment>Title of the dialog that renames a playlist.</comment></data>
+    <data name="Playlists_Name" xml:space="preserve"><value>Name</value>
+        <comment>Placeholder and accessible name of the box for the name of a playlist.</comment></data>
+    <data name="Playlists_Create" xml:space="preserve"><value>Create</value>
+        <comment>Button of the dialog that creates a playlist. A verb.</comment></data>
+    <data name="Playlists_Save" xml:space="preserve"><value>Save</value>
+        <comment>Button of the dialog that renames a playlist. A verb.</comment></data>
+    <data name="Playlists_Cancel" xml:space="preserve"><value>Cancel</value>
+        <comment>Button that closes a playlist dialog or question without changing anything.</comment></data>
+    <data name="Playlists_EmptyTitle" xml:space="preserve"><value>No playlists yet</value>
+        <comment>Heading shown on the Playlists page when there are none.</comment></data>
+    <data name="Playlists_EmptyHint" xml:space="preserve"><value>Collect songs in the order you like with “New playlist”.</value>
+        <comment>Shown under the heading of the empty Playlists page. “New playlist” is the button of that name.</comment></data>
+    <data name="Playlists_NoMatches" xml:space="preserve"><value>No playlists match your search.</value>
+        <comment>Shown on the Playlists page when the search finds nothing.</comment></data>
+    <data name="Playlists_LoadFailed" xml:space="preserve"><value>Could not load the playlists: {0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+    <data name="Playlists_ChangeFailed" xml:space="preserve"><value>Could not change the playlist: {0}</value>
+        <comment>Error when creating, renaming, deleting or editing a playlist fails. {0} is the technical reason.</comment></data>
+    <data name="Playlists_Back" xml:space="preserve"><value>Back to playlists</value>
+        <comment>Button on an open playlist that returns to the list of all playlists.</comment></data>
+    <data name="Playlists_Shuffle" xml:space="preserve"><value>Shuffle</value>
+        <comment>Button on an open playlist: plays its songs in random order. A verb.</comment></data>
+    <data name="Playlists_Rename" xml:space="preserve"><value>Rename</value>
+        <comment>Button on an open playlist that changes its name. A verb.</comment></data>
+    <data name="Playlists_Delete" xml:space="preserve"><value>Delete</value>
+        <comment>Button that deletes the open playlist. A verb.</comment></data>
+    <data name="Playlists_DeleteQuestion" xml:space="preserve"><value>Delete the playlist “{0}”?</value>
+        <comment>Question shown before a playlist is deleted. {0} is its name.</comment></data>
+    <data name="Playlists_DeleteHint" xml:space="preserve"><value>The songs stay in your library. This cannot be undone.</value>
+        <comment>Shown under the question that precedes deleting a playlist.</comment></data>
+    <data name="Playlists_NoSongs" xml:space="preserve"><value>There are no songs in this playlist.</value>
+        <comment>Shown on an open playlist that is empty.</comment></data>
+    <data name="Playlists_RemoveSong" xml:space="preserve"><value>Remove from playlist</value>
+        <comment>Menu entry that takes a song out of the open playlist.</comment></data>
+    <data name="Playlists_Unavailable" xml:space="preserve"><value>File not found</value>
+        <comment>Under the title of a song in a playlist whose file is missing, moved or renamed.</comment></data>
+    <data name="Playlists_UnavailableCount" xml:space="preserve"><value>Unavailable: {0}</value>
+        <comment>Under the name of an open playlist. {0} is the number of its songs whose files are missing.</comment></data>
 </root>
