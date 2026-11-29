@@ -8,13 +8,28 @@ namespace Shirabe.Core.Playlists;
 public sealed record M3uEntry(string Location, string? Title = null, TimeSpan? Duration = null);
 
 /// <param name="Name">The name given by <c>#PLAYLIST</c>, or null.</param>
-public sealed record M3uPlaylist(string? Name, IReadOnlyList<M3uEntry> Entries);
+/// <param name="Description">Text about the playlist, given by <c>#SHIRABE-DESCRIPTION</c>; may have several lines.</param>
+/// <param name="Cover">What <c>#SHIRABE-COVER</c> says, as the file has it: a data URI or an address.</param>
+public sealed record M3uPlaylist(
+    string? Name,
+    IReadOnlyList<M3uEntry> Entries,
+    string? Description = null,
+    string? Cover = null);
 
-/// <summary>M3U and M3U8 playlist files: text with one location on a line, and optional lines starting with <c>#</c>.</summary>
+/// <summary>
+/// M3U and M3U8 playlist files: text with one location on a line, and optional lines starting with <c>#</c>.
+/// <para>
+/// Shirabe adds two lines of its own, which other players pass over as comments:
+/// <c>#SHIRABE-DESCRIPTION:&lt;text&gt;</c>, where <c>\\</c> stands for a backslash and <c>\n</c> for a line break; and
+/// <c>#SHIRABE-COVER:&lt;picture&gt;</c>, the cover as <c>data:image/...;base64,...</c> or as an <c>https</c> address.
+/// </para>
+/// </summary>
 public static class M3u
 {
     private const string Info = "#EXTINF:";
     private const string NameLine = "#PLAYLIST:";
+    private const string DescriptionLine = "#SHIRABE-DESCRIPTION:";
+    private const string CoverLine = "#SHIRABE-COVER:";
 
     private static readonly UTF8Encoding StrictUtf8 = new(false, throwOnInvalidBytes: true);
 
@@ -37,6 +52,8 @@ public static class M3u
     public static M3uPlaylist Parse(string text)
     {
         string? name = null;
+        string? description = null;
+        string? cover = null;
         string? title = null;
         TimeSpan? duration = null;
         var entries = new List<M3uEntry>();
@@ -51,6 +68,10 @@ public static class M3u
                 (duration, title) = ParseInfo(line[Info.Length..]);
             else if (line.StartsWith(NameLine, StringComparison.OrdinalIgnoreCase))
                 name = NullIfBlank(line[NameLine.Length..]);
+            else if (line.StartsWith(DescriptionLine, StringComparison.OrdinalIgnoreCase))
+                description = NullIfBlank(Unescape(line[DescriptionLine.Length..]));
+            else if (line.StartsWith(CoverLine, StringComparison.OrdinalIgnoreCase))
+                cover = NullIfBlank(line[CoverLine.Length..]);
             else if (line[0] != '#')
             {
                 entries.Add(new M3uEntry(line, title, duration));
@@ -58,7 +79,7 @@ public static class M3u
             }
         }
 
-        return new M3uPlaylist(name, entries);
+        return new M3uPlaylist(name, entries, description, cover);
     }
 
     /// <summary>The text of a playlist file, to be stored as UTF-8.</summary>
@@ -67,6 +88,9 @@ public static class M3u
     {
         var text = new StringBuilder("#EXTM3U\n");
         if (playlist.Name is { } name) text.Append(NameLine).Append(OneLine(name)).Append('\n');
+        if (playlist.Description is { } description)
+            text.Append(DescriptionLine).Append(Escape(description)).Append('\n');
+        if (playlist.Cover is { } cover) text.Append(CoverLine).Append(OneLine(cover)).Append('\n');
 
         foreach (var entry in playlist.Entries)
         {
@@ -103,4 +127,21 @@ public static class M3u
     private static string? NullIfBlank(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private static string OneLine(string text) => text.ReplaceLineEndings(" ");
+
+    private static string Escape(string text) =>
+        text.ReplaceLineEndings("\n").Replace("\\", "\\\\").Replace("\n", "\\n");
+
+    // A backslash before anything else, as a person editing the file may leave it, stays as it is.
+    private static string Unescape(string text)
+    {
+        var result = new StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '\\' && i + 1 < text.Length && text[i + 1] is '\\' or 'n')
+                result.Append(text[++i] == 'n' ? '\n' : '\\');
+            else result.Append(text[i]);
+        }
+
+        return result.ToString();
+    }
 }

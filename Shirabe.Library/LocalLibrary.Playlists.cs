@@ -46,10 +46,19 @@ public sealed partial class LocalLibrary : IPlaylistStore
     public async Task<Guid> CreateAsync(string name, IReadOnlyList<Guid>? recordingIds = null,
         CancellationToken cancellationToken = default)
     {
+        return await InsertPlaylistAsync(RequirePlaylistName(name), null, null, recordingIds, cancellationToken);
+    }
+
+    // Everything at once, so that a new playlist is never seen half made.
+    private async Task<Guid> InsertPlaylistAsync(string name, string? description, string? coverFile,
+        IReadOnlyList<Guid>? recordingIds, CancellationToken cancellationToken)
+    {
         var now = DateTime.UtcNow.Ticks;
         var playlist = new Playlist
         {
-            Name = RequirePlaylistName(name),
+            Name = name,
+            Description = description,
+            CoverFile = coverFile,
             CreatedUtcTicks = now,
             ModifiedUtcTicks = now,
         };
@@ -100,7 +109,13 @@ public sealed partial class LocalLibrary : IPlaylistStore
         if (new FileInfo(path).Length > MaxPlaylistCoverSize)
             throw new InvalidDataException("The picture is larger than 10 MB.");
 
-        var image = await File.ReadAllBytesAsync(path, cancellationToken);
+        return StoreCover(await File.ReadAllBytesAsync(path, cancellationToken));
+    }
+
+    private string StoreCover(byte[] image)
+    {
+        if (image.Length > MaxPlaylistCoverSize) throw new InvalidDataException("The picture is larger than 10 MB.");
+
         return _artwork.Save(image) ?? throw new InvalidDataException("The file is not a picture that can be shown.");
     }
 

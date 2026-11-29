@@ -231,8 +231,15 @@ internal sealed class FakePlaylistFiles : IPlaylistFiles
 
     public List<(Guid PlaylistId, string Path)> Exports { get; } = [];
 
-    public Task<PlaylistImport> ImportAsync(string path, CancellationToken cancellationToken = default) =>
-        Failure is null ? Import(path) : throw Failure;
+    /// <summary>Whether the last import was allowed to download a linked cover.</summary>
+    public bool? DownloadAllowed { get; private set; }
+
+    public Task<PlaylistImport> ImportAsync(string path, bool downloadCover = false,
+        CancellationToken cancellationToken = default)
+    {
+        DownloadAllowed = downloadCover;
+        return Failure is null ? Import(path) : throw Failure;
+    }
 
     public Task<PlaylistExport> ExportAsync(Guid playlistId, string path,
         CancellationToken cancellationToken = default)

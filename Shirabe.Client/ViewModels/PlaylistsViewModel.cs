@@ -28,6 +28,7 @@ public partial class PlaylistsViewModel : SongPageViewModel
     private readonly PlayerViewModel player;
     private readonly IFilePicker? filePicker;
     private readonly IPlaylistFiles? files;
+    private readonly AppSettings? settings;
     private IReadOnlyList<PlaylistSummary> _all = [];
 
     // The playlist that was asked for last: a slower load of another one must not replace it.
@@ -35,8 +36,9 @@ public partial class PlaylistsViewModel : SongPageViewModel
 
     public PlaylistsViewModel(IPlaylistStore store, PlayerViewModel player,
         Func<TrackSummary, PropertiesViewModel>? propertiesFactory = null, IFilePicker? filePicker = null,
-        IPlaylistFiles? files = null) : base(propertiesFactory)
+        IPlaylistFiles? files = null, AppSettings? settings = null) : base(propertiesFactory)
     {
+        this.settings = settings;
         this.filePicker = filePicker;
         this.files = files;
         this.store = store;

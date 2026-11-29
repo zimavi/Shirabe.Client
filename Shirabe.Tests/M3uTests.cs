@@ -69,6 +69,28 @@ public class M3uTests
     }
 
     [Fact]
+    public void The_description_stays_on_one_line_and_reads_back_with_its_line_breaks_and_backslashes()
+    {
+        var written = new M3uPlaylist("Mix", [new M3uEntry("a.mp3")], "One\r\nTwo \\n is not a break\\",
+            "https://example.com/a.png");
+
+        var text = M3u.Write(written);
+        var read = M3u.Parse(text);
+
+        Assert.Contains("\n#SHIRABE-DESCRIPTION:One\\nTwo \\\\n is not a break\\\\\n", text);
+        Assert.Contains("\n#SHIRABE-COVER:https://example.com/a.png\n", text);
+        Assert.Equal("One\nTwo \\n is not a break\\", read.Description);
+        Assert.Equal("https://example.com/a.png", read.Cover);
+        Assert.Single(read.Entries);
+    }
+
+    [Fact]
+    public void A_backslash_written_by_hand_stays()
+    {
+        Assert.Equal(@"AC\DC\", M3u.Parse(@"#SHIRABE-DESCRIPTION:AC\DC\").Description);
+    }
+
+    [Fact]
     public void A_location_with_a_line_break_cannot_be_written()
     {
         Assert.Throws<ArgumentException>(() => M3u.Write(new M3uPlaylist(null, [new M3uEntry("a\nb.mp3")])));

@@ -1,3 +1,4 @@
+using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 
@@ -445,6 +446,32 @@ public class PlaylistsViewModelTests
         await _viewModel.ImportCommand.ExecuteAsync(null);
         Assert.Contains("no space", _viewModel.ErrorMessage);
         Assert.Empty(_notices);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_linked_cover_may_be_downloaded_only_with_the_setting_on(bool enabled)
+    {
+        var viewModel = new PlaylistsViewModel(_store, _player, filePicker: _picker, files: _files,
+            settings: new AppSettings { DownloadArtworkEnabled = enabled });
+        _picker.OpenResult = "/lists/road.m3u";
+
+        await viewModel.ImportCommand.ExecuteAsync(null);
+
+        Assert.Equal(enabled, _files.DownloadAllowed);
+    }
+
+    [Fact]
+    public async Task A_cover_that_did_not_come_along_is_mentioned()
+    {
+        _picker.OpenResult = "/lists/road.m3u";
+        _files.Import = _ => Task.FromResult(new PlaylistImport(_store.Add("Road"), 1, [],
+            PlaylistCoverProblem.DownloadFailed));
+
+        await _viewModel.ImportCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, Assert.Single(_notices).Message.Split('\n').Length);
     }
 
     private IEnumerable<string> Titles() => _viewModel.OpenRows.Select(r => r.Entry.Track.Title);

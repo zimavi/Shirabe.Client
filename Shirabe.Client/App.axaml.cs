@@ -255,7 +255,7 @@ public partial class App : Application
                 albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties),
                 artists: new ArtistsViewModel(library, playerViewModel, properties),
                 playlists: new PlaylistsViewModel(library, playerViewModel, properties,
-                    new FilePicker(GetMainWindow), library));
+                    new FilePicker(GetMainWindow), library, appSettings));
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
             return shell;

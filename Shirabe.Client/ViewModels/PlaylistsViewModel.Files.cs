@@ -33,7 +33,8 @@ public partial class PlaylistsViewModel
         PlaylistImport result;
         try
         {
-            result = await files.ImportAsync(path);
+            // Without settings (tests) nothing is fetched: a download needs the person's say-so.
+            result = await files.ImportAsync(path, settings?.DownloadArtworkEnabled == true);
         }
         catch (Exception ex)
         {
@@ -44,7 +45,14 @@ public partial class PlaylistsViewModel
         var outcome = result.PlaylistId is null
             ? Loc.Get("Playlists_ImportedNothing")
             : Loc.Get("Playlists_Imported", result.Imported);
-        Report(Path.GetFileName(path), outcome, "Playlists_ImportSkipped", result.Skipped);
+        var coverNote = result.CoverProblem switch
+        {
+            PlaylistCoverProblem.Unusable => Loc.Get("Playlists_ImportCoverUnusable"),
+            PlaylistCoverProblem.DownloadsOff => Loc.Get("Playlists_ImportCoverOff"),
+            PlaylistCoverProblem.DownloadFailed => Loc.Get("Playlists_ImportCoverFailed"),
+            _ => null,
+        };
+        Report(Path.GetFileName(path), outcome, coverNote, "Playlists_ImportSkipped", result.Skipped);
 
         if (result.PlaylistId is null) return;
         SearchText = null; // so that the new playlist is in sight
@@ -72,14 +80,17 @@ public partial class PlaylistsViewModel
         }
 
         ErrorMessage = null;
-        Report(playlist.Name, Loc.Get("Playlists_Exported", result.Exported), "Playlists_ExportSkipped",
+        Report(playlist.Name, Loc.Get("Playlists_Exported", result.Exported),
+            result.CoverLeftOut ? Loc.Get("Playlists_ExportCoverLeftOut") : null, "Playlists_ExportSkipped",
             result.Skipped);
     }
 
     // The first few of what was left out are named, so that the notification stays small.
-    private void Report(string title, string outcome, string skippedKey, IReadOnlyList<string> skipped)
+    private void Report(string title, string outcome, string? coverNote, string skippedKey,
+        IReadOnlyList<string> skipped)
     {
         var lines = new List<string> { outcome };
+        if (coverNote is not null) lines.Add(coverNote);
         if (skipped.Count > 0)
         {
             lines.Add(Loc.Get(skippedKey, skipped.Count));

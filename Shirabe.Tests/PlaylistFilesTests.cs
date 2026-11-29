@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 
 using Microsoft.Data.Sqlite;
@@ -53,7 +54,7 @@ public class PlaylistFilesTests : IDisposable
             $"sub/{Odd}", Path.Combine(_music, Plain), new Uri(odd).AbsoluteUri, $"sub\\{Odd}", $"./{Hash}",
             $"sub/../{Plain}");
 
-        var result = await _library.ImportAsync(file, Ct);
+        var result = await _library.ImportAsync(file, cancellationToken: Ct);
 
         Assert.Empty(result.Skipped);
         Assert.Equal(6, result.Imported);
@@ -68,7 +69,7 @@ public class PlaylistFilesTests : IDisposable
         string[] unknown = ["http://example.com/plain.flac", "nowhere.flac", "C:\\Music\\other.flac", "file://%%%"];
         var file = Write(Path.Combine(_music, "list.m3u"), [.. unknown, Plain]);
 
-        var result = await _library.ImportAsync(file, Ct);
+        var result = await _library.ImportAsync(file, cancellationToken: Ct);
 
         Assert.Equal(unknown, result.Skipped);
         Assert.Equal(1, result.Imported);
@@ -79,7 +80,7 @@ public class PlaylistFilesTests : IDisposable
     {
         var file = Write(Path.Combine(_music, "list.m3u"), "nowhere.flac");
 
-        var result = await _library.ImportAsync(file, Ct);
+        var result = await _library.ImportAsync(file, cancellationToken: Ct);
 
         Assert.Null(result.PlaylistId);
         Assert.Empty(await _library.GetPlaylistsAsync(Ct));
@@ -91,7 +92,7 @@ public class PlaylistFilesTests : IDisposable
         var existing = await _library.CreateAsync("Road", [_hash], Ct);
         var file = Write(Path.Combine(_music, "list.m3u"), "#PLAYLIST:Road", Plain);
 
-        var result = await _library.ImportAsync(file, Ct);
+        var result = await _library.ImportAsync(file, cancellationToken: Ct);
 
         Assert.NotEqual(existing, result.PlaylistId);
         Assert.Equal(["Road", "Road"], (await _library.GetPlaylistsAsync(Ct)).Select(p => p.Name));
@@ -106,16 +107,16 @@ public class PlaylistFilesTests : IDisposable
         var file = Path.Combine(_music, "old.m3u");
         await File.WriteAllBytesAsync(file, Encoding.Latin1.GetBytes("#EXTM3U\r\nÉclair.flac\r\n"), Ct);
 
-        Assert.Equal(1, (await _library.ImportAsync(file, Ct)).Imported);
+        Assert.Equal(1, (await _library.ImportAsync(file, cancellationToken: Ct)).Imported);
     }
 
     [Fact]
     public async Task A_file_that_is_too_large_is_refused()
     {
         var file = Path.Combine(_music, "huge.m3u");
-        await File.WriteAllBytesAsync(file, new byte[10 * 1024 * 1024 + 1], Ct);
+        await File.WriteAllBytesAsync(file, new byte[16 * 1024 * 1024 + 1], Ct);
 
-        await Assert.ThrowsAsync<InvalidDataException>(() => _library.ImportAsync(file, Ct));
+        await Assert.ThrowsAsync<InvalidDataException>(() => _library.ImportAsync(file, cancellationToken: Ct));
     }
 
     [Fact]
@@ -146,7 +147,7 @@ public class PlaylistFilesTests : IDisposable
         var file = Path.Combine(_music, "road.m3u8");
 
         await _library.ExportAsync(id, file, Ct);
-        var result = await _library.ImportAsync(file, Ct);
+        var result = await _library.ImportAsync(file, cancellationToken: Ct);
 
         Assert.Empty(result.Skipped);
         var copy = await Get(result.PlaylistId);
@@ -180,6 +181,128 @@ public class PlaylistFilesTests : IDisposable
             _library.ExportAsync(Guid.NewGuid(), Path.Combine(_root, "none.m3u8"), Ct));
 
         Assert.False(File.Exists(Path.Combine(_root, "none.m3u8")));
+    }
+
+    [Fact]
+    public async Task The_description_and_a_chosen_cover_survive_export_and_import()
+    {
+        var id = await _library.CreateAsync("Road", [_plain], Ct);
+        const string description = "First line\nC:\\new\\n folder";
+        await _library.UpdateAsync(id, "Road", description, Ct);
+        var picture = Path.Combine(AppContext.BaseDirectory, "Fixtures", "coverA.jpg");
+        await _library.SetCoverAsync(id, picture, Ct);
+        var file = Path.Combine(_music, "road.m3u8");
+
+        var exported = await _library.ExportAsync(id, file, Ct);
+        await _library.DeleteAsync(id, Ct);
+        var result = await _library.ImportAsync(file, cancellationToken: Ct);
+
+        Assert.False(exported.CoverLeftOut);
+        Assert.Contains("\n#SHIRABE-COVER:data:image/jpeg;base64,", await File.ReadAllTextAsync(file, Ct));
+        Assert.Equal(PlaylistCoverProblem.None, result.CoverProblem);
+        var copy = (await Get(result.PlaylistId)).Summary;
+        Assert.Equal(description, copy.Description);
+        Assert.True(copy.HasCustomCover);
+        Assert.Equal(await File.ReadAllBytesAsync(picture, Ct), await File.ReadAllBytesAsync(copy.ArtworkPath!, Ct));
+    }
+
+    [Fact]
+    public async Task The_cover_of_a_song_is_not_written()
+    {
+        Fixture("cover-a1.flac", "covered.flac");
+        await Scan();
+        var covered = (await _library.GetTracksAsync(Ct)).Single(t => t.Title == "Covered One");
+        var id = await _library.CreateAsync("Road", [covered.RecordingId], Ct);
+        var file = Path.Combine(_music, "road.m3u8");
+
+        await _library.ExportAsync(id, file, Ct);
+
+        Assert.DoesNotContain("#SHIRABE-", await File.ReadAllTextAsync(file, Ct));
+    }
+
+    [Fact]
+    public async Task A_cover_whose_stored_copy_is_gone_is_left_out_and_reported()
+    {
+        var id = await _library.CreateAsync("Road", [_plain], Ct);
+        await _library.SetCoverAsync(id, Path.Combine(AppContext.BaseDirectory, "Fixtures", "coverA.jpg"), Ct);
+        File.Delete((await Get(id)).Summary.ArtworkPath!);
+
+        var result = await _library.ExportAsync(id, Path.Combine(_music, "road.m3u8"), Ct);
+
+        Assert.Equal((1, true), (result.Exported, result.CoverLeftOut));
+    }
+
+    [Theory]
+    [InlineData("data:image/jpeg;base64,not base64!")]
+    [InlineData("data:image/jpeg;base64,aGVsbG8=")] // text, not a picture
+    [InlineData("data:image/svg+xml,<svg/>")]
+    [InlineData("http://example.com/cover.jpg")]
+    [InlineData("cover.jpg")]
+    public async Task A_cover_that_cannot_be_used_is_reported_and_the_playlist_is_still_made(string cover)
+    {
+        var file = Write(Path.Combine(_music, "list.m3u"), $"#SHIRABE-COVER:{cover}", Plain);
+
+        var result = await _library.ImportAsync(file, downloadCover: true, Ct);
+
+        Assert.Equal(PlaylistCoverProblem.Unusable, result.CoverProblem);
+        Assert.False((await Get(result.PlaylistId)).Summary.HasCustomCover);
+    }
+
+    [Fact]
+    public async Task A_description_that_is_too_long_is_cut()
+    {
+        var file = Write(Path.Combine(_music, "list.m3u"),
+            "#SHIRABE-DESCRIPTION:" + new string('a', 1999) + "🎵tail", Plain);
+
+        var result = await _library.ImportAsync(file, cancellationToken: Ct);
+
+        Assert.Equal(new string('a', 1999), (await Get(result.PlaylistId)).Summary.Description);
+    }
+
+    [Theory]
+    [InlineData(true, HttpStatusCode.OK, PlaylistCoverProblem.None, 1)]
+    [InlineData(false, HttpStatusCode.OK, PlaylistCoverProblem.DownloadsOff, 0)]
+    [InlineData(true, HttpStatusCode.NotFound, PlaylistCoverProblem.DownloadFailed, 1)]
+    public async Task A_linked_cover_is_downloaded_only_when_allowed(bool allowed, HttpStatusCode status,
+        PlaylistCoverProblem expected, int requests)
+    {
+        var host = new PictureHost(status);
+        var library = LocalLibrary.Open(Path.Combine(_root, "db", "library.db"), host);
+        var file = Write(Path.Combine(_music, "list.m3u"), "#SHIRABE-COVER:https://example.com/cover.jpg", Plain);
+
+        var result = await library.ImportAsync(file, allowed, Ct);
+
+        Assert.Equal((expected, requests), (result.CoverProblem, host.Requests));
+        Assert.Equal(expected == PlaylistCoverProblem.None, (await Get(result.PlaylistId)).Summary.HasCustomCover);
+    }
+
+    [Fact]
+    public async Task Nothing_is_downloaded_for_a_file_that_matches_no_song()
+    {
+        var host = new PictureHost(HttpStatusCode.OK);
+        var library = LocalLibrary.Open(Path.Combine(_root, "db", "library.db"), host);
+        var file = Write(Path.Combine(_music, "list.m3u"), "#SHIRABE-COVER:https://example.com/cover.jpg",
+            "nowhere.flac");
+
+        await library.ImportAsync(file, downloadCover: true, Ct);
+
+        Assert.Equal(0, host.Requests);
+    }
+
+    private sealed class PictureHost(HttpStatusCode status) : HttpMessageHandler
+    {
+        public int Requests { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Requests++;
+            var picture = Path.Combine(AppContext.BaseDirectory, "Fixtures", "coverA.jpg");
+            return new HttpResponseMessage(status)
+            {
+                Content = new ByteArrayContent(await File.ReadAllBytesAsync(picture, cancellationToken)),
+            };
+        }
     }
 
     private Task Scan() => _library.ScanFolderAsync(_music, cancellationToken: Ct);

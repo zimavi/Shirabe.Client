@@ -323,8 +323,8 @@
     <data name="Connections_SectionArtwork" xml:space="preserve"><value>ARTWORK</value>
         <comment>Small heading above the setting about downloading cover images. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Connections_DownloadArtwork" xml:space="preserve"><value>Download linked artwork</value>
-        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to its cover image. Also its accessible name.</comment></data>
-    <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>When a song's metadata links to a cover, it is downloaded as the song is shown and kept on this computer. The website it comes from can see your address and that you played this song.</value>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
+    <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>When a song's metadata links to a cover, it is downloaded as the song is shown and kept on this computer. The website it comes from can see your address and that you played this song. A cover linked by a playlist file is downloaded when you import the file.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address.</comment></data>
 
     <!-- Settings: Connections, Last.fm -->
@@ -709,4 +709,12 @@
         <comment>Notification after writing a playlist file. {0} is the number of songs left out; some of their titles are listed below.</comment></data>
     <data name="Playlists_ExportFailed" xml:space="preserve"><value>Could not export the playlist: {0}</value>
         <comment>Error on an open playlist. {0} is the technical reason.</comment></data>
+    <data name="Playlists_ImportCoverUnusable" xml:space="preserve"><value>The picture in the file cannot be used.</value>
+        <comment>Line of the notification after reading a playlist file whose cover picture is damaged, too large or of an unknown kind.</comment></data>
+    <data name="Playlists_ImportCoverOff" xml:space="preserve"><value>The linked picture was not downloaded, because downloading linked artwork is turned off in Settings.</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link. “Linked artwork” is the name of the setting.</comment></data>
+    <data name="Playlists_ImportCoverFailed" xml:space="preserve"><value>The picture linked in the file could not be downloaded.</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link that gave no picture.</comment></data>
+    <data name="Playlists_ExportCoverLeftOut" xml:space="preserve"><value>The cover picture could not be read, so the file has none.</value>
+        <comment>Line of the notification after writing a playlist file without its cover.</comment></data>
 </root>
