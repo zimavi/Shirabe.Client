@@ -9,6 +9,7 @@ public class PlaylistsViewModelTests
 {
     private readonly FakePlaylistStore _store = new();
     private readonly PlayerViewModel _player;
+    private readonly FakeFilePicker _picker = new();
     private readonly PlaylistsViewModel _viewModel;
     private PlaylistEditorViewModel? _editor;
 
@@ -16,7 +17,7 @@ public class PlaylistsViewModelTests
     {
         SynchronizationContext.SetSynchronizationContext(null); // run UI-thread hops inline
         _player = new PlayerViewModel(new FakeAudioPlayer());
-        _viewModel = new PlaylistsViewModel(_store, _player);
+        _viewModel = new PlaylistsViewModel(_store, _player, filePicker: _picker);
         _viewModel.EditorRequested += (_, editor) => _editor = editor;
     }
 
@@ -89,12 +90,107 @@ public class PlaylistsViewModelTests
     {
         await Open(_store.Add("Old"));
 
-        _viewModel.RenameCommand.Execute(null);
+        _viewModel.EditCommand.Execute(null);
         Assert.Equal("Old", _editor!.Name);
         _editor.Name = "New";
         await _editor.SaveCommand.ExecuteAsync(null);
 
         Assert.Equal("New", _viewModel.OpenSummary?.Name);
+    }
+
+    [Fact]
+    public async Task The_description_and_the_picture_are_stored_only_on_save()
+    {
+        var id = _store.Add("Mix");
+        await Open(id);
+        _picker.OpenResult = "/pictures/cover.png";
+
+        _viewModel.EditCommand.Execute(null);
+        Assert.False(_editor!.RemovePictureCommand.CanExecute(null));
+        _editor.Description = "For the train";
+        await _editor.ChoosePictureCommand.ExecuteAsync(null);
+        Assert.Equal("/pictures/cover.png", _editor.PreviewPath);
+        Assert.Empty(_store.Covers);
+        Assert.Null(_viewModel.OpenSummary?.Description);
+
+        await _editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal("/pictures/cover.png", _store.Covers[id]);
+        Assert.Equal("For the train", _viewModel.OpenSummary?.Description);
+        Assert.True(_viewModel.OpenSummary?.HasCustomCover);
+
+        _viewModel.EditCommand.Execute(null);
+        _editor.RemovePictureCommand.Execute(null);
+        Assert.Null(_editor.PreviewPath);
+        Assert.Single(_store.Covers);
+        await _editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.Empty(_store.Covers);
+        Assert.Equal("For the train", _viewModel.OpenSummary?.Description);
+    }
+
+    [Fact]
+    public async Task Cancelling_the_file_dialog_keeps_the_picture()
+    {
+        var id = _store.Add("Mix");
+        await _store.SetCoverAsync(id, "/pictures/old.png", TestContext.Current.CancellationToken);
+        await Open(id);
+        _viewModel.EditCommand.Execute(null);
+        _picker.OpenResult = null;
+
+        await _editor!.ChoosePictureCommand.ExecuteAsync(null);
+
+        Assert.Equal("/pictures/old.png", _editor.PreviewPath);
+    }
+
+    [Fact]
+    public async Task An_unusable_picture_leaves_the_playlist_as_it_was()
+    {
+        await Open(_store.Add("Mix"));
+        _picker.OpenResult = "/pictures/notes.txt";
+        _viewModel.EditCommand.Execute(null);
+        _editor!.Name = "Changed";
+        await _editor.ChoosePictureCommand.ExecuteAsync(null);
+        _store.CoverFailure = new InvalidDataException();
+
+        await _editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.NotNull(_editor.ErrorMessage);
+        var stored = Assert.Single(await _store.GetPlaylistsAsync(TestContext.Current.CancellationToken));
+        Assert.Equal("Mix", stored.Name);
+    }
+
+    [Fact]
+    public async Task A_new_playlist_with_an_unusable_picture_is_not_created_twice()
+    {
+        _picker.OpenResult = "/pictures/notes.txt";
+        _viewModel.NewCommand.Execute(null);
+        _editor!.Name = "Road";
+        await _editor.ChoosePictureCommand.ExecuteAsync(null);
+        _store.CoverFailure = new InvalidDataException();
+        await _editor.SaveCommand.ExecuteAsync(null);
+
+        _editor.RemovePictureCommand.Execute(null);
+        _store.CoverFailure = null;
+        await _editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.Single(await _store.GetPlaylistsAsync(TestContext.Current.CancellationToken));
+        Assert.Equal("Road", _viewModel.OpenSummary?.Name);
+    }
+
+    [Fact]
+    public async Task Cancelling_after_a_half_done_save_still_shows_the_new_playlist()
+    {
+        _picker.OpenResult = "/pictures/notes.txt";
+        _viewModel.NewCommand.Execute(null);
+        _editor!.Name = "Road";
+        await _editor.ChoosePictureCommand.ExecuteAsync(null);
+        _store.CoverFailure = new InvalidDataException();
+        await _editor.SaveCommand.ExecuteAsync(null);
+
+        _editor.CancelCommand.Execute(null);
+
+        Assert.Equal("Road", _viewModel.OpenSummary?.Name);
     }
 
     [Fact]

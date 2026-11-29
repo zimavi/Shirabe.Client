@@ -27,6 +27,15 @@ public interface IPlaylistStore
     /// <exception cref="InvalidOperationException">There is no such playlist.</exception>
     Task UpdateAsync(Guid playlistId, string name, string? description, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Sets the cover the person chose, keeping a copy of the picture, so the file may be moved or deleted afterwards.
+    /// Null removes it, and the cover of a song is shown again.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The file is not a picture that can be shown, or is larger than 10 MB.</exception>
+    /// <exception cref="IOException">The file could not be read, or the copy could not be written.</exception>
+    /// <exception cref="InvalidOperationException">There is no such playlist.</exception>
+    Task SetCoverAsync(Guid playlistId, string? imagePath, CancellationToken cancellationToken = default);
+
     /// <summary>Deletes a playlist and its entries; the songs stay. Does nothing if there is no such playlist.</summary>
     Task DeleteAsync(Guid playlistId, CancellationToken cancellationToken = default);
 
@@ -48,6 +57,7 @@ public interface IPlaylistStore
 /// <param name="ArtworkPath">
 /// Full path of the cover: the one the person chose, otherwise that of the first available song that has one; or null.
 /// </param>
+/// <param name="HasCustomCover">The person chose a cover for this playlist.</param>
 /// <param name="SongCount">Every entry, unavailable ones and repeats included.</param>
 /// <param name="Duration">The sum of the known durations of every entry.</param>
 public sealed record PlaylistSummary(
@@ -56,7 +66,8 @@ public sealed record PlaylistSummary(
     string? Description,
     string? ArtworkPath,
     int SongCount,
-    TimeSpan Duration);
+    TimeSpan Duration,
+    bool HasCustomCover = false);
 
 public sealed record PlaylistDetails(PlaylistSummary Summary, IReadOnlyList<PlaylistEntrySummary> Entries);
 

@@ -6,7 +6,7 @@ namespace Shirabe.Client.Services;
 /// <param name="getTopLevel">The window to show the dialog on, looked up when needed.</param>
 public sealed class FilePicker(Func<TopLevel?> getTopLevel) : IFilePicker
 {
-    public async Task<string?> PickOpenAsync(string title, string description, string pattern)
+    public async Task<string?> PickOpenAsync(string title, string description, params string[] patterns)
     {
         if (getTopLevel() is not { } topLevel) return null;
 
@@ -14,12 +14,13 @@ public sealed class FilePicker(Func<TopLevel?> getTopLevel) : IFilePicker
         {
             Title = title,
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType(description) { Patterns = [pattern] }],
+            FileTypeFilter = [new FilePickerFileType(description) { Patterns = patterns }],
         });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
-    public async Task<string?> PickSaveAsync(string title, string suggestedName, string description, string pattern)
+    public async Task<string?> PickSaveAsync(string title, string suggestedName, string description,
+        params string[] patterns)
     {
         if (getTopLevel() is not { } topLevel) return null;
 
@@ -28,7 +29,7 @@ public sealed class FilePicker(Func<TopLevel?> getTopLevel) : IFilePicker
             Title = title,
             SuggestedFileName = suggestedName,
             ShowOverwritePrompt = true,
-            FileTypeChoices = [new FilePickerFileType(description) { Patterns = [pattern] }],
+            FileTypeChoices = [new FilePickerFileType(description) { Patterns = patterns }],
         });
         return file?.TryGetLocalPath();
     }

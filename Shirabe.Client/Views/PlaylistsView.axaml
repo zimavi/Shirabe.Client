@@ -130,6 +130,11 @@
                                MaxLines="2" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding OpenDetails}" Foreground="{DynamicResource TextSecondaryBrush}"
                                TextWrapping="Wrap" />
+                    <!-- Cut after a few lines, so that the songs stay in sight; the tooltip has all of it -->
+                    <TextBlock Text="{Binding OpenSummary.Description}" TextWrapping="Wrap" MaxLines="3"
+                               TextTrimming="CharacterEllipsis" Margin="0,4,0,0" Background="Transparent"
+                               ToolTip.Tip="{Binding OpenSummary.Description}"
+                               IsVisible="{Binding OpenSummary.Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <WrapPanel Margin="0,12,0,0">
                         <Button x:Name="PlayButton" Classes="accent" Content="{loc:T Player_Play}" Margin="0,0,8,0"
                                 IsEnabled="{Binding CanPlayOpen}"
@@ -137,8 +142,8 @@
                         <Button Classes="quiet" Content="{loc:T Playlists_Shuffle}" Padding="16,8" Margin="0,0,8,0"
                                 IsEnabled="{Binding CanPlayOpen}"
                                 Command="{Binding ShuffleCommand}" CommandParameter="{Binding OpenSummary}" />
-                        <Button Classes="quiet" Content="{loc:T Playlists_Rename}" Padding="16,8" Margin="0,0,8,0"
-                                Command="{Binding RenameCommand}" />
+                        <Button Classes="quiet" Content="{loc:T Playlists_Edit}" Padding="16,8" Margin="0,0,8,0"
+                                Command="{Binding EditCommand}" />
                         <Button Classes="quiet" Content="{loc:T Playlists_Delete}" Padding="16,8"
                                 Command="{Binding DeleteCommand}" />
                     </WrapPanel>

@@ -58,7 +58,7 @@ public class MainViewModelTests
         await viewModel.ShowPlaylistsCommand.ExecuteAsync(null);
         Assert.True(viewModel.IsPlaylistsSelected);
         await playlists.OpenCommand.ExecuteAsync(Assert.Single(playlists.Playlists));
-        playlists.RenameCommand.Execute(null);
+        playlists.EditCommand.Execute(null);
         Assert.NotNull(viewModel.Dialog);
 
         Assert.True(viewModel.GoBack());

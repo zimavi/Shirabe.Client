@@ -254,7 +254,8 @@ public partial class App : Application
                 lyricsSource: new LocalLyricsSource(),
                 albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties),
                 artists: new ArtistsViewModel(library, playerViewModel, properties),
-                playlists: new PlaylistsViewModel(library, playerViewModel, properties));
+                playlists: new PlaylistsViewModel(library, playerViewModel, properties,
+                    new FilePicker(GetMainWindow)));
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
             return shell;

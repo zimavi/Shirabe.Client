@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using Shirabe.Client.Converters;
 using Shirabe.Client.Localization;
+using Shirabe.Client.Services;
 using Shirabe.Core.Library;
 
 namespace Shirabe.Client.ViewModels;
@@ -25,14 +26,17 @@ public partial class PlaylistsViewModel : SongPageViewModel
 {
     private readonly IPlaylistStore store;
     private readonly PlayerViewModel player;
+    private readonly IFilePicker? filePicker;
     private IReadOnlyList<PlaylistSummary> _all = [];
 
     // The playlist that was asked for last: a slower load of another one must not replace it.
     private Guid? _openId;
 
     public PlaylistsViewModel(IPlaylistStore store, PlayerViewModel player,
-        Func<TrackSummary, PropertiesViewModel>? propertiesFactory = null) : base(propertiesFactory)
+        Func<TrackSummary, PropertiesViewModel>? propertiesFactory = null, IFilePicker? filePicker = null)
+        : base(propertiesFactory)
     {
+        this.filePicker = filePicker;
         this.store = store;
         this.player = player;
 
@@ -45,6 +49,9 @@ public partial class PlaylistsViewModel : SongPageViewModel
 
     /// <summary>Where the playlists are kept, for the shell's "Add to playlist".</summary>
     internal IPlaylistStore Store => store;
+
+    /// <summary>How a cover is chosen, for the same dialog opened from "Add to playlist".</summary>
+    internal IFilePicker? FilePicker => filePicker;
 
     /// <summary>What the search leaves, by name.</summary>
     [ObservableProperty]
@@ -81,7 +88,7 @@ public partial class PlaylistsViewModel : SongPageViewModel
     [NotifyPropertyChangedFor(nameof(ShowEmptyState))]
     public partial string? ErrorMessage { get; private set; }
 
-    /// <summary>The person wants to create or rename a playlist. The shell shows the dialog.</summary>
+    /// <summary>The person wants to create or edit a playlist. The shell shows the dialog.</summary>
     public event EventHandler<PlaylistEditorViewModel>? EditorRequested;
 
     public bool IsPlaylistOpen => OpenPlaylist is not null;
@@ -241,7 +248,7 @@ public partial class PlaylistsViewModel : SongPageViewModel
     [RelayCommand]
     private void New()
     {
-        var editor = new PlaylistEditorViewModel(store);
+        var editor = new PlaylistEditorViewModel(store, filePicker: filePicker);
         editor.Saved += async (_, id) =>
         {
             SearchText = null;
@@ -253,11 +260,11 @@ public partial class PlaylistsViewModel : SongPageViewModel
     }
 
     [RelayCommand]
-    private void Rename()
+    private void Edit()
     {
         if (OpenSummary is not { } playlist) return;
 
-        var editor = new PlaylistEditorViewModel(store, playlist);
+        var editor = new PlaylistEditorViewModel(store, playlist, filePicker: filePicker);
         editor.Saved += async (_, _) => await LoadAsync();
         EditorRequested?.Invoke(this, editor);
     }

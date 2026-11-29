@@ -83,6 +83,12 @@ internal sealed class FakePlaylistStore : IPlaylistStore
 
     public Exception? Failure { get; set; }
 
+    /// <summary>The cover chosen for each playlist: the path as it was given.</summary>
+    public Dictionary<Guid, string> Covers { get; } = [];
+
+    /// <summary>What <see cref="SetCoverAsync"/> throws.</summary>
+    public Exception? CoverFailure { get; set; }
+
     public event EventHandler? PlaylistsChanged;
 
     public Guid Add(string name, params TrackSummary[] tracks)
@@ -122,6 +128,17 @@ internal sealed class FakePlaylistStore : IPlaylistStore
         Fail();
         var i = Index(playlistId);
         _playlists[i] = (playlistId, name.Trim(), description, _playlists[i].Entries);
+        Changed();
+        return Task.CompletedTask;
+    }
+
+    public Task SetCoverAsync(Guid playlistId, string? imagePath, CancellationToken cancellationToken = default)
+    {
+        Fail();
+        Index(playlistId);
+        if (CoverFailure is not null) throw CoverFailure;
+        if (imagePath is null) Covers.Remove(playlistId);
+        else Covers[playlistId] = imagePath;
         Changed();
         return Task.CompletedTask;
     }
@@ -180,7 +197,8 @@ internal sealed class FakePlaylistStore : IPlaylistStore
         ];
         var duration = entries.Aggregate(TimeSpan.Zero, (sum, e) => sum + (e.Track.Duration ?? TimeSpan.Zero));
         return new PlaylistDetails(
-            new PlaylistSummary(id, playlist.Name, playlist.Description, null, entries.Length, duration), entries);
+            new PlaylistSummary(id, playlist.Name, playlist.Description, Covers.GetValueOrDefault(id), entries.Length,
+                duration, Covers.ContainsKey(id)), entries);
     }
 
     private PlaylistEntrySummary Entry(Guid recordingId) => new(

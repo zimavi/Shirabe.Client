@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using Shirabe.Client.Localization;
+using Shirabe.Client.Services;
 using Shirabe.Core.Library;
 
 namespace Shirabe.Client.ViewModels;
@@ -17,10 +18,12 @@ public partial class PlaylistActions : ViewModelBase
 {
     private readonly IPlaylistStore _store;
     private readonly NotificationCenter _notifications;
+    private readonly IFilePicker? _filePicker;
     private int _loads;
 
-    public PlaylistActions(IPlaylistStore store, NotificationCenter notifications)
+    public PlaylistActions(IPlaylistStore store, NotificationCenter notifications, IFilePicker? filePicker = null)
     {
+        _filePicker = filePicker;
         _store = store;
         _notifications = notifications;
 
@@ -103,7 +106,8 @@ public partial class PlaylistActions : ViewModelBase
     {
         if (tracks is null) return;
 
-        var editor = new PlaylistEditorViewModel(_store, songs: [.. tracks.Select(t => t.RecordingId)]);
+        var editor = new PlaylistEditorViewModel(_store, songs: [.. tracks.Select(t => t.RecordingId)],
+            filePicker: _filePicker);
         editor.Saved += (_, _) => Added?.Invoke(this, EventArgs.Empty);
         EditorRequested?.Invoke(this, editor);
     }

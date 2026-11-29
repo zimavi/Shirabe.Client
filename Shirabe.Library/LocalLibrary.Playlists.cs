@@ -10,6 +10,7 @@ public sealed partial class LocalLibrary : IPlaylistStore
 {
     private const int MaxPlaylistNameLength = 200;
     private const int MaxPlaylistDescriptionLength = 2000;
+    private const int MaxPlaylistCoverSize = 10 * 1024 * 1024;
 
     public event EventHandler? PlaylistsChanged;
 
@@ -80,6 +81,27 @@ public sealed partial class LocalLibrary : IPlaylistStore
         await db.SaveChangesAsync(cancellationToken);
 
         OnPlaylistsChanged();
+    }
+
+    public async Task SetCoverAsync(Guid playlistId, string? imagePath,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = new LibraryDbContext(_options);
+        var playlist = await FindPlaylistAsync(db, playlistId, cancellationToken);
+        playlist.CoverFile = imagePath is null ? null : await StoreCoverAsync(imagePath, cancellationToken);
+        playlist.ModifiedUtcTicks = DateTime.UtcNow.Ticks;
+        await db.SaveChangesAsync(cancellationToken);
+
+        OnPlaylistsChanged();
+    }
+
+    private async Task<string> StoreCoverAsync(string path, CancellationToken cancellationToken)
+    {
+        if (new FileInfo(path).Length > MaxPlaylistCoverSize)
+            throw new InvalidDataException("The picture is larger than 10 MB.");
+
+        var image = await File.ReadAllBytesAsync(path, cancellationToken);
+        return _artwork.Save(image) ?? throw new InvalidDataException("The file is not a picture that can be shown.");
     }
 
     public async Task DeleteAsync(Guid playlistId, CancellationToken cancellationToken = default)
@@ -199,7 +221,8 @@ public sealed partial class LocalLibrary : IPlaylistStore
             ? _artwork.PathOf(cover)
             : entries.Where(e => e.IsAvailable).Select(e => e.Track.ArtworkPath).FirstOrDefault(p => p is not null),
         entries.Count,
-        entries.Aggregate(TimeSpan.Zero, (sum, e) => sum + (e.Track.Duration ?? TimeSpan.Zero)));
+        entries.Aggregate(TimeSpan.Zero, (sum, e) => sum + (e.Track.Duration ?? TimeSpan.Zero)),
+        playlist.CoverFile is not null);
 
     private static async Task<Playlist> FindPlaylistAsync(LibraryDbContext db, Guid playlistId,
         CancellationToken cancellationToken, bool withEntries = false)

@@ -3,18 +3,45 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:views="using:Shirabe.Client.Views"
              xmlns:loc="using:Shirabe.Client.Localization"
-             mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="220"
+             mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="360"
              x:Class="Shirabe.Client.Views.PlaylistEditorView"
              x:DataType="vm:PlaylistEditorViewModel">
     <!-- Shown over the whole shell (see MainView). Nothing is stored until Save. -->
-    <Border Width="420" Background="{DynamicResource SidebarBrush}"
+    <Border Width="520" Background="{DynamicResource SidebarBrush}"
             BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
             CornerRadius="{DynamicResource RadiusMedium}" Padding="24,20">
         <StackPanel Spacing="12">
             <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" />
-            <TextBox x:Name="NameBox" Text="{Binding Name}" MaxLength="200"
-                     PlaceholderText="{loc:T Playlists_Name}" AutomationProperties.Name="{loc:T Playlists_Name}" />
+            <Grid ColumnDefinitions="Auto,*">
+                <StackPanel Grid.Column="0" Spacing="8" Width="140" Margin="0,0,16,0">
+                    <views:CoverView Width="140" Height="140" ArtworkPath="{Binding PreviewPath}" />
+                    <Button Classes="quiet" Content="{loc:T Playlists_ChoosePicture}" Padding="8,6"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            IsVisible="{Binding CanChoosePicture}" Command="{Binding ChoosePictureCommand}" />
+                    <Button Classes="quiet" Content="{loc:T Playlists_RemovePicture}" Padding="8,6"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Command="{Binding RemovePictureCommand}" />
+                </StackPanel>
+                <DockPanel Grid.Column="1">
+                    <TextBox DockPanel.Dock="Top" x:Name="NameBox" Text="{Binding Name}" MaxLength="200"
+                             Margin="0,0,0,8" PlaceholderText="{loc:T Playlists_Name}"
+                             AutomationProperties.Name="{loc:T Playlists_Name}" />
+                    <!-- Enter starts a new line here instead of saving -->
+                    <TextBox Text="{Binding Description}" MaxLength="2000" AcceptsReturn="True" TextWrapping="Wrap"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             MaxHeight="220" PlaceholderText="{loc:T Playlists_Description}"
+                             AutomationProperties.Name="{loc:T Playlists_Description}">
+                        <TextBox.Styles>
+                            <!-- Room for the scroll bar, which otherwise lies over the ends of the lines -->
+                            <Style Selector="TextBox /template/ TextPresenter">
+                                <Setter Property="Margin" Value="0,0,12,0" />
+                            </Style>
+                        </TextBox.Styles>
+                    </TextBox>
+                </DockPanel>
+            </Grid>
             <TextBlock Text="{Binding ErrorMessage}" FontSize="12" Foreground="IndianRed" TextWrapping="Wrap"
                        IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">

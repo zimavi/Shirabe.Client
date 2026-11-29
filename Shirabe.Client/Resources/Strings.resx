@@ -621,14 +621,14 @@
         <comment>Placeholder and accessible name of the search box on the Playlists page.</comment></data>
     <data name="Playlists_New" xml:space="preserve"><value>New playlist</value>
         <comment>Button that creates a playlist, and the title of the dialog it opens.</comment></data>
-    <data name="Playlists_RenameTitle" xml:space="preserve"><value>Rename playlist</value>
-        <comment>Title of the dialog that renames a playlist.</comment></data>
+    <data name="Playlists_EditTitle" xml:space="preserve"><value>Edit playlist</value>
+        <comment>Title of the dialog that changes the name, description and picture of a playlist.</comment></data>
     <data name="Playlists_Name" xml:space="preserve"><value>Name</value>
         <comment>Placeholder and accessible name of the box for the name of a playlist.</comment></data>
     <data name="Playlists_Create" xml:space="preserve"><value>Create</value>
         <comment>Button of the dialog that creates a playlist. A verb.</comment></data>
     <data name="Playlists_Save" xml:space="preserve"><value>Save</value>
-        <comment>Button of the dialog that renames a playlist. A verb.</comment></data>
+        <comment>Button of the dialog that edits a playlist: stores the changes. A verb.</comment></data>
     <data name="Playlists_Cancel" xml:space="preserve"><value>Cancel</value>
         <comment>Button that closes a playlist dialog or question without changing anything.</comment></data>
     <data name="Playlists_EmptyTitle" xml:space="preserve"><value>No playlists yet</value>
@@ -645,8 +645,8 @@
         <comment>Button on an open playlist that returns to the list of all playlists.</comment></data>
     <data name="Playlists_Shuffle" xml:space="preserve"><value>Shuffle</value>
         <comment>Button on an open playlist: plays its songs in random order. A verb.</comment></data>
-    <data name="Playlists_Rename" xml:space="preserve"><value>Rename</value>
-        <comment>Button on an open playlist that changes its name. A verb.</comment></data>
+    <data name="Playlists_Edit" xml:space="preserve"><value>Edit</value>
+        <comment>Button on an open playlist that changes its name, description and picture. A verb.</comment></data>
     <data name="Playlists_Delete" xml:space="preserve"><value>Delete</value>
         <comment>Button that deletes the open playlist. A verb.</comment></data>
     <data name="Playlists_DeleteQuestion" xml:space="preserve"><value>Delete the playlist “{0}”?</value>
@@ -677,4 +677,14 @@
         <comment>Menu entry that makes a song the first of the open playlist.</comment></data>
     <data name="Playlists_MoveToBottom" xml:space="preserve"><value>Move to bottom</value>
         <comment>Menu entry that makes a song the last of the open playlist.</comment></data>
+    <data name="Playlists_Description" xml:space="preserve"><value>Description (optional)</value>
+        <comment>Placeholder and accessible name of the box for the description of a playlist.</comment></data>
+    <data name="Playlists_ChoosePicture" xml:space="preserve"><value>Choose picture</value>
+        <comment>Button that picks a cover picture for a playlist, and the title of the file dialog it opens.</comment></data>
+    <data name="Playlists_RemovePicture" xml:space="preserve"><value>Remove picture</value>
+        <comment>Button that removes the cover picture chosen for a playlist.</comment></data>
+    <data name="Playlists_Pictures" xml:space="preserve"><value>Pictures</value>
+        <comment>Name of the file type in the file dialog that picks a playlist cover.</comment></data>
+    <data name="Playlists_PictureUnusable" xml:space="preserve"><value>This file cannot be used. Choose a JPEG, PNG, GIF, BMP or WebP picture of at most 10 MB.</value>
+        <comment>Error in the playlist dialog when the chosen cover is not a usable picture.</comment></data>
 </root>

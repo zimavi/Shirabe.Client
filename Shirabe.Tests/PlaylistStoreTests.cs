@@ -257,6 +257,66 @@ public class PlaylistStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task A_chosen_cover_replaces_that_of_the_songs_and_survives_the_original_file()
+    {
+        Fixture("cover-a1.flac");
+        await Scan();
+        var covered = (await _library.GetTracksAsync(Ct)).Single(t => t.Title == "Covered One");
+        var id = await _library.CreateAsync("Mix", [covered.RecordingId], Ct);
+        var picture = Picture("coverA.jpg", "mine.jpg");
+        var other = Path.Combine(_root, "other.png"); // the cache goes by the first bytes, whatever follows
+        await File.WriteAllBytesAsync(other, [0x89, 0x50, 0x4E, 0x47, 1, 2, 3], Ct);
+        _changes = 0;
+
+        await _library.SetCoverAsync(id, picture, Ct);
+        File.Delete(picture);
+        var chosen = (await Get(id)).Summary;
+
+        Assert.True(chosen.HasCustomCover);
+        Assert.True(File.Exists(chosen.ArtworkPath));
+        Assert.Equal(1, _changes);
+
+        await _library.SetCoverAsync(id, other, Ct);
+        var replaced = Assert.Single(await _library.GetPlaylistsAsync(Ct));
+        Assert.Equal(await File.ReadAllBytesAsync(other, Ct), await File.ReadAllBytesAsync(replaced.ArtworkPath!, Ct));
+
+        await _library.SetCoverAsync(id, null, Ct);
+        var removed = (await Get(id)).Summary;
+        Assert.False(removed.HasCustomCover);
+        Assert.Equal(covered.ArtworkPath, removed.ArtworkPath);
+    }
+
+    [Theory]
+    [InlineData(100)]
+    [InlineData(10 * 1024 * 1024 + 1)]
+    public async Task A_file_that_is_no_picture_or_too_large_is_refused_and_the_cover_stays(int size)
+    {
+        var id = await _library.CreateAsync("Mix", cancellationToken: Ct);
+        await _library.SetCoverAsync(id, Picture("coverA.jpg", "good.jpg"), Ct);
+        var before = (await Get(id)).Summary;
+        var bad = Path.Combine(_root, "bad.jpg");
+        var bytes = new byte[size];
+        if (size > 1000) (bytes[0], bytes[1], bytes[2]) = (0xFF, 0xD8, 0xFF); // looks like a JPEG, but is too large
+        await File.WriteAllBytesAsync(bad, bytes, Ct);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => _library.SetCoverAsync(id, bad, Ct));
+
+        Assert.Equal(before, (await Get(id)).Summary);
+    }
+
+    [Fact]
+    public async Task A_cover_cannot_be_set_from_a_missing_file_or_on_a_missing_playlist()
+    {
+        var id = await _library.CreateAsync("Mix", cancellationToken: Ct);
+
+        await Assert.ThrowsAnyAsync<IOException>(() =>
+            _library.SetCoverAsync(id, Path.Combine(_root, "nowhere.jpg"), Ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _library.SetCoverAsync(Guid.NewGuid(), null, Ct));
+
+        Assert.False((await Get(id)).Summary.HasCustomCover);
+    }
+
+    [Fact]
     public async Task A_recording_in_a_playlist_cannot_be_deleted()
     {
         await _library.CreateAsync("Mix", [_first], Ct);
@@ -290,6 +350,13 @@ public class PlaylistStoreTests : IDisposable
         var id = await upgraded.CreateAsync("New", [recordingId], Ct);
         var playlist = await upgraded.GetPlaylistAsync(id, Ct);
         Assert.Equal("Old Song", Assert.Single(playlist!.Entries).Track.Title);
+    }
+
+    private string Picture(string fixture, string name)
+    {
+        var path = Path.Combine(_root, name);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), path);
+        return path;
     }
 
     private Task Scan() => _library.ScanFolderAsync(_music, cancellationToken: Ct);
