@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Shirabe.Client.ViewModels"
              xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:views="using:Shirabe.Client.Views"
              mc:Ignorable="d" d:DesignWidth="232" d:DesignHeight="600"
              x:Class="Shirabe.Client.Views.SidebarView"
              x:DataType="vm:MainViewModel">
@@ -18,66 +19,89 @@
                     <TextBlock Text="{loc:T Nav_Settings}" />
                 </StackPanel>
             </Button>
-            <StackPanel Spacing="2">
-                <!-- Level with the window caption buttons -->
-                <StackPanel Orientation="Horizontal" Spacing="10" Height="48" Margin="12,0,0,8">
-                    <PathIcon Data="{DynamicResource Icon.Note}" Width="22" Height="22" VerticalAlignment="Center"
-                              Foreground="{DynamicResource AccentBrush}" />
-                    <TextBlock Text="Shirabe" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
-                </StackPanel>
-
-                <Button Classes="nav" Classes.selected="{Binding IsHomeSelected}" Command="{Binding ShowHomeCommand}"
-                        AutomationProperties.Name="{loc:T Nav_Home}">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <PathIcon Data="{DynamicResource Icon.Home}" Width="18" Height="18" />
-                        <TextBlock Text="{loc:T Nav_Home}" />
-                    </StackPanel>
-                </Button>
-
-                <TextBlock Classes="section" Text="{loc:T Nav_SectionLibrary}" Margin="12,22,0,6" />
-
-                <Button Classes="nav" Classes.selected="{Binding IsSongsSelected}" Command="{Binding ShowSongsCommand}"
-                        AutomationProperties.Name="{loc:T Nav_Songs}">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <PathIcon Data="{DynamicResource Icon.Note}" Width="18" Height="18" />
-                        <TextBlock Text="{loc:T Nav_Songs}" />
-                    </StackPanel>
-                </Button>
-                <Button Classes="nav" Classes.selected="{Binding IsAlbumsSelected}"
-                        Command="{Binding ShowAlbumsCommand}"
-                        AutomationProperties.Name="{loc:T Nav_Albums}">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <PathIcon Data="{DynamicResource Icon.Album}" Width="18" Height="18" />
-                        <TextBlock Text="{loc:T Nav_Albums}" />
-                    </StackPanel>
-                </Button>
-                <Button Classes="nav" Classes.selected="{Binding IsArtistsSelected}"
-                        Command="{Binding ShowArtistsCommand}"
-                        AutomationProperties.Name="{loc:T Nav_Artists}">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <PathIcon Data="{DynamicResource Icon.Artist}" Width="18" Height="18" />
-                        <TextBlock Text="{loc:T Nav_Artists}" />
-                    </StackPanel>
-                </Button>
-                <Button Classes="nav" Classes.selected="{Binding IsPlaylistsSelected}"
-                        Command="{Binding ShowPlaylistsCommand}"
-                        AutomationProperties.Name="{loc:T Nav_Playlists}">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <PathIcon Data="{DynamicResource Icon.Playlist}" Width="18" Height="18" />
-                        <TextBlock Text="{loc:T Nav_Playlists}" />
-                    </StackPanel>
-                </Button>
-
-                <TextBlock Classes="section" Text="{loc:T Nav_SectionCreate}" Margin="12,22,0,6" />
-
-                <Button Classes="nav" Classes.selected="{Binding IsStudioSelected}"
-                        Command="{Binding ShowStudioCommand}" AutomationProperties.Name="{loc:T Nav_Studio}">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <PathIcon Data="{DynamicResource Icon.Studio}" Width="18" Height="18" />
-                        <TextBlock Text="{loc:T Nav_Studio}" />
-                    </StackPanel>
-                </Button>
+            <!-- Level with the window caption buttons -->
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Height="48" Margin="12,0,0,10">
+                <PathIcon Data="{DynamicResource Icon.Note}" Width="22" Height="22" VerticalAlignment="Center"
+                          Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock Text="Shirabe" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
+
+            <!-- Scrolls when there are many playlists; the name above and Settings below stay where they are -->
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,8">
+                <StackPanel Spacing="2">
+                    <Button Classes="nav" Classes.selected="{Binding IsHomeSelected}" Command="{Binding ShowHomeCommand}"
+                            AutomationProperties.Name="{loc:T Nav_Home}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <PathIcon Data="{DynamicResource Icon.Home}" Width="18" Height="18" />
+                            <TextBlock Text="{loc:T Nav_Home}" />
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Classes="section" Text="{loc:T Nav_SectionLibrary}" Margin="12,22,0,6" />
+
+                    <Button Classes="nav" Classes.selected="{Binding IsSongsSelected}" Command="{Binding ShowSongsCommand}"
+                            AutomationProperties.Name="{loc:T Nav_Songs}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <PathIcon Data="{DynamicResource Icon.Note}" Width="18" Height="18" />
+                            <TextBlock Text="{loc:T Nav_Songs}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Classes.selected="{Binding IsAlbumsSelected}"
+                            Command="{Binding ShowAlbumsCommand}"
+                            AutomationProperties.Name="{loc:T Nav_Albums}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <PathIcon Data="{DynamicResource Icon.Album}" Width="18" Height="18" />
+                            <TextBlock Text="{loc:T Nav_Albums}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Classes.selected="{Binding IsArtistsSelected}"
+                            Command="{Binding ShowArtistsCommand}"
+                            AutomationProperties.Name="{loc:T Nav_Artists}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <PathIcon Data="{DynamicResource Icon.Artist}" Width="18" Height="18" />
+                            <TextBlock Text="{loc:T Nav_Artists}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Classes.selected="{Binding IsPlaylistsSelected}"
+                            Command="{Binding ShowPlaylistsCommand}"
+                            AutomationProperties.Name="{loc:T Nav_Playlists}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <PathIcon Data="{DynamicResource Icon.Playlist}" Width="18" Height="18" />
+                            <TextBlock Text="{loc:T Nav_Playlists}" />
+                        </StackPanel>
+                    </Button>
+
+                    <ItemsControl ItemsSource="{Binding SidebarPlaylists}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SidebarPlaylist">
+                                <!-- Set in under "Playlists", in line with its text -->
+                                <Button Classes="nav" Classes.selected="{Binding IsSelected}" Padding="42,7,12,7"
+                                        HorizontalContentAlignment="Stretch"
+                                        Command="{Binding $parent[views:SidebarView].((vm:MainViewModel)DataContext).ShowPlaylistCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="{Binding Name}"
+                                        AutomationProperties.Name="{Binding Name}">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="section" Text="{loc:T Nav_SectionCreate}" Margin="12,22,0,6" />
+
+                    <Button Classes="nav" Classes.selected="{Binding IsStudioSelected}"
+                            Command="{Binding ShowStudioCommand}" AutomationProperties.Name="{loc:T Nav_Studio}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <PathIcon Data="{DynamicResource Icon.Studio}" Width="18" Height="18" />
+                            <TextBlock Text="{loc:T Nav_Studio}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
         </DockPanel>
     </Border>
 </UserControl>

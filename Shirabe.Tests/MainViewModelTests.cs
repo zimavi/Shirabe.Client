@@ -125,6 +125,56 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public async Task The_sidebar_lists_the_playlists_and_opens_one_marking_only_its_entry()
+    {
+        var store = new FakePlaylistStore();
+        await store.CreateAsync("Beta", cancellationToken: TestContext.Current.CancellationToken);
+        await store.CreateAsync("Alpha", cancellationToken: TestContext.Current.CancellationToken);
+        var playlists = new PlaylistsViewModel(store, _player);
+        var viewModel = new MainViewModel(_player, _songs, null, playlists: playlists);
+        Assert.Equal(["Alpha", "Beta"], viewModel.SidebarPlaylists.Select(p => p.Name));
+        var (alpha, beta) = (viewModel.SidebarPlaylists[0], viewModel.SidebarPlaylists[1]);
+
+        await viewModel.ShowPlaylistCommand.ExecuteAsync(beta);
+
+        Assert.Same(playlists, viewModel.CurrentPage);
+        Assert.Equal("Beta", playlists.OpenSummary?.Name);
+        Assert.Equal((false, true, false), (alpha.IsSelected, beta.IsSelected, viewModel.IsPlaylistsSelected));
+
+        await viewModel.ShowPlaylistCommand.ExecuteAsync(alpha);
+        Assert.Equal((true, false), (alpha.IsSelected, beta.IsSelected));
+
+        await viewModel.ShowSongsCommand.ExecuteAsync(null);
+        Assert.Equal((false, false), (alpha.IsSelected, viewModel.IsPlaylistsSelected));
+
+        await viewModel.ShowPlaylistsCommand.ExecuteAsync(null); // still open from before
+        Assert.True(alpha.IsSelected);
+        await viewModel.ShowPlaylistsCommand.ExecuteAsync(null); // asked again: the grid
+        Assert.Equal((false, true), (alpha.IsSelected, viewModel.IsPlaylistsSelected));
+    }
+
+    [Fact]
+    public async Task The_sidebar_follows_new_renamed_and_deleted_playlists_and_keeps_its_entries_otherwise()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var store = new FakePlaylistStore();
+        var viewModel = new MainViewModel(_player, _songs, null,
+            playlists: new PlaylistsViewModel(store, _player));
+        Assert.Empty(viewModel.SidebarPlaylists);
+
+        var id = await store.CreateAsync("Mix", cancellationToken: ct);
+        var entries = viewModel.SidebarPlaylists;
+        await store.AddAsync(id, [Guid.NewGuid()], allowDuplicates: true, ct);
+        Assert.Same(entries, viewModel.SidebarPlaylists);
+
+        await store.UpdateAsync(id, "Renamed", null, ct);
+        Assert.Equal(["Renamed"], viewModel.SidebarPlaylists.Select(p => p.Name));
+
+        await store.DeleteAsync(id, ct);
+        Assert.Empty(viewModel.SidebarPlaylists);
+    }
+
+    [Fact]
     public void Showing_settings_navigates_there_and_selects_the_sidebar_entry()
     {
         var viewModel = new MainViewModel(_player, _songs, null);

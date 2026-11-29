@@ -60,6 +60,16 @@ public partial class MainViewModel : ViewModelBase
             {
                 if (CurrentPage == playlists) await playlists.LoadAsync(); // elsewhere it loads when it opens
             };
+
+            PlaylistActions.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ViewModels.PlaylistActions.Playlists)) ListInSidebar();
+            };
+            playlists.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(PlaylistsViewModel.OpenPlaylist)) MarkSidebar();
+            };
+            ListInSidebar();
         }
 
         if (player is not null)
@@ -105,6 +115,26 @@ public partial class MainViewModel : ViewModelBase
         CurrentPage = Albums;
         await Albums.ShowAsync(album);
     }
+
+    private void ListInSidebar()
+    {
+        var playlists = PlaylistActions?.Playlists ?? [];
+        // Songs coming and going change nothing here, and building the entries anew would drop the keyboard focus.
+        if (playlists.Select(p => (p.Id, p.Name)).SequenceEqual(SidebarPlaylists.Select(p => (p.Id, p.Name)))) return;
+
+        SidebarPlaylists = [.. playlists.Select(p => new SidebarPlaylist(p.Id, p.Name))];
+        MarkSidebar();
+    }
+
+    // One entry of the sidebar is marked at a time: the open playlist's own, or else "Playlists".
+    private void MarkSidebar()
+    {
+        var shown = CurrentPage == Playlists ? Playlists?.OpenSummary?.Id : null;
+        foreach (var entry in SidebarPlaylists) entry.IsSelected = entry.Id == shown;
+        OnPropertyChanged(nameof(IsPlaylistsSelected));
+    }
+
+    partial void OnCurrentPageChanged(ViewModelBase value) => MarkSidebar();
 
     private void OpenDialog(PlaylistEditorViewModel dialog)
     {
@@ -167,6 +197,10 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>"Add to playlist"; null when there are no playlists.</summary>
     public PlaylistActions? PlaylistActions { get; }
 
+    /// <summary>Every playlist, by name, for the sidebar.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SidebarPlaylist> SidebarPlaylists { get; private set; } = [];
+
     /// <summary>The dialog shown over the whole shell, or null.</summary>
     [ObservableProperty]
     public partial PlaylistEditorViewModel? Dialog { get; private set; }
@@ -197,7 +231,9 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsArtistsSelected => CurrentPage is ArtistsViewModel;
 
-    public bool IsPlaylistsSelected => CurrentPage is PlaylistsViewModel;
+    /// <summary>The Playlists page is shown, and not a playlist that has its own entry in the sidebar.</summary>
+    public bool IsPlaylistsSelected =>
+        CurrentPage is PlaylistsViewModel && !SidebarPlaylists.Any(p => p.IsSelected);
 
     public bool IsSettingsSelected => CurrentPage is SettingsViewModel;
 
@@ -348,6 +384,17 @@ public partial class MainViewModel : ViewModelBase
         if (CurrentPage == Playlists) Playlists!.Close();
         CurrentPage = Playlists!;
         await Playlists!.LoadAsync();
+    }
+
+    /// <summary>Goes straight to a playlist chosen in the sidebar.</summary>
+    [RelayCommand]
+    private async Task ShowPlaylistAsync(SidebarPlaylist? playlist)
+    {
+        if (playlist is null || Playlists is null) return;
+
+        ForgetHistory();
+        CurrentPage = Playlists;
+        await Playlists.ShowAsync(playlist.Id);
     }
 
     [RelayCommand(CanExecute = nameof(HasLibrary))]
