@@ -218,3 +218,27 @@ internal sealed class FakePlaylistStore : IPlaylistStore
 
     private void Changed() => PlaylistsChanged?.Invoke(this, EventArgs.Empty);
 }
+
+internal sealed class FakePlaylistFiles : IPlaylistFiles
+{
+    /// <summary>What importing does; by default nothing matches.</summary>
+    public Func<string, Task<PlaylistImport>> Import { get; set; } =
+        _ => Task.FromResult(new PlaylistImport(null, 0, []));
+
+    public PlaylistExport ExportResult { get; set; } = new(0, []);
+
+    public Exception? Failure { get; set; }
+
+    public List<(Guid PlaylistId, string Path)> Exports { get; } = [];
+
+    public Task<PlaylistImport> ImportAsync(string path, CancellationToken cancellationToken = default) =>
+        Failure is null ? Import(path) : throw Failure;
+
+    public Task<PlaylistExport> ExportAsync(Guid playlistId, string path,
+        CancellationToken cancellationToken = default)
+    {
+        if (Failure is not null) throw Failure;
+        Exports.Add((playlistId, path));
+        return Task.FromResult(ExportResult);
+    }
+}

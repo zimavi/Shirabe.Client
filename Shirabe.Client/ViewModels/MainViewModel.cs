@@ -53,6 +53,7 @@ public partial class MainViewModel : ViewModelBase
         if (playlists is not null)
         {
             playlists.EditorRequested += (_, editor) => OpenDialog(editor);
+            playlists.Reported += (_, notice) => Notifications.Show(notice.Title, notice.Message);
             PlaylistActions = new PlaylistActions(playlists.Store, Notifications, playlists.FilePicker);
             PlaylistActions.EditorRequested += (_, editor) => OpenDialog(editor);
             PlaylistActions.Added += async (_, _) =>

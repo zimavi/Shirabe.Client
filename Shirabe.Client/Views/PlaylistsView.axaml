@@ -21,6 +21,8 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBox Width="240" Text="{Binding SearchText}" PlaceholderText="{loc:T Playlists_Search}"
                              AutomationProperties.Name="{loc:T Playlists_Search}" />
+                    <Button Classes="quiet" Content="{loc:T Playlists_Import}" Padding="14,8"
+                            IsVisible="{Binding CanUseFiles}" Command="{Binding ImportCommand}" />
                     <Button Classes="accent" Content="{loc:T Playlists_New}" Command="{Binding NewCommand}" />
                 </StackPanel>
             </Grid>
@@ -144,6 +146,8 @@
                                 Command="{Binding ShuffleCommand}" CommandParameter="{Binding OpenSummary}" />
                         <Button Classes="quiet" Content="{loc:T Playlists_Edit}" Padding="16,8" Margin="0,0,8,0"
                                 Command="{Binding EditCommand}" />
+                        <Button Classes="quiet" Content="{loc:T Playlists_Export}" Padding="16,8" Margin="0,0,8,0"
+                                IsVisible="{Binding CanUseFiles}" Command="{Binding ExportCommand}" />
                         <Button Classes="quiet" Content="{loc:T Playlists_Delete}" Padding="16,8"
                                 Command="{Binding DeleteCommand}" />
                     </WrapPanel>

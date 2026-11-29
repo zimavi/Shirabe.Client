@@ -687,4 +687,26 @@
         <comment>Name of the file type in the file dialog that picks a playlist cover.</comment></data>
     <data name="Playlists_PictureUnusable" xml:space="preserve"><value>This file cannot be used. Choose a JPEG, PNG, GIF, BMP or WebP picture of at most 10 MB.</value>
         <comment>Error in the playlist dialog when the chosen cover is not a usable picture.</comment></data>
+    <data name="Playlists_Import" xml:space="preserve"><value>Import playlist</value>
+        <comment>Button on the Playlists page that reads an M3U playlist file, and the title of the file dialog it opens.</comment></data>
+    <data name="Playlists_Export" xml:space="preserve"><value>Export</value>
+        <comment>Button on an open playlist that writes it to an M3U file. A verb.</comment></data>
+    <data name="Playlists_ExportTitle" xml:space="preserve"><value>Export playlist</value>
+        <comment>Title of the file dialog that asks where to write a playlist file.</comment></data>
+    <data name="Playlists_FileType" xml:space="preserve"><value>M3U playlists</value>
+        <comment>Name of the file type in the file dialogs that read and write playlist files.</comment></data>
+    <data name="Playlists_Imported" xml:space="preserve"><value>Imported songs: {0}</value>
+        <comment>Notification after a playlist file was read. {0} is the number of songs now in the new playlist.</comment></data>
+    <data name="Playlists_ImportedNothing" xml:space="preserve"><value>No playlist was created: none of the songs in this file are in your library.</value>
+        <comment>Notification when a playlist file lists nothing the library has.</comment></data>
+    <data name="Playlists_ImportSkipped" xml:space="preserve"><value>Skipped, not in your library: {0}</value>
+        <comment>Notification after reading a playlist file. {0} is the number of lines left out; some of them are listed below.</comment></data>
+    <data name="Playlists_ImportFailed" xml:space="preserve"><value>Could not import the playlist: {0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+    <data name="Playlists_Exported" xml:space="preserve"><value>Exported songs: {0}</value>
+        <comment>Notification after a playlist was written to a file. {0} is the number of songs written.</comment></data>
+    <data name="Playlists_ExportSkipped" xml:space="preserve"><value>Left out, no file on this computer: {0}</value>
+        <comment>Notification after writing a playlist file. {0} is the number of songs left out; some of their titles are listed below.</comment></data>
+    <data name="Playlists_ExportFailed" xml:space="preserve"><value>Could not export the playlist: {0}</value>
+        <comment>Error on an open playlist. {0} is the technical reason.</comment></data>
 </root>

@@ -112,6 +112,19 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public async Task What_an_import_reports_is_shown_as_a_notification()
+    {
+        var picker = new FakeFilePicker { OpenResult = "/lists/road.m3u" };
+        var playlists = new PlaylistsViewModel(new FakePlaylistStore(), _player, filePicker: picker,
+            files: new FakePlaylistFiles());
+        var viewModel = new MainViewModel(_player, _songs, null, playlists: playlists);
+
+        await playlists.ImportCommand.ExecuteAsync(null);
+
+        Assert.Equal("road.m3u", Assert.Single(viewModel.Notifications.Items).Title);
+    }
+
+    [Fact]
     public void Showing_settings_navigates_there_and_selects_the_sidebar_entry()
     {
         var viewModel = new MainViewModel(_player, _songs, null);

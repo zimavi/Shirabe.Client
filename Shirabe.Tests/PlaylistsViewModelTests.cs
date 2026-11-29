@@ -10,6 +10,8 @@ public class PlaylistsViewModelTests
     private readonly FakePlaylistStore _store = new();
     private readonly PlayerViewModel _player;
     private readonly FakeFilePicker _picker = new();
+    private readonly FakePlaylistFiles _files = new();
+    private readonly List<PageNotice> _notices = [];
     private readonly PlaylistsViewModel _viewModel;
     private PlaylistEditorViewModel? _editor;
 
@@ -17,7 +19,8 @@ public class PlaylistsViewModelTests
     {
         SynchronizationContext.SetSynchronizationContext(null); // run UI-thread hops inline
         _player = new PlayerViewModel(new FakeAudioPlayer());
-        _viewModel = new PlaylistsViewModel(_store, _player, filePicker: _picker);
+        _viewModel = new PlaylistsViewModel(_store, _player, filePicker: _picker, files: _files);
+        _viewModel.Reported += (_, notice) => _notices.Add(notice);
         _viewModel.EditorRequested += (_, editor) => _editor = editor;
     }
 
@@ -355,6 +358,93 @@ public class PlaylistsViewModelTests
 
         Assert.Contains("damaged", _viewModel.ErrorMessage);
         Assert.Single(_viewModel.Playlists);
+    }
+
+    [Fact]
+    public async Task An_import_shows_the_new_playlist_and_what_was_skipped()
+    {
+        await _viewModel.LoadAsync();
+        _viewModel.SearchText = "something else";
+        _picker.OpenResult = "/lists/road.m3u8";
+        _files.Import = _ => Task.FromResult(new PlaylistImport(_store.Add("Road"), 3,
+            [.. Enumerable.Range(1, 7).Select(i => $"gone{i}.mp3")]));
+
+        await _viewModel.ImportCommand.ExecuteAsync(null);
+
+        Assert.Equal("*.m3u8;*.m3u", _picker.LastOpenPattern);
+        Assert.Equal(["Road"], _viewModel.Playlists.Select(p => p.Name));
+        var notice = Assert.Single(_notices);
+        Assert.Equal("road.m3u8", notice.Title);
+        var lines = notice.Message.Split('\n');
+        Assert.Contains("3", lines[0]);
+        Assert.Contains("7", lines[1]);
+        Assert.Equal(["gone1.mp3", "gone2.mp3", "gone3.mp3", "gone4.mp3", "gone5.mp3", "…"], lines[2..]);
+    }
+
+    [Fact]
+    public async Task An_import_that_matches_nothing_says_so()
+    {
+        _picker.OpenResult = "/lists/road.m3u";
+
+        await _viewModel.ImportCommand.ExecuteAsync(null);
+
+        Assert.Single(_notices);
+        Assert.Empty(_viewModel.Playlists);
+    }
+
+    [Fact]
+    public async Task Cancelling_a_file_dialog_does_nothing()
+    {
+        await Open(_store.Add("Mix"));
+
+        await _viewModel.ImportCommand.ExecuteAsync(null);
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Empty(_notices);
+        Assert.Empty(_files.Exports);
+    }
+
+    [Theory]
+    [InlineData("Mix", "Mix.m3u8")]
+    [InlineData("AC/DC: best?", "AC_DC_ best_.m3u8")]
+    [InlineData("...", "playlist.m3u8")]
+    public async Task An_export_suggests_a_file_named_after_the_playlist(string name, string expected)
+    {
+        var id = _store.Add(name);
+        await Open(id);
+        _picker.SaveResult = "/lists/out.m3u8";
+        _files.ExportResult = new PlaylistExport(2, []);
+
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(expected, _picker.LastSuggestedName);
+        Assert.Equal((id, "/lists/out.m3u8"), Assert.Single(_files.Exports));
+        Assert.Contains("2", Assert.Single(_notices).Message);
+    }
+
+    [Fact]
+    public async Task A_very_long_name_is_cut_between_characters()
+    {
+        await Open(_store.Add(new string('a', 99) + "🎵" + "tail"));
+
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(new string('a', 99) + ".m3u8", _picker.LastSuggestedName);
+    }
+
+    [Fact]
+    public async Task A_failed_import_or_export_says_why_on_the_page()
+    {
+        await Open(_store.Add("Mix"));
+        _picker.OpenResult = _picker.SaveResult = "/lists/out.m3u8";
+        _files.Failure = new IOException("no space");
+
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+        Assert.Contains("no space", _viewModel.ErrorMessage);
+
+        await _viewModel.ImportCommand.ExecuteAsync(null);
+        Assert.Contains("no space", _viewModel.ErrorMessage);
+        Assert.Empty(_notices);
     }
 
     private IEnumerable<string> Titles() => _viewModel.OpenRows.Select(r => r.Entry.Track.Title);
