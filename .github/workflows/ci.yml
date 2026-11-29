@@ -1,13 +1,13 @@
 name: CI
 
 # Builds, tests and publishes the app on every platform a release ships. Nothing is packaged or uploaded, see release.yml.
-# Changes to Markdown files only start no run (a branch rule that requires these checks would then wait forever).
+# A branch rule should require only "CI result": every pull request gets it, also one whose build is skipped because
+# only Markdown files changed. (A workflow filtered by path reports nothing, and a required check would wait forever.)
 on:
   push:
     branches: [ master ] # also what fills the caches that pull requests start from
     paths-ignore: [ "**.md" ]
   pull_request:
-    paths-ignore: [ "**.md" ]
   workflow_dispatch:
   workflow_call: # release.yml runs this before it publishes
 
@@ -20,8 +20,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its base
+
+      # Only pull requests are filtered here: pushes are filtered above, manual and release runs build everything.
+      - id: diff
+        shell: bash
+        run: |
+          code=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD) # a failure here fails the job
+            if [[ -n "$files" ]] && ! grep -qvE '\.md"?$' <<< "$files"; then code=false; fi
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   build:
     name: ${{ matrix.rid }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false # one platform failing must not hide the others
       matrix:
@@ -83,3 +107,18 @@ jobs:
           for library in "${{ matrix.bass }}" "${{ matrix.bassfx }}"; do
             test -f "publish/$library" || { echo "::error::$library is missing from the publish folder"; exit 1; }
           done
+
+  result:
+    name: CI result
+    needs: [ changes, build ]
+    if: always() # a skipped required check counts as passed, so this job must never be skipped
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          echo "changes: $CHANGES, code changed: $CODE, build: $BUILD"
+          [[ "$CHANGES" == success ]] && [[ "$BUILD" == success || ( "$BUILD" == skipped && "$CODE" == false ) ]]

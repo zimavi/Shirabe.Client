@@ -9,21 +9,41 @@ on:
       - "LICENSE"
       - ".gitignore"
       - "**/*.resx"
-  pull_request:
+  pull_request: # no path filter: every pull request needs "Format result", see the changes job
     branches:
       - 'master'
-    paths-ignore:
-      - "**/*.md"
-      - "LICENSE"
-      - ".gitignore"
-      - "**/*.resx"
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect format changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its base
+
+      # Only pull requests are filtered here, ignoring the same files as the filter of pushes above.
+      - id: diff
+        shell: bash
+        run: |
+          code=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD) # a failure here fails the job
+            ignored='^"?(LICENSE|\.gitignore)"?$|\.(md|resx)"?$'
+            if [[ -n "$files" ]] && ! grep -qvE "$ignored" <<< "$files"; then code=false; fi
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   format:
     name: Check Code Formatting
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
 
     strategy:
@@ -49,3 +69,18 @@ jobs:
 
       - name: 🔍 Check Formatting
         run: dotnet format ./Shirabe.Client.slnx --exclude dotnet --verify-no-changes --verbosity minimal --severity error || { echo "::error file=Code Formatting::Some files need formatting. Run 'dotnet format' locally."; exit 1; }
+
+  result:
+    name: Format result
+    needs: [ changes, format ]
+    if: always() # a skipped required check counts as passed, so this job must never be skipped
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          FORMAT: ${{ needs.format.result }}
+        run: |
+          echo "changes: $CHANGES, code changed: $CODE, format: $FORMAT"
+          [[ "$CHANGES" == success ]] && [[ "$FORMAT" == success || ( "$FORMAT" == skipped && "$CODE" == false ) ]]

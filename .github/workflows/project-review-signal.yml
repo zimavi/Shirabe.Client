@@ -1,0 +1,18 @@
+name: Project review signal
+
+# Does nothing but exist: its run starts "Project review status" (workflow_run), which has the secrets that a
+# pull_request_review run of a fork or of Dependabot does not get. Keep it without permissions, secrets and checkout:
+# a pull request can change this file for its own runs.
+on:
+  pull_request_review:
+    types: [ submitted, edited, dismissed ]
+
+permissions: { }
+
+jobs:
+  signal:
+    name: Signal a review change
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: "true"
