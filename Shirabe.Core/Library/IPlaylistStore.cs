@@ -1,0 +1,64 @@
+namespace Shirabe.Core.Library;
+
+/// <summary>
+/// The person's playlists. A song stays in a playlist when its file goes missing; it is only reported as unavailable.
+/// Entries are addressed by their own ids, because a song can be in a playlist more than once.
+/// </summary>
+public interface IPlaylistStore
+{
+    /// <summary>Raised after a playlist was created, changed or deleted, possibly not on the UI thread.</summary>
+    event EventHandler? PlaylistsChanged;
+
+    /// <summary>All playlists, sorted by name.</summary>
+    Task<IReadOnlyList<PlaylistSummary>> GetPlaylistsAsync(CancellationToken cancellationToken = default);
+
+    /// <returns>The playlist with its entries in order, or null if there is no such playlist.</returns>
+    Task<PlaylistDetails?> GetPlaylistAsync(Guid playlistId, CancellationToken cancellationToken = default);
+
+    /// <summary>Creates a playlist holding <paramref name="recordingIds"/> in their order, repeats included.</summary>
+    /// <returns>The id of the new playlist. Names do not have to be unique.</returns>
+    /// <exception cref="ArgumentException">The name is empty or too long.</exception>
+    /// <exception cref="InvalidOperationException">A song is not in the library.</exception>
+    Task<Guid> CreateAsync(string name, IReadOnlyList<Guid>? recordingIds = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Renames a playlist and replaces its description; a blank description removes it.</summary>
+    /// <exception cref="ArgumentException">The name is empty, or the name or description is too long.</exception>
+    /// <exception cref="InvalidOperationException">There is no such playlist.</exception>
+    Task UpdateAsync(Guid playlistId, string name, string? description, CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a playlist and its entries; the songs stay. Does nothing if there is no such playlist.</summary>
+    Task DeleteAsync(Guid playlistId, CancellationToken cancellationToken = default);
+
+    /// <summary>Appends songs to the end of a playlist.</summary>
+    /// <param name="allowDuplicates">False: songs the playlist already has are left out.</param>
+    /// <returns>The songs left out as already present, in the order given.</returns>
+    /// <exception cref="InvalidOperationException">There is no such playlist, or a song is not in the library.</exception>
+    Task<IReadOnlyList<Guid>> AddAsync(Guid playlistId, IReadOnlyList<Guid> recordingIds, bool allowDuplicates,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Takes one entry out. Does nothing if it is not there.</summary>
+    Task RemoveEntryAsync(Guid playlistId, Guid entryId, CancellationToken cancellationToken = default);
+
+    /// <summary>Moves an entry so that it ends up at <paramref name="newIndex"/>, limited to the ends of the playlist.</summary>
+    /// <exception cref="InvalidOperationException">The playlist has no such entry.</exception>
+    Task MoveEntryAsync(Guid playlistId, Guid entryId, int newIndex, CancellationToken cancellationToken = default);
+}
+
+/// <param name="ArtworkPath">
+/// Full path of the cover: the one the person chose, otherwise that of the first available song that has one; or null.
+/// </param>
+/// <param name="SongCount">Every entry, unavailable ones and repeats included.</param>
+/// <param name="Duration">The sum of the known durations of every entry.</param>
+public sealed record PlaylistSummary(
+    Guid Id,
+    string Name,
+    string? Description,
+    string? ArtworkPath,
+    int SongCount,
+    TimeSpan Duration);
+
+public sealed record PlaylistDetails(PlaylistSummary Summary, IReadOnlyList<PlaylistEntrySummary> Entries);
+
+/// <param name="IsAvailable">False when the song has no file at present; it cannot be played then.</param>
+public sealed record PlaylistEntrySummary(Guid EntryId, TrackSummary Track, bool IsAvailable);
