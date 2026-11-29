@@ -303,6 +303,39 @@ public partial class PlayerViewModel : ViewModelBase
     /// <summary>The engine's own clock, read right now. <see cref="PositionSeconds"/> is only refreshed every 100 ms, which is too coarse for lyrics.</summary>
     public TimeSpan EnginePosition => _player.Position;
 
+    /// <summary>What the engine is doing; <see cref="IsPlaying"/> cannot tell paused from stopped.</summary>
+    public PlaybackState State => _player.State;
+
+    /// <summary>Unlike <see cref="TogglePlayPauseCommand"/>, for callers that say which of the two they want.</summary>
+    public void Play()
+    {
+        if (HasMedia) _player.Play();
+    }
+
+    public void Pause()
+    {
+        if (HasMedia) _player.Pause();
+    }
+
+    /// <summary>Stops and goes back to the start of the song.</summary>
+    public void Stop()
+    {
+        if (!HasMedia) return;
+        _player.Stop();
+        RefreshPosition();
+    }
+
+    /// <summary>Moves to <paramref name="position"/> and says so with <see cref="Seeked"/>.</summary>
+    public void SeekTo(TimeSpan position)
+    {
+        if (!HasMedia) return;
+        _player.Seek(position);
+        RefreshPosition();
+        Seeked?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SetRepeat(RepeatMode mode) => Repeat = _queue.Repeat = mode;
+
     /// <summary>Copies the player's position to <see cref="PositionSeconds"/> without seeking.</summary>
     public void RefreshPosition() => SetPosition(_player.Position.TotalSeconds);
 
@@ -428,9 +461,7 @@ public partial class PlayerViewModel : ViewModelBase
         if (previous is null) return;
         if (previous == before) // far into the song, or nothing before it: start it over
         {
-            _player.Seek(TimeSpan.Zero);
-            RefreshPosition();
-            Seeked?.Invoke(this, EventArgs.Empty);
+            SeekTo(TimeSpan.Zero);
             return;
         }
 
@@ -446,16 +477,12 @@ public partial class PlayerViewModel : ViewModelBase
 
     /// <summary>Off, then repeat all, then repeat one.</summary>
     [RelayCommand]
-    private void CycleRepeat()
+    private void CycleRepeat() => SetRepeat(_queue.Repeat switch
     {
-        _queue.Repeat = _queue.Repeat switch
-        {
-            RepeatMode.Off => RepeatMode.All,
-            RepeatMode.All => RepeatMode.One,
-            _ => RepeatMode.Off,
-        };
-        Repeat = _queue.Repeat;
-    }
+        RepeatMode.Off => RepeatMode.All,
+        RepeatMode.All => RepeatMode.One,
+        _ => RepeatMode.Off,
+    });
 
     [RelayCommand]
     private void ToggleQueue() => IsQueueOpen = !IsQueueOpen;

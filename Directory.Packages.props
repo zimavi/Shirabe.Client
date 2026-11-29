@@ -19,6 +19,8 @@
     <PackageVersion Include="ManagedBass" Version="4.0.2" />
     <PackageVersion Include="ManagedBass.Fx" Version="4.0.2"/>
     <PackageVersion Include="DiscordRichPresence" Version="1.6.1.70" />
+    <!-- MPRIS on Linux. The reflection-based package: Avalonia's own Tmds.DBus.Protocol only offers a low-level API -->
+    <PackageVersion Include="Tmds.DBus" Version="0.95.2" />
     <PackageVersion Include="Velopack" Version="1.2.161" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
     <!-- Local library. EF Core 10.x on purpose: the project targets net10.0 and the installed dotnet-ef tool is 10.x -->
