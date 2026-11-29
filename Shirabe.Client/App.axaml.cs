@@ -68,6 +68,15 @@ public partial class App : Application
             desktop.MainWindow = window;
             SetUpTray(desktop, window, mainViewModel.Player, settings);
 
+            if (OperatingSystem.IsLinux() && mainViewModel.Player is { } mediaPlayer)
+                // The desktop file of the Flatpak is named after its app id, that of the packages "shirabe".
+                _ = new Mpris(mediaPlayer, settings,
+                    Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "shirabe",
+                    () => ShowWindow(window),
+                    // Posted, so that the reply leaves before the app does.
+                    () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
+                    action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background)).StartAsync();
+
             // Animation styles apply under ".motion" (Styles/Controls.axaml); "Reduce motion" removes the class.
             void SyncMotion() => window.Classes.Set("motion", !settings.ReduceMotion);
             settings.PropertyChanged += (_, e) =>
@@ -154,12 +163,7 @@ public partial class App : Application
         // Items go into the menu declared in App.axaml; replacing it (tray.Menu = new ...) crashes the macOS backend.
         if (tray.Menu is not { } menu) return;
 
-        void Open()
-        {
-            window.Show();
-            if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
-            window.Activate();
-        }
+        void Open() => ShowWindow(window);
 
         // Each item gets its text from a key, again whenever the language changes.
         void AddItem(string key, Action? click = null, ICommand? command = null)
@@ -197,6 +201,14 @@ public partial class App : Application
             e.Cancel = true;
             window.Hide();
         };
+    }
+
+    // Brings the window to the front, also out of the tray.
+    private static void ShowWindow(Window window)
+    {
+        window.Show();
+        if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+        window.Activate();
     }
 
     // The app still opens without a working audio engine so the reason can be shown, e.g. a missing bass.dll.

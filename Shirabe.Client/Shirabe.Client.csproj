@@ -34,6 +34,7 @@
         </PackageReference>
         <PackageReference Include="CommunityToolkit.Mvvm"/>
         <PackageReference Include="DiscordRichPresence"/>
+        <PackageReference Include="Tmds.DBus"/>
     </ItemGroup>
 
     <ItemGroup>
