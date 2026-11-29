@@ -669,4 +669,12 @@
         <comment>Notification under the name of a playlist, when songs being added are in it already. {0} is their number.</comment></data>
     <data name="Playlists_AddAnyway" xml:space="preserve"><value>Add anyway</value>
         <comment>Button of that notification: adds the songs a second time.</comment></data>
+    <data name="Playlists_MoveUp" xml:space="preserve"><value>Move up</value>
+        <comment>Menu entry that moves a song one place earlier in the open playlist.</comment></data>
+    <data name="Playlists_MoveDown" xml:space="preserve"><value>Move down</value>
+        <comment>Menu entry that moves a song one place later in the open playlist.</comment></data>
+    <data name="Playlists_MoveToTop" xml:space="preserve"><value>Move to top</value>
+        <comment>Menu entry that makes a song the first of the open playlist.</comment></data>
+    <data name="Playlists_MoveToBottom" xml:space="preserve"><value>Move to bottom</value>
+        <comment>Menu entry that makes a song the last of the open playlist.</comment></data>
 </root>

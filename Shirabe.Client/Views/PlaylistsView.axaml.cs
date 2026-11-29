@@ -8,6 +8,8 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
+using CommunityToolkit.Mvvm.Input;
+
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 
@@ -64,6 +66,10 @@ public partial class PlaylistsView : UserControl
         // A song without a file can only be taken out.
         EntryPlay.IsEnabled = EntryPlayNext.IsEnabled = EntryAddToQueue.IsEnabled =
             EntryAddToPlaylist.IsEnabled = GoToArtist.IsEnabled = EntryProperties.IsEnabled = row.Entry.IsAvailable;
+
+        var index = viewModel?.IndexOf(row) ?? -1;
+        EntryMoveUp.IsEnabled = EntryMoveToTop.IsEnabled = index > 0;
+        EntryMoveDown.IsEnabled = EntryMoveToBottom.IsEnabled = index >= 0 && index < viewModel!.OpenRows.Count - 1;
     }
 
     private void OnEntryPlayClick(object? sender, RoutedEventArgs e) =>
@@ -74,6 +80,40 @@ public partial class PlaylistsView : UserControl
 
     private void OnEntryAddToQueueClick(object? sender, RoutedEventArgs e) =>
         RunOnEntry(viewModel => viewModel.AddEntryToQueueCommand, row => row);
+
+    private void OnEntryMoveUpClick(object? sender, RoutedEventArgs e) =>
+        Move(viewModel => viewModel.MoveUpCommand, _menuEntry);
+
+    private void OnEntryMoveDownClick(object? sender, RoutedEventArgs e) =>
+        Move(viewModel => viewModel.MoveDownCommand, _menuEntry);
+
+    private void OnEntryMoveToTopClick(object? sender, RoutedEventArgs e) =>
+        Move(viewModel => viewModel.MoveToTopCommand, _menuEntry);
+
+    private void OnEntryMoveToBottomClick(object? sender, RoutedEventArgs e) =>
+        Move(viewModel => viewModel.MoveToBottomCommand, _menuEntry);
+
+    // The list is built anew after a move: it is scrolled back to where it was, and the keyboard stays on the moved
+    // song, so that it can be moved again.
+    private async void Move(Func<PlaylistsViewModel, IAsyncRelayCommand<PlaylistEntryRow>> command,
+        PlaylistEntryRow? row)
+    {
+        if (DataContext is not PlaylistsViewModel viewModel || row is null) return;
+
+        var scroll = EntryList.FindDescendantOfType<ScrollViewer>();
+        var offset = scroll?.Offset ?? default;
+        await command(viewModel).ExecuteAsync(row);
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (viewModel.SelectedRow is not { } moved) return;
+            EntryList.UpdateLayout();
+            if (scroll is not null) scroll.Offset = offset;
+            EntryList.UpdateLayout();
+            EntryList.ScrollIntoView(moved);
+            EntryList.ContainerFromItem(moved)?.Focus(NavigationMethod.Directional);
+        }, DispatcherPriority.Loaded);
+    }
 
     private void OnEntryRemoveClick(object? sender, RoutedEventArgs e) =>
         RunOnEntry(viewModel => viewModel.RemoveEntryCommand, row => row);
@@ -148,6 +188,14 @@ public partial class PlaylistsView : UserControl
 
     private void OnEntryKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e is { KeyModifiers: KeyModifiers.Alt, Key: Key.Up or Key.Down })
+        {
+            Move(viewModel => e.Key == Key.Up ? viewModel.MoveUpCommand : viewModel.MoveDownCommand,
+                EntryList.SelectedItem as PlaylistEntryRow);
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key != Key.Enter) return;
         PlaySelected();
         e.Handled = true;

@@ -69,6 +69,10 @@ public partial class PlaylistsViewModel : SongPageViewModel
 
     [ObservableProperty] public partial IReadOnlyList<PlaylistEntryRow> OpenRows { get; private set; } = [];
 
+    /// <summary>The selected entry of the open playlist; it stays selected when the playlist loads again.</summary>
+    [ObservableProperty]
+    public partial PlaylistEntryRow? SelectedRow { get; set; }
+
     /// <summary>Deleting was asked for and waits for a yes.</summary>
     [ObservableProperty]
     public partial bool IsConfirmingDelete { get; private set; }
@@ -181,7 +185,9 @@ public partial class PlaylistsViewModel : SongPageViewModel
     partial void OnOpenPlaylistChanged(PlaylistDetails? oldValue, PlaylistDetails? newValue)
     {
         if (oldValue?.Summary.Id != newValue?.Summary.Id) IsConfirmingDelete = false;
+        var selected = SelectedRow?.Entry.EntryId; // before the list lets go of it with the old rows
         OpenRows = newValue is null ? [] : [.. newValue.Entries.Select(e => new PlaylistEntryRow(e))];
+        SelectedRow = OpenRows.FirstOrDefault(r => r.Entry.EntryId == selected);
         MarkCurrent();
     }
 
@@ -283,6 +289,43 @@ public partial class PlaylistsViewModel : SongPageViewModel
         if (row is null || OpenSummary is not { } playlist) return;
 
         if (await TryChangeAsync(() => store.RemoveEntryAsync(playlist.Id, row.Entry.EntryId)))
+            await LoadAsync();
+    }
+
+    [RelayCommand]
+    private Task MoveUpAsync(PlaylistEntryRow? row) => MoveAsync(row, index => index - 1);
+
+    [RelayCommand]
+    private Task MoveDownAsync(PlaylistEntryRow? row) => MoveAsync(row, index => index + 1);
+
+    [RelayCommand]
+    private Task MoveToTopAsync(PlaylistEntryRow? row) => MoveAsync(row, _ => 0);
+
+    [RelayCommand]
+    private Task MoveToBottomAsync(PlaylistEntryRow? row) => MoveAsync(row, _ => OpenRows.Count - 1);
+
+    /// <summary>Where this entry stands in the open playlist; -1 when it is not in it.</summary>
+    public int IndexOf(PlaylistEntryRow row)
+    {
+        // By entry: the row may be from before the playlist loaded again, and a song can be here twice.
+        for (var i = 0; i < OpenRows.Count; i++)
+            if (OpenRows[i].Entry.EntryId == row.Entry.EntryId)
+                return i;
+        return -1;
+    }
+
+    // Changes the stored order only: a queue already made from the playlist keeps its own.
+    private async Task MoveAsync(PlaylistEntryRow? row, Func<int, int> target)
+    {
+        if (row is null || OpenSummary is not { } playlist) return;
+
+        var from = IndexOf(row);
+        if (from < 0) return;
+        var to = Math.Clamp(target(from), 0, OpenRows.Count - 1);
+        if (to == from) return;
+
+        SelectedRow = OpenRows[from];
+        if (await TryChangeAsync(() => store.MoveEntryAsync(playlist.Id, row.Entry.EntryId, to)))
             await LoadAsync();
     }
 

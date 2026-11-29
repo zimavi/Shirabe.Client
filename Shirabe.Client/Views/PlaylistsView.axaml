@@ -167,7 +167,8 @@
 
             <Panel Grid.Row="3">
                 <ListBox x:Name="EntryList" Classes="songs" ItemsSource="{Binding OpenRows}"
-                         SelectionMode="Single" DoubleTapped="OnEntryDoubleTapped">
+                         SelectionMode="Single" SelectedItem="{Binding SelectedRow}"
+                         DoubleTapped="OnEntryDoubleTapped">
                     <ListBox.ContextMenu>
                         <ContextMenu x:Name="EntryMenu" Opening="OnEntryMenuOpening">
                             <MenuItem x:Name="EntryPlay" Header="{loc:T Player_Play}" Click="OnEntryPlayClick" />
@@ -177,6 +178,15 @@
                                       Click="OnEntryAddToQueueClick" />
                             <MenuItem x:Name="EntryAddToPlaylist" Header="{loc:T Playlists_AddTo}" />
                             <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
+                            <Separator />
+                            <MenuItem x:Name="EntryMoveUp" Header="{loc:T Playlists_MoveUp}" InputGesture="Alt+Up"
+                                      Click="OnEntryMoveUpClick" />
+                            <MenuItem x:Name="EntryMoveDown" Header="{loc:T Playlists_MoveDown}"
+                                      InputGesture="Alt+Down" Click="OnEntryMoveDownClick" />
+                            <MenuItem x:Name="EntryMoveToTop" Header="{loc:T Playlists_MoveToTop}"
+                                      Click="OnEntryMoveToTopClick" />
+                            <MenuItem x:Name="EntryMoveToBottom" Header="{loc:T Playlists_MoveToBottom}"
+                                      Click="OnEntryMoveToBottomClick" />
                             <Separator />
                             <MenuItem Header="{loc:T Playlists_RemoveSong}" Click="OnEntryRemoveClick" />
                             <MenuItem x:Name="EntryProperties" Header="{loc:T Songs_Properties}"

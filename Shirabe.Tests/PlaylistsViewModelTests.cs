@@ -178,6 +178,65 @@ public class PlaylistsViewModelTests
     }
 
     [Fact]
+    public async Task Moving_changes_the_order_and_the_selection_follows()
+    {
+        await Open(_store.Add("Mix", Song("A"), Song("B"), Song("C")));
+
+        await _viewModel.MoveDownCommand.ExecuteAsync(_viewModel.OpenRows[0]);
+        Assert.Equal(["B", "A", "C"], Titles());
+        await _viewModel.MoveToBottomCommand.ExecuteAsync(_viewModel.SelectedRow);
+        Assert.Equal(["B", "C", "A"], Titles());
+        await _viewModel.MoveUpCommand.ExecuteAsync(_viewModel.SelectedRow);
+        Assert.Equal(["B", "A", "C"], Titles());
+        await _viewModel.MoveToTopCommand.ExecuteAsync(_viewModel.SelectedRow);
+        Assert.Equal(["A", "B", "C"], Titles());
+
+        Assert.Same(_viewModel.OpenRows[0], _viewModel.SelectedRow);
+    }
+
+    [Fact]
+    public async Task Moving_past_an_end_changes_nothing()
+    {
+        await Open(_store.Add("Mix", Song("A"), Song("B")));
+        var rows = _viewModel.OpenRows;
+
+        await _viewModel.MoveUpCommand.ExecuteAsync(rows[0]);
+        await _viewModel.MoveToTopCommand.ExecuteAsync(rows[0]);
+        await _viewModel.MoveDownCommand.ExecuteAsync(rows[1]);
+        await _viewModel.MoveToBottomCommand.ExecuteAsync(rows[1]);
+
+        Assert.Same(rows, _viewModel.OpenRows); // not even loaded again
+    }
+
+    [Fact]
+    public async Task Moving_one_of_two_copies_moves_that_one_and_leaves_the_queue_alone()
+    {
+        var one = Song("A");
+        await Open(_store.Add("Mix", one, Song("B"), one));
+        await _viewModel.PlayEntryCommand.ExecuteAsync(_viewModel.OpenRows[0]);
+        var second = _viewModel.OpenRows[2];
+
+        await _viewModel.MoveUpCommand.ExecuteAsync(second);
+        await _viewModel.MoveUpCommand.ExecuteAsync(second); // a row from before the reload still means its entry
+
+        Assert.Equal(second.Entry.EntryId, _viewModel.OpenRows[0].Entry.EntryId);
+        Assert.Equal(["A", "A", "B"], Titles());
+        Assert.Equal(["A", "B", "A"], _player.QueueItems.Select(i => i.Track.Title));
+    }
+
+    [Fact]
+    public async Task A_move_that_fails_keeps_the_order_and_says_why()
+    {
+        await Open(_store.Add("Mix", Song("A"), Song("B")));
+        _store.Failure = new IOException("locked");
+
+        await _viewModel.MoveDownCommand.ExecuteAsync(_viewModel.OpenRows[0]);
+
+        Assert.Equal(["A", "B"], Titles());
+        Assert.Contains("locked", _viewModel.ErrorMessage);
+    }
+
+    [Fact]
     public async Task A_playlist_that_is_gone_closes_when_the_page_loads_again()
     {
         var id = _store.Add("Mix");
@@ -201,6 +260,8 @@ public class PlaylistsViewModelTests
         Assert.Contains("damaged", _viewModel.ErrorMessage);
         Assert.Single(_viewModel.Playlists);
     }
+
+    private IEnumerable<string> Titles() => _viewModel.OpenRows.Select(r => r.Entry.Track.Title);
 
     private async Task Open(Guid id)
     {
