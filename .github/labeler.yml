@@ -1,4 +1,4 @@
-﻿"area: audio":
+"area: audio":
   - changed-files:
       - any-glob-to-any-file: ["Shirabe.Audio/**"]
 
