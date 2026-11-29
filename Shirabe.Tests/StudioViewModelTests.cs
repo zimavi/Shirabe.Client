@@ -242,13 +242,14 @@ internal sealed class FakeFilePicker : IFilePicker
 
     public int SaveAsked { get; private set; }
 
-    public Task<string?> PickOpenAsync(string title, string description, string pattern)
+    public Task<string?> PickOpenAsync(string title, string description, params string[] patterns)
     {
-        LastOpenPattern = pattern;
+        LastOpenPattern = string.Join(';', patterns);
         return Task.FromResult(OpenResult);
     }
 
-    public Task<string?> PickSaveAsync(string title, string suggestedName, string description, string pattern)
+    public Task<string?> PickSaveAsync(string title, string suggestedName, string description,
+        params string[] patterns)
     {
         SaveAsked++;
         LastSuggestedName = suggestedName;

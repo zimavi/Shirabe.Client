@@ -20,7 +20,7 @@ public partial class MainViewModel : ViewModelBase
     // Where the person was each time a link took them to an artist or an album, so that "back" can return there.
     private readonly Stack<Place> _history = new();
 
-    private sealed record Place(ViewModelBase Page, string? Artist, AlbumSummary? Album);
+    private sealed record Place(ViewModelBase Page, string? Artist, AlbumSummary? Album, Guid? Playlist);
 
     /// <param name="player">Null when the audio engine could not start.</param>
     /// <param name="songs">Null when the music library could not be opened.</param>
@@ -31,10 +31,12 @@ public partial class MainViewModel : ViewModelBase
     /// <param name="lyricsSource">Where lyrics come from. Null: the lyrics panel always says there are none.</param>
     /// <param name="albums">Null when the music library could not be opened.</param>
     /// <param name="artists">Null when the music library could not be opened.</param>
+    /// <param name="playlists">Null when the music library could not be opened.</param>
     public MainViewModel(PlayerViewModel? player, SongsViewModel? songs, string? startupError,
         string? libraryNotice = null,
         SettingsViewModel? settings = null, Func<StudioViewModel>? studioFactory = null,
-        ILyricsSource? lyricsSource = null, AlbumsViewModel? albums = null, ArtistsViewModel? artists = null)
+        ILyricsSource? lyricsSource = null, AlbumsViewModel? albums = null, ArtistsViewModel? artists = null,
+        PlaylistsViewModel? playlists = null)
     {
         Settings = settings ?? new SettingsViewModel(new AppSettings(), new ThemeCatalog([], []));
         Lyrics = player is null ? null : new LyricsViewModel(player, lyricsSource, Settings.Settings);
@@ -43,9 +45,32 @@ public partial class MainViewModel : ViewModelBase
         Songs = songs;
         Albums = albums;
         Artists = artists;
+        Playlists = playlists;
         StartupError = startupError;
         _home = new HomeViewModel(libraryNotice);
         CurrentPage = _home;
+
+        if (playlists is not null)
+        {
+            playlists.EditorRequested += (_, editor) => OpenDialog(editor);
+            playlists.Reported += (_, notice) => Notifications.Show(notice.Title, notice.Message);
+            PlaylistActions = new PlaylistActions(playlists.Store, Notifications, playlists.FilePicker);
+            PlaylistActions.EditorRequested += (_, editor) => OpenDialog(editor);
+            PlaylistActions.Added += async (_, _) =>
+            {
+                if (CurrentPage == playlists) await playlists.LoadAsync(); // elsewhere it loads when it opens
+            };
+
+            PlaylistActions.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ViewModels.PlaylistActions.Playlists)) ListInSidebar();
+            };
+            playlists.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(PlaylistsViewModel.OpenPlaylist)) MarkSidebar();
+            };
+            ListInSidebar();
+        }
 
         if (player is not null)
             player.AudioSettingsRequested += (_, _) =>
@@ -54,8 +79,9 @@ public partial class MainViewModel : ViewModelBase
                 CurrentPage = Settings;
             };
 
-        foreach (var page in new SongPageViewModel?[] { songs, albums, artists }.OfType<SongPageViewModel>())
+        foreach (var page in new SongPageViewModel?[] { songs, albums, artists, playlists }.OfType<SongPageViewModel>())
         {
+            page.PlaylistActions = PlaylistActions;
             // A document of a song that the person wants to edit goes to Studio.
             if (studioFactory is not null)
                 page.EditInStudioRequested += (_, request) => OpenEditorInStudio(request);
@@ -90,7 +116,34 @@ public partial class MainViewModel : ViewModelBase
         await Albums.ShowAsync(album);
     }
 
-    private Place Here() => new(CurrentPage, Artists?.OpenArtist?.Name, Albums?.OpenAlbum);
+    private void ListInSidebar()
+    {
+        var playlists = PlaylistActions?.Playlists ?? [];
+        // Songs coming and going change nothing here, and building the entries anew would drop the keyboard focus.
+        if (playlists.Select(p => (p.Id, p.Name)).SequenceEqual(SidebarPlaylists.Select(p => (p.Id, p.Name)))) return;
+
+        SidebarPlaylists = [.. playlists.Select(p => new SidebarPlaylist(p.Id, p.Name))];
+        MarkSidebar();
+    }
+
+    // One entry of the sidebar is marked at a time: the open playlist's own, or else "Playlists".
+    private void MarkSidebar()
+    {
+        var shown = CurrentPage == Playlists ? Playlists?.OpenSummary?.Id : null;
+        foreach (var entry in SidebarPlaylists) entry.IsSelected = entry.Id == shown;
+        OnPropertyChanged(nameof(IsPlaylistsSelected));
+    }
+
+    partial void OnCurrentPageChanged(ViewModelBase value) => MarkSidebar();
+
+    private void OpenDialog(PlaylistEditorViewModel dialog)
+    {
+        dialog.Closed += (_, _) => Dialog = null;
+        Dialog = dialog;
+    }
+
+    private Place Here() =>
+        new(CurrentPage, Artists?.OpenArtist?.Name, Albums?.OpenAlbum, Playlists?.OpenSummary?.Id);
 
     private async Task ReturnAsync()
     {
@@ -101,6 +154,7 @@ public partial class MainViewModel : ViewModelBase
         {
             if (CurrentPage == Albums) Albums!.Close();
             if (CurrentPage == Artists) Artists!.Close();
+            if (CurrentPage == Playlists) Playlists!.Close();
         }
 
         if (CurrentPage is SongPageViewModel left) left.Return = null;
@@ -109,6 +163,7 @@ public partial class MainViewModel : ViewModelBase
 
         if (place.Page == Albums) await Albums!.ShowAsync(place.Album);
         else if (place.Page == Artists) await Artists!.ShowAsync(place.Artist);
+        else if (place.Page == Playlists) await Playlists!.ShowAsync(place.Playlist);
         else if (place.Page == Songs) await Songs!.LoadAsync();
     }
 
@@ -118,6 +173,7 @@ public partial class MainViewModel : ViewModelBase
         _history.Clear();
         if (Albums is not null) Albums.Return = null;
         if (Artists is not null) Artists.Return = null;
+        if (Playlists is not null) Playlists.Return = null;
     }
 
     private void OpenEditorInStudio(StudioEditRequest request)
@@ -136,6 +192,19 @@ public partial class MainViewModel : ViewModelBase
 
     public ArtistsViewModel? Artists { get; }
 
+    public PlaylistsViewModel? Playlists { get; }
+
+    /// <summary>"Add to playlist"; null when there are no playlists.</summary>
+    public PlaylistActions? PlaylistActions { get; }
+
+    /// <summary>Every playlist, by name, for the sidebar.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SidebarPlaylist> SidebarPlaylists { get; private set; } = [];
+
+    /// <summary>The dialog shown over the whole shell, or null.</summary>
+    [ObservableProperty]
+    public partial PlaylistEditorViewModel? Dialog { get; private set; }
+
     /// <summary>The lyrics panel's content; null when there is no player.</summary>
     public LyricsViewModel? Lyrics { get; }
 
@@ -151,7 +220,7 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHomeSelected), nameof(IsSongsSelected), nameof(IsSettingsSelected),
-        nameof(IsStudioSelected), nameof(IsAlbumsSelected), nameof(IsArtistsSelected))]
+        nameof(IsStudioSelected), nameof(IsAlbumsSelected), nameof(IsArtistsSelected), nameof(IsPlaylistsSelected))]
     public partial ViewModelBase CurrentPage { get; set; }
 
     public bool IsHomeSelected => CurrentPage is HomeViewModel;
@@ -161,6 +230,10 @@ public partial class MainViewModel : ViewModelBase
     public bool IsAlbumsSelected => CurrentPage is AlbumsViewModel;
 
     public bool IsArtistsSelected => CurrentPage is ArtistsViewModel;
+
+    /// <summary>The Playlists page is shown, and not a playlist that has its own entry in the sidebar.</summary>
+    public bool IsPlaylistsSelected =>
+        CurrentPage is PlaylistsViewModel && !SidebarPlaylists.Any(p => p.IsSelected);
 
     public bool IsSettingsSelected => CurrentPage is SettingsViewModel;
 
@@ -173,6 +246,8 @@ public partial class MainViewModel : ViewModelBase
     public bool HasAlbums => Albums is not null;
 
     public bool HasArtists => Artists is not null;
+
+    public bool HasPlaylists => Playlists is not null;
 
     private const double SeekSeconds = 5;
     private const double VolumeStep = 0.05;
@@ -203,6 +278,7 @@ public partial class MainViewModel : ViewModelBase
                     ShortcutAction.Songs => ShowSongsCommand,
                     ShortcutAction.Albums => ShowAlbumsCommand,
                     ShortcutAction.Artists => ShowArtistsCommand,
+                    ShortcutAction.Playlists => ShowPlaylistsCommand,
                     ShortcutAction.Studio => ShowStudioCommand,
                     ShortcutAction.Settings => ShowSettingsCommand,
                     _ => throw new ArgumentOutOfRangeException(nameof(action)),
@@ -222,15 +298,25 @@ public partial class MainViewModel : ViewModelBase
         return true;
     }
 
-    /// <summary>Escape: closes the queue or lyrics panel, else leaves the open album or artist. False when there was neither.</summary>
+    /// <summary>
+    /// Escape: closes the shell's dialog, else the queue or lyrics panel, else leaves the open album, artist or playlist.
+    /// False when there was none of these.
+    /// </summary>
     public bool GoBack()
     {
+        if (Dialog is { } dialog)
+        {
+            dialog.CancelCommand.Execute(null);
+            return true;
+        }
+
         if (ClosePanel()) return true;
         // Not from under an open dialog (it handles Escape itself when it has the focus).
         ICommand? back = CurrentPage switch
         {
             AlbumsViewModel { IsAlbumOpen: true, Properties: null } albums => albums.BackCommand,
             ArtistsViewModel { IsArtistOpen: true, Properties: null } artists => artists.BackCommand,
+            PlaylistsViewModel { IsPlaylistOpen: true, Properties: null } playlists => playlists.BackCommand,
             _ => null,
         };
         back?.Execute(null);
@@ -288,6 +374,27 @@ public partial class MainViewModel : ViewModelBase
         if (CurrentPage == Artists) Artists!.Close();
         CurrentPage = Artists!;
         await Artists!.LoadAsync();
+    }
+
+    /// <summary>Like <see cref="ShowAlbumsAsync"/>, for playlists.</summary>
+    [RelayCommand(CanExecute = nameof(HasPlaylists))]
+    private async Task ShowPlaylistsAsync()
+    {
+        ForgetHistory();
+        if (CurrentPage == Playlists) Playlists!.Close();
+        CurrentPage = Playlists!;
+        await Playlists!.LoadAsync();
+    }
+
+    /// <summary>Goes straight to a playlist chosen in the sidebar.</summary>
+    [RelayCommand]
+    private async Task ShowPlaylistAsync(SidebarPlaylist? playlist)
+    {
+        if (playlist is null || Playlists is null) return;
+
+        ForgetHistory();
+        CurrentPage = Playlists;
+        await Playlists.ShowAsync(playlist.Id);
     }
 
     [RelayCommand(CanExecute = nameof(HasLibrary))]

@@ -56,7 +56,12 @@ public partial class AlbumsView : UserControl
     private void OnTrackMenuOpening(object? sender, CancelEventArgs e)
     {
         if (_menuSong is null) e.Cancel = true; // empty space or a disc heading
-        else ArtistMenu.Fill(GoToArtist, _menuSong.Track, (DataContext as AlbumsViewModel)?.ShowArtistCommand);
+        else
+        {
+            var viewModel = DataContext as AlbumsViewModel;
+            ArtistMenu.Fill(GoToArtist, _menuSong.Track, viewModel?.ShowArtistCommand);
+            PlaylistMenu.Fill(TrackAddToPlaylist, [_menuSong.Track], viewModel?.PlaylistActions);
+        }
     }
 
     private void OnTrackPlayClick(object? sender, RoutedEventArgs e) =>
@@ -107,6 +112,9 @@ public partial class AlbumsView : UserControl
     private void OnMenuOpening(object? sender, CancelEventArgs e)
     {
         if (_menuAlbum is null) e.Cancel = true; // empty space
+        else
+            PlaylistMenu.Fill(AlbumAddToPlaylist, [.. _menuAlbum.Tracks.Select(t => t.Track)],
+                (DataContext as AlbumsViewModel)?.PlaylistActions);
     }
 
     private void OnPlayClick(object? sender, RoutedEventArgs e) => Run(viewModel => viewModel.PlayCommand);

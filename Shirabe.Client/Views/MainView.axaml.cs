@@ -19,7 +19,9 @@ public partial class MainView : UserControl
         InitializeComponent();
 
         // The class lets any page style a drop target, see ".dragover Panel.dropzone" in Controls.axaml.
-        AddHandler(DragDrop.DragEnterEvent, (_, _) => Classes.Set("dragover", true));
+        // Only for files from outside: what a page drags within itself is not for the drop targets.
+        AddHandler(DragDrop.DragEnterEvent,
+            (_, e) => Classes.Set("dragover", e.DataTransfer.Contains(DataFormat.File)));
         AddHandler(DragDrop.DragLeaveEvent, (_, _) => Classes.Set("dragover", false));
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);

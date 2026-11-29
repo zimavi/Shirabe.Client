@@ -5,7 +5,8 @@ namespace Shirabe.Library;
 /// <summary>
 /// Cover images, stored once per distinct image as &lt;sha256&gt;.&lt;ext&gt;: those taken out of audio files (a whole album
 /// shares one file because its tracks embed the same picture) and those downloaded from links in metadata documents
-/// (named by the hash the document promises, or by a hash of the address when it promises none).
+/// (named by the hash the document promises, or by a hash of the address when it promises none). Also the playlist
+/// covers the person chose: those cannot be had again, so any future cleanup must keep every file the database names.
 /// </summary>
 internal sealed class ArtworkCache(string directory)
 {

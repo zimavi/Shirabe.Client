@@ -51,6 +51,9 @@ public abstract partial class SongPageViewModel(Func<TrackSummary, PropertiesVie
     {
     }
 
+    /// <summary>"Add to playlist" for the songs of this page; the shell sets it. Null: there are no playlists.</summary>
+    public PlaylistActions? PlaylistActions { get; set; }
+
     /// <summary>The person pressed an artist's name. The shell shows that artist.</summary>
     public event EventHandler<string>? ArtistRequested;
 
