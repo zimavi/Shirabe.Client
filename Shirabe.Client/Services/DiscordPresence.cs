@@ -115,7 +115,8 @@ public sealed class DiscordPresence : IDisposable
             State = Fit(artist),
             Timestamps = new Timestamps
             {
-                Start = start, End = duration > TimeSpan.Zero && isPlaying ? start + duration : null
+                Start = start,
+                End = duration > TimeSpan.Zero && isPlaying ? start + duration : null
             },
         };
 

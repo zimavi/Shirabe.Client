@@ -16,7 +16,8 @@ public sealed class SessionStore
 {
     private static readonly JsonSerializerOptions Options = new()
     {
-        WriteIndented = true, Converters = { new JsonStringEnumConverter() },
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
     };
 
     private readonly string _path;

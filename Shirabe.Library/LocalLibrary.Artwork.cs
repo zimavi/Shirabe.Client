@@ -15,7 +15,8 @@ public sealed partial class LocalLibrary : IArtworkLinks
     private static HttpClient CreateHttp(HttpMessageHandler? handler) =>
         new(handler ?? new HttpClientHandler { MaxAutomaticRedirections = 3 })
         {
-            Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = MaxPictureSize,
+            Timeout = TimeSpan.FromSeconds(15),
+            MaxResponseContentBufferSize = MaxPictureSize,
         };
 
     /// <summary>The name a linked picture has in the cache: the hash its document promises, or else a hash of its address.</summary>

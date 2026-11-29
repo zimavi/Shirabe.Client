@@ -21,19 +21,19 @@ public sealed partial class LocalLibrary
         }
 
         foreach (var album in albums)
-        foreach (var credit in album.Artists)
-        {
-            var artist = Draft(credit.Name);
-            artist.Albums.Add(album);
-            artist.OnAlbums.UnionWith(album.Tracks.Select(t => t.Track.RecordingId));
-        }
+            foreach (var credit in album.Artists)
+            {
+                var artist = Draft(credit.Name);
+                artist.Albums.Add(album);
+                artist.OnAlbums.UnionWith(album.Tracks.Select(t => t.Track.RecordingId));
+            }
 
         foreach (var track in tracks) // already sorted by title
-        foreach (var name in track.Artists.Select(a => a.Name).Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            var artist = Draft(name);
-            if (!artist.OnAlbums.Contains(track.RecordingId)) artist.OtherSongs.Add(track);
-        }
+            foreach (var name in track.Artists.Select(a => a.Name).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                var artist = Draft(name);
+                if (!artist.OnAlbums.Contains(track.RecordingId)) artist.OtherSongs.Add(track);
+            }
 
         return [.. artists.Values.Select(a => new ArtistSummary(a.Name, [.. a.Albums.Distinct()], a.OtherSongs))];
     }

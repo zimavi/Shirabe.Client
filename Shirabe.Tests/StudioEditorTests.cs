@@ -382,7 +382,8 @@ public class SongPickerViewModelTests
 public sealed class StudioNewAndEditTests : IDisposable
 {
     private static readonly TrackSummary Song = new(Guid.NewGuid(), "Poker Face", "Lady Gaga & Kazu", "The Fame", null,
-        "file:///C:/music/a.flac") { Artists = [new("Lady Gaga", "artist"), new("Kazu", "featured")] };
+        "file:///C:/music/a.flac")
+    { Artists = [new("Lady Gaga", "artist"), new("Kazu", "featured")] };
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"shirabe-studio-new-{Guid.NewGuid():N}");
     private readonly FakeFilePicker _picker = new();

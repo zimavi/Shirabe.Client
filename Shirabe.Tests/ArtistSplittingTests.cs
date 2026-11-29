@@ -102,7 +102,9 @@ public sealed class ArtistSplittingTests : IDisposable
             db.ArtistCredits.Add(new ArtistCredit { ArtistId = whole.Id, RecordingId = recordingId, Role = "artist" });
             db.ArtistCredits.Add(new ArtistCredit
             {
-                ArtistId = whole.Id, ReleaseId = releaseId, Role = "album-artist"
+                ArtistId = whole.Id,
+                ReleaseId = releaseId,
+                Role = "album-artist"
             });
             (await db.MediaSources.SingleAsync(Ct)).ScannerVersion = 2;
             await db.SaveChangesAsync(Ct);
