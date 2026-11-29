@@ -112,7 +112,7 @@ public sealed partial class LastFmAccount(LastFmClient client, ISecretStore? sto
 
     private async Task<LastFmSession> WaitForApprovalAsync(string token, CancellationToken cancellationToken)
     {
-        for (var attempt = 1;; attempt++)
+        for (var attempt = 1; ; attempt++)
         {
             await Task.Delay(_pollInterval, cancellationToken);
             try
@@ -151,7 +151,7 @@ public sealed partial class LastFmAccount(LastFmClient client, ISecretStore? sto
         try
         {
             return JsonSerializer.Deserialize<LastFmSession>(secret) is
-                { User: { Length: > 0 }, Key: { Length: > 0 } } session
+            { User: { Length: > 0 }, Key: { Length: > 0 } } session
                 ? session
                 : null;
         }

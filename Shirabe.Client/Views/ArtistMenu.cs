@@ -16,7 +16,9 @@ internal static class ArtistMenu
             // In a TextBlock: a plain header would take an underscore in the name for an access key.
             item.Items.Add(new MenuItem
             {
-                Header = new TextBlock { Text = artist.Name }, Command = command, CommandParameter = artist.Name
+                Header = new TextBlock { Text = artist.Name },
+                Command = command,
+                CommandParameter = artist.Name
             });
         item.IsVisible = item.Items.Count > 0;
     }

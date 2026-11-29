@@ -376,7 +376,10 @@ public sealed partial class LocalLibrary : IDocumentStore
         {
             existing = new StoredMetadataDocument
             {
-                RecordingId = recordingId, Origin = DocumentOrigin.Applied, Layer = layer, Json = ""
+                RecordingId = recordingId,
+                Origin = DocumentOrigin.Applied,
+                Layer = layer,
+                Json = ""
             };
             db.MetadataDocuments.Add(existing);
         }
