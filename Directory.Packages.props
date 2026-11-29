@@ -22,8 +22,8 @@
     <PackageVersion Include="Velopack" Version="1.2.161" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
     <!-- Local library. EF Core 10.x on purpose: the project targets net10.0 and the installed dotnet-ef tool is 10.x -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
     <PackageVersion Include="z440.atl.core" Version="7.21.0" />
     <!-- The metadata format, from https://github.com/zimavi/Shirabe.Metadata -->
     <PackageVersion Include="Shirabe.Metadata" Version="0.1.3"/>
