@@ -1,0 +1,51 @@
+﻿name: .NET Format
+
+on:
+  push:
+    branches:
+      - 'master'
+    paths-ignore:
+      - "**/*.md"
+      - "LICENSE"
+      - ".gitignore"
+      - "**/*.resx"
+  pull_request:
+    branches:
+      - 'master'
+    paths-ignore:
+      - "**/*.md"
+      - "LICENSE"
+      - ".gitignore"
+      - "**/*.resx"
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: Check Code Formatting
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        dotnet-version: [ 10.0.* ]
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: 🧰 Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            **/*.props
+            **/*.targets
+            **/NuGet.config
+
+      - name: ⚙️ Restore Dependencies
+        run: dotnet restore ./Shirabe.Client.slnx --verbosity minimal
+
+      - name: 🔍 Check Formatting
+        run: dotnet format ./Shirabe.Client.slnx --exclude dotnet --verify-no-changes --verbosity minimal --severity error || { echo "::error file=Code Formatting::Some files need formatting. Run 'dotnet format' locally."; exit 1; }

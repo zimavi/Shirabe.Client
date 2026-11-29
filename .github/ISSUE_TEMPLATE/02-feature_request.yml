@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest new functionality for Shirabe.
+labels:
+  - "type: feature"
+
+body:
+  - type: checkboxes
+    id: preliminary
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have searched for existing feature requests.
+          required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: What problem would this feature solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed feature
+      description: Describe the functionality you would like to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe any alternative solutions or workarounds.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Target platforms
+      description: Which platforms would benefit from this feature?
+      multiple: true
+      options:
+        - All platforms
+        - Windows
+        - Linux
+        - macOS
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: Include mockups, references or other relevant context.

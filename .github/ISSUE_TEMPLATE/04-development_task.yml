@@ -1,0 +1,59 @@
+﻿name: Development task
+description: Track technical work, refactoring or maintenance.
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This template is primarily intended for technical tasks
+        and internal development work.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Maintenance
+        - Refactoring
+        - Documentation
+        - Testing
+        - Infrastructure
+        - Security hardening
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: Describe what needs to be accomplished and why.
+    validations:
+      required: true
+
+  - type: textarea
+    id: implementation
+    attributes:
+      label: Implementation
+      description: Outline the proposed technical approach.
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Define the conditions under which this task is complete.
+      value: |
+        - [ ]
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Reference related or blocking issues.
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
