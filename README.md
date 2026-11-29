@@ -20,7 +20,8 @@ It works fully offline on your own files. No account, no server.
 ## What it does today
 
 - **Plays your music.** Add a folder, Shirabe scans it and keeps a library. Queue, shuffle, repeat, volume, keyboard
-  shortcuts you can change, and it remembers where you left off.
+  shortcuts you can change, and it remembers where you left off. On Linux it appears in the desktop's media controls
+  (MPRIS).
 - **Lyrics.** Open the lyrics panel and follow along. Synced lyrics highlight the current line and fill word by word,
   like karaoke. It reads `.lrc` and `.ttml` files (including the ones
   [Better Lyrics](https://composer.betterlyrics.org/) makes), or lyrics already inside the file's tags. Duets,
