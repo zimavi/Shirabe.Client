@@ -8,8 +8,6 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-using CommunityToolkit.Mvvm.Input;
-
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 
@@ -42,6 +40,7 @@ public partial class PlaylistsView : UserControl
         // Tunnelling: a list item may mark Enter as handled before it bubbles up to the list.
         EntryList.AddHandler(KeyDownEvent, OnEntryKeyDown, RoutingStrategies.Tunnel);
         EntryList.AddHandler(ContextRequestedEvent, OnEntryMenuRequested, RoutingStrategies.Tunnel);
+        SetUpDragging();
     }
 
     // The row the menu is about becomes the selected one.
@@ -82,27 +81,26 @@ public partial class PlaylistsView : UserControl
         RunOnEntry(viewModel => viewModel.AddEntryToQueueCommand, row => row);
 
     private void OnEntryMoveUpClick(object? sender, RoutedEventArgs e) =>
-        Move(viewModel => viewModel.MoveUpCommand, _menuEntry);
+        Move(viewModel => viewModel.MoveUpCommand.ExecuteAsync(_menuEntry));
 
     private void OnEntryMoveDownClick(object? sender, RoutedEventArgs e) =>
-        Move(viewModel => viewModel.MoveDownCommand, _menuEntry);
+        Move(viewModel => viewModel.MoveDownCommand.ExecuteAsync(_menuEntry));
 
     private void OnEntryMoveToTopClick(object? sender, RoutedEventArgs e) =>
-        Move(viewModel => viewModel.MoveToTopCommand, _menuEntry);
+        Move(viewModel => viewModel.MoveToTopCommand.ExecuteAsync(_menuEntry));
 
     private void OnEntryMoveToBottomClick(object? sender, RoutedEventArgs e) =>
-        Move(viewModel => viewModel.MoveToBottomCommand, _menuEntry);
+        Move(viewModel => viewModel.MoveToBottomCommand.ExecuteAsync(_menuEntry));
 
     // The list is built anew after a move: it is scrolled back to where it was, and the keyboard stays on the moved
     // song, so that it can be moved again.
-    private async void Move(Func<PlaylistsViewModel, IAsyncRelayCommand<PlaylistEntryRow>> command,
-        PlaylistEntryRow? row)
+    private async void Move(Func<PlaylistsViewModel, Task> move)
     {
-        if (DataContext is not PlaylistsViewModel viewModel || row is null) return;
+        if (DataContext is not PlaylistsViewModel viewModel) return;
 
         var scroll = EntryList.FindDescendantOfType<ScrollViewer>();
         var offset = scroll?.Offset ?? default;
-        await command(viewModel).ExecuteAsync(row);
+        await move(viewModel);
 
         Dispatcher.UIThread.Post(() =>
         {
@@ -190,8 +188,9 @@ public partial class PlaylistsView : UserControl
     {
         if (e is { KeyModifiers: KeyModifiers.Alt, Key: Key.Up or Key.Down })
         {
-            Move(viewModel => e.Key == Key.Up ? viewModel.MoveUpCommand : viewModel.MoveDownCommand,
-                EntryList.SelectedItem as PlaylistEntryRow);
+            var row = EntryList.SelectedItem as PlaylistEntryRow;
+            var up = e.Key == Key.Up;
+            Move(viewModel => (up ? viewModel.MoveUpCommand : viewModel.MoveDownCommand).ExecuteAsync(row));
             e.Handled = true;
             return;
         }

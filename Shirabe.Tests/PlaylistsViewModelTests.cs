@@ -324,6 +324,35 @@ public class PlaylistsViewModelTests
         Assert.Equal(["A", "B", "A"], _player.QueueItems.Select(i => i.Track.Title));
     }
 
+    [Theory]
+    [InlineData(0, 3, "BCAD")] // down: the gap before D
+    [InlineData(0, 4, "BCDA")] // after the last
+    [InlineData(3, 0, "DABC")] // up
+    [InlineData(2, 1, "ACBD")]
+    [InlineData(1, 1, "ABCD")] // the gap just above itself
+    [InlineData(1, 2, "ABCD")] // and just below
+    public async Task Dropping_an_entry_into_a_gap_puts_it_there(int from, int gap, string expected)
+    {
+        await Open(_store.Add("Mix", Song("A"), Song("B"), Song("C"), Song("D")));
+
+        await _viewModel.DropCommand.ExecuteAsync(new PlaylistDrop(_viewModel.OpenRows[from], gap));
+
+        Assert.Equal(expected, string.Concat(Titles()));
+    }
+
+    [Fact]
+    public async Task Dropping_an_entry_that_is_not_in_the_open_playlist_does_nothing()
+    {
+        await Open(_store.Add("Other", Song("X")));
+        var stranger = _viewModel.OpenRows[0];
+        _viewModel.Close();
+        await Open(_store.Add("Mix", Song("A"), Song("B")));
+
+        await _viewModel.DropCommand.ExecuteAsync(new PlaylistDrop(stranger, 2));
+
+        Assert.Equal("AB", string.Concat(Titles()));
+    }
+
     [Fact]
     public async Task A_move_that_fails_keeps_the_order_and_says_why()
     {

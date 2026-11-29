@@ -326,6 +326,11 @@
         <Setter Property="TextDecorations" Value="Underline" />
     </Style>
 
+    <!-- While a playlist entry is being dragged: the list itself takes the drop, see PlaylistsView.Drag.cs -->
+    <Style Selector="ListBox.songs.dragging ListBoxItem">
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
     <!-- A playlist entry whose file is missing -->
     <Style Selector="Grid.album-song.unavailable">
         <Setter Property="Opacity" Value="0.45" />

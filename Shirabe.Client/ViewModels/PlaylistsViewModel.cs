@@ -21,6 +21,12 @@ public sealed partial class PlaylistEntryRow(PlaylistEntrySummary entry) : Obser
     public partial bool IsCurrent { get; set; }
 }
 
+/// <summary>An entry dropped between two others.</summary>
+/// <param name="Gap">
+/// Where it was dropped: 0 is before the first entry, the number of entries is after the last.
+/// </param>
+public sealed record PlaylistDrop(PlaylistEntryRow Row, int Gap);
+
 /// <summary>The person's playlists, as a grid; one of them can be open, showing its songs.</summary>
 public partial class PlaylistsViewModel : SongPageViewModel
 {
@@ -314,6 +320,11 @@ public partial class PlaylistsViewModel : SongPageViewModel
 
     [RelayCommand]
     private Task MoveToBottomAsync(PlaylistEntryRow? row) => MoveAsync(row, _ => OpenRows.Count - 1);
+
+    [RelayCommand]
+    private Task DropAsync(PlaylistDrop? drop) =>
+        // Taking the entry out shifts everything after it, the gap it was dropped in included, one place up.
+        drop is null ? Task.CompletedTask : MoveAsync(drop.Row, from => drop.Gap > from ? drop.Gap - 1 : drop.Gap);
 
     /// <summary>Where this entry stands in the open playlist; -1 when it is not in it.</summary>
     public int IndexOf(PlaylistEntryRow row)

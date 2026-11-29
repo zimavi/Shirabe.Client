@@ -246,6 +246,10 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
 
+                <!-- Where a dragged song would land; placed by PlaylistsView.Drag.cs -->
+                <Border x:Name="DropLine" Height="2" CornerRadius="1" VerticalAlignment="Top" IsVisible="False"
+                        IsHitTestVisible="False" Background="{DynamicResource AccentBrush}" />
+
                 <TextBlock Text="{loc:T Playlists_NoSongs}" IsVisible="{Binding IsOpenEmpty}"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
