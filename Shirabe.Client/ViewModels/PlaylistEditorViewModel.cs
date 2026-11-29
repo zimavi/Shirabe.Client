@@ -11,12 +11,16 @@ public partial class PlaylistEditorViewModel : ViewModelBase
 {
     private readonly IPlaylistStore _store;
     private readonly PlaylistSummary? _playlist;
+    private readonly IReadOnlyList<Guid>? _songs;
 
     /// <param name="playlist">The playlist to rename; null creates a new one.</param>
-    public PlaylistEditorViewModel(IPlaylistStore store, PlaylistSummary? playlist = null)
+    /// <param name="songs">What a new playlist holds from the start.</param>
+    public PlaylistEditorViewModel(IPlaylistStore store, PlaylistSummary? playlist = null,
+        IReadOnlyList<Guid>? songs = null)
     {
         _store = store;
         _playlist = playlist;
+        _songs = songs;
         Name = playlist?.Name ?? "";
     }
 
@@ -44,7 +48,7 @@ public partial class PlaylistEditorViewModel : ViewModelBase
         Guid id;
         try
         {
-            if (_playlist is null) id = await _store.CreateAsync(Name);
+            if (_playlist is null) id = await _store.CreateAsync(Name, _songs);
             else
             {
                 id = _playlist.Id;

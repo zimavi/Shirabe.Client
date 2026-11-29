@@ -661,4 +661,12 @@
         <comment>Under the title of a song in a playlist whose file is missing, moved or renamed.</comment></data>
     <data name="Playlists_UnavailableCount" xml:space="preserve"><value>Unavailable: {0}</value>
         <comment>Under the name of an open playlist. {0} is the number of its songs whose files are missing.</comment></data>
+    <data name="Playlists_AddTo" xml:space="preserve"><value>Add to playlist</value>
+        <comment>Menu entry on a song or an album; opens a submenu listing the playlists.</comment></data>
+    <data name="Playlists_NewForSongs" xml:space="preserve"><value>New playlist…</value>
+        <comment>First entry of the “Add to playlist” submenu: creates a playlist holding the chosen songs.</comment></data>
+    <data name="Playlists_AlreadyThere" xml:space="preserve"><value>Songs already in this playlist: {0}</value>
+        <comment>Notification under the name of a playlist, when songs being added are in it already. {0} is their number.</comment></data>
+    <data name="Playlists_AddAnyway" xml:space="preserve"><value>Add anyway</value>
+        <comment>Button of that notification: adds the songs a second time.</comment></data>
 </root>

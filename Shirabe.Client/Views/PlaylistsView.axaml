@@ -34,7 +34,7 @@
                     <!-- A list of rows: the stack panel builds only the rows in sight, however many playlists there are. -->
                     <ItemsControl x:Name="PlaylistGrid" ItemsSource="{Binding Rows}">
                         <ItemsControl.ContextMenu>
-                            <ContextMenu x:Name="PlaylistMenu" Opening="OnMenuOpening">
+                            <ContextMenu x:Name="TileMenu" Opening="OnMenuOpening">
                                 <MenuItem Header="{loc:T Player_Play}" Click="OnPlayClick" />
                                 <MenuItem Header="{loc:T Songs_PlayNext}" Click="OnPlayNextClick" />
                                 <MenuItem Header="{loc:T Songs_AddToQueue}" Click="OnAddToQueueClick" />
@@ -175,6 +175,7 @@
                                       Click="OnEntryPlayNextClick" />
                             <MenuItem x:Name="EntryAddToQueue" Header="{loc:T Songs_AddToQueue}"
                                       Click="OnEntryAddToQueueClick" />
+                            <MenuItem x:Name="EntryAddToPlaylist" Header="{loc:T Playlists_AddTo}" />
                             <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
                             <Separator />
                             <MenuItem Header="{loc:T Playlists_RemoveSong}" Click="OnEntryRemoveClick" />

@@ -50,6 +50,17 @@ public partial class MainViewModel : ViewModelBase
         _home = new HomeViewModel(libraryNotice);
         CurrentPage = _home;
 
+        if (playlists is not null)
+        {
+            playlists.EditorRequested += (_, editor) => OpenDialog(editor);
+            PlaylistActions = new PlaylistActions(playlists.Store, Notifications);
+            PlaylistActions.EditorRequested += (_, editor) => OpenDialog(editor);
+            PlaylistActions.Added += async (_, _) =>
+            {
+                if (CurrentPage == playlists) await playlists.LoadAsync(); // elsewhere it loads when it opens
+            };
+        }
+
         if (player is not null)
             player.AudioSettingsRequested += (_, _) =>
             {
@@ -59,15 +70,13 @@ public partial class MainViewModel : ViewModelBase
 
         foreach (var page in new SongPageViewModel?[] { songs, albums, artists, playlists }.OfType<SongPageViewModel>())
         {
+            page.PlaylistActions = PlaylistActions;
             // A document of a song that the person wants to edit goes to Studio.
             if (studioFactory is not null)
                 page.EditInStudioRequested += (_, request) => OpenEditorInStudio(request);
             page.ArtistRequested += async (_, name) => await ShowArtistAsync(name);
             page.AlbumRequested += async (_, album) => await ShowAlbumAsync(album);
         }
-
-        if (playlists is not null)
-            playlists.EditorRequested += (_, editor) => OpenDialog(editor);
 
         if (player is not null)
             player.ArtistRequested += async (_, name) => await ShowArtistAsync(name);
@@ -153,6 +162,9 @@ public partial class MainViewModel : ViewModelBase
     public ArtistsViewModel? Artists { get; }
 
     public PlaylistsViewModel? Playlists { get; }
+
+    /// <summary>"Add to playlist"; null when there are no playlists.</summary>
+    public PlaylistActions? PlaylistActions { get; }
 
     /// <summary>The dialog shown over the whole shell, or null.</summary>
     [ObservableProperty]

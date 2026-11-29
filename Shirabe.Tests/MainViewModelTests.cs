@@ -90,6 +90,28 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public async Task Every_song_page_can_add_to_playlists_and_the_open_playlist_shows_it()
+    {
+        var store = new FakePlaylistStore();
+        store.Add("Mix");
+        var playlists = new PlaylistsViewModel(store, _player);
+        var viewModel = new MainViewModel(_player, _songs, null, playlists: playlists);
+        var actions = Assert.IsType<PlaylistActions>(viewModel.PlaylistActions);
+        Assert.Same(actions, _songs.PlaylistActions);
+        Assert.Same(actions, playlists.PlaylistActions);
+        await viewModel.ShowPlaylistsCommand.ExecuteAsync(null);
+        await playlists.OpenCommand.ExecuteAsync(Assert.Single(playlists.Playlists));
+        var song = new TrackSummary(Guid.NewGuid(), "One", null, null, null, "file:///one.flac");
+
+        await actions.AddCommand.ExecuteAsync(new PlaylistAddition(playlists.OpenSummary!, [song]));
+
+        Assert.Single(playlists.OpenRows);
+
+        actions.NewCommand.Execute(new[] { song });
+        Assert.NotNull(viewModel.Dialog);
+    }
+
+    [Fact]
     public void Showing_settings_navigates_there_and_selects_the_sidebar_entry()
     {
         var viewModel = new MainViewModel(_player, _songs, null);

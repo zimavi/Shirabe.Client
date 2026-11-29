@@ -58,10 +58,12 @@ public partial class PlaylistsView : UserControl
             return;
         }
 
-        ArtistMenu.Fill(GoToArtist, row.Entry.Track, (DataContext as PlaylistsViewModel)?.ShowArtistCommand);
+        var viewModel = DataContext as PlaylistsViewModel;
+        ArtistMenu.Fill(GoToArtist, row.Entry.Track, viewModel?.ShowArtistCommand);
+        PlaylistMenu.Fill(EntryAddToPlaylist, [row.Entry.Track], viewModel?.PlaylistActions);
         // A song without a file can only be taken out.
         EntryPlay.IsEnabled = EntryPlayNext.IsEnabled = EntryAddToQueue.IsEnabled =
-            GoToArtist.IsEnabled = EntryProperties.IsEnabled = row.Entry.IsAvailable;
+            EntryAddToPlaylist.IsEnabled = GoToArtist.IsEnabled = EntryProperties.IsEnabled = row.Entry.IsAvailable;
     }
 
     private void OnEntryPlayClick(object? sender, RoutedEventArgs e) =>

@@ -55,7 +55,12 @@ public partial class SongsView : UserControl
     {
         _menuTrack ??= SongList.SelectedItem as TrackSummary; // opened with the keyboard
         if (_menuTrack is null) e.Cancel = true; // right click on empty space
-        else ArtistMenu.Fill(GoToArtist, _menuTrack, (DataContext as SongsViewModel)?.ShowArtistCommand);
+        else
+        {
+            var viewModel = DataContext as SongsViewModel;
+            ArtistMenu.Fill(GoToArtist, _menuTrack, viewModel?.ShowArtistCommand);
+            PlaylistMenu.Fill(AddToPlaylist, [_menuTrack], viewModel?.PlaylistActions);
+        }
     }
 
     private void OnMenuClosed(object? sender, RoutedEventArgs e) => _menuTrack = null;

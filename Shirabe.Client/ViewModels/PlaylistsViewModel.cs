@@ -43,6 +43,9 @@ public partial class PlaylistsViewModel : SongPageViewModel
         };
     }
 
+    /// <summary>Where the playlists are kept, for the shell's "Add to playlist".</summary>
+    internal IPlaylistStore Store => store;
+
     /// <summary>What the search leaves, by name.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<PlaylistSummary> Playlists { get; private set; } = [];
