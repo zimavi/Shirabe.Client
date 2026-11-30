@@ -280,7 +280,7 @@
         <comment>Explanation under the "Festive colours" switch.</comment></data>
     <data name="Appearance_ChristmasSnow" xml:space="preserve"><value>Snow</value>
         <comment>Name of an on/off switch for the falling snow of Christmas mode. Also its accessible name.</comment></data>
-    <data name="Appearance_ChristmasSnowDescription" xml:space="preserve"><value>Snow falls over the window. Not shown while "Reduce motion" is on.</value>
+    <data name="Appearance_ChristmasSnowDescription" xml:space="preserve"><value>Snow falls over the window and gathers on parts of it. Not shown while "Reduce motion" is on.</value>
         <comment>Explanation under the "Snow" switch. "Reduce motion" is the text of Appearance_ReduceMotion.</comment></data>
     <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>Festive colours are showing in place of this theme.</value>
         <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>

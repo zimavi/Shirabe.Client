@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Shirabe.Client.ViewModels"
              xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:christmas="using:Shirabe.Client.Christmas"
              mc:Ignorable="d" d:DesignWidth="340" d:DesignHeight="200"
              x:Class="Shirabe.Client.Views.NotificationsView"
              x:DataType="vm:NotificationCenter">
@@ -16,29 +17,33 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:NotificationViewModel">
-                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}"
-                        BorderThickness="1" CornerRadius="{DynamicResource RadiusMedium}" Padding="16,12,8,12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Message}" FontSize="13" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <WrapPanel>
-                                <Button Classes="accent" Content="{Binding ActionLabel}" Command="{Binding Action}"
-                                        IsVisible="{Binding HasAction}" Margin="0,8,8,0" />
-                                <Button Content="{Binding LinkLabel}" Tag="{Binding Link}"
-                                        IsVisible="{Binding HasLink}"
-                                        Margin="0,8,0,0" />
-                            </WrapPanel>
-                        </StackPanel>
-                        <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top"
-                                Command="{Binding DismissCommand}"
-                                ToolTip.Tip="{loc:T Notification_Dismiss}"
-                                AutomationProperties.Name="{loc:T Notification_Dismiss}">
-                            <PathIcon Data="{DynamicResource Icon.Close}" />
-                        </Button>
-                    </Grid>
-                </Border>
+                <Panel>
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="1" CornerRadius="{DynamicResource RadiusMedium}" Padding="16,12,8,12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Message}" FontSize="13" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <WrapPanel>
+                                    <Button Classes="accent" Content="{Binding ActionLabel}" Command="{Binding Action}"
+                                            IsVisible="{Binding HasAction}" Margin="0,8,8,0" />
+                                    <Button Content="{Binding LinkLabel}" Tag="{Binding Link}"
+                                            IsVisible="{Binding HasLink}"
+                                            Margin="0,8,0,0" />
+                                </WrapPanel>
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top"
+                                    Command="{Binding DismissCommand}"
+                                    ToolTip.Tip="{loc:T Notification_Dismiss}"
+                                    AutomationProperties.Name="{loc:T Notification_Dismiss}">
+                                <PathIcon Data="{DynamicResource Icon.Close}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <!-- Christmas mode: snow on the card, no higher than the space between cards -->
+                    <christmas:SnowCap Depth="8" VerticalAlignment="Top" Margin="0,-8,0,0" />
+                </Panel>
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>

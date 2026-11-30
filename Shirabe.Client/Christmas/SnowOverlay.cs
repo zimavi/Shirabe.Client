@@ -7,7 +7,8 @@ namespace Shirabe.Client.Christmas;
 
 /// <summary>
 /// Snow falling over whatever is below; clicks pass through. It moves only while it can be seen: not when hidden (the
-/// "Snow" setting), and not while the window is minimised or in the tray.
+/// "Snow" setting), and not while the window is minimised or in the tray. It also drives the snow gathering on the
+/// ledges of its <see cref="Field"/>.
 /// </summary>
 public sealed class SnowOverlay : Control
 {
@@ -31,6 +32,9 @@ public sealed class SnowOverlay : Control
     private bool _frameRequested;
 
     public SnowOverlay() => IsHitTestVisible = false;
+
+    /// <summary>The ledges this snow gathers on; set it as <c>SnowField.Current</c> above them.</summary>
+    public SnowField Field { get; } = new();
 
     public override void Render(DrawingContext context)
     {
@@ -62,7 +66,12 @@ public sealed class SnowOverlay : Control
         base.OnPropertyChanged(change);
         if (change.Property != IsVisibleProperty) return;
 
-        if (!IsVisible) _snow.Clear();
+        if (!IsVisible)
+        {
+            _snow.Clear();
+            Field.Clear();
+        }
+
         RequestFrame();
     }
 
@@ -104,8 +113,10 @@ public sealed class SnowOverlay : Control
         if (_lastStep is null || elapsed >= wanted - Tolerance)
         {
             _lastStep = time;
+            var seconds = (elapsed < LongestStep ? elapsed : LongestStep).TotalSeconds;
             _snow.Resize(Bounds.Width, Bounds.Height);
-            _snow.Step((elapsed < LongestStep ? elapsed : LongestStep).TotalSeconds);
+            _snow.Step(seconds);
+            Field.Step(seconds);
             InvalidateVisual();
         }
 
