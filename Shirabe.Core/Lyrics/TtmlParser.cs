@@ -10,7 +10,7 @@ namespace Shirabe.Core.Lyrics;
 /// Reads TTML lyrics as Apple Music and Better Lyrics write them: every <c>&lt;p begin end&gt;</c> is a line, the timed
 /// <c>&lt;span&gt;</c>s inside it are its words. Background vocals (<c>ttm:role="x-bg"</c>) are added to the line in
 /// parentheses. Translations and transliterations are read from the head (<c>iTunesMetadata</c>, one <c>&lt;text for&gt;</c>
-/// per <c>itunes:key</c> of a line; the first language of each); the inline kind (<c>x-translation</c>, <c>x-roman</c>) is
+/// per <c>itunes:key</c> of a line; the first language of each; one that only repeats the line is dropped); the inline kind (<c>x-translation</c>, <c>x-roman</c>) is
 /// left out for now. The file is untrusted: documents with a DOCTYPE (where entity-expansion attacks live) are refused, and
 /// nothing is fetched.
 /// </summary>
@@ -72,16 +72,33 @@ public static partial class TtmlParser
     // skipped); give the background vocal its own when a file that has them turns up.
     private static LyricLine WithSubTexts(LyricLine line, XElement? translation, XElement? romanization)
     {
-        var words = romanization is null ? [] : TimedWords(romanization);
+        // What the sub-texts are compared with: the line without the background vocal that was added to its end.
+        var lead = line.Background is null ? line.Text : line.Text[..^line.Background.Length];
+        var translated = translation is null ? null : SaysMore(OwnText(translation), lead);
+        var romanized = romanization is null ? null : SaysMore(OwnText(romanization), lead);
+        var words = romanized is null ? [] : TimedWords(romanization!);
         return line with
         {
-            Translation = translation is null ? null : NullIfEmpty(OwnText(translation)),
-            Romanization = romanization is null ? null : NullIfEmpty(OwnText(romanization)),
+            Translation = translated,
+            Romanization = romanized,
             RomanizationWords = words.Count > 0 ? words : null,
         };
     }
 
-    private static string? NullIfEmpty(string text) => text.Length > 0 ? text : null;
+    /// <returns>The text, or null when it is empty or only repeats the line (case, spacing and punctuation aside).</returns>
+    private static string? SaysMore(string text, string line)
+    {
+        if (text.Length == 0) return null;
+
+        // Marks stay: they are part of the letter (a macron, a vowel sign).
+        static string Letters(string s) => string.Concat(s.Normalize().Where(c => !char.IsPunctuation(c) && !char.IsWhiteSpace(c)));
+
+        var letters = Letters(text);
+        var repeats = letters.Length > 0
+            ? letters.Equals(Letters(line), StringComparison.OrdinalIgnoreCase)
+            : text == line.Trim(); // nothing but punctuation: only the very same counts
+        return repeats ? null : text;
+    }
 
     /// <summary>The element's text without the spans that have a role (a background vocal, an inline translation).</summary>
     private static string OwnText(XElement element) => Clean(string.Concat(element.Nodes().Select(node => node switch
