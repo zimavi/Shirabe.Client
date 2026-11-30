@@ -55,6 +55,12 @@
                 <ToggleSwitch IsChecked="{Binding Settings.ChristmasSnow}"
                               AutomationProperties.Name="{loc:T Appearance_ChristmasSnow}" />
             </views:SettingRow>
+            <views:SettingRow Title="{loc:T Appearance_ChristmasSounds}"
+                              Description="{loc:T Appearance_ChristmasSoundsDescription}"
+                              IsEnabled="{Binding Christmas.IsActive}">
+                <ToggleSwitch IsChecked="{Binding Settings.ChristmasSounds}"
+                              AutomationProperties.Name="{loc:T Appearance_ChristmasSounds}" />
+            </views:SettingRow>
         </StackPanel>
 
         <StackPanel Spacing="6">

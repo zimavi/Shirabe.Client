@@ -1,9 +1,11 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
+using Shirabe.Client.Christmas;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 
@@ -39,6 +41,7 @@ public partial class MainView : UserControl
         _topLevel = TopLevel.GetTopLevel(this);
         _topLevel?.AddHandler(KeyDownEvent, OnKeyDownFirst, RoutingStrategies.Tunnel);
         _topLevel?.AddHandler(KeyDownEvent, OnKeyDownLast, RoutingStrategies.Bubble);
+        _topLevel?.AddHandler(Button.ClickEvent, OnAnyClick, handledEventsToo: true);
     }
 
     protected override void OnUnloaded(RoutedEventArgs e)
@@ -47,7 +50,14 @@ public partial class MainView : UserControl
         _positionTimer.Stop();
         _topLevel?.RemoveHandler(KeyDownEvent, OnKeyDownFirst);
         _topLevel?.RemoveHandler(KeyDownEvent, OnKeyDownLast);
+        _topLevel?.RemoveHandler(Button.ClickEvent, OnAnyClick);
         _topLevel = null;
+    }
+
+    // Switches and check boxes sound in Christmas mode. By the click: their state also changes on its own.
+    private void OnAnyClick(object? sender, RoutedEventArgs e)
+    {
+        if (e.Source is ToggleButton) (DataContext as MainViewModel)?.Sounds?.Play(UiSound.Toggle);
     }
 
     // Shortcuts run before the focused control sees the key (a list would swallow Space)...

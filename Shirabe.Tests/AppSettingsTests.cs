@@ -33,6 +33,7 @@ public sealed class AppSettingsTests : IDisposable
         Assert.Equal("Dark", settings.ThemeName);
         Assert.Equal((ChristmasMode.Auto, true, true),
             (settings.Christmas, settings.ChristmasTheme, settings.ChristmasSnow));
+        Assert.False(settings.ChristmasSounds);
         Assert.False(File.Exists(SettingsFile));
     }
 
@@ -46,6 +47,7 @@ public sealed class AppSettingsTests : IDisposable
         settings.Christmas = ChristmasMode.On;
         settings.ChristmasTheme = false;
         settings.ChristmasSnow = false;
+        settings.ChristmasSounds = true;
         settings.KeepRunningInTray = !settings.KeepRunningInTray;
 
         var again = AppSettings.Load(SettingsFile);
@@ -54,6 +56,7 @@ public sealed class AppSettingsTests : IDisposable
         Assert.Equal("OLED", again.ThemeName);
         Assert.Equal((ChristmasMode.On, false, false),
             (again.Christmas, again.ChristmasTheme, again.ChristmasSnow));
+        Assert.True(again.ChristmasSounds);
         Assert.True(again.DiscordPresenceEnabled); // untouched
         Assert.False(File.Exists(SettingsFile + ".tmp"));
     }

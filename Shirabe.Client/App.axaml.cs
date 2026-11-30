@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform;
 using Avalonia.Threading;
 
 using Shirabe.Audio;
@@ -65,6 +66,14 @@ public partial class App : Application
             christmas, out var player);
         _ = new Appearance(this, settings, themes, christmas,
             mainViewModel.Player); // subscribes itself; applies the theme before any window exists
+        if (player is ISoundEffects effects)
+        {
+            var engine = player;
+            mainViewModel.Sounds = new UiSounds(effects, ReadSound, () => christmas.IsSounding,
+                () => engine.State == PlaybackState.Playing, TimeProvider.System);
+            mainViewModel.Sounds.Attach(mainViewModel);
+        }
+
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -273,6 +282,15 @@ public partial class App : Application
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!), shell);
             return shell;
         }
+    }
+
+    private static byte[] ReadSound(UiSound sound)
+    {
+        using var file = AssetLoader.Open(
+            new Uri($"avares://Shirabe.Client/Assets/Sounds/{sound.ToString().ToLowerInvariant()}.wav"));
+        var bytes = new MemoryStream();
+        file.CopyTo(bytes);
+        return bytes.ToArray();
     }
 
     private static LastFmAccount CreateLastFmAccount(LastFmClient client)

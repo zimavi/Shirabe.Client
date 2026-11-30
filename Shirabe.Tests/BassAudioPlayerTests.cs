@@ -210,6 +210,35 @@ public class BassAudioPlayerTests : IDisposable
         using var exclusive = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
     }
 
+    [Fact]
+    public async Task A_sound_effect_leaves_the_loaded_media_alone()
+    {
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), TestContext.Current.CancellationToken);
+        var changes = 0;
+        player.StateChanged += (_, _) => changes++;
+        var effect = await File.ReadAllBytesAsync(WriteWav(seconds: 0.1), TestContext.Current.CancellationToken);
+
+        player.PlayEffect(effect);
+        Assert.True(player.UseDevice(""));
+        player.PlayEffect(effect);
+
+        Assert.Equal(PlaybackState.Paused, player.State);
+        Assert.Equal(TimeSpan.Zero, player.Position);
+        Assert.Equal(0, changes);
+    }
+
+    [Fact]
+    public void A_sound_effect_that_cannot_be_played_is_left_out_without_an_error()
+    {
+        var player = CreatePlayer();
+
+        player.PlayEffect([1, 2, 3]);
+        player.PlayEffect([]);
+        player.Dispose();
+        player.PlayEffect(File.ReadAllBytes(WriteWav(seconds: 0.1)));
+    }
+
     // Attaching the effect without an error says nothing about hearing it, so this reads what BASS renders.
     [Fact]
     public async Task Reverb_leaves_an_echo_loud_enough_to_hear_after_the_sound_stops()

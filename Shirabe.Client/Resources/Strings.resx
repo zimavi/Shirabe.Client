@@ -282,6 +282,10 @@
         <comment>Name of an on/off switch for the falling snow of Christmas mode. Also its accessible name.</comment></data>
     <data name="Appearance_ChristmasSnowDescription" xml:space="preserve"><value>Snow falls over the window and gathers on parts of it. Not shown while "Reduce motion" is on.</value>
         <comment>Explanation under the "Snow" switch. "Reduce motion" is the text of Appearance_ReduceMotion.</comment></data>
+    <data name="Appearance_ChristmasSounds" xml:space="preserve"><value>Sounds</value>
+        <comment>Name of an on/off switch for the interface sounds of Christmas mode. Also its accessible name.</comment></data>
+    <data name="Appearance_ChristmasSoundsDescription" xml:space="preserve"><value>Soft chimes as you move around the app. Silent while music plays.</value>
+        <comment>Explanation under the "Sounds" switch. "Chimes" are short bell sounds.</comment></data>
     <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>Festive colours are showing in place of this theme.</value>
         <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
 

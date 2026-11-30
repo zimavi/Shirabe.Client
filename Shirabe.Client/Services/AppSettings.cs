@@ -202,6 +202,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ChristmasSnow { get; set; } = true;
 
+    /// <summary>Quiet interface sounds in Christmas mode; off until asked for, in an app that is about listening.</summary>
+    [ObservableProperty]
+    public partial bool ChristmasSounds { get; set; }
+
     /// <summary>Loads <paramref name="path"/>, or the defaults when there is no usable file there.</summary>
     public static AppSettings Load(string path)
     {

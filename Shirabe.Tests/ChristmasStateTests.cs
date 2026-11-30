@@ -67,6 +67,21 @@ public class ChristmasStateTests
     }
 
     [Fact]
+    public void It_sounds_only_when_asked_to_and_while_the_mode_is_on()
+    {
+        var settings = new AppSettings();
+        var state = new ChristmasState(settings, December);
+        Assert.False(state.IsSounding);
+
+        settings.ChristmasSounds = true;
+        settings.ReduceMotion = true;
+        Assert.True(state.IsSounding); // sound is not motion
+
+        settings.Christmas = ChristmasMode.Off;
+        Assert.False(state.IsSounding);
+    }
+
+    [Fact]
     public void A_changed_setting_is_announced()
     {
         var settings = new AppSettings();
@@ -79,7 +94,7 @@ public class ChristmasStateTests
         Assert.Equal(
             [
                 nameof(ChristmasState.IsActive), nameof(ChristmasState.IsThemed), nameof(ChristmasState.AllowsSnow),
-                nameof(ChristmasState.IsSnowing),
+                nameof(ChristmasState.IsSnowing), nameof(ChristmasState.IsSounding),
             ],
             changed);
     }
