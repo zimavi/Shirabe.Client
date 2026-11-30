@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using Shirabe.Client.Christmas;
 using Shirabe.Core.Playback;
 
 namespace Shirabe.Client.Services;
@@ -187,6 +188,15 @@ public partial class AppSettings : ObservableObject
     /// <summary>Name of the chosen <see cref="Theme"/>.</summary>
     [ObservableProperty]
     public partial string ThemeName { get; set; } = Theme.Dark.Name;
+
+    /// <summary>When the seasonal look applies (see <see cref="ChristmasState"/>).</summary>
+    [ObservableProperty]
+    [JsonConverter(typeof(JsonStringEnumConverter<ChristmasMode>))]
+    public partial ChristmasMode Christmas { get; set; }
+
+    /// <summary>Show seasonal colours in place of the chosen theme while Christmas mode is on.</summary>
+    [ObservableProperty]
+    public partial bool ChristmasTheme { get; set; } = true;
 
     /// <summary>Loads <paramref name="path"/>, or the defaults when there is no usable file there.</summary>
     public static AppSettings Load(string path)

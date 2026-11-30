@@ -262,6 +262,24 @@
         <comment>Name of an on/off switch that turns animations off (an accessibility option, like the one in the operating system). Also its accessible name.</comment></data>
     <data name="Appearance_ReduceMotionDescription" xml:space="preserve"><value>Turns off the fade and slide animations.</value>
         <comment>Explanation under the "Reduce motion" switch.</comment></data>
+    <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>SEASONAL</value>
+        <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Appearance_Christmas" xml:space="preserve"><value>Christmas mode</value>
+        <comment>Name of the setting that chooses when the app looks festive. Also the accessible name of the drop-down list.</comment></data>
+    <data name="Appearance_ChristmasDescription" xml:space="preserve"><value>A festive look. Automatic turns it on from 1 December to 7 January, checked when the app starts.</value>
+        <comment>Explanation under the "Christmas mode" drop-down. "Automatic" is the text of Appearance_ChristmasAuto.</comment></data>
+    <data name="Appearance_ChristmasAuto" xml:space="preserve"><value>Automatic</value>
+        <comment>Choice of the "Christmas mode" drop-down: the mode follows the calendar.</comment></data>
+    <data name="Appearance_ChristmasOn" xml:space="preserve"><value>Always on</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+    <data name="Appearance_ChristmasOff" xml:space="preserve"><value>Off</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+    <data name="Appearance_ChristmasColors" xml:space="preserve"><value>Festive colours</value>
+        <comment>Name of an on/off switch for the colours of Christmas mode. Also its accessible name. The source uses British spelling.</comment></data>
+    <data name="Appearance_ChristmasColorsDescription" xml:space="preserve"><value>Green and red in place of your theme, which stays saved.</value>
+        <comment>Explanation under the "Festive colours" switch.</comment></data>
+    <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>Festive colours are showing in place of this theme.</value>
+        <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
 
     <!-- Settings: Lyrics -->
     <data name="Lyrics_Title" xml:space="preserve"><value>Lyrics</value>

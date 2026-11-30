@@ -1,3 +1,4 @@
+using Shirabe.Client.Christmas;
 using Shirabe.Client.Services;
 
 using Xunit;
@@ -30,6 +31,7 @@ public sealed class AppSettingsTests : IDisposable
                 settings.LyricsDelayMs));
         Assert.True(settings.FollowCoverAccent);
         Assert.Equal("Dark", settings.ThemeName);
+        Assert.Equal((ChristmasMode.Auto, true), (settings.Christmas, settings.ChristmasTheme));
         Assert.False(File.Exists(SettingsFile));
     }
 
@@ -40,12 +42,15 @@ public sealed class AppSettingsTests : IDisposable
 
         settings.FollowCoverAccent = false;
         settings.ThemeName = "OLED";
+        settings.Christmas = ChristmasMode.On;
+        settings.ChristmasTheme = false;
         settings.KeepRunningInTray = !settings.KeepRunningInTray;
 
         var again = AppSettings.Load(SettingsFile);
         Assert.Equal(settings.KeepRunningInTray, again.KeepRunningInTray);
         Assert.False(again.FollowCoverAccent);
         Assert.Equal("OLED", again.ThemeName);
+        Assert.Equal((ChristmasMode.On, false), (again.Christmas, again.ChristmasTheme));
         Assert.True(again.DiscordPresenceEnabled); // untouched
         Assert.False(File.Exists(SettingsFile + ".tmp"));
     }

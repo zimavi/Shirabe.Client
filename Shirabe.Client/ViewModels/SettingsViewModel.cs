@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using Shirabe.Client.Christmas;
 using Shirabe.Client.Services;
 using Shirabe.Core.Playback;
 
@@ -9,8 +10,9 @@ namespace Shirabe.Client.ViewModels;
 public partial class SettingsViewModel : ViewModelBase
 {
     /// <param name="output">Where the sound goes, for the Audio page; null when there is no player that can tell.</param>
+    /// <param name="christmas">The seasonal mode; null counts as outside the season.</param>
     public SettingsViewModel(AppSettings settings, ThemeCatalog themes, IAudioOutput? output = null,
-        PlayerViewModel? player = null, LastFmViewModel? lastFm = null)
+        PlayerViewModel? player = null, LastFmViewModel? lastFm = null, ChristmasState? christmas = null)
     {
         Settings = settings;
         // To add a settings page: write its view model and view, then list it here.
@@ -18,7 +20,7 @@ public partial class SettingsViewModel : ViewModelBase
         [
             new GeneralSettingsViewModel(settings),
             new AudioSettingsViewModel(settings, output, player),
-            new AppearanceSettingsViewModel(settings, themes),
+            new AppearanceSettingsViewModel(settings, themes, christmas),
             new LyricsSettingsViewModel(settings),
             new ShortcutsSettingsViewModel(settings),
             new ConnectionsSettingsViewModel(settings, lastFm ?? new LastFmViewModel()),

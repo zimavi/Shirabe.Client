@@ -7,6 +7,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 
 using Shirabe.Audio;
+using Shirabe.Client.Christmas;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
@@ -55,11 +56,14 @@ public partial class App : Application
         // shortcut: the theme problems are texts made once here, so they keep the startup language until a restart
         var themes = ThemeCatalog.Load(Path.Combine(dataFolder, "themes"));
 
+        // The date is looked at here only: the season does not begin or end while the app runs.
+        var christmas = new ChristmasState(settings, DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().DateTime));
+
         var mainViewModel = CreateMainViewModel(
             themes,
             (library, store) => new StudioViewModel(new FilePicker(GetMainWindow), library, store), settings,
-            out var player);
-        _ = new Appearance(this, settings, themes,
+            christmas, out var player);
+        _ = new Appearance(this, settings, themes, christmas,
             mainViewModel.Player); // subscribes itself; applies the theme before any window exists
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -214,7 +218,7 @@ public partial class App : Application
     // The app still opens without a working audio engine so the reason can be shown, e.g. a missing bass.dll.
     private static MainViewModel CreateMainViewModel(
         ThemeCatalog themes, Func<LocalLibrary?, IDocumentStore?, StudioViewModel> studio,
-        AppSettings appSettings, out IAudioPlayer? player)
+        AppSettings appSettings, ChristmasState christmas, out IAudioPlayer? player)
     {
         try
         {
@@ -235,7 +239,7 @@ public partial class App : Application
 
         // Made now, not when first shown: it moves the player to the saved output device.
         var settings = new SettingsViewModel(appSettings, themes, player as IAudioOutput, playerViewModel,
-            new LastFmViewModel(account, OpenInBrowser, appSettings));
+            new LastFmViewModel(account, OpenInBrowser, appSettings), christmas);
 
         var libraryPath = GetLibraryPath();
 
