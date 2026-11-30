@@ -22,6 +22,7 @@
 
   <ItemGroup>
         <PackageReference Include="Avalonia.Desktop"/>
+        <PackageReference Include="Avalonia.Wayland" />
         <PackageReference Include="Velopack" />
     </ItemGroup>
 
