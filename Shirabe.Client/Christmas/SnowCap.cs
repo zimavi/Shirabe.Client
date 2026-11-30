@@ -15,10 +15,14 @@ public sealed class SnowCap : Control
     public static readonly StyledProperty<double> DepthProperty =
         AvaloniaProperty.Register<SnowCap, double>(nameof(Depth), 10);
 
+    public static readonly StyledProperty<object?> PileKeyProperty =
+        AvaloniaProperty.Register<SnowCap, object?>(nameof(PileKey));
+
     private static readonly IBrush Brush = new ImmutableSolidColorBrush(Color.Parse("#E9F0F6"));
 
-    private readonly SnowPile _pile = new(Random.Shared);
+    private SnowPile _pile = new(Random.Shared);
     private StreamGeometry? _shape; // until the pile changes
+    private int _drawn; // the version of the pile that is on screen
     private SnowField? _field;
 
     static SnowCap() => AffectsMeasure<SnowCap>(DepthProperty);
@@ -32,17 +36,30 @@ public sealed class SnowCap : Control
         set => SetValue(DepthProperty, value);
     }
 
-    public void Grow(double seconds)
+    /// <summary>
+    /// What the snow belongs to, for a ledge whose control is reused for one thing after another, as in a scrolling
+    /// grid: set it to the thing shown, and its snow stays with it. Unset, the snow is this control's own.
+    /// </summary>
+    public object? PileKey
     {
-        _pile.Resize(Bounds.Width, Depth);
-        if (_pile.Grow(seconds)) Redraw();
+        get => GetValue(PileKeyProperty);
+        set => SetValue(PileKeyProperty, value);
     }
 
-    public void Clear()
+    /// <summary>Gets what has fallen on the ledge, while it is shown.</summary>
+    public void Update()
     {
-        if (_pile.IsEmpty) return;
+        CatchUp();
+        if (_pile.Version != _drawn) Redraw(); // also when another cap showing the same pile changed it
+    }
 
-        _pile.Clear();
+    /// <summary>Takes up the pile that belongs on this ledge now.</summary>
+    public void TakePile()
+    {
+        _pile = _field is null ? new SnowPile(Random.Shared)
+            : PileKey is { } key ? _field.PileFor(key)
+            : _field.NewPile();
+        CatchUp();
         Redraw();
     }
 
@@ -58,8 +75,7 @@ public sealed class SnowCap : Control
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
-        _pile.Resize(e.NewSize.Width, Depth);
-        Redraw();
+        Update();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -79,6 +95,7 @@ public sealed class SnowCap : Control
         base.OnPropertyChanged(change);
         if (change.Property == SnowField.CurrentProperty && VisualRoot is not null)
             Join(SnowField.GetCurrent(this));
+        else if (change.Property == PileKeyProperty) TakePile();
     }
 
     private void Join(SnowField? field)
@@ -88,12 +105,21 @@ public sealed class SnowCap : Control
         _field?.Remove(this);
         _field = field;
         _field?.Add(this);
-        if (field is null) Clear();
+        TakePile(); // a shared pile stays as it is in the field it was left in
+    }
+
+    private void CatchUp()
+    {
+        if (_field is null || Bounds.Width <= 0 || !IsEffectivelyVisible) return;
+
+        _pile.Resize(Bounds.Width, Depth);
+        _pile.GrowTo(_field.Now);
     }
 
     private void Redraw()
     {
         _shape = null;
+        _drawn = _pile.Version;
         InvalidateVisual();
     }
 

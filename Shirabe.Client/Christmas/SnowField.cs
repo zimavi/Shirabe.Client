@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 using Avalonia;
 using Avalonia.Controls;
 
@@ -15,7 +17,13 @@ public sealed class SnowField
     private const double GrowthStep = 0.1; // seconds; snow does not pile up faster for being redrawn more often
 
     private readonly List<SnowCap> _caps = [];
+
+    // By the very object, not its value; an entry goes when its object does.
+    private readonly ConditionalWeakTable<object, SnowPile> _piles = [];
     private double _waited;
+
+    /// <summary>How many seconds it has been snowing.</summary>
+    public double Now { get; private set; }
 
     public static SnowField? GetCurrent(Control control) => control.GetValue(CurrentProperty);
 
@@ -25,19 +33,31 @@ public sealed class SnowField
 
     public void Remove(SnowCap cap) => _caps.Remove(cap);
 
+    /// <summary>
+    /// The pile of one thing that can come and go from sight, such as an album: the same one every time. It has been
+    /// out in the snow from the start.
+    /// </summary>
+    public SnowPile PileFor(object key) => _piles.GetValue(key, _ => new SnowPile(Random.Shared));
+
+    /// <summary>The pile of a ledge that is new now, and so bare.</summary>
+    public SnowPile NewPile() => new(Random.Shared) { GrownUntil = Now };
+
     public void Step(double seconds)
     {
         _waited += seconds;
         if (_waited < GrowthStep) return;
 
-        foreach (var cap in _caps) cap.Grow(_waited);
+        Now += _waited;
         _waited = 0;
+        foreach (var cap in _caps) cap.Update();
     }
 
     /// <summary>Takes the snow off every ledge.</summary>
     public void Clear()
     {
-        foreach (var cap in _caps) cap.Clear();
+        _piles.Clear();
         _waited = 0;
+        Now = 0;
+        foreach (var cap in _caps) cap.TakePile();
     }
 }

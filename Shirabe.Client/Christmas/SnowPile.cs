@@ -26,6 +26,12 @@ public sealed class SnowPile(Random random)
 
     public bool IsEmpty { get; private set; } = true;
 
+    /// <summary>Goes up with every change, so that whoever draws the pile can tell.</summary>
+    public int Version { get; private set; }
+
+    /// <summary>The time of the <see cref="SnowField"/> up to which the pile has had its snow.</summary>
+    public double GrownUntil { get; set; }
+
     /// <summary>The middle of a column, measured from the left end of the ledge.</summary>
     public double ColumnCenter(int column) => (column + 0.5) * Width / _heights.Length;
 
@@ -50,6 +56,20 @@ public sealed class SnowPile(Random random)
         }
 
         if (count == 0) IsEmpty = true;
+        Version++;
+    }
+
+    /// <summary>
+    /// Adds what has fallen since <see cref="GrownUntil"/>, however long that is. A pile that has no ledge yet keeps
+    /// waiting for it.
+    /// </summary>
+    public bool GrowTo(double now)
+    {
+        if (_heights.Length == 0) return false;
+
+        var seconds = now - GrownUntil;
+        GrownUntil = now;
+        return Grow(seconds);
     }
 
     /// <summary>Adds what falls in that time.</summary>
@@ -68,7 +88,12 @@ public sealed class SnowPile(Random random)
             changed = true;
         }
 
-        if (changed) IsEmpty = false;
+        if (changed)
+        {
+            IsEmpty = false;
+            Version++;
+        }
+
         return changed;
     }
 
@@ -76,5 +101,6 @@ public sealed class SnowPile(Random random)
     {
         Array.Clear(_heights);
         IsEmpty = true;
+        Version++;
     }
 }

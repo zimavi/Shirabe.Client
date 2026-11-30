@@ -79,6 +79,38 @@ public class SnowPileTests
     }
 
     [Fact]
+    public void A_pile_catches_up_with_the_time_it_was_not_looked_at()
+    {
+        var pile = On(300);
+
+        Assert.True(pile.GrowTo(1000));
+        Assert.Equal(1000, pile.GrownUntil);
+        Assert.Equal(Full(300).Heights.ToArray(), pile.Heights.ToArray());
+    }
+
+    [Fact]
+    public void Looking_twice_at_the_same_time_adds_nothing()
+    {
+        var pile = On(300);
+        pile.GrowTo(1);
+        var version = pile.Version;
+
+        Assert.False(pile.GrowTo(1));
+        Assert.Equal(version, pile.Version);
+    }
+
+    [Fact]
+    public void A_pile_without_a_ledge_yet_loses_no_time()
+    {
+        var pile = new SnowPile(new Random(1));
+
+        pile.GrowTo(1000);
+        pile.Resize(300, 10);
+
+        Assert.True(pile.GrowTo(1000));
+    }
+
+    [Fact]
     public void Cleared_snow_is_gone_and_can_gather_again()
     {
         var pile = Full(300);
