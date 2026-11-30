@@ -348,9 +348,16 @@ public partial class LyricsViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(HasTranslation), nameof(HasRomanization), nameof(HasToggles))]
     public partial IReadOnlyList<LyricLineViewModel> Lines { get; set; } = [];
 
-    /// <summary>Index of the current row, -1 before the first line of timed lyrics and for plain ones. The view scrolls to it.</summary>
+    /// <summary>
+    /// The row the view keeps in place: the earliest one still being sung, so a line that runs on over the next ones holds
+    /// the scrolling until it ends. -1 before the first line of timed lyrics and for plain ones.
+    /// </summary>
     [ObservableProperty]
     public partial int CurrentIndex { get; set; } = -1;
+
+    /// <summary>The last row that has started; the same as <see cref="CurrentIndex"/> unless lines overlap.</summary>
+    [ObservableProperty]
+    public partial int LatestIndex { get; set; } = -1;
 
     /// <summary>Timed lyrics follow the song; plain ones are only text.</summary>
     [ObservableProperty]
@@ -418,6 +425,7 @@ public partial class LyricsViewModel : ViewModelBase
         IsSynced = lyrics?.IsSynced ?? false;
         SourceText = lyrics is null ? null : $"Lyrics {lyrics.Source}";
         CurrentIndex = -1;
+        LatestIndex = -1;
         _timeline = lyrics?.Lines ?? [];
         _active.Clear();
         Lines = lyrics is null
@@ -456,11 +464,12 @@ public partial class LyricsViewModel : ViewModelBase
             Lines[row].UpdateWords(position);
         }
 
-        // The view scrolls to the latest line that started.
-        CurrentIndex = _sungNow.Count > 0 ? _sungNow[0] : -1;
+        // The latest line comes first in the list, the earliest still sung last.
+        LatestIndex = _sungNow.Count > 0 ? _sungNow[0] : -1;
+        CurrentIndex = _sungNow.Count > 0 ? _sungNow[^1] : -1;
 
         for (var row = 0; row < Lines.Count; row++)
-            Lines[row].IsPassed = row < CurrentIndex && !_active.Contains(row);
+            Lines[row].IsPassed = row < LatestIndex && !_active.Contains(row);
     }
 
     /// <summary>Moves playback to the start of a line. Plain lyrics have no times and gaps are not lines, so nothing happens.</summary>
