@@ -27,7 +27,8 @@ It works fully offline on your own files. No account, no server.
 - **Lyrics.** Open the lyrics panel and follow along. Synced lyrics highlight the current line and fill word by word,
   like karaoke. It reads `.lrc` and `.ttml` files (including the ones
   [Better Lyrics](https://composer.betterlyrics.org/) makes), or lyrics already inside the file's tags. Duets,
-  background vocals and breaks between lines are shown too. Click a line to jump to it.
+  background vocals and breaks between lines are shown too, and so are the translation and romanization a `.ttml` file
+  carries. Click a line to jump to it.
 - **Sound.** Output device, playback speed (slowed or sped up, with or without changing the pitch), reverb, a 10-band
   equalizer and ReplayGain volume normalization.
 - **Song details.** Right-click a song and choose Properties: the tags in the file, and your own custom fields.

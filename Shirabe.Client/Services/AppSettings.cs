@@ -75,6 +75,28 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ShowPauseMarkers { get; set; } = true;
 
+    /// <summary>Blur the lines of timed lyrics that the song has passed.</summary>
+    [ObservableProperty]
+    public partial bool BlurPassedLyrics { get; set; } = true;
+
+    /// <summary>Show the line of timed lyrics being sung a little larger.</summary>
+    [ObservableProperty]
+    public partial bool EnlargeCurrentLyric { get; set; } = true;
+
+    /// <summary>
+    /// How far down the lyrics panel the current line is kept, in percent. The panel keeps it between 20 and 60.
+    /// </summary>
+    [ObservableProperty]
+    public partial double LyricsLinePosition { get; set; } = 35;
+
+    /// <summary>Show the translation under each line of lyrics that have one.</summary>
+    [ObservableProperty]
+    public partial bool ShowLyricsTranslation { get; set; } = true;
+
+    /// <summary>Show the romanization under each line of lyrics that have one.</summary>
+    [ObservableProperty]
+    public partial bool ShowLyricsRomanization { get; set; } = true;
+
     /// <summary>
     /// How much later than the player's clock the lyrics move, in milliseconds (the sound leaves the device a little after
     /// the position it reports). Negative moves them earlier. The lyrics panel keeps it between -1000 and 1000.

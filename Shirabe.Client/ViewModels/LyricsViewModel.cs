@@ -25,6 +25,18 @@ public sealed partial class LyricWordViewModel(LyricWord word) : ObservableObjec
     [NotifyPropertyChangedFor(nameof(HasStarted), nameof(IsComplete))]
     public partial double Progress { get; set; }
 
+    private static readonly TimeSpan GlowRise = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan GlowFade = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>
+    /// How strong the glow around the word is, 0 to 1: it comes up as the word is sung and fades away after it.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsGlowing))]
+    public partial double Glow { get; set; }
+
+    public bool IsGlowing => Glow > 0;
+
     /// <summary>The bright copy of the word is shown (whole when <see cref="IsComplete"/>, otherwise as far as <see cref="Progress"/>).</summary>
     public bool HasStarted => Progress > 0;
 
@@ -39,12 +51,24 @@ public sealed partial class LyricWordViewModel(LyricWord word) : ObservableObjec
         Progress = length <= TimeSpan.Zero
             ? (IsSung ? 1 : 0)
             : Math.Clamp((position - Word.Start) / length, 0, 1);
+        Glow = GlowAt(position);
+    }
+
+    private double GlowAt(TimeSpan position)
+    {
+        if (position < Word.Start) return 0;
+        if (position < Word.End) return Math.Min(1, (position - Word.Start) / GlowRise);
+
+        // A word shorter than the rise fades from as far as it got, so the glow never jumps.
+        var peak = Math.Clamp((Word.End - Word.Start) / GlowRise, 0, 1);
+        return peak * Math.Max(0, 1 - (position - Word.End) / GlowFade);
     }
 
     public void Reset()
     {
         IsSung = false;
         Progress = 0;
+        Glow = 0;
     }
 }
 
@@ -59,6 +83,9 @@ public sealed partial class LyricLineViewModel : ObservableObject
         Words = line.Words is { Count: > 0 } words ? [.. words.Select(w => new LyricWordViewModel(w))] : [];
         BackgroundWords = line.BackgroundWords is { Count: > 0 } sung
             ? [.. sung.Select(w => new LyricWordViewModel(w))]
+            : [];
+        RomanizationWords = line.RomanizationWords is { Count: > 0 } roman
+            ? [.. roman.Select(w => new LyricWordViewModel(w))]
             : [];
     }
 
@@ -126,6 +153,29 @@ public sealed partial class LyricLineViewModel : ObservableObject
 
     public bool BackgroundWordsVisible => ShowBackground && HasBackgroundWords;
 
+    public string? Translation => Line.Translation;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TranslationVisible))]
+    public partial bool ShowTranslation { get; set; } = true;
+
+    public bool TranslationVisible => ShowTranslation && Translation is not null;
+
+    /// <summary>The line in Latin letters: as words of its own when the file times them, otherwise as text.</summary>
+    public string? Romanization => Line.Romanization;
+
+    public IReadOnlyList<LyricWordViewModel> RomanizationWords { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RomanizationVisible))]
+    public partial bool ShowRomanization { get; set; } = true;
+
+    public bool RomanizationVisible => ShowRomanization && Romanization is not null;
+
+    public bool HasRomanizationText => RomanizationWords.Count == 0;
+
+    public bool HasRomanizationWords => RomanizationWords.Count > 0;
+
     /// <summary>A pause between lines (an empty line) is shown as a gap and cannot be clicked.</summary>
     public bool IsGap => Line.Text.Length == 0;
 
@@ -133,10 +183,16 @@ public sealed partial class LyricLineViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsCurrent { get; set; }
 
+    private IEnumerable<LyricWordViewModel> AllWords => Words.Concat(BackgroundWords).Concat(RomanizationWords);
+
+    /// <summary>The song has moved on past this line: the view blurs it.</summary>
+    [ObservableProperty]
+    public partial bool IsPassed { get; set; }
+
     /// <summary>Marks the words that have started at <paramref name="position"/>.</summary>
     public void UpdateWords(TimeSpan position)
     {
-        foreach (var word in Words.Concat(BackgroundWords)) word.Update(position);
+        foreach (var word in AllWords) word.Update(position);
 
         if (IsPause && _until is { } until && Line.Start is { } start && until > start)
             PauseProgress = Math.Clamp((position - start) / (until - start), 0, 1);
@@ -144,7 +200,7 @@ public sealed partial class LyricLineViewModel : ObservableObject
 
     public void ResetWords()
     {
-        foreach (var word in Words.Concat(BackgroundWords)) word.Reset();
+        foreach (var word in AllWords) word.Reset();
         PauseProgress = 0;
     }
 }
@@ -197,6 +253,35 @@ public partial class LyricsViewModel : ViewModelBase
     /// <summary>Background vocals and the like are a little smaller than the lead.</summary>
     public double AsideFontSize => FontSize * 0.82;
 
+    public double RomanizationFontSize => FontSize * 0.7;
+
+    public double TranslationFontSize => FontSize * 0.75;
+
+    /// <summary>The song's lyrics have a translation, so its toggle is shown.</summary>
+    public bool HasTranslation => Lines.Any(l => l.Translation is not null);
+
+    public bool HasRomanization => Lines.Any(l => l.Romanization is not null);
+
+    /// <summary>The bar with the toggles is only there when one of them is.</summary>
+    public bool HasToggles => HasTranslation || HasRomanization;
+
+    public bool IsTranslationOn => _settings.ShowLyricsTranslation;
+
+    public bool IsRomanizationOn => _settings.ShowLyricsRomanization;
+
+    [RelayCommand]
+    private void ToggleTranslation() => _settings.ShowLyricsTranslation = !_settings.ShowLyricsTranslation;
+
+    [RelayCommand]
+    private void ToggleRomanization() => _settings.ShowLyricsRomanization = !_settings.ShowLyricsRomanization;
+
+    public bool BlurPassed => _settings.BlurPassedLyrics;
+
+    public bool EnlargeCurrent => _settings.EnlargeCurrentLyric;
+
+    /// <summary>How far down the panel the current line is kept: 0 is the top, 1 the bottom.</summary>
+    public double LinePosition => Math.Clamp(_settings.LyricsLinePosition, 20, 60) / 100;
+
     // Later than the player's clock by this much (the sound leaves the device after the position BASS reports).
     private TimeSpan Delay => TimeSpan.FromMilliseconds(Math.Clamp(_settings.LyricsDelayMs, -1000, 1000));
 
@@ -207,8 +292,27 @@ public partial class LyricsViewModel : ViewModelBase
             case nameof(AppSettings.LyricsTextSize):
                 OnPropertyChanged(nameof(FontSize));
                 OnPropertyChanged(nameof(AsideFontSize));
+                OnPropertyChanged(nameof(RomanizationFontSize));
+                OnPropertyChanged(nameof(TranslationFontSize));
                 break;
             case nameof(AppSettings.ShowBackgroundVocals) or nameof(AppSettings.ShowPauseMarkers):
+                ApplyDisplaySettings();
+                break;
+            case nameof(AppSettings.BlurPassedLyrics):
+                OnPropertyChanged(nameof(BlurPassed));
+                break;
+            case nameof(AppSettings.EnlargeCurrentLyric):
+                OnPropertyChanged(nameof(EnlargeCurrent));
+                break;
+            case nameof(AppSettings.LyricsLinePosition):
+                OnPropertyChanged(nameof(LinePosition));
+                break;
+            case nameof(AppSettings.ShowLyricsTranslation):
+                OnPropertyChanged(nameof(IsTranslationOn));
+                ApplyDisplaySettings();
+                break;
+            case nameof(AppSettings.ShowLyricsRomanization):
+                OnPropertyChanged(nameof(IsRomanizationOn));
                 ApplyDisplaySettings();
                 break;
             case nameof(AppSettings.LyricsDelayMs):
@@ -223,6 +327,8 @@ public partial class LyricsViewModel : ViewModelBase
         {
             line.ShowBackground = _settings.ShowBackgroundVocals;
             line.IsShown = _settings.ShowPauseMarkers || !line.IsPause;
+            line.ShowTranslation = _settings.ShowLyricsTranslation;
+            line.ShowRomanization = _settings.ShowLyricsRomanization;
         }
     }
 
@@ -239,6 +345,7 @@ public partial class LyricsViewModel : ViewModelBase
     /// <summary>The rows; empty when there are no lyrics.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLyrics), nameof(HasNoLyrics))]
+    [NotifyPropertyChangedFor(nameof(HasTranslation), nameof(HasRomanization), nameof(HasToggles))]
     public partial IReadOnlyList<LyricLineViewModel> Lines { get; set; } = [];
 
     /// <summary>Index of the current row, -1 before the first line of timed lyrics and for plain ones. The view scrolls to it.</summary>
@@ -252,6 +359,16 @@ public partial class LyricsViewModel : ViewModelBase
     /// <summary>Where the lyrics were found, as a sentence ("beside the song: song.lrc").</summary>
     [ObservableProperty]
     public partial string? SourceText { get; set; }
+
+    /// <summary>
+    /// The person has scrolled the lyrics by hand: the view stops following the song (and stops blurring) until they ask
+    /// it to resume, click a line, or the lyrics change.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsBrowsing { get; set; }
+
+    [RelayCommand]
+    private void ResumeAutoScroll() => IsBrowsing = false;
 
     public bool HasLyrics => Lines.Count > 0;
 
@@ -297,6 +414,7 @@ public partial class LyricsViewModel : ViewModelBase
 
     private void Show(SongLyrics? lyrics)
     {
+        IsBrowsing = false;
         IsSynced = lyrics?.IsSynced ?? false;
         SourceText = lyrics is null ? null : $"Lyrics {lyrics.Source}";
         CurrentIndex = -1;
@@ -340,12 +458,18 @@ public partial class LyricsViewModel : ViewModelBase
 
         // The view scrolls to the latest line that started.
         CurrentIndex = _sungNow.Count > 0 ? _sungNow[0] : -1;
+
+        for (var row = 0; row < Lines.Count; row++)
+            Lines[row].IsPassed = row < CurrentIndex && !_active.Contains(row);
     }
 
     /// <summary>Moves playback to the start of a line. Plain lyrics have no times and gaps are not lines, so nothing happens.</summary>
     [RelayCommand]
     private void SeekToLine(LyricLineViewModel? line)
     {
-        if (line is { IsGap: false, Line.Start: { } start } && IsSynced) _player.PositionSeconds = start.TotalSeconds;
+        if (line is not { IsGap: false, Line.Start: { } start } || !IsSynced) return;
+
+        _player.PositionSeconds = start.TotalSeconds;
+        IsBrowsing = false;
     }
 }

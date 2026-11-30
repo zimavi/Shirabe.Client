@@ -288,6 +288,24 @@
         <comment>Name of an on/off switch. The markers are three dots shown in the lyrics while the song has no singing. Also its accessible name.</comment></data>
     <data name="Lyrics_BreakMarkersDescription" xml:space="preserve"><value>Shows the three dots that fill in during an instrumental break.</value>
         <comment>Explanation under the "Break markers" switch. An instrumental break is a part of the song without singing.</comment></data>
+    <data name="Lyrics_SectionFollowing" xml:space="preserve"><value>FOLLOWING THE SONG</value>
+        <comment>Small heading above the settings about how timed lyrics look and scroll while a song plays. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Lyrics_Blur" xml:space="preserve"><value>Blur sung lines</value>
+        <comment>Name of an on/off switch that makes the lines of lyrics already sung look blurred. Also its accessible name.</comment></data>
+    <data name="Lyrics_BlurDescription" xml:space="preserve"><value>Blurs the lines the song has already passed.</value>
+        <comment>Explanation under the "Blur sung lines" switch.</comment></data>
+    <data name="Lyrics_Enlarge" xml:space="preserve"><value>Emphasize the current line</value>
+        <comment>Name of an on/off switch that shows the line of lyrics being sung larger than the others. Also its accessible name.</comment></data>
+    <data name="Lyrics_EnlargeDescription" xml:space="preserve"><value>Shows the line being sung a little larger.</value>
+        <comment>Explanation under the "Emphasize the current line" switch.</comment></data>
+    <data name="Lyrics_Position" xml:space="preserve"><value>Current line position</value>
+        <comment>Name of the setting (a slider) for how high in the lyrics panel the line being sung is kept.</comment></data>
+    <data name="Lyrics_PositionDescription" xml:space="preserve"><value>How far down the lyrics panel the line being sung is kept. Lower numbers are nearer the top.</value>
+        <comment>Explanation under the "Current line position" slider. "Lower numbers" are smaller percentages.</comment></data>
+    <data name="Lyrics_PositionName" xml:space="preserve"><value>Position of the current lyrics line</value>
+        <comment>Accessible name of the slider.</comment></data>
+    <data name="Lyrics_PositionValue" xml:space="preserve"><value>{0}%</value>
+        <comment>Value shown next to the "Current line position" slider. {0} is a whole number. Write the percent sign as your language does.</comment></data>
     <data name="Lyrics_SectionTiming" xml:space="preserve"><value>TIMING</value>
         <comment>Small heading above the setting that fine-tunes when lyrics light up. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Lyrics_Delay" xml:space="preserve"><value>Highlight delay</value>
@@ -505,6 +523,14 @@
         <comment>Hint under "Nothing is playing".</comment></data>
     <data name="LyricsPanel_AddHint" xml:space="preserve"><value>Put a .lrc or .ttml file with the same name beside the song, or add lyrics to the file's tags.</value>
         <comment>Hint under "No lyrics for this song". ".lrc" and ".ttml" are file extensions: keep them. "Tags" are the information stored inside the audio file (title, artist, lyrics...).</comment></data>
+
+    <data name="LyricsPanel_Translation" xml:space="preserve"><value>Translation</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides the translation of each line.</comment></data>
+    <data name="LyricsPanel_Romanization" xml:space="preserve"><value>Romanization</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides each line written in Latin letters (for example Japanese written as "machikado").</comment></data>
+
+    <data name="LyricsPanel_ResumeScroll" xml:space="preserve"><value>Resume autoscroll</value>
+        <comment>Button over the lyrics, shown after the person scrolls them by hand. Pressing it makes the lyrics scroll along with the song again. Keep it short.</comment></data>
 
     <!-- Home page -->
     <data name="Home_DropTitle" xml:space="preserve"><value>Drop an audio file here</value>

@@ -38,6 +38,29 @@
         </StackPanel>
 
         <StackPanel Spacing="6">
+            <TextBlock Classes="section" Text="{loc:T Lyrics_SectionFollowing}" />
+            <views:SettingRow Title="{loc:T Lyrics_Blur}" Description="{loc:T Lyrics_BlurDescription}">
+                <ToggleSwitch IsChecked="{Binding Settings.BlurPassedLyrics}"
+                              AutomationProperties.Name="{loc:T Lyrics_Blur}" />
+            </views:SettingRow>
+            <views:SettingRow Title="{loc:T Lyrics_Enlarge}" Description="{loc:T Lyrics_EnlargeDescription}">
+                <ToggleSwitch IsChecked="{Binding Settings.EnlargeCurrentLyric}"
+                              AutomationProperties.Name="{loc:T Lyrics_Enlarge}" />
+            </views:SettingRow>
+            <views:SettingRow Title="{loc:T Lyrics_Position}" Description="{loc:T Lyrics_PositionDescription}">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Slider Classes="shirabe" Theme="{StaticResource ShirabeSlider}" Minimum="20" Maximum="60"
+                            SmallChange="5" LargeChange="10"
+                            TickFrequency="5" IsSnapToTickEnabled="True" Width="180" VerticalAlignment="Center"
+                            Value="{Binding Settings.LyricsLinePosition, Mode=TwoWay}"
+                            AutomationProperties.Name="{loc:T Lyrics_PositionName}" />
+                    <TextBlock Text="{Binding LinePositionText}" MinWidth="48" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+            </views:SettingRow>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
             <TextBlock Classes="section" Text="{loc:T Lyrics_SectionTiming}" />
             <views:SettingRow Title="{loc:T Lyrics_Delay}"
                               Description="{loc:T Lyrics_DelayDescription}">
