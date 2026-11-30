@@ -24,6 +24,11 @@ public class LyricsSettingsTests
         Assert.Equal("-50 ms", page.DelayText);
         Assert.Contains(nameof(LyricsSettingsViewModel.TextSizeText), changed);
         Assert.Contains(nameof(LyricsSettingsViewModel.DelayText), changed);
+
+        Assert.Equal("35%", page.LinePositionText);
+        settings.LyricsLinePosition = 50;
+        Assert.Equal("50%", page.LinePositionText);
+        Assert.Contains(nameof(LyricsSettingsViewModel.LinePositionText), changed);
     }
 
     [Fact]
@@ -36,11 +41,15 @@ public class LyricsSettingsTests
             settings.LyricsTextSize = 24;
             settings.ShowPauseMarkers = false;
             settings.LyricsDelayMs = 80;
+            settings.BlurPassedLyrics = false;
+            settings.LyricsLinePosition = 45;
 
             var again = AppSettings.Load(path);
 
             Assert.Equal((24, true, false, 80),
                 (again.LyricsTextSize, again.ShowBackgroundVocals, again.ShowPauseMarkers, again.LyricsDelayMs));
+            Assert.Equal((false, true, 45),
+                (again.BlurPassedLyrics, again.EnlargeCurrentLyric, again.LyricsLinePosition));
         }
         finally
         {

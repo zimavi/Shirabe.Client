@@ -275,6 +275,13 @@ public partial class LyricsViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleRomanization() => _settings.ShowLyricsRomanization = !_settings.ShowLyricsRomanization;
 
+    public bool BlurPassed => _settings.BlurPassedLyrics;
+
+    public bool EnlargeCurrent => _settings.EnlargeCurrentLyric;
+
+    /// <summary>How far down the panel the current line is kept: 0 is the top, 1 the bottom.</summary>
+    public double LinePosition => Math.Clamp(_settings.LyricsLinePosition, 20, 60) / 100;
+
     // Later than the player's clock by this much (the sound leaves the device after the position BASS reports).
     private TimeSpan Delay => TimeSpan.FromMilliseconds(Math.Clamp(_settings.LyricsDelayMs, -1000, 1000));
 
@@ -290,6 +297,15 @@ public partial class LyricsViewModel : ViewModelBase
                 break;
             case nameof(AppSettings.ShowBackgroundVocals) or nameof(AppSettings.ShowPauseMarkers):
                 ApplyDisplaySettings();
+                break;
+            case nameof(AppSettings.BlurPassedLyrics):
+                OnPropertyChanged(nameof(BlurPassed));
+                break;
+            case nameof(AppSettings.EnlargeCurrentLyric):
+                OnPropertyChanged(nameof(EnlargeCurrent));
+                break;
+            case nameof(AppSettings.LyricsLinePosition):
+                OnPropertyChanged(nameof(LinePosition));
                 break;
             case nameof(AppSettings.ShowLyricsTranslation):
                 OnPropertyChanged(nameof(IsTranslationOn));

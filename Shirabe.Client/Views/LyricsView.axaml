@@ -43,7 +43,8 @@
                 <!-- Timed lyrics: the line being sung is bright, the others dimmed, and a click moves playback to that line.
                      A line the file times word by word is a row of words that light up as they start. Plain lyrics are all readable. -->
                 <ItemsControl x:Name="LinesList" ItemsSource="{Binding Lines}" Classes.timed="{Binding IsSynced}"
-                              Classes.browsing="{Binding IsBrowsing}"
+                              Classes.browsing="{Binding IsBrowsing}" Classes.blur="{Binding BlurPassed}"
+                              Classes.enlarge="{Binding EnlargeCurrent}"
                               Margin="20,8,20,120"
                               FontSize="{Binding FontSize}">
                     <ItemsControl.ItemTemplate>

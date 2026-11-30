@@ -446,7 +446,7 @@
         <Setter Property="RenderTransformOrigin" Value="50%,50%" />
     </Style>
     <!-- Lines the song has passed go soft, except while the person is scrolling through them -->
-    <Style Selector="ItemsControl.timed:not(.browsing) Button.lyric-line.passed">
+    <Style Selector="ItemsControl.timed.blur:not(.browsing) Button.lyric-line.passed">
         <Setter Property="Opacity" Value="0.25" />
         <Setter Property="Effect" Value="blur(3)" />
     </Style>
@@ -456,6 +456,8 @@
     </Style>
     <Style Selector="ItemsControl.timed Button.lyric-line.current">
         <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ItemsControl.timed.enlarge Button.lyric-line.current">
         <Setter Property="RenderTransform" Value="scale(1.05)" />
     </Style>
     <Style Selector="ItemsControl.timed Button.lyric-line.current TextBlock.word">

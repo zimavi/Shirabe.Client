@@ -16,14 +16,19 @@ public sealed class LyricsSettingsViewModel : SettingsPageViewModel
         {
             if (e.PropertyName == nameof(AppSettings.LyricsTextSize)) OnPropertyChanged(nameof(TextSizeText));
             else if (e.PropertyName == nameof(AppSettings.LyricsDelayMs)) OnPropertyChanged(nameof(DelayText));
+            else if (e.PropertyName == nameof(AppSettings.LyricsLinePosition))
+                OnPropertyChanged(nameof(LinePositionText));
         };
-        RefreshOnLanguageChange(nameof(TextSizeText), nameof(DelayText));
+        RefreshOnLanguageChange(nameof(TextSizeText), nameof(DelayText), nameof(LinePositionText));
     }
 
     public AppSettings Settings { get; }
 
     public string TextSizeText => Loc.Get("Lyrics_TextSizeValue",
         string.Create(CultureInfo.InvariantCulture, $"{Settings.LyricsTextSize:0}"));
+
+    public string LinePositionText => Loc.Get("Lyrics_PositionValue",
+        string.Create(CultureInfo.InvariantCulture, $"{Settings.LyricsLinePosition:0}"));
 
     public string DelayText => Settings.LyricsDelayMs switch
     {

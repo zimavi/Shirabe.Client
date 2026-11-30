@@ -15,8 +15,6 @@ namespace Shirabe.Client.Views;
 
 public partial class LyricsView : UserControl
 {
-    private const double Anchor = 1.0 / 3; // how far down the panel the current line sits
-
     private LyricsViewModel? _model;
     private bool _frameRequested;
     private bool _attached;
@@ -80,6 +78,13 @@ public partial class LyricsView : UserControl
             FitBottom();
         }
 
+        if (e.PropertyName == nameof(LyricsViewModel.LinePosition))
+        {
+            _jumpNext = true; // the slider moves the line with it, without a wave for every step
+            FitBottom();
+            Dispatcher.UIThread.Post(() => KeepCurrentLineInView(), DispatcherPriority.Loaded);
+        }
+
         // After layout, so rows that were only just created have a position.
         if (e.PropertyName is nameof(LyricsViewModel.CurrentIndex) or nameof(LyricsViewModel.Lines))
             Dispatcher.UIThread.Post(() => KeepCurrentLineInView(), DispatcherPriority.Loaded);
@@ -98,7 +103,7 @@ public partial class LyricsView : UserControl
 
     // Room under the last line, so that it too can come up to where the current line sits.
     private void FitBottom() => LinesList.Margin = new Thickness(20, 8, 20,
-        _model is { IsSynced: true } ? Math.Max(120, Scroller.Bounds.Height * (1 - Anchor)) : 120);
+        _model is { IsSynced: true } model ? Math.Max(120, Scroller.Bounds.Height * (1 - model.LinePosition)) : 120);
 
     // Frames come from the display (TopLevel.RequestAnimationFrame), not from a timer: a timer at Background priority is late
     // and uneven when the UI is busy, which shows as lines and words stepping unevenly. The loop runs only while something
@@ -122,10 +127,10 @@ public partial class LyricsView : UserControl
         RequestFrame();
     }
 
-    // The current line sits a third of the way down; before the first line (or in plain lyrics) the text starts at the top.
+    // The current line sits as far down as the setting says; before the first line (or in plain lyrics) the text starts at the top.
     private void KeepCurrentLineInView(bool resuming = false)
     {
-        if (_model is not { CurrentIndex: var index, IsBrowsing: false }) return;
+        if (_model is not { CurrentIndex: var index, IsBrowsing: false } model) return;
 
         if (index < 0 || LinesList.ContainerFromIndex(index) is not Control row)
         {
@@ -135,7 +140,7 @@ public partial class LyricsView : UserControl
 
         // From the layout, not the screen: a row on its way in a wave is not yet where it belongs.
         var middle = LinesList.Margin.Top + row.Bounds.Center.Y;
-        ScrollTo(Math.Max(0, middle - Scroller.Viewport.Height * Anchor), index, resuming);
+        ScrollTo(Math.Max(0, middle - Scroller.Viewport.Height * model.LinePosition), index, resuming);
     }
 
     // Moves in a wave unless motion is reduced, the lyrics are new, or the line is far away (a seek; coming back from

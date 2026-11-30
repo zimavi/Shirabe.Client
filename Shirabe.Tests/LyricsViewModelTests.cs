@@ -619,6 +619,31 @@ public class LyricsViewModelTests
         Assert.False(_lyrics.IsBrowsing);
     }
 
+    [Theory]
+    [InlineData(35, 0.35)]
+    [InlineData(0, 0.2)]
+    [InlineData(95, 0.6)]
+    public void The_line_position_follows_the_setting_between_20_and_60_percent(double setting, double expected)
+    {
+        _settings.LyricsLinePosition = setting;
+
+        Assert.Equal(expected, _lyrics.LinePosition, precision: 6);
+    }
+
+    [Fact]
+    public void Blur_and_emphasis_follow_their_settings_at_once()
+    {
+        var changed = new List<string?>();
+        _lyrics.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Assert.Equal((true, true), (_lyrics.BlurPassed, _lyrics.EnlargeCurrent));
+
+        _settings.BlurPassedLyrics = false;
+        _settings.EnlargeCurrentLyric = false;
+
+        Assert.Equal((false, false), (_lyrics.BlurPassed, _lyrics.EnlargeCurrent));
+        Assert.Equal([nameof(LyricsViewModel.BlurPassed), nameof(LyricsViewModel.EnlargeCurrent)], changed);
+    }
+
     // "I Don't Know (C.Y.T. Remix)": a line starts (24.85 s) while the one before it is still being sung (until 26.18 s).
     private static SongLyrics Overlapping() => SongLyrics.Of(
     [
