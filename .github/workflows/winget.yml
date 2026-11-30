@@ -32,7 +32,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       # The version is the tag without its "v". Only the MSI is matched: the release also has Setup.exe, which the manifest does not use.
-      - uses: vedantmgoyal9/winget-releaser@v2
+      - uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54
         with:
           identifier: zimavi.Shirabe
           release-tag: ${{ steps.release.outputs.tag }}
