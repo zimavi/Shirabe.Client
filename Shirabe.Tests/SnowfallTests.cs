@@ -65,6 +65,36 @@ public class SnowfallTests
     }
 
     [Fact]
+    public void A_lump_drops_ever_faster_until_it_is_gone()
+    {
+        var snow = Over(900, 560);
+        snow.Drop(100, 100, 3, 0);
+
+        snow.Step(0.1);
+        var first = snow.Lumps[0].Y - 100;
+        snow.Step(0.1);
+        Assert.True(snow.Lumps[0].Y - 100 - first > first);
+
+        for (var i = 0; i < 100; i++) snow.Step(0.1);
+        Assert.Equal(0, snow.Lumps.Length);
+    }
+
+    [Fact]
+    public void Lumps_are_limited_to_the_area_and_in_number()
+    {
+        var snow = Over(900, 560);
+        snow.Drop(-5, 100, 3, 0);
+        snow.Drop(100, 700, 3, 0);
+        Assert.Equal(0, snow.Lumps.Length);
+
+        for (var i = 0; i < Snowfall.MaxLumps + 20; i++) snow.Drop(100, 100, 3, 0);
+        Assert.Equal(Snowfall.MaxLumps, snow.Lumps.Length);
+
+        snow.Clear();
+        Assert.Equal(0, snow.Lumps.Length);
+    }
+
+    [Fact]
     public void Cleared_snow_starts_again_from_above()
     {
         var snow = Over(900, 560);

@@ -20,7 +20,21 @@ public sealed class SnowField
 
     // By the very object, not its value; an entry goes when its object does.
     private readonly ConditionalWeakTable<object, SnowPile> _piles = [];
+    private const double SettleTime = 0.25; // seconds after a resize in which moved ledges are not shaken by it again
+
     private double _waited;
+    private double _clock; // in steps of any size, unlike Now
+    private double _settling;
+    private double _jolt;
+
+    /// <summary>Gets each lump of snow that comes off a ledge: where, in <see cref="Surface"/>, and how it moves.</summary>
+    public Action<Point, double, double>? Dropped { get; set; }
+
+    /// <summary>What positions of ledges are measured against; null measures nothing, and nothing is shaken.</summary>
+    public Visual? Surface { get; set; }
+
+    /// <summary>Whether the ledges are to be taken as standing still, however they moved.</summary>
+    public bool IsSettling => _settling > 0;
 
     /// <summary>How many seconds it has been snowing.</summary>
     public double Now { get; private set; }
@@ -42,8 +56,23 @@ public sealed class SnowField
     /// <summary>The pile of a ledge that is new now, and so bare.</summary>
     public SnowPile NewPile() => new(Random.Shared) { GrownUntil = Now };
 
+    /// <summary>Shakes every ledge at the next step, as when the window is resized or moved.</summary>
+    /// <param name="strength">0 to 1.</param>
+    public void Jolt(double strength) => _jolt = Math.Max(_jolt, strength);
+
+    /// <summary>
+    /// Forgets where the ledges were for a moment: after a resize the layout moves them, and after a time out of sight
+    /// they may be anywhere.
+    /// </summary>
+    public void Settle() => _settling = SettleTime;
+
     public void Step(double seconds)
     {
+        _clock += seconds;
+        foreach (var cap in _caps) cap.Move(_clock, seconds, _jolt);
+        _jolt = 0;
+        _settling -= seconds;
+
         _waited += seconds;
         if (_waited < GrowthStep) return;
 
@@ -56,6 +85,7 @@ public sealed class SnowField
     public void Clear()
     {
         _piles.Clear();
+        _jolt = _settling = 0;
         _waited = 0;
         Now = 0;
         foreach (var cap in _caps) cap.TakePile();

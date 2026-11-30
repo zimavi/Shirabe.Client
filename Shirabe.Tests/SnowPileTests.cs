@@ -110,6 +110,75 @@ public class SnowPileTests
         Assert.True(pile.GrowTo(1000));
     }
 
+    private static double Area(SnowPile pile) => pile.Heights.ToArray().Sum() * pile.Width / pile.Heights.Length;
+
+    private static List<Clump> Shake(SnowPile pile, double strength, double direction = 0, double seconds = 0.4)
+    {
+        var fallen = new List<Clump>();
+        for (var done = 0.0; done < seconds - 1e-9; done += 0.05) pile.Shake(strength, direction, 0.05, fallen);
+        return fallen;
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void Shaken_hard_most_of_the_snow_comes_down(double direction)
+    {
+        var pile = Full(300);
+        var before = Area(pile);
+
+        var fallen = Shake(pile, 1, direction);
+
+        Assert.InRange(Area(pile), 0, before * 0.2);
+        // What left the ledge is in the lumps, but for what is still too little to fall.
+        Assert.InRange(fallen.Sum(clump => clump.Area), (before - Area(pile)) * 0.7, before - Area(pile) + 1e-6);
+        Assert.All(fallen, clump => Assert.InRange(clump.X, 0, 300));
+        Assert.All(pile.Heights.ToArray(), height => Assert.InRange(height, 0, 10));
+    }
+
+    [Fact]
+    public void A_gentle_shake_takes_less_than_a_hard_one_and_none_takes_nothing()
+    {
+        var gentle = Full(300);
+        var hard = Full(300);
+        var untouched = Full(300);
+
+        Shake(gentle, 0.2);
+        Shake(hard, 1);
+        Assert.Empty(Shake(untouched, 0));
+
+        Assert.True(Area(gentle) > Area(hard));
+        Assert.Equal(Area(Full(300)), Area(untouched), 6);
+    }
+
+    [Fact]
+    public void The_snow_slides_the_way_it_is_pushed()
+    {
+        // Piles made alike and shaken alike, but for the way.
+        static double Middle(double direction)
+        {
+            var pile = On(300);
+            pile.Grow(10);
+            Shake(pile, 0.5, direction, seconds: 0.2);
+            var heights = pile.Heights.ToArray();
+            return heights.Select((height, i) => height * pile.ColumnCenter(i)).Sum() / heights.Sum();
+        }
+
+        Assert.True(Middle(1) > Middle(-1));
+    }
+
+    [Fact]
+    public void A_ledge_shaken_long_enough_is_bare_and_collects_snow_again()
+    {
+        var pile = Full(300);
+
+        Shake(pile, 1, seconds: 5);
+
+        Assert.True(pile.IsEmpty);
+        Assert.True(pile.Grow(1));
+    }
+
     [Fact]
     public void Cleared_snow_is_gone_and_can_gather_again()
     {

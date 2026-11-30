@@ -8,7 +8,7 @@ namespace Shirabe.Client.Christmas;
 /// <summary>
 /// Snow falling over whatever is below; clicks pass through. It moves only while it can be seen: not when hidden (the
 /// "Snow" setting), and not while the window is minimised or in the tray. It also drives the snow gathering on the
-/// ledges of its <see cref="Field"/>.
+/// ledges of its <see cref="Field"/>, shakes them when its own size changes, and draws what falls off them.
 /// </summary>
 public sealed class SnowOverlay : Control
 {
@@ -30,8 +30,14 @@ public sealed class SnowOverlay : Control
     private TopLevel? _topLevel;
     private TimeSpan? _lastStep;
     private bool _frameRequested;
+    private Size? _size; // at the last step
 
-    public SnowOverlay() => IsHitTestVisible = false;
+    public SnowOverlay()
+    {
+        IsHitTestVisible = false;
+        Field.Surface = this;
+        Field.Dropped = (at, radius, speedX) => _snow.Drop(at.X, at.Y, radius, speedX);
+    }
 
     /// <summary>The ledges this snow gathers on; set it as <c>SnowField.Current</c> above them.</summary>
     public SnowField Field { get; } = new();
@@ -44,6 +50,15 @@ public sealed class SnowOverlay : Control
             var brush = Brushes[Math.Min(Brushes.Length - 1, (int)(depth * Brushes.Length))];
             context.DrawEllipse(brush, null, new Point(flake.X, flake.Y), flake.Radius, flake.Radius);
         }
+
+        DrawLumps(context);
+    }
+
+    // Lumps of settled snow look like the piles they come from.
+    private void DrawLumps(DrawingContext context)
+    {
+        foreach (var lump in _snow.Lumps)
+            context.DrawEllipse(SnowCap.Brush, null, new Point(lump.X, lump.Y), lump.Radius, lump.Radius);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -108,6 +123,13 @@ public sealed class SnowOverlay : Control
             return;
         }
 
+        // After a start or a time out of sight, nothing is known about how things moved.
+        if (_lastStep is null)
+        {
+            _size = null;
+            Field.Settle();
+        }
+
         var wanted = _topLevel is Window { IsActive: false } ? InactiveStep : ActiveStep;
         var elapsed = time - (_lastStep ?? time);
         if (_lastStep is null || elapsed >= wanted - Tolerance)
@@ -115,11 +137,25 @@ public sealed class SnowOverlay : Control
             _lastStep = time;
             var seconds = (elapsed < LongestStep ? elapsed : LongestStep).TotalSeconds;
             _snow.Resize(Bounds.Width, Bounds.Height);
-            _snow.Step(seconds);
+            JoltOnResize(seconds);
             Field.Step(seconds);
+            _snow.Step(seconds);
             InvalidateVisual();
         }
 
         RequestFrame();
+    }
+
+    private void JoltOnResize(double seconds)
+    {
+        var size = Bounds.Size;
+        if (_size is { } before && before != size && seconds > 0)
+        {
+            Field.Settle();
+            Field.Jolt(ShakeDetector.Resize(
+                Math.Abs(size.Width - before.Width) + Math.Abs(size.Height - before.Height), seconds));
+        }
+
+        _size = size;
     }
 }
