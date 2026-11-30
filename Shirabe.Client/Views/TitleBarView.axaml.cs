@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 
 using Shirabe.Client.Localization;
+using Shirabe.Client.Services;
 
 namespace Shirabe.Client.Views;
 
@@ -11,6 +12,7 @@ public partial class TitleBarView : UserControl
     public TitleBarView()
     {
         InitializeComponent();
+        MinimizeButton.IsVisible = MaximizeButton.IsVisible = !TilingWindowManager.IsActive;
     }
 
     private Window? Window => TopLevel.GetTopLevel(this) as Window;
