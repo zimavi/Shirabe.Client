@@ -1,0 +1,114 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
+
+namespace Shirabe.Client.Christmas;
+
+/// <summary>
+/// Snow falling over whatever is below; clicks pass through. It moves only while it can be seen: not when hidden (the
+/// "Snow" setting), and not while the window is minimised or in the tray.
+/// </summary>
+public sealed class SnowOverlay : Control
+{
+    // A decoration does not need every display frame; half as often again behind another window.
+    private static readonly TimeSpan ActiveStep = TimeSpan.FromSeconds(1.0 / 30);
+    private static readonly TimeSpan InactiveStep = TimeSpan.FromSeconds(1.0 / 15);
+    private static readonly TimeSpan Tolerance = TimeSpan.FromMilliseconds(4); // display frames are not exact
+    private static readonly TimeSpan LongestStep = TimeSpan.FromMilliseconds(100); // after a stall, no leap
+
+    // Small flakes fainter than big ones, which reads as depth.
+    private static readonly IBrush[] Brushes =
+    [
+        new ImmutableSolidColorBrush(Colors.White, 0.35),
+        new ImmutableSolidColorBrush(Colors.White, 0.5),
+        new ImmutableSolidColorBrush(Colors.White, 0.7),
+    ];
+
+    private readonly Snowfall _snow = new(Random.Shared);
+    private TopLevel? _topLevel;
+    private TimeSpan? _lastStep;
+    private bool _frameRequested;
+
+    public SnowOverlay() => IsHitTestVisible = false;
+
+    public override void Render(DrawingContext context)
+    {
+        foreach (var flake in _snow.Flakes)
+        {
+            var depth = (flake.Radius - Snowfall.MinRadius) / (Snowfall.MaxRadius - Snowfall.MinRadius);
+            var brush = Brushes[Math.Min(Brushes.Length - 1, (int)(depth * Brushes.Length))];
+            context.DrawEllipse(brush, null, new Point(flake.X, flake.Y), flake.Radius, flake.Radius);
+        }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _topLevel = TopLevel.GetTopLevel(this);
+        if (_topLevel is not null) _topLevel.PropertyChanged += OnTopLevelChanged;
+        RequestFrame();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        if (_topLevel is not null) _topLevel.PropertyChanged -= OnTopLevelChanged;
+        _topLevel = null;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != IsVisibleProperty) return;
+
+        if (!IsVisible) _snow.Clear();
+        RequestFrame();
+    }
+
+    private void OnTopLevelChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == IsVisibleProperty || e.Property == Window.WindowStateProperty) RequestFrame();
+    }
+
+    private bool CanBeSeen =>
+        IsEffectivelyVisible && _topLevel is { IsVisible: true }
+                             && _topLevel is not Window { WindowState: WindowState.Minimized };
+
+    // Frames come from the display, as in LyricsView; none are asked for while nothing can be seen.
+    private void RequestFrame()
+    {
+        if (_frameRequested || _topLevel is null) return;
+
+        if (!CanBeSeen)
+        {
+            _lastStep = null;
+            return;
+        }
+
+        _frameRequested = true;
+        _topLevel.RequestAnimationFrame(OnFrame);
+    }
+
+    private void OnFrame(TimeSpan time)
+    {
+        _frameRequested = false;
+        if (!CanBeSeen)
+        {
+            _lastStep = null;
+            return;
+        }
+
+        var wanted = _topLevel is Window { IsActive: false } ? InactiveStep : ActiveStep;
+        var elapsed = time - (_lastStep ?? time);
+        if (_lastStep is null || elapsed >= wanted - Tolerance)
+        {
+            _lastStep = time;
+            _snow.Resize(Bounds.Width, Bounds.Height);
+            _snow.Step((elapsed < LongestStep ? elapsed : LongestStep).TotalSeconds);
+            InvalidateVisual();
+        }
+
+        RequestFrame();
+    }
+}

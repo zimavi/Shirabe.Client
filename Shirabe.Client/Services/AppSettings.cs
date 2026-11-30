@@ -198,6 +198,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ChristmasTheme { get; set; } = true;
 
+    /// <summary>Let snow fall over the window while Christmas mode is on.</summary>
+    [ObservableProperty]
+    public partial bool ChristmasSnow { get; set; } = true;
+
     /// <summary>Loads <paramref name="path"/>, or the defaults when there is no usable file there.</summary>
     public static AppSettings Load(string path)
     {

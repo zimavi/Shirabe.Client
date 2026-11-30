@@ -28,9 +28,12 @@ public sealed class ChristmasState : ObservableObject
         _inSeason = IsSeason(today);
         settings.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is not (nameof(AppSettings.Christmas) or nameof(AppSettings.ChristmasTheme))) return;
+            if (e.PropertyName is not (nameof(AppSettings.Christmas) or nameof(AppSettings.ChristmasTheme)
+                or nameof(AppSettings.ChristmasSnow) or nameof(AppSettings.ReduceMotion))) return;
             OnPropertyChanged(nameof(IsActive));
             OnPropertyChanged(nameof(IsThemed));
+            OnPropertyChanged(nameof(AllowsSnow));
+            OnPropertyChanged(nameof(IsSnowing));
         };
     }
 
@@ -43,6 +46,11 @@ public sealed class ChristmasState : ObservableObject
 
     /// <summary>The festive colours stand in for the chosen theme.</summary>
     public bool IsThemed => IsActive && _settings.ChristmasTheme;
+
+    /// <summary>The mode is on and nothing else forbids snow: "Reduce motion" does.</summary>
+    public bool AllowsSnow => IsActive && !_settings.ReduceMotion;
+
+    public bool IsSnowing => AllowsSnow && _settings.ChristmasSnow;
 
     /// <summary>1 December to 7 January, both included.</summary>
     public static bool IsSeason(DateOnly date) => date.Month == 12 || date is { Month: 1, Day: <= 7 };

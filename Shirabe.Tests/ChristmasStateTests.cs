@@ -45,6 +45,28 @@ public class ChristmasStateTests
     }
 
     [Fact]
+    public void It_snows_only_while_the_mode_is_on_the_snow_is_wanted_and_motion_is_not_reduced()
+    {
+        var settings = new AppSettings();
+        var state = new ChristmasState(settings, December);
+        Assert.True(state.IsSnowing);
+
+        settings.ChristmasSnow = false;
+        Assert.False(state.IsSnowing);
+        Assert.True(state.AllowsSnow); // the switch stays usable
+
+        settings.ChristmasSnow = true;
+        settings.ReduceMotion = true;
+        Assert.False(state.IsSnowing);
+        Assert.False(state.AllowsSnow);
+        Assert.True(state.IsThemed); // colours are not motion
+
+        settings.ReduceMotion = false;
+        settings.Christmas = ChristmasMode.Off;
+        Assert.False(state.IsSnowing);
+    }
+
+    [Fact]
     public void A_changed_setting_is_announced()
     {
         var settings = new AppSettings();
@@ -54,6 +76,11 @@ public class ChristmasStateTests
 
         settings.Christmas = ChristmasMode.On;
 
-        Assert.Equal([nameof(ChristmasState.IsActive), nameof(ChristmasState.IsThemed)], changed);
+        Assert.Equal(
+            [
+                nameof(ChristmasState.IsActive), nameof(ChristmasState.IsThemed), nameof(ChristmasState.AllowsSnow),
+                nameof(ChristmasState.IsSnowing),
+            ],
+            changed);
     }
 }

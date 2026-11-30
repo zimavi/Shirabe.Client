@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Shirabe.Client.ViewModels"
              xmlns:views="using:Shirabe.Client.Views"
+             xmlns:christmas="using:Shirabe.Client.Christmas"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
              x:Class="Shirabe.Client.Views.MainView"
              x:DataType="vm:MainViewModel"
@@ -49,6 +50,9 @@
             </Grid>
 
             <views:PlayerBarView Grid.Row="1" DataContext="{Binding Player}" />
+
+            <!-- Christmas mode: over the whole shell, under the dialog and the title bar -->
+            <christmas:SnowOverlay Grid.RowSpan="2" IsVisible="{Binding Settings.Christmas.IsSnowing}" />
         </Grid>
 
         <!-- A dialog over the whole shell, sidebar and player bar included -->

@@ -15,12 +15,13 @@ public partial class SettingsViewModel : ViewModelBase
         PlayerViewModel? player = null, LastFmViewModel? lastFm = null, ChristmasState? christmas = null)
     {
         Settings = settings;
+        Christmas = christmas ?? ChristmasState.OutOfSeason(settings);
         // To add a settings page: write its view model and view, then list it here.
         Pages =
         [
             new GeneralSettingsViewModel(settings),
             new AudioSettingsViewModel(settings, output, player),
-            new AppearanceSettingsViewModel(settings, themes, christmas),
+            new AppearanceSettingsViewModel(settings, themes, Christmas),
             new LyricsSettingsViewModel(settings),
             new ShortcutsSettingsViewModel(settings),
             new ConnectionsSettingsViewModel(settings, lastFm ?? new LastFmViewModel()),
@@ -31,6 +32,9 @@ public partial class SettingsViewModel : ViewModelBase
 
     /// <summary>The settings the pages edit; other parts of the app read them too.</summary>
     public AppSettings Settings { get; }
+
+    /// <summary>The seasonal mode; the window reads it too.</summary>
+    public ChristmasState Christmas { get; }
 
     public IReadOnlyList<SettingsPageViewModel> Pages { get; }
 
