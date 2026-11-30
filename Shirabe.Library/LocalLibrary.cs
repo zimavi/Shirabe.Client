@@ -78,12 +78,16 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
         return await LoadTracksAsync(db, await ResolveDocumentsAsync(db, cancellationToken), cancellationToken);
     }
 
+    /// <param name="recordings">
+    /// Exactly these, also ones whose files are all missing (their address is then the last known one). Null: every
+    /// playable recording.
+    /// </param>
     private async Task<IReadOnlyList<TrackSummary>> LoadTracksAsync(
-        LibraryDbContext db, Dictionary<Guid, Resolved> documents, CancellationToken cancellationToken)
+        LibraryDbContext db, Dictionary<Guid, Resolved> documents, CancellationToken cancellationToken,
+        IQueryable<Recording>? recordings = null)
     {
-        var rows = await db.Recordings
+        var rows = await (recordings ?? db.Recordings.Where(r => r.Sources.Any(s => !s.IsMissing)))
             .AsNoTracking()
-            .Where(r => r.Sources.Any(s => !s.IsMissing))
             .Select(r => new
             {
                 Track = new TrackSummary(
@@ -92,7 +96,7 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
                     null, // filled from the credits below
                     r.ReleaseTracks.Select(t => t.Release.Title).FirstOrDefault(),
                     r.Duration,
-                    r.Sources.Where(s => !s.IsMissing).OrderBy(s => s.Uri).Select(s => s.Uri).First(),
+                    r.Sources.OrderBy(s => s.IsMissing).ThenBy(s => s.Uri).Select(s => s.Uri).First(),
                     r.ArtworkFile == null ? null : Path.Combine(_artwork.Directory, r.ArtworkFile)),
                 Credits = r.Credits.Where(c => c.Role == CreditRoles.Artist || c.Role == CreditRoles.Featured)
                     .OrderBy(c => c.SortOrder).Select(c => new { c.Artist.Name, c.Role }).ToList(),

@@ -42,7 +42,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ScrobblingEnabled { get; set; } = true;
 
-    /// <summary>Download the covers that a song's metadata links to (the host of the link sees the user's address).</summary>
+    /// <summary>
+    /// Download the covers that a song's metadata or an imported playlist file links to (the host of the link sees the
+    /// user's address).
+    /// </summary>
     [ObservableProperty]
     public partial bool DownloadArtworkEnabled { get; set; } = true;
 
@@ -71,6 +74,28 @@ public partial class AppSettings : ObservableObject
     /// <summary>Show the dots that mark an instrumental break in timed lyrics.</summary>
     [ObservableProperty]
     public partial bool ShowPauseMarkers { get; set; } = true;
+
+    /// <summary>Blur the lines of timed lyrics that the song has passed.</summary>
+    [ObservableProperty]
+    public partial bool BlurPassedLyrics { get; set; } = true;
+
+    /// <summary>Show the line of timed lyrics being sung a little larger.</summary>
+    [ObservableProperty]
+    public partial bool EnlargeCurrentLyric { get; set; } = true;
+
+    /// <summary>
+    /// How far down the lyrics panel the current line is kept, in percent. The panel keeps it between 20 and 60.
+    /// </summary>
+    [ObservableProperty]
+    public partial double LyricsLinePosition { get; set; } = 35;
+
+    /// <summary>Show the translation under each line of lyrics that have one.</summary>
+    [ObservableProperty]
+    public partial bool ShowLyricsTranslation { get; set; } = true;
+
+    /// <summary>Show the romanization under each line of lyrics that have one.</summary>
+    [ObservableProperty]
+    public partial bool ShowLyricsRomanization { get; set; } = true;
 
     /// <summary>
     /// How much later than the player's clock the lyrics move, in milliseconds (the sound leaves the device a little after

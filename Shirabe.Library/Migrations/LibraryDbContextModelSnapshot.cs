@@ -15,7 +15,7 @@ namespace Shirabe.Library.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("Shirabe.Library.Model.Artist", b =>
                 {
@@ -166,6 +166,55 @@ namespace Shirabe.Library.Migrations
                     b.ToTable("MetadataEntries");
                 });
 
+            modelBuilder.Entity("Shirabe.Library.Model.Playlist", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CoverFile")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedUtcTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ModifiedUtcTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Playlists");
+                });
+
+            modelBuilder.Entity("Shirabe.Library.Model.PlaylistEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("PlaylistId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("RecordingId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordingId");
+
+                    b.HasIndex("PlaylistId", "Position");
+
+                    b.ToTable("PlaylistEntries");
+                });
+
             modelBuilder.Entity("Shirabe.Library.Model.Recording", b =>
                 {
                     b.Property<Guid>("Id")
@@ -307,6 +356,23 @@ namespace Shirabe.Library.Migrations
                     b.Navigation("Recording");
                 });
 
+            modelBuilder.Entity("Shirabe.Library.Model.PlaylistEntry", b =>
+                {
+                    b.HasOne("Shirabe.Library.Model.Playlist", null)
+                        .WithMany("Entries")
+                        .HasForeignKey("PlaylistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Shirabe.Library.Model.Recording", "Recording")
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Recording");
+                });
+
             modelBuilder.Entity("Shirabe.Library.Model.ReleaseTrack", b =>
                 {
                     b.HasOne("Shirabe.Library.Model.Recording", "Recording")
@@ -335,6 +401,11 @@ namespace Shirabe.Library.Migrations
                         .IsRequired();
 
                     b.Navigation("Recording");
+                });
+
+            modelBuilder.Entity("Shirabe.Library.Model.Playlist", b =>
+                {
+                    b.Navigation("Entries");
                 });
 
             modelBuilder.Entity("Shirabe.Library.Model.Recording", b =>

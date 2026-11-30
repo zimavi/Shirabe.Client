@@ -25,6 +25,10 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
 
     public DbSet<StoredMetadataDocument> MetadataDocuments => Set<StoredMetadataDocument>();
 
+    public DbSet<Playlist> Playlists => Set<Playlist>();
+
+    public DbSet<PlaylistEntry> PlaylistEntries => Set<PlaylistEntry>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Ids are generated in code (GUID v7), never by the database.
@@ -62,6 +66,14 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
             // Restrict, as for fields: kept documents are not removed as a side effect of deleting a recording.
             e.HasOne(d => d.Recording).WithMany().HasForeignKey(d => d.RecordingId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(d => new { d.RecordingId, d.Origin, d.Layer }).IsUnique();
+        });
+
+        modelBuilder.Entity<PlaylistEntry>(e =>
+        {
+            // Deleting a playlist takes its entries with it; Restrict keeps a recording that a playlist holds.
+            e.HasOne<Playlist>().WithMany(p => p.Entries).HasForeignKey(x => x.PlaylistId);
+            e.HasOne(x => x.Recording).WithMany().HasForeignKey(x => x.RecordingId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.PlaylistId, x.Position });
         });
 
         modelBuilder.Entity<ArtistCredit>(e =>

@@ -326,6 +326,16 @@
         <Setter Property="TextDecorations" Value="Underline" />
     </Style>
 
+    <!-- While a playlist entry is being dragged: the list itself takes the drop, see PlaylistsView.Drag.cs -->
+    <Style Selector="ListBox.songs.dragging ListBoxItem">
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <!-- A playlist entry whose file is missing -->
+    <Style Selector="Grid.album-song.unavailable">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
     <!-- Track rows of an open album: the song that is playing -->
     <Style Selector="Grid.album-song.current TextBlock.title">
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
@@ -377,7 +387,7 @@
     </Style>
     <!-- The size is not set here: the rows inherit the lyrics text size setting from the list (LyricsView). -->
     <Style Selector="TextBlock.lyric">
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontWeight" Value="Bold" />
     </Style>
     <Style Selector="Grid.word.spaced">
         <Setter Property="Margin" Value="0,0,5,0" />
@@ -398,19 +408,57 @@
     <Style Selector="Button.lyric-line.group ItemsControl">
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
-    <Style Selector="TextBlock.lyric.aside">
+    <Style Selector="TextBlock.lyric.aside, ItemsControl.aside TextBlock.lyric">
         <Setter Property="FontStyle" Value="Italic" />
         <Setter Property="Opacity" Value="0.7" />
+    </Style>
+    <!-- Under a line: the romanization in an outlined box as wide as its text, then the translation -->
+    <Style Selector="Border.romanization">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#30FFFFFF" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+    </Style>
+    <Style Selector="Button.lyric-line.second Border.romanization">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Button.lyric-line.group Border.romanization">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.lyric.translation">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="Opacity" Value="0.65" />
     </Style>
     <Style Selector="ItemsControl.timed Button.lyric-line">
         <Setter Property="Opacity" Value="0.4" />
         <Setter Property="Cursor" Value="Hand" />
+        <!-- The current line grows from the side its text starts on -->
+        <Setter Property="RenderTransformOrigin" Value="0%,50%" />
+        <Setter Property="RenderTransform" Value="scale(1)" />
+    </Style>
+    <Style Selector="ItemsControl.timed Button.lyric-line.second">
+        <Setter Property="RenderTransformOrigin" Value="100%,50%" />
+    </Style>
+    <Style Selector="ItemsControl.timed Button.lyric-line.group">
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+    </Style>
+    <!-- Lines the song has passed go soft, except while the person is scrolling through them -->
+    <Style Selector="ItemsControl.timed.blur:not(.browsing) Button.lyric-line.passed">
+        <Setter Property="Opacity" Value="0.25" />
+        <Setter Property="Effect" Value="blur(3)" />
     </Style>
     <Style Selector="ItemsControl.timed Button.lyric-line:pointerover">
         <Setter Property="Opacity" Value="0.75" />
+        <Setter Property="Effect" Value="{x:Null}" />
     </Style>
     <Style Selector="ItemsControl.timed Button.lyric-line.current">
         <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ItemsControl.timed.enlarge Button.lyric-line.current">
+        <Setter Property="RenderTransform" Value="scale(1.05)" />
     </Style>
     <Style Selector="ItemsControl.timed Button.lyric-line.current TextBlock.word">
         <Setter Property="Opacity" Value="0.45" />
@@ -419,9 +467,33 @@
     <Style Selector="ItemsControl.timed Button.lyric-line.current TextBlock.word.overlay">
         <Setter Property="Opacity" Value="1" />
     </Style>
+    <!-- A soft white glow around the word being sung in the current line (lead words only); it fades after the word
+         (LyricWordViewModel.Glow). Elsewhere the glow's copy of the word is not drawn at all. -->
+    <Style Selector="Panel.glow > TextBlock">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ItemsControl.timed Button.lyric-line.current ItemsControl.lead Panel.glow">
+        <Setter Property="Effect" Value="drop-shadow(0 0 10 #C0FFFFFF)" />
+    </Style>
+    <Style Selector="ItemsControl.timed Button.lyric-line.current ItemsControl.lead Panel.glow > TextBlock">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- Shown over the top of the lyrics while they are scrolled by hand -->
+    <Style Selector="Button.resume">
+        <Setter Property="Margin" Value="0,8" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#30FFFFFF" />
+    </Style>
     <Style Selector=".motion ItemsControl.timed Button.lyric-line">
         <Setter Property="Transitions">
             <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.25" Easing="CubicEaseOut" />
+                <EffectTransition Property="Effect" Duration="0:0:0.25" />
                 <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
             </Transitions>
         </Setter>

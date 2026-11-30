@@ -294,6 +294,79 @@ public class TtmlParserTests
     }
 
     [Fact]
+    public void Translations_and_romanizations_in_the_head_belong_to_the_line_with_their_key()
+    {
+        var lines = Parse("""
+                          <tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal">
+                            <head><metadata><iTunesMetadata xmlns="http://music.apple.com/lyric-ttml-internal">
+                              <translations>
+                                <translation xml:lang="en"><text for="L1">first</text><text for="L1">repeated</text></translation>
+                                <translation xml:lang="de"><text for="L1">erste</text><text for="L2">zweite</text></translation>
+                              </translations>
+                              <transliterations><transliteration xml:lang="und-Latn">
+                                <text for="L1"><span begin="1s" end="2s">ichi</span> <span begin="2s" end="3s">ban</span><span begin="3s" end="4s">me</span></text>
+                                <text for="L2">nibanme</text>
+                              </transliteration></transliterations>
+                            </iTunesMetadata></metadata></head>
+                            <body><div>
+                              <p begin="1s" end="4s" itunes:key="L1">一番目</p>
+                              <p begin="4s" end="5s" itunes:key="L2">二番目</p>
+                              <p begin="5s" end="6s">no key</p>
+                            </div></body>
+                          </tt>
+                          """);
+
+        Assert.Equal(["first", null, null], lines.Select(l => l.Translation)); // the first language, the first of a key
+        Assert.Equal(["ichi banme", "nibanme", null], lines.Select(l => l.Romanization));
+        Assert.Equal([("ichi", true), ("ban", false), ("me", false)],
+            lines[0].RomanizationWords!.Select(w => (w.Text, w.SpaceAfter)));
+        Assert.Equal(TimeSpan.FromSeconds(2), lines[0].RomanizationWords![1].Start);
+        Assert.Null(lines[1].RomanizationWords); // not timed: shown as text
+        Assert.Equal("一番目", lines[0].Text);
+    }
+
+    [Theory]
+    [InlineData("Lonely, shadow shadow", "Lonely, shadow shadow", false)]
+    [InlineData("Lonely, shadow shadow", "lonely Shadow-shadow!", false)] // case, spacing and punctuation aside
+    [InlineData("It's fine", "It’s  fine", false)]
+    [InlineData("café", "cafe\u0301", false)] // the same letter, written in two parts
+    [InlineData("tamashī", "tamashi", true)] // a mark makes another letter
+    [InlineData("Shadow", "Shadow Shadow", true)]
+    [InlineData("魂", "tamashii", true)]
+    [InlineData("...", "...", false)]
+    [InlineData("...", "?!", true)]
+    public void A_translation_or_romanization_that_only_repeats_the_line_is_dropped(string line, string below,
+        bool kept)
+    {
+        var parsed = Assert.Single(Parse($"""
+            <tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xmlns:itunes="http://music.apple.com/lyric-ttml-internal">
+              <head><metadata><iTunesMetadata xmlns="http://music.apple.com/lyric-ttml-internal">
+                <translations><translation><text for="L1">{below}</text></translation></translations>
+                <transliterations><transliteration><text for="L1"><span begin="1s" end="2s">{below}</span></text></transliteration></transliterations>
+              </iTunesMetadata></metadata></head>
+              <body><div><p begin="1s" end="2s" itunes:key="L1">{line} <span ttm:role="x-bg">ooh</span></p></div></body>
+            </tt>
+            """));
+
+        var expected = kept ? below : null;
+        Assert.Equal((expected, expected), (parsed.Translation, parsed.Romanization)); // the background vocal is not compared
+        Assert.Equal(kept, parsed.RomanizationWords is not null);
+    }
+
+    [Fact]
+    public void An_inline_translation_inside_a_background_vocal_is_not_sung_text()
+    {
+        var line = Assert.Single(Parse("""
+                                       <tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata"><body><div>
+                                         <p begin="1s" end="5s">Lead <span ttm:role="x-bg"><span begin="2s" end="3s">ooh</span><span ttm:role="x-translation">ох</span></span></p>
+                                       </div></body></tt>
+                                       """));
+
+        Assert.Equal("(ooh)", line.Background);
+        Assert.Equal("(ooh)", Assert.Single(line.BackgroundWords!).Text);
+    }
+
+    [Fact]
     public void Background_vocals_without_parentheses_get_them()
     {
         var line = Assert.Single(Parse("""

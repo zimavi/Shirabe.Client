@@ -27,7 +27,7 @@
     <data name="Nav_Artists" xml:space="preserve"><value>Artists</value>
         <comment>Sidebar entry for the page that will list artists (singers, bands, musicians). Shown greyed out for now.</comment></data>
     <data name="Nav_Playlists" xml:space="preserve"><value>Playlists</value>
-        <comment>Sidebar entry for the page that will list the user's own playlists. Shown greyed out for now.</comment></data>
+        <comment>Sidebar entry and heading of the page that lists the user's own playlists.</comment></data>
     <data name="Nav_Studio" xml:space="preserve"><value>Studio</value>
         <comment>Sidebar entry for the editor where music metadata (credits, covers, custom fields) is created. "Studio" means a creative workspace; a feature name, so a commonly used loanword is fine.</comment></data>
     <data name="Nav_Settings" xml:space="preserve"><value>Settings</value>
@@ -288,6 +288,24 @@
         <comment>Name of an on/off switch. The markers are three dots shown in the lyrics while the song has no singing. Also its accessible name.</comment></data>
     <data name="Lyrics_BreakMarkersDescription" xml:space="preserve"><value>Shows the three dots that fill in during an instrumental break.</value>
         <comment>Explanation under the "Break markers" switch. An instrumental break is a part of the song without singing.</comment></data>
+    <data name="Lyrics_SectionFollowing" xml:space="preserve"><value>FOLLOWING THE SONG</value>
+        <comment>Small heading above the settings about how timed lyrics look and scroll while a song plays. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Lyrics_Blur" xml:space="preserve"><value>Blur sung lines</value>
+        <comment>Name of an on/off switch that makes the lines of lyrics already sung look blurred. Also its accessible name.</comment></data>
+    <data name="Lyrics_BlurDescription" xml:space="preserve"><value>Blurs the lines the song has already passed.</value>
+        <comment>Explanation under the "Blur sung lines" switch.</comment></data>
+    <data name="Lyrics_Enlarge" xml:space="preserve"><value>Emphasize the current line</value>
+        <comment>Name of an on/off switch that shows the line of lyrics being sung larger than the others. Also its accessible name.</comment></data>
+    <data name="Lyrics_EnlargeDescription" xml:space="preserve"><value>Shows the line being sung a little larger.</value>
+        <comment>Explanation under the "Emphasize the current line" switch.</comment></data>
+    <data name="Lyrics_Position" xml:space="preserve"><value>Current line position</value>
+        <comment>Name of the setting (a slider) for how high in the lyrics panel the line being sung is kept.</comment></data>
+    <data name="Lyrics_PositionDescription" xml:space="preserve"><value>How far down the lyrics panel the line being sung is kept. Lower numbers are nearer the top.</value>
+        <comment>Explanation under the "Current line position" slider. "Lower numbers" are smaller percentages.</comment></data>
+    <data name="Lyrics_PositionName" xml:space="preserve"><value>Position of the current lyrics line</value>
+        <comment>Accessible name of the slider.</comment></data>
+    <data name="Lyrics_PositionValue" xml:space="preserve"><value>{0}%</value>
+        <comment>Value shown next to the "Current line position" slider. {0} is a whole number. Write the percent sign as your language does.</comment></data>
     <data name="Lyrics_SectionTiming" xml:space="preserve"><value>TIMING</value>
         <comment>Small heading above the setting that fine-tunes when lyrics light up. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Lyrics_Delay" xml:space="preserve"><value>Highlight delay</value>
@@ -323,8 +341,8 @@
     <data name="Connections_SectionArtwork" xml:space="preserve"><value>ARTWORK</value>
         <comment>Small heading above the setting about downloading cover images. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Connections_DownloadArtwork" xml:space="preserve"><value>Download linked artwork</value>
-        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to its cover image. Also its accessible name.</comment></data>
-    <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>When a song's metadata links to a cover, it is downloaded as the song is shown and kept on this computer. The website it comes from can see your address and that you played this song.</value>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
+    <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>When a song's metadata links to a cover, it is downloaded as the song is shown and kept on this computer. The website it comes from can see your address and that you played this song. A cover linked by a playlist file is downloaded when you import the file.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address.</comment></data>
 
     <!-- Settings: Connections, Last.fm -->
@@ -506,6 +524,14 @@
     <data name="LyricsPanel_AddHint" xml:space="preserve"><value>Put a .lrc or .ttml file with the same name beside the song, or add lyrics to the file's tags.</value>
         <comment>Hint under "No lyrics for this song". ".lrc" and ".ttml" are file extensions: keep them. "Tags" are the information stored inside the audio file (title, artist, lyrics...).</comment></data>
 
+    <data name="LyricsPanel_Translation" xml:space="preserve"><value>Translation</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides the translation of each line.</comment></data>
+    <data name="LyricsPanel_Romanization" xml:space="preserve"><value>Romanization</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides each line written in Latin letters (for example Japanese written as "machikado").</comment></data>
+
+    <data name="LyricsPanel_ResumeScroll" xml:space="preserve"><value>Resume autoscroll</value>
+        <comment>Button over the lyrics, shown after the person scrolls them by hand. Pressing it makes the lyrics scroll along with the song again. Keep it short.</comment></data>
+
     <!-- Home page -->
     <data name="Home_DropTitle" xml:space="preserve"><value>Drop an audio file here</value>
         <comment>Large text on the start page's drop area. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
@@ -615,4 +641,106 @@
         <comment>Under the title of an open album, next to the year and the total length. {0} is the number of songs.</comment></data>
     <data name="Albums_NowPlaying" xml:space="preserve"><value>Now playing</value>
         <comment>Accessible name of the icon that marks the song being played in an open album.</comment></data>
+    <data name="Playlists_Summary" xml:space="preserve"><value>Playlists: {0}</value>
+        <comment>Under the Playlists page heading. {0} is the number of playlists.</comment></data>
+    <data name="Playlists_Search" xml:space="preserve"><value>Search playlists</value>
+        <comment>Placeholder and accessible name of the search box on the Playlists page.</comment></data>
+    <data name="Playlists_New" xml:space="preserve"><value>New playlist</value>
+        <comment>Button that creates a playlist, and the title of the dialog it opens.</comment></data>
+    <data name="Playlists_EditTitle" xml:space="preserve"><value>Edit playlist</value>
+        <comment>Title of the dialog that changes the name, description and picture of a playlist.</comment></data>
+    <data name="Playlists_Name" xml:space="preserve"><value>Name</value>
+        <comment>Placeholder and accessible name of the box for the name of a playlist.</comment></data>
+    <data name="Playlists_Create" xml:space="preserve"><value>Create</value>
+        <comment>Button of the dialog that creates a playlist. A verb.</comment></data>
+    <data name="Playlists_Save" xml:space="preserve"><value>Save</value>
+        <comment>Button of the dialog that edits a playlist: stores the changes. A verb.</comment></data>
+    <data name="Playlists_Cancel" xml:space="preserve"><value>Cancel</value>
+        <comment>Button that closes a playlist dialog or question without changing anything.</comment></data>
+    <data name="Playlists_EmptyTitle" xml:space="preserve"><value>No playlists yet</value>
+        <comment>Heading shown on the Playlists page when there are none.</comment></data>
+    <data name="Playlists_EmptyHint" xml:space="preserve"><value>Collect songs in the order you like with “New playlist”.</value>
+        <comment>Shown under the heading of the empty Playlists page. “New playlist” is the button of that name.</comment></data>
+    <data name="Playlists_NoMatches" xml:space="preserve"><value>No playlists match your search.</value>
+        <comment>Shown on the Playlists page when the search finds nothing.</comment></data>
+    <data name="Playlists_LoadFailed" xml:space="preserve"><value>Could not load the playlists: {0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+    <data name="Playlists_ChangeFailed" xml:space="preserve"><value>Could not change the playlist: {0}</value>
+        <comment>Error when creating, renaming, deleting or editing a playlist fails. {0} is the technical reason.</comment></data>
+    <data name="Playlists_Back" xml:space="preserve"><value>Back to playlists</value>
+        <comment>Button on an open playlist that returns to the list of all playlists.</comment></data>
+    <data name="Playlists_Shuffle" xml:space="preserve"><value>Shuffle</value>
+        <comment>Button on an open playlist: plays its songs in random order. A verb.</comment></data>
+    <data name="Playlists_Edit" xml:space="preserve"><value>Edit</value>
+        <comment>Button on an open playlist that changes its name, description and picture. A verb.</comment></data>
+    <data name="Playlists_Delete" xml:space="preserve"><value>Delete</value>
+        <comment>Button that deletes the open playlist. A verb.</comment></data>
+    <data name="Playlists_DeleteQuestion" xml:space="preserve"><value>Delete the playlist “{0}”?</value>
+        <comment>Question shown before a playlist is deleted. {0} is its name.</comment></data>
+    <data name="Playlists_DeleteHint" xml:space="preserve"><value>The songs stay in your library. This cannot be undone.</value>
+        <comment>Shown under the question that precedes deleting a playlist.</comment></data>
+    <data name="Playlists_NoSongs" xml:space="preserve"><value>There are no songs in this playlist.</value>
+        <comment>Shown on an open playlist that is empty.</comment></data>
+    <data name="Playlists_RemoveSong" xml:space="preserve"><value>Remove from playlist</value>
+        <comment>Menu entry that takes a song out of the open playlist.</comment></data>
+    <data name="Playlists_Unavailable" xml:space="preserve"><value>File not found</value>
+        <comment>Under the title of a song in a playlist whose file is missing, moved or renamed.</comment></data>
+    <data name="Playlists_UnavailableCount" xml:space="preserve"><value>Unavailable: {0}</value>
+        <comment>Under the name of an open playlist. {0} is the number of its songs whose files are missing.</comment></data>
+    <data name="Playlists_AddTo" xml:space="preserve"><value>Add to playlist</value>
+        <comment>Menu entry on a song or an album; opens a submenu listing the playlists.</comment></data>
+    <data name="Playlists_NewForSongs" xml:space="preserve"><value>New playlist…</value>
+        <comment>First entry of the “Add to playlist” submenu: creates a playlist holding the chosen songs.</comment></data>
+    <data name="Playlists_AlreadyThere" xml:space="preserve"><value>Songs already in this playlist: {0}</value>
+        <comment>Notification under the name of a playlist, when songs being added are in it already. {0} is their number.</comment></data>
+    <data name="Playlists_AddAnyway" xml:space="preserve"><value>Add anyway</value>
+        <comment>Button of that notification: adds the songs a second time.</comment></data>
+    <data name="Playlists_MoveUp" xml:space="preserve"><value>Move up</value>
+        <comment>Menu entry that moves a song one place earlier in the open playlist.</comment></data>
+    <data name="Playlists_MoveDown" xml:space="preserve"><value>Move down</value>
+        <comment>Menu entry that moves a song one place later in the open playlist.</comment></data>
+    <data name="Playlists_MoveToTop" xml:space="preserve"><value>Move to top</value>
+        <comment>Menu entry that makes a song the first of the open playlist.</comment></data>
+    <data name="Playlists_MoveToBottom" xml:space="preserve"><value>Move to bottom</value>
+        <comment>Menu entry that makes a song the last of the open playlist.</comment></data>
+    <data name="Playlists_Description" xml:space="preserve"><value>Description (optional)</value>
+        <comment>Placeholder and accessible name of the box for the description of a playlist.</comment></data>
+    <data name="Playlists_ChoosePicture" xml:space="preserve"><value>Choose picture</value>
+        <comment>Button that picks a cover picture for a playlist, and the title of the file dialog it opens.</comment></data>
+    <data name="Playlists_RemovePicture" xml:space="preserve"><value>Remove picture</value>
+        <comment>Button that removes the cover picture chosen for a playlist.</comment></data>
+    <data name="Playlists_Pictures" xml:space="preserve"><value>Pictures</value>
+        <comment>Name of the file type in the file dialog that picks a playlist cover.</comment></data>
+    <data name="Playlists_PictureUnusable" xml:space="preserve"><value>This file cannot be used. Choose a JPEG, PNG, GIF, BMP or WebP picture of at most 10 MB.</value>
+        <comment>Error in the playlist dialog when the chosen cover is not a usable picture.</comment></data>
+    <data name="Playlists_Import" xml:space="preserve"><value>Import playlist</value>
+        <comment>Button on the Playlists page that reads an M3U playlist file, and the title of the file dialog it opens.</comment></data>
+    <data name="Playlists_Export" xml:space="preserve"><value>Export</value>
+        <comment>Button on an open playlist that writes it to an M3U file. A verb.</comment></data>
+    <data name="Playlists_ExportTitle" xml:space="preserve"><value>Export playlist</value>
+        <comment>Title of the file dialog that asks where to write a playlist file.</comment></data>
+    <data name="Playlists_FileType" xml:space="preserve"><value>M3U playlists</value>
+        <comment>Name of the file type in the file dialogs that read and write playlist files.</comment></data>
+    <data name="Playlists_Imported" xml:space="preserve"><value>Imported songs: {0}</value>
+        <comment>Notification after a playlist file was read. {0} is the number of songs now in the new playlist.</comment></data>
+    <data name="Playlists_ImportedNothing" xml:space="preserve"><value>No playlist was created: none of the songs in this file are in your library.</value>
+        <comment>Notification when a playlist file lists nothing the library has.</comment></data>
+    <data name="Playlists_ImportSkipped" xml:space="preserve"><value>Skipped, not in your library: {0}</value>
+        <comment>Notification after reading a playlist file. {0} is the number of lines left out; some of them are listed below.</comment></data>
+    <data name="Playlists_ImportFailed" xml:space="preserve"><value>Could not import the playlist: {0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+    <data name="Playlists_Exported" xml:space="preserve"><value>Exported songs: {0}</value>
+        <comment>Notification after a playlist was written to a file. {0} is the number of songs written.</comment></data>
+    <data name="Playlists_ExportSkipped" xml:space="preserve"><value>Left out, no file on this computer: {0}</value>
+        <comment>Notification after writing a playlist file. {0} is the number of songs left out; some of their titles are listed below.</comment></data>
+    <data name="Playlists_ExportFailed" xml:space="preserve"><value>Could not export the playlist: {0}</value>
+        <comment>Error on an open playlist. {0} is the technical reason.</comment></data>
+    <data name="Playlists_ImportCoverUnusable" xml:space="preserve"><value>The picture in the file cannot be used.</value>
+        <comment>Line of the notification after reading a playlist file whose cover picture is damaged, too large or of an unknown kind.</comment></data>
+    <data name="Playlists_ImportCoverOff" xml:space="preserve"><value>The linked picture was not downloaded, because downloading linked artwork is turned off in Settings.</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link. “Linked artwork” is the name of the setting.</comment></data>
+    <data name="Playlists_ImportCoverFailed" xml:space="preserve"><value>The picture linked in the file could not be downloaded.</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link that gave no picture.</comment></data>
+    <data name="Playlists_ExportCoverLeftOut" xml:space="preserve"><value>The cover picture could not be read, so the file has none.</value>
+        <comment>Line of the notification after writing a playlist file without its cover.</comment></data>
 </root>

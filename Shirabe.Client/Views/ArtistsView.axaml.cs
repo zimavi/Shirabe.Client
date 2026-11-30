@@ -76,7 +76,12 @@ public partial class ArtistsView : UserControl
     private void OnMenuOpening(object? sender, CancelEventArgs e)
     {
         if (_menuSong is null) e.Cancel = true; // empty space
-        else ArtistMenu.Fill(GoToArtist, _menuSong, (DataContext as ArtistsViewModel)?.ShowArtistCommand);
+        else
+        {
+            var viewModel = DataContext as ArtistsViewModel;
+            ArtistMenu.Fill(GoToArtist, _menuSong, viewModel?.ShowArtistCommand);
+            PlaylistMenu.Fill(AddToPlaylist, [_menuSong], viewModel?.PlaylistActions);
+        }
     }
 
     private void OnPlayClick(object? sender, RoutedEventArgs e) => Run(viewModel => viewModel.PlayTrackCommand);

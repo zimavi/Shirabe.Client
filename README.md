@@ -22,10 +22,13 @@ It works fully offline on your own files. No account, no server.
 - **Plays your music.** Add a folder, Shirabe scans it and keeps a library. Queue, shuffle, repeat, volume, keyboard
   shortcuts you can change, and it remembers where you left off. On Linux it appears in the desktop's media controls
   (MPRIS).
+- **Albums, artists and playlists.** Browse by album or artist. Make playlists with their own description and cover,
+  order them by dragging or with Alt+Up and Alt+Down, and import or export them as M3U files.
 - **Lyrics.** Open the lyrics panel and follow along. Synced lyrics highlight the current line and fill word by word,
   like karaoke. It reads `.lrc` and `.ttml` files (including the ones
   [Better Lyrics](https://composer.betterlyrics.org/) makes), or lyrics already inside the file's tags. Duets,
-  background vocals and breaks between lines are shown too. Click a line to jump to it.
+  background vocals and breaks between lines are shown too, and so are the translation and romanization a `.ttml` file
+  carries. Click a line to jump to it.
 - **Sound.** Output device, playback speed (slowed or sped up, with or without changing the pitch), reverb, a 10-band
   equalizer and ReplayGain volume normalization.
 - **Song details.** Right-click a song and choose Properties: the tags in the file, and your own custom fields.
@@ -36,7 +39,7 @@ It works fully offline on your own files. No account, no server.
 - **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online or linked from a song's
   metadata, and a check for new versions.
 
-Not there yet: albums, artists and playlists pages, and a backend.
+Not there yet: a backend.
 
 The [wiki](https://github.com/zimavi/Shirabe.Client/wiki) explains each of these.
 
@@ -110,6 +113,9 @@ You can tune the text size, background vocals, break markers and timing in **Set
   `%LOCALAPPDATA%\ShirabeData` on Windows, `~/.local/share/Shirabe` on Linux, `~/Library/Application Support/Shirabe`
   on macOS. Uninstalling on Windows leaves it there; delete it yourself if you want it gone. (Up to the 0.2.0 betas,
   Windows used `%LOCALAPPDATA%\Shirabe`; the data is moved on the first start of a newer version.)
+- Playlists are kept in the library too, and the covers you choose for them in the `artwork` folder beside it. A song
+  whose file is moved, renamed or gone stays in its playlists, greyed out, and works again when the file is back where
+  it was. An exported `.m3u8` file carries the songs' paths, and for Shirabe also the description and the chosen cover.
 - Shirabe does not change your audio files, with one exception: if you choose **Write into the audio file** in Studio,
   it adds one tag (`SHIRABE_METADATA`) after asking you, keeps a copy while it works, and puts the original back if
   anything looks wrong.
