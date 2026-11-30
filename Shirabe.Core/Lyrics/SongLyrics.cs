@@ -17,7 +17,9 @@ public sealed record LyricWord(TimeSpan Start, TimeSpan End, string Text, bool S
 /// for some formats; a line is current from its start until the next line starts. An empty <see cref="Text"/> is a pause.
 /// <see cref="Background"/> is the background vocal (already in <see cref="Text"/>), which is not part of <see cref="Words"/>;
 /// <see cref="BackgroundWords"/> are its words when the file times them. <see cref="Voice"/> says who sings the line: a
-/// second singer (a duet) is shown on the right, a group (harmony) in the middle.
+/// second singer (a duet) is shown on the right, a group (harmony) in the middle. <see cref="Translation"/> and
+/// <see cref="Romanization"/> belong to the line but are not part of <see cref="Text"/>;
+/// <see cref="RomanizationWords"/> are the romanization's words when the file times them.
 /// </summary>
 public sealed record LyricLine(
     TimeSpan? Start,
@@ -26,7 +28,10 @@ public sealed record LyricLine(
     IReadOnlyList<LyricWord>? Words = null,
     string? Background = null,
     IReadOnlyList<LyricWord>? BackgroundWords = null,
-    LyricVoice Voice = LyricVoice.First);
+    LyricVoice Voice = LyricVoice.First,
+    string? Translation = null,
+    string? Romanization = null,
+    IReadOnlyList<LyricWord>? RomanizationWords = null);
 
 /// <summary>The lyrics of one song, and where they came from.</summary>
 /// <param name="Source">A sentence for the person: where these lyrics were found.</param>

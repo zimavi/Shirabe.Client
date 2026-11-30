@@ -8,9 +8,29 @@
              mc:Ignorable="d" d:DesignWidth="340" d:DesignHeight="600"
              x:Class="Shirabe.Client.Views.LyricsView"
              x:DataType="vm:LyricsViewModel">
+    <UserControl.Resources>
+        <!-- One word of a timed line, background vocal or romanization: two copies, dim below and bright above, and the bright
+             one is masked to the part that has been sung. Size and slant are inherited from the list of words. The panel around
+             the glow's copy carries the effect, so the mask does not cut the glow off. -->
+        <DataTemplate x:Key="Word" x:DataType="vm:LyricWordViewModel">
+            <Grid Classes="word" Classes.spaced="{Binding SpaceAfter}">
+                <TextBlock Classes="lyric word" Text="{Binding Text}" IsVisible="{Binding !IsComplete}" />
+                <!-- A third copy under the bright one carries the glow, so the glow can fade while the word stays bright -->
+                <Panel Classes="glow" IsVisible="{Binding IsGlowing}" Opacity="{Binding Glow}">
+                    <TextBlock Classes="lyric word overlay" Text="{Binding Text}"
+                               OpacityMask="{Binding Progress, Converter={x:Static conv:WordFillConverter.Instance}}" />
+                </Panel>
+                <TextBlock Classes="lyric word overlay" Text="{Binding Text}" IsVisible="{Binding HasStarted}"
+                           OpacityMask="{Binding Progress, Converter={x:Static conv:WordFillConverter.Instance}}" />
+            </Grid>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="Words">
+            <WrapPanel />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
     <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource DividerBrush}"
             BorderThickness="1,0,0,0">
-        <Grid RowDefinitions="Auto,*">
+        <Grid RowDefinitions="Auto,*,Auto">
             <StackPanel Grid.Row="0" Margin="20,16,20,8" Spacing="2">
                 <TextBlock Text="{loc:T Player_Lyrics}" FontSize="20" FontWeight="SemiBold" />
                 <TextBlock Text="{Binding SourceText}" FontSize="12" TextTrimming="CharacterEllipsis"
@@ -23,11 +43,13 @@
                 <!-- Timed lyrics: the line being sung is bright, the others dimmed, and a click moves playback to that line.
                      A line the file times word by word is a row of words that light up as they start. Plain lyrics are all readable. -->
                 <ItemsControl x:Name="LinesList" ItemsSource="{Binding Lines}" Classes.timed="{Binding IsSynced}"
+                              Classes.browsing="{Binding IsBrowsing}"
                               Margin="20,8,20,120"
                               FontSize="{Binding FontSize}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:LyricLineViewModel">
                             <Button Classes="lyric-line" Classes.current="{Binding IsCurrent}"
+                                    Classes.passed="{Binding IsPassed}"
                                     Classes.second="{Binding IsSecondVoice}" Classes.group="{Binding IsGroupVoice}"
                                     IsHitTestVisible="{Binding !IsGap}"
                                     IsVisible="{Binding IsShown}"
@@ -43,55 +65,60 @@
                                         <TextBlock Classes="lyric" Text="●" Opacity="{Binding Dot2}" />
                                         <TextBlock Classes="lyric" Text="●" Opacity="{Binding Dot3}" />
                                     </StackPanel>
-                                    <ItemsControl ItemsSource="{Binding Words}" IsVisible="{Binding HasWords}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:LyricWordViewModel">
-                                                <!-- Two copies of the word: dim below, bright above, and the bright one is masked to the part that has been sung. -->
-                                                <Grid Classes="word" Classes.spaced="{Binding SpaceAfter}">
-                                                    <TextBlock Classes="lyric word" Text="{Binding Text}"
-                                                               IsVisible="{Binding !IsComplete}" />
-                                                    <TextBlock Classes="lyric word overlay" Text="{Binding Text}"
-                                                               IsVisible="{Binding HasStarted}"
-                                                               OpacityMask="{Binding Progress, Converter={x:Static conv:WordFillConverter.Instance}}" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                    <ItemsControl Classes="lead" ItemsSource="{Binding Words}" IsVisible="{Binding HasWords}"
+                                                  ItemsPanel="{StaticResource Words}"
+                                                  ItemTemplate="{StaticResource Word}" />
                                     <TextBlock Classes="lyric aside" Text="{Binding Background}" TextWrapping="Wrap"
                                                IsVisible="{Binding BackgroundTextVisible}"
                                                FontSize="{Binding $parent[UserControl].((vm:LyricsViewModel)DataContext).AsideFontSize}" />
-                                    <ItemsControl ItemsSource="{Binding BackgroundWords}"
-                                                  IsVisible="{Binding BackgroundWordsVisible}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:LyricWordViewModel">
-                                                <Grid Classes="word" Classes.spaced="{Binding SpaceAfter}">
-                                                    <TextBlock Classes="lyric word aside" Text="{Binding Text}"
-                                                               IsVisible="{Binding !IsComplete}"
-                                                               FontSize="{Binding $parent[UserControl].((vm:LyricsViewModel)DataContext).AsideFontSize}" />
-                                                    <TextBlock Classes="lyric word aside overlay" Text="{Binding Text}"
-                                                               IsVisible="{Binding HasStarted}"
-                                                               OpacityMask="{Binding Progress, Converter={x:Static conv:WordFillConverter.Instance}}"
-                                                               FontSize="{Binding $parent[UserControl].((vm:LyricsViewModel)DataContext).AsideFontSize}" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                    <ItemsControl Classes="aside" ItemsSource="{Binding BackgroundWords}"
+                                                  IsVisible="{Binding BackgroundWordsVisible}"
+                                                  ItemsPanel="{StaticResource Words}"
+                                                  ItemTemplate="{StaticResource Word}"
+                                                  FontSize="{Binding $parent[UserControl].((vm:LyricsViewModel)DataContext).AsideFontSize}" />
+                                    <Border Classes="romanization" IsVisible="{Binding RomanizationVisible}">
+                                        <Panel>
+                                            <TextBlock Classes="lyric" Text="{Binding Romanization}"
+                                                       TextWrapping="Wrap" IsVisible="{Binding HasRomanizationText}"
+                                                       FontSize="{Binding $parent[UserControl].((vm:LyricsViewModel)DataContext).RomanizationFontSize}" />
+                                            <ItemsControl ItemsSource="{Binding RomanizationWords}"
+                                                          IsVisible="{Binding HasRomanizationWords}"
+                                                          ItemsPanel="{StaticResource Words}"
+                                                          ItemTemplate="{StaticResource Word}"
+                                                          FontSize="{Binding $parent[UserControl].((vm:LyricsViewModel)DataContext).RomanizationFontSize}" />
+                                        </Panel>
+                                    </Border>
+                                    <TextBlock Classes="lyric translation" Text="{Binding Translation}" TextWrapping="Wrap"
+                                               IsVisible="{Binding TranslationVisible}"
+                                               FontSize="{Binding $parent[UserControl].((vm:LyricsViewModel)DataContext).TranslationFontSize}" />
                                 </StackPanel>
                             </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+
+            <Button Grid.Row="1" Classes="resume" HorizontalAlignment="Center" VerticalAlignment="Top"
+                    Content="{loc:T LyricsPanel_ResumeScroll}" Command="{Binding ResumeAutoScrollCommand}"
+                    IsVisible="{Binding IsBrowsing}" />
+
+            <Border Grid.Row="2" Padding="16,8" BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource DividerBrush}" IsVisible="{Binding HasToggles}">
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Classes="icon" Classes.active="{Binding IsTranslationOn}"
+                            Command="{Binding ToggleTranslationCommand}" IsVisible="{Binding HasTranslation}"
+                            ToolTip.Tip="{loc:T LyricsPanel_Translation}"
+                            AutomationProperties.Name="{loc:T LyricsPanel_Translation}">
+                        <PathIcon Data="{DynamicResource Icon.Translate}" />
+                    </Button>
+                    <Button Classes="icon" Classes.active="{Binding IsRomanizationOn}"
+                            Command="{Binding ToggleRomanizationCommand}" IsVisible="{Binding HasRomanization}"
+                            ToolTip.Tip="{loc:T LyricsPanel_Romanization}"
+                            AutomationProperties.Name="{loc:T LyricsPanel_Romanization}">
+                        <PathIcon Data="{DynamicResource Icon.Romanize}" />
+                    </Button>
+                </StackPanel>
+            </Border>
 
             <StackPanel Grid.Row="1" Spacing="6" Margin="24,0" HorizontalAlignment="Center" VerticalAlignment="Center"
                         IsVisible="{Binding HasNoLyrics}">

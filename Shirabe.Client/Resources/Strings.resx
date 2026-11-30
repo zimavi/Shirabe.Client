@@ -506,6 +506,14 @@
     <data name="LyricsPanel_AddHint" xml:space="preserve"><value>Put a .lrc or .ttml file with the same name beside the song, or add lyrics to the file's tags.</value>
         <comment>Hint under "No lyrics for this song". ".lrc" and ".ttml" are file extensions: keep them. "Tags" are the information stored inside the audio file (title, artist, lyrics...).</comment></data>
 
+    <data name="LyricsPanel_Translation" xml:space="preserve"><value>Translation</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides the translation of each line.</comment></data>
+    <data name="LyricsPanel_Romanization" xml:space="preserve"><value>Romanization</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides each line written in Latin letters (for example Japanese written as "machikado").</comment></data>
+
+    <data name="LyricsPanel_ResumeScroll" xml:space="preserve"><value>Resume autoscroll</value>
+        <comment>Button over the lyrics, shown after the person scrolls them by hand. Pressing it makes the lyrics scroll along with the song again. Keep it short.</comment></data>
+
     <!-- Home page -->
     <data name="Home_DropTitle" xml:space="preserve"><value>Drop an audio file here</value>
         <comment>Large text on the start page's drop area. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>

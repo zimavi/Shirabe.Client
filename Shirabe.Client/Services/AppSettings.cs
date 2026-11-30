@@ -75,6 +75,14 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ShowPauseMarkers { get; set; } = true;
 
+    /// <summary>Show the translation under each line of lyrics that have one.</summary>
+    [ObservableProperty]
+    public partial bool ShowLyricsTranslation { get; set; } = true;
+
+    /// <summary>Show the romanization under each line of lyrics that have one.</summary>
+    [ObservableProperty]
+    public partial bool ShowLyricsRomanization { get; set; } = true;
+
     /// <summary>
     /// How much later than the player's clock the lyrics move, in milliseconds (the sound leaves the device a little after
     /// the position it reports). Negative moves them earlier. The lyrics panel keeps it between -1000 and 1000.
