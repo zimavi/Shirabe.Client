@@ -220,12 +220,17 @@ public partial class LyricsViewModel : ViewModelBase
     private readonly List<int> _sungNow = [];
     private readonly AppSettings _settings;
 
+    private readonly bool _immersive;
+
     // The song the lyrics were looked up for, so a late answer for the previous song is recognised and dropped.
     private readonly record struct TrackKey(Guid RecordingId, string MediaUri);
 
     /// <param name="settings">Null: the defaults (tests).</param>
-    public LyricsViewModel(PlayerViewModel player, ILyricsSource? source, AppSettings? settings = null)
+    /// <param name="immersive">The panel of immersive mode, which has settings of its own for size and blur.</param>
+    public LyricsViewModel(PlayerViewModel player, ILyricsSource? source, AppSettings? settings = null,
+        bool immersive = false)
     {
+        _immersive = immersive;
         _player = player;
         _source = source;
         _settings = settings ?? new AppSettings();
@@ -253,9 +258,14 @@ public partial class LyricsViewModel : ViewModelBase
     partial void OnIsSyncedChanged(bool value) => OnPropertyChanged(nameof(NeedsFrames));
 
     /// <summary>The size of the lyrics text; the rows inherit it. Kept in a range that stays readable whatever the settings file says.</summary>
-    public double FontSize => FittedFontSize ?? Math.Clamp(_settings.LyricsTextSize, 12, 32);
+    public double FontSize => FittedFontSize is { } fitted
+        ? fitted * _settings.ImmersiveLyricsSize / 100
+        : Math.Clamp(_settings.LyricsTextSize, 12, 32);
 
-    /// <summary>A size that fits the panel, in place of the setting; the view of a panel that grows says it.</summary>
+    /// <summary>
+    /// A size that fits the panel, said by the view of a panel that grows. The text is then
+    /// <see cref="AppSettings.ImmersiveLyricsSize"/> percent of it, in place of the size setting.
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FontSize), nameof(AsideFontSize), nameof(RomanizationFontSize),
         nameof(TranslationFontSize))]
@@ -286,7 +296,10 @@ public partial class LyricsViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleRomanization() => _settings.ShowLyricsRomanization = !_settings.ShowLyricsRomanization;
 
-    public bool BlurPassed => _settings.BlurPassedLyrics;
+    public bool BlurPassed => BlurRadius > 0;
+
+    /// <summary>The blur of passed lines in pixels: a tenth of the strength in percent.</summary>
+    public double BlurRadius => (_immersive ? _settings.ImmersiveLyricsBlur : _settings.LyricsBlur) / 10;
 
     public bool EnlargeCurrent => _settings.EnlargeCurrentLyric;
 
@@ -300,7 +313,7 @@ public partial class LyricsViewModel : ViewModelBase
     {
         switch (name)
         {
-            case nameof(AppSettings.LyricsTextSize):
+            case nameof(AppSettings.LyricsTextSize) or nameof(AppSettings.ImmersiveLyricsSize):
                 OnPropertyChanged(nameof(FontSize));
                 OnPropertyChanged(nameof(AsideFontSize));
                 OnPropertyChanged(nameof(RomanizationFontSize));
@@ -309,7 +322,8 @@ public partial class LyricsViewModel : ViewModelBase
             case nameof(AppSettings.ShowBackgroundVocals) or nameof(AppSettings.ShowPauseMarkers):
                 ApplyDisplaySettings();
                 break;
-            case nameof(AppSettings.BlurPassedLyrics):
+            case nameof(AppSettings.LyricsBlur) or nameof(AppSettings.ImmersiveLyricsBlur):
+                OnPropertyChanged(nameof(BlurRadius));
                 OnPropertyChanged(nameof(BlurPassed));
                 break;
             case nameof(AppSettings.EnlargeCurrentLyric):

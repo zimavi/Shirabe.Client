@@ -18,7 +18,7 @@ public partial class ImmersiveViewModel : ViewModelBase
     {
         _settings = settings;
         Player = player;
-        Lyrics = new LyricsViewModel(player, lyricsSource, settings);
+        Lyrics = new LyricsViewModel(player, lyricsSource, settings, immersive: true);
         Lyrics.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(LyricsViewModel.IsMissing)) OnPanelChanged();

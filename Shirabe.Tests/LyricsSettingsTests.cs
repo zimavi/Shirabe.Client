@@ -41,19 +41,56 @@ public class LyricsSettingsTests
             settings.LyricsTextSize = 24;
             settings.ShowPauseMarkers = false;
             settings.LyricsDelayMs = 80;
-            settings.BlurPassedLyrics = false;
+            settings.LyricsBlur = 0;
+            settings.ImmersiveLyricsBlur = 70;
+            settings.ImmersiveLyricsSize = 500; // kept inside the range
             settings.LyricsLinePosition = 45;
 
             var again = AppSettings.Load(path);
 
             Assert.Equal((24, true, false, 80),
                 (again.LyricsTextSize, again.ShowBackgroundVocals, again.ShowPauseMarkers, again.LyricsDelayMs));
-            Assert.Equal((false, true, 45),
-                (again.BlurPassedLyrics, again.EnlargeCurrentLyric, again.LyricsLinePosition));
+            Assert.Equal((0, 70, 200), (again.LyricsBlur, again.ImmersiveLyricsBlur, again.ImmersiveLyricsSize));
+            Assert.Equal((true, 45), (again.EnlargeCurrentLyric, again.LyricsLinePosition));
         }
         finally
         {
             File.Delete(path);
         }
+    }
+
+    [Theory]
+    [InlineData("false", 0)]
+    [InlineData("true", 30)]
+    public void The_old_blur_switch_becomes_the_strength_of_both_panels(string old, double strength)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"shirabe-settings-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(path, $$"""{"BlurPassedLyrics": {{old}}}""");
+            var settings = AppSettings.Load(path);
+            Assert.Equal((strength, strength), (settings.LyricsBlur, settings.ImmersiveLyricsBlur));
+
+            settings.ReduceMotion = true; // any change saves the file
+
+            Assert.DoesNotContain("BlurPassedLyrics", File.ReadAllText(path));
+            Assert.Equal(strength, AppSettings.Load(path).LyricsBlur);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void The_blur_labels_say_off_at_nothing()
+    {
+        var settings = new AppSettings();
+        var page = new LyricsSettingsViewModel(settings);
+        Assert.Equal(("30%", "30%", "100%"), (page.BlurText, page.ImmersiveBlurText, page.ImmersiveSizeText));
+
+        settings.ImmersiveLyricsBlur = 0;
+
+        Assert.Equal("Off", page.ImmersiveBlurText);
     }
 }

@@ -18,8 +18,14 @@ public sealed class LyricsSettingsViewModel : SettingsPageViewModel
             else if (e.PropertyName == nameof(AppSettings.LyricsDelayMs)) OnPropertyChanged(nameof(DelayText));
             else if (e.PropertyName == nameof(AppSettings.LyricsLinePosition))
                 OnPropertyChanged(nameof(LinePositionText));
+            else if (e.PropertyName == nameof(AppSettings.LyricsBlur)) OnPropertyChanged(nameof(BlurText));
+            else if (e.PropertyName == nameof(AppSettings.ImmersiveLyricsBlur))
+                OnPropertyChanged(nameof(ImmersiveBlurText));
+            else if (e.PropertyName == nameof(AppSettings.ImmersiveLyricsSize))
+                OnPropertyChanged(nameof(ImmersiveSizeText));
         };
-        RefreshOnLanguageChange(nameof(TextSizeText), nameof(DelayText), nameof(LinePositionText));
+        RefreshOnLanguageChange(nameof(TextSizeText), nameof(DelayText), nameof(LinePositionText), nameof(BlurText),
+            nameof(ImmersiveBlurText), nameof(ImmersiveSizeText));
     }
 
     public AppSettings Settings { get; }
@@ -29,6 +35,17 @@ public sealed class LyricsSettingsViewModel : SettingsPageViewModel
 
     public string LinePositionText => Loc.Get("Lyrics_PositionValue",
         string.Create(CultureInfo.InvariantCulture, $"{Settings.LyricsLinePosition:0}"));
+
+    public string BlurText => Strength(Settings.LyricsBlur);
+
+    public string ImmersiveBlurText => Strength(Settings.ImmersiveLyricsBlur);
+
+    public string ImmersiveSizeText => Percent(Settings.ImmersiveLyricsSize);
+
+    private static string Strength(double percent) => percent == 0 ? Loc.Get("Lyrics_BlurOff") : Percent(percent);
+
+    private static string Percent(double percent) =>
+        Loc.Get("Lyrics_PercentValue", string.Create(CultureInfo.InvariantCulture, $"{percent:0}"));
 
     public string DelayText => Settings.LyricsDelayMs switch
     {

@@ -325,9 +325,25 @@
     <data name="Lyrics_SectionFollowing" xml:space="preserve"><value>FOLLOWING THE SONG</value>
         <comment>Small heading above the settings about how timed lyrics look and scroll while a song plays. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Lyrics_Blur" xml:space="preserve"><value>Blur sung lines</value>
-        <comment>Name of an on/off switch that makes the lines of lyrics already sung look blurred. Also its accessible name.</comment></data>
+        <comment>Name of a setting (a slider) for how blurred the lines of lyrics already sung look.</comment></data>
     <data name="Lyrics_BlurDescription" xml:space="preserve"><value>Blurs the lines the song has already passed.</value>
-        <comment>Explanation under the "Blur sung lines" switch.</comment></data>
+        <comment>Explanation under the "Blur sung lines" setting.</comment></data>
+    <data name="Lyrics_BlurName" xml:space="preserve"><value>Lyrics blur strength</value>
+        <comment>Accessible name of the "Blur sung lines" slider of the lyrics panel.</comment></data>
+    <data name="Lyrics_BlurOff" xml:space="preserve"><value>Off</value>
+        <comment>Value shown next to a blur strength slider at zero: nothing is blurred.</comment></data>
+    <data name="Lyrics_PercentValue" xml:space="preserve"><value>{0}%</value>
+        <comment>Value shown next to the blur strength and immersive text size sliders. {0} is a whole number.</comment></data>
+    <data name="Lyrics_SectionImmersive" xml:space="preserve"><value>IMMERSIVE MODE</value>
+        <comment>Small heading above the lyrics settings of the large "now playing" view. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Lyrics_ImmersiveSizeDescription" xml:space="preserve"><value>How large the lyrics are in immersive mode, compared with the size that fits the window.</value>
+        <comment>Explanation under the "Text size" setting of immersive mode; 100% fits the window.</comment></data>
+    <data name="Lyrics_ImmersiveSizeName" xml:space="preserve"><value>Immersive mode lyrics text size</value>
+        <comment>Accessible name of the slider.</comment></data>
+    <data name="Lyrics_ImmersiveBlurDescription" xml:space="preserve"><value>Blurs the lines the song has already passed, in immersive mode.</value>
+        <comment>Explanation under the "Blur sung lines" setting of immersive mode.</comment></data>
+    <data name="Lyrics_ImmersiveBlurName" xml:space="preserve"><value>Immersive mode lyrics blur strength</value>
+        <comment>Accessible name of the slider.</comment></data>
     <data name="Lyrics_Enlarge" xml:space="preserve"><value>Emphasize the current line</value>
         <comment>Name of an on/off switch that shows the line of lyrics being sung larger than the others. Also its accessible name.</comment></data>
     <data name="Lyrics_EnlargeDescription" xml:space="preserve"><value>Shows the line being sung a little larger.</value>

@@ -40,8 +40,15 @@
         <StackPanel Spacing="6">
             <TextBlock Classes="section" Text="{loc:T Lyrics_SectionFollowing}" />
             <views:SettingRow Title="{loc:T Lyrics_Blur}" Description="{loc:T Lyrics_BlurDescription}">
-                <ToggleSwitch IsChecked="{Binding Settings.BlurPassedLyrics}"
-                              AutomationProperties.Name="{loc:T Lyrics_Blur}" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Slider Classes="shirabe" Theme="{StaticResource ShirabeSlider}" Minimum="0" Maximum="100"
+                            SmallChange="5" LargeChange="20"
+                            TickFrequency="5" IsSnapToTickEnabled="True" Width="180" VerticalAlignment="Center"
+                            Value="{Binding Settings.LyricsBlur, Mode=TwoWay}"
+                            AutomationProperties.Name="{loc:T Lyrics_BlurName}" />
+                    <TextBlock Text="{Binding BlurText}" MinWidth="48" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
             </views:SettingRow>
             <views:SettingRow Title="{loc:T Lyrics_Enlarge}" Description="{loc:T Lyrics_EnlargeDescription}">
                 <ToggleSwitch IsChecked="{Binding Settings.EnlargeCurrentLyric}"
@@ -55,6 +62,33 @@
                             Value="{Binding Settings.LyricsLinePosition, Mode=TwoWay}"
                             AutomationProperties.Name="{loc:T Lyrics_PositionName}" />
                     <TextBlock Text="{Binding LinePositionText}" MinWidth="48" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+            </views:SettingRow>
+        </StackPanel>
+
+        <!-- The rest applies to immersive mode too; these two it has of its own -->
+        <StackPanel Spacing="6">
+            <TextBlock Classes="section" Text="{loc:T Lyrics_SectionImmersive}" />
+            <views:SettingRow Title="{loc:T Lyrics_TextSize}" Description="{loc:T Lyrics_ImmersiveSizeDescription}">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Slider Classes="shirabe" Theme="{StaticResource ShirabeSlider}" Minimum="50" Maximum="200"
+                            SmallChange="5" LargeChange="25"
+                            TickFrequency="5" IsSnapToTickEnabled="True" Width="180" VerticalAlignment="Center"
+                            Value="{Binding Settings.ImmersiveLyricsSize, Mode=TwoWay}"
+                            AutomationProperties.Name="{loc:T Lyrics_ImmersiveSizeName}" />
+                    <TextBlock Text="{Binding ImmersiveSizeText}" MinWidth="48" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+            </views:SettingRow>
+            <views:SettingRow Title="{loc:T Lyrics_Blur}" Description="{loc:T Lyrics_ImmersiveBlurDescription}">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Slider Classes="shirabe" Theme="{StaticResource ShirabeSlider}" Minimum="0" Maximum="100"
+                            SmallChange="5" LargeChange="20"
+                            TickFrequency="5" IsSnapToTickEnabled="True" Width="180" VerticalAlignment="Center"
+                            Value="{Binding Settings.ImmersiveLyricsBlur, Mode=TwoWay}"
+                            AutomationProperties.Name="{loc:T Lyrics_ImmersiveBlurName}" />
+                    <TextBlock Text="{Binding ImmersiveBlurText}" MinWidth="48" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
                 </StackPanel>
             </views:SettingRow>
