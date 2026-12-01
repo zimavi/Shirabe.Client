@@ -45,7 +45,7 @@
                 <ItemsControl x:Name="LinesList" ItemsSource="{Binding Lines}" Classes.timed="{Binding IsSynced}"
                               Classes.browsing="{Binding IsBrowsing}" Classes.blur="{Binding BlurPassed}"
                               Classes.enlarge="{Binding EnlargeCurrent}"
-                              Margin="20,8,20,120"
+                              Margin="20,8,20,120" ClipToBounds="False"
                               FontSize="{Binding FontSize}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:LyricLineViewModel">

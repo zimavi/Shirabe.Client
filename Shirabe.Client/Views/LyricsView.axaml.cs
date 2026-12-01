@@ -86,7 +86,8 @@ public partial class LyricsView : UserControl
         }
 
         // After layout, so rows that were only just created have a position.
-        if (e.PropertyName is nameof(LyricsViewModel.CurrentIndex) or nameof(LyricsViewModel.Lines))
+        if (e.PropertyName is nameof(LyricsViewModel.CurrentIndex) or nameof(LyricsViewModel.LatestIndex)
+            or nameof(LyricsViewModel.Lines))
             Dispatcher.UIThread.Post(() => KeepCurrentLineInView(), DispatcherPriority.Loaded);
         if (e.PropertyName == nameof(LyricsViewModel.IsBrowsing) && _model is { IsBrowsing: false })
             Dispatcher.UIThread.Post(() => KeepCurrentLineInView(resuming: true), DispatcherPriority.Loaded);
@@ -140,7 +141,15 @@ public partial class LyricsView : UserControl
 
         // From the layout, not the screen: a row on its way in a wave is not yet where it belongs.
         var middle = LinesList.Margin.Top + row.Bounds.Center.Y;
-        ScrollTo(Math.Max(0, middle - Scroller.Viewport.Height * model.LinePosition), index, resuming);
+        var target = middle - Scroller.Viewport.Height * model.LinePosition;
+
+        // While a long line holds the scrolling, the latest one is still brought into sight, though never by pushing the
+        // top of the held line out.
+        if (LinesList.ContainerFromIndex(model.LatestIndex) is { } latest)
+            target = Math.Max(target, Math.Min(LinesList.Margin.Top + latest.Bounds.Bottom - Scroller.Viewport.Height,
+                LinesList.Margin.Top + row.Bounds.Top));
+
+        ScrollTo(Math.Max(0, target), index, resuming);
     }
 
     // Moves in a wave unless motion is reduced, the lyrics are new, or the line is far away (a seek; coming back from

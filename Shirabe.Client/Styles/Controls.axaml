@@ -377,6 +377,8 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <!-- so the second singer's lines can sit on the right -->
+        <!-- Not clipped, or the glow is cut off at the edge of the text -->
+        <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="Button.lyric-line:pointerover /template/ ContentPresenter#PART_ContentPresenter">
