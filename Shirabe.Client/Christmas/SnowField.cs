@@ -26,6 +26,7 @@ public sealed class SnowField
     private double _clock; // in steps of any size, unlike Now
     private double _settling;
     private double _jolt;
+    private double _joltDirection;
 
     /// <summary>Gets each lump of snow that comes off a ledge: where, in <see cref="Surface"/>, and how it moves.</summary>
     public Action<Point, double, double>? Dropped { get; set; }
@@ -58,7 +59,14 @@ public sealed class SnowField
 
     /// <summary>Shakes every ledge at the next step, as when the window is resized or moved.</summary>
     /// <param name="strength">0 to 1.</param>
-    public void Jolt(double strength) => _jolt = Math.Max(_jolt, strength);
+    /// <param name="direction">Which way the snow slides: -1 left, 1 right, 0 neither.</param>
+    public void Jolt(double strength, double direction = 0)
+    {
+        if (strength < _jolt) return;
+
+        _jolt = strength;
+        _joltDirection = direction;
+    }
 
     /// <summary>
     /// Forgets where the ledges were for a moment: after a resize the layout moves them, and after a time out of sight
@@ -69,8 +77,8 @@ public sealed class SnowField
     public void Step(double seconds)
     {
         _clock += seconds;
-        foreach (var cap in _caps) cap.Move(_clock, seconds, _jolt);
-        _jolt = 0;
+        foreach (var cap in _caps) cap.Move(_clock, seconds, _jolt, _joltDirection);
+        _jolt = _joltDirection = 0;
         _settling -= seconds;
 
         _waited += seconds;
@@ -85,7 +93,7 @@ public sealed class SnowField
     public void Clear()
     {
         _piles.Clear();
-        _jolt = _settling = 0;
+        _jolt = _joltDirection = _settling = 0;
         _waited = 0;
         Now = 0;
         foreach (var cap in _caps) cap.TakePile();

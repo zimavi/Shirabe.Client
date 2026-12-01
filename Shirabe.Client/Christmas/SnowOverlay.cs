@@ -3,12 +3,15 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 
+using Shirabe.Client.Christmas.Motion;
+
 namespace Shirabe.Client.Christmas;
 
 /// <summary>
 /// Snow falling over whatever is below; clicks pass through. It moves only while it can be seen: not when hidden (the
 /// "Snow" setting), and not while the window is minimised or in the tray. It also drives the snow gathering on the
-/// ledges of its <see cref="Field"/>, shakes them when its own size changes, and draws what falls off them.
+/// ledges of its <see cref="Field"/>, shakes them when its own size changes or the window is moved, and draws what
+/// falls off them.
 /// </summary>
 public sealed class SnowOverlay : Control
 {
@@ -31,6 +34,9 @@ public sealed class SnowOverlay : Control
     private TimeSpan? _lastStep;
     private bool _frameRequested;
     private Size? _size; // at the last step
+    private readonly ShakeDetector _windowShake = ShakeDetector.ForWindow();
+    private IWindowMotionSource? _motion; // null where nothing tells where the window is
+    private double _clock; // seconds of snowing, for the window's shake
 
     public SnowOverlay()
     {
@@ -66,6 +72,7 @@ public sealed class SnowOverlay : Control
         base.OnAttachedToVisualTree(e);
         _topLevel = TopLevel.GetTopLevel(this);
         if (_topLevel is not null) _topLevel.PropertyChanged += OnTopLevelChanged;
+        if (_topLevel is Window window) _motion = WindowMotion.For(window);
         RequestFrame();
     }
 
@@ -73,6 +80,8 @@ public sealed class SnowOverlay : Control
     {
         base.OnDetachedFromVisualTree(e);
         if (_topLevel is not null) _topLevel.PropertyChanged -= OnTopLevelChanged;
+        _motion?.Stop();
+        _motion = null;
         _topLevel = null;
     }
 
@@ -107,9 +116,11 @@ public sealed class SnowOverlay : Control
         if (!CanBeSeen)
         {
             _lastStep = null;
+            _motion?.Stop();
             return;
         }
 
+        _motion?.Start();
         _frameRequested = true;
         _topLevel.RequestAnimationFrame(OnFrame);
     }
@@ -120,6 +131,7 @@ public sealed class SnowOverlay : Control
         if (!CanBeSeen)
         {
             _lastStep = null;
+            _motion?.Stop();
             return;
         }
 
@@ -127,6 +139,7 @@ public sealed class SnowOverlay : Control
         if (_lastStep is null)
         {
             _size = null;
+            _windowShake.Reset();
             Field.Settle();
         }
 
@@ -138,12 +151,26 @@ public sealed class SnowOverlay : Control
             var seconds = (elapsed < LongestStep ? elapsed : LongestStep).TotalSeconds;
             _snow.Resize(Bounds.Width, Bounds.Height);
             JoltOnResize(seconds);
+            JoltOnMove(seconds);
             Field.Step(seconds);
             _snow.Step(seconds);
             InvalidateVisual();
         }
 
         RequestFrame();
+    }
+
+    private void JoltOnMove(double seconds)
+    {
+        _clock += seconds;
+        if (_motion?.Position is not { } position)
+        {
+            _windowShake.Reset();
+            return;
+        }
+
+        var (strength, direction) = _windowShake.Sample(position, _clock);
+        if (strength > 0) Field.Jolt(strength, direction);
     }
 
     private void JoltOnResize(double seconds)

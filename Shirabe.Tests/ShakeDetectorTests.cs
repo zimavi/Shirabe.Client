@@ -8,7 +8,7 @@ namespace Shirabe.Tests;
 
 public class ShakeDetectorTests
 {
-    private readonly ShakeDetector _detector = new();
+    private readonly ShakeDetector _detector = ShakeDetector.ForLedge();
 
     // Moves at a steady speed for half a second and tells the last answer.
     private (double Strength, double Direction) Move(double x, double y, double step = 1.0 / 30)
@@ -63,6 +63,16 @@ public class ShakeDetectorTests
         Assert.Equal(0, _detector.Sample(new Point(0, 1200), 2).Strength);
         _detector.Reset();
         Assert.Equal(0, _detector.Sample(new Point(0, 1500), 2.03).Strength);
+    }
+
+    [Fact]
+    public void A_window_that_jumps_is_shaken_once_and_moderately()
+    {
+        var window = ShakeDetector.ForWindow();
+        window.Sample(new Point(0, 0), 0);
+
+        Assert.Equal((0.5, -1), window.Sample(new Point(900, 0), 0.03));
+        Assert.Equal(0, window.Sample(new Point(900, 0), 0.06).Strength);
     }
 
     [Fact]

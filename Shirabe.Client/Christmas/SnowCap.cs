@@ -23,7 +23,7 @@ public sealed class SnowCap : Control
     private const double ShakeFades = 0.3; // seconds in which a shake dies down to about a third
     private const double Stillness = 0.02; // a weaker shake has ended
 
-    private readonly ShakeDetector _detector = new();
+    private readonly ShakeDetector _detector = ShakeDetector.ForLedge();
     private readonly List<Clump> _fallen = [];
     private double _shaking;
     private double _slide;
@@ -63,7 +63,8 @@ public sealed class SnowCap : Control
     /// <summary>Notices how the ledge moved, and shakes its snow accordingly.</summary>
     /// <param name="time">Seconds on a clock that does not go back.</param>
     /// <param name="jolt">A shake of everything at once, 0 to 1.</param>
-    public void Move(double time, double seconds, double jolt)
+    /// <param name="joltDirection">Which way that one slides the snow: -1 left, 1 right.</param>
+    public void Move(double time, double seconds, double jolt, double joltDirection)
     {
         if (_field?.Surface is not { } surface || !IsEffectivelyVisible
                                                || this.TranslatePoint(default, surface) is not { } position)
@@ -75,6 +76,7 @@ public sealed class SnowCap : Control
         if (_field.IsSettling) _detector.Reset();
         var (strength, direction) = _detector.Sample(position, time);
         if (strength > 0) _slide = direction;
+        if (jolt > 0 && jolt >= strength) _slide = joltDirection;
         _shaking = Math.Max(_shaking * Math.Exp(-seconds / ShakeFades), Math.Max(strength, jolt));
         if (_shaking < Stillness || !_pile.Shake(_shaking, _slide, seconds, _fallen)) return;
 
