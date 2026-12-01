@@ -6,25 +6,30 @@
   <ItemGroup>
     <!-- Avalonia packages -->
     <!-- Important: keep version in sync! -->
-    <PackageVersion Include="Avalonia" Version="12.1.6" />
-    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.6" />
-    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.6" />
-    <PackageVersion Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageVersion Include="Avalonia" Version="12.2.0" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.0" />
     <PackageVersion Include="Avalonia.iOS" Version="12.1.6" />
     <PackageVersion Include="Avalonia.Browser" Version="12.1.6" />
     <PackageVersion Include="Avalonia.Android" Version="12.1.6" />
+    <PackageVersion Include="Avalonia.Wayland" Version="12.2.0" />
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <!-- Audio. Bindings only: the native BASS libraries are not redistributed here, see native/README.md -->
     <PackageVersion Include="ManagedBass" Version="4.0.2" />
-    <PackageVersion Include="ManagedBass.Fx" Version="4.0.2"/>
+    <PackageVersion Include="ManagedBass.Fx" Version="4.0.2" />
     <PackageVersion Include="DiscordRichPresence" Version="1.6.1.70" />
+    <!-- MPRIS on Linux. The reflection-based package: Avalonia's own Tmds.DBus.Protocol only offers a low-level API -->
+    <PackageVersion Include="Tmds.DBus" Version="0.95.2" />
     <PackageVersion Include="Velopack" Version="1.2.161" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
     <!-- Local library. EF Core 10.x on purpose: the project targets net10.0 and the installed dotnet-ef tool is 10.x -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12" />
-    <PackageVersion Include="z440.atl.core" Version="7.21.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
+    <PackageVersion Include="z440.atl.core" Version="7.22.0" />
+    <!-- The metadata format, from https://github.com/zimavi/Shirabe.Metadata -->
+    <PackageVersion Include="Shirabe.Metadata" Version="0.1.3" />
     <!-- Testing -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />

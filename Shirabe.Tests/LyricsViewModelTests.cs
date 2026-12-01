@@ -500,6 +500,150 @@ public class LyricsViewModelTests
             (plain.Text, plain.BackgroundTextVisible, worded.BackgroundWordsVisible));
     }
 
+    [Fact]
+    public async Task Translation_and_romanization_have_a_toggle_each_when_the_lyrics_carry_them()
+    {
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _player.IsLyricsOpen = true;
+        _source.Answer(a, SongLyrics.Of(
+        [
+            new LyricLine(TimeSpan.FromSeconds(1), null, "一", Translation: "one", Romanization: "ichi",
+                RomanizationWords: [new LyricWord(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3), "ichi")]),
+            new LyricLine(TimeSpan.FromSeconds(5), null, "two"),
+        ], "x"));
+        await Settle();
+        var (with, without) = (_lyrics.Lines[0], _lyrics.Lines[1]);
+        Assert.True(_lyrics is { HasTranslation: true, HasRomanization: true, HasToggles: true });
+        Assert.Equal((true, true), (with.TranslationVisible, with.RomanizationVisible));
+        Assert.Equal((false, false), (without.TranslationVisible, without.RomanizationVisible));
+
+        At(2);
+        Assert.Equal(0.5, Assert.Single(with.RomanizationWords).Progress);
+        At(6);
+        Assert.Equal(0, with.RomanizationWords[0].Progress); // starts over when the line is left
+
+        _lyrics.ToggleTranslationCommand.Execute(null);
+        Assert.Equal((false, false, true),
+            (_settings.ShowLyricsTranslation, with.TranslationVisible, with.RomanizationVisible));
+        _lyrics.ToggleRomanizationCommand.Execute(null);
+        Assert.Equal((false, false), (_lyrics.IsRomanizationOn, with.RomanizationVisible));
+        Assert.True(_lyrics.HasToggles); // switched off, the buttons stay
+
+        // The choice holds for the next song, which has neither and so shows no buttons.
+        var b = Song("B");
+        await _player.PlayAsync(b);
+        _source.Answer(b, Plain("only words"));
+        await Settle();
+        Assert.False(_lyrics.HasToggles);
+        Assert.False(_lyrics.IsTranslationOn);
+    }
+
+    [Theory]
+    [InlineData(1.9, 0)] // not started
+    [InlineData(2.05, 0.5)] // coming up
+    [InlineData(2.5, 1)]
+    [InlineData(3, 1)] // the word ends
+    [InlineData(3.25, 0.5)] // fading
+    [InlineData(4, 0)]
+    public void A_word_glows_while_it_is_sung_and_fades_after_it(double seconds, double glow)
+    {
+        var word = new LyricWordViewModel(
+            new LyricWord(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3), "one"));
+
+        word.Update(TimeSpan.FromSeconds(seconds));
+
+        Assert.Equal(glow, word.Glow, precision: 6);
+        Assert.Equal(glow > 0, word.IsGlowing);
+    }
+
+    [Fact]
+    public void A_very_short_word_fades_from_the_glow_it_reached()
+    {
+        var word = new LyricWordViewModel(
+            new LyricWord(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2.05), "a"));
+
+        word.Update(TimeSpan.FromSeconds(2.05));
+
+        Assert.Equal(0.5, word.Glow, precision: 6);
+        word.Reset();
+        Assert.False(word.IsGlowing);
+    }
+
+    [Fact]
+    public async Task Lines_the_song_has_passed_are_marked_but_not_one_that_is_still_sung()
+    {
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _player.IsLyricsOpen = true;
+        _source.Answer(a, Overlapping());
+        await Settle();
+
+        At(17); // the second line has started, the first is still sung
+        Assert.Equal([false, false, false], _lyrics.Lines.Select(l => l.IsPassed));
+
+        At(22);
+        Assert.Equal([true, false, false], _lyrics.Lines.Select(l => l.IsPassed));
+
+        At(41);
+        Assert.Equal([true, true, false], _lyrics.Lines.Select(l => l.IsPassed));
+
+        At(0); // seek back before the first line
+        Assert.All(_lyrics.Lines, l => Assert.False(l.IsPassed));
+    }
+
+    [Fact]
+    public async Task Browsing_ends_by_resuming_by_clicking_a_line_or_with_the_next_song()
+    {
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _player.IsLyricsOpen = true;
+        _source.Answer(a, Timed((1, "one"), (5, "two")));
+        await Settle();
+
+        _lyrics.IsBrowsing = true;
+        At(6); // the song moving on does not end it
+        Assert.True(_lyrics.IsBrowsing);
+        _lyrics.ResumeAutoScrollCommand.Execute(null);
+        Assert.False(_lyrics.IsBrowsing);
+
+        _lyrics.IsBrowsing = true;
+        _lyrics.SeekToLineCommand.Execute(_lyrics.Lines[0]);
+        Assert.False(_lyrics.IsBrowsing);
+
+        _lyrics.IsBrowsing = true;
+        var b = Song("B");
+        await _player.PlayAsync(b);
+        _source.Answer(b, Timed((1, "other")));
+        await Settle();
+        Assert.False(_lyrics.IsBrowsing);
+    }
+
+    [Theory]
+    [InlineData(35, 0.35)]
+    [InlineData(0, 0.2)]
+    [InlineData(95, 0.6)]
+    public void The_line_position_follows_the_setting_between_20_and_60_percent(double setting, double expected)
+    {
+        _settings.LyricsLinePosition = setting;
+
+        Assert.Equal(expected, _lyrics.LinePosition, precision: 6);
+    }
+
+    [Fact]
+    public void Blur_and_emphasis_follow_their_settings_at_once()
+    {
+        var changed = new List<string?>();
+        _lyrics.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Assert.Equal((true, true), (_lyrics.BlurPassed, _lyrics.EnlargeCurrent));
+
+        _settings.BlurPassedLyrics = false;
+        _settings.EnlargeCurrentLyric = false;
+
+        Assert.Equal((false, false), (_lyrics.BlurPassed, _lyrics.EnlargeCurrent));
+        Assert.Equal([nameof(LyricsViewModel.BlurPassed), nameof(LyricsViewModel.EnlargeCurrent)], changed);
+    }
+
     // "I Don't Know (C.Y.T. Remix)": a line starts (24.85 s) while the one before it is still being sung (until 26.18 s).
     private static SongLyrics Overlapping() => SongLyrics.Of(
     [
@@ -531,7 +675,7 @@ public class LyricsViewModelTests
 
         At(17.5); // the echo has started; the lead is still in its second word
         Assert.Equal([true, true], [lead.IsCurrent, echo.IsCurrent]);
-        Assert.Equal(1, _lyrics.CurrentIndex); // the view follows the latest line
+        Assert.Equal((0, 1), (_lyrics.CurrentIndex, _lyrics.LatestIndex)); // the view stays on the line still sung
         Assert.Equal([1.0, 0.5], lead.Words.Select(w => w.Progress));
         Assert.Equal([0.5, 0.0], echo.Words.Select(w => w.Progress));
 
@@ -539,6 +683,8 @@ public class LyricsViewModelTests
         Assert.Equal([false, true], [lead.IsCurrent, echo.IsCurrent]);
         Assert.All(lead.Words, w => Assert.Equal(0, w.Progress)); // and it starts over, ready for a seek back
         Assert.Equal([1.0, 0.5], echo.Words.Select(w => w.Progress));
+
+        Assert.Equal((1, 1), (_lyrics.CurrentIndex, _lyrics.LatestIndex)); // and now moves on
 
         At(30); // after everything the echo stays current until the next line starts
         Assert.Equal([false, true], [lead.IsCurrent, echo.IsCurrent]);
@@ -566,6 +712,30 @@ public class LyricsViewModelTests
         At(5);
         Assert.Equal([false, false], [lead.IsCurrent, echo.IsCurrent]);
         Assert.Equal(-1, _lyrics.CurrentIndex);
+    }
+
+    // "Last Christmas", 3:52: a background vocal keeps one line going while the next two come and go.
+    [Fact]
+    public async Task A_line_still_sung_over_the_next_two_holds_the_view_until_it_ends()
+    {
+        static LyricLine Line(double start, double end) =>
+            new(TimeSpan.FromSeconds(start), TimeSpan.FromSeconds(end), "x");
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _player.IsLyricsOpen = true;
+        _source.Answer(a, SongLyrics.Of([Line(10, 23), Line(14, 18), Line(19, 21), Line(24, 28)], "x"));
+        await Settle();
+
+        foreach (var (seconds, held, latest) in new[]
+                     { (12.0, 0, 0), (15.0, 0, 1), (18.5, 0, 1), (20.0, 0, 2), (23.5, 2, 2), (25.0, 3, 3) })
+        {
+            At(seconds);
+            Assert.Equal((held, latest), (_lyrics.CurrentIndex, _lyrics.LatestIndex));
+        }
+
+        At(18.5); // the second line is over, though nothing newer has started
+        Assert.True(_lyrics.Lines[0].IsCurrent);
+        Assert.False(_lyrics.Lines[0].IsPassed);
     }
 
     [Fact]

@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using Shirabe.Client.Christmas;
 using Shirabe.Core.Playback;
 
 namespace Shirabe.Client.Services;
@@ -42,7 +43,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ScrobblingEnabled { get; set; } = true;
 
-    /// <summary>Download the covers that a song's metadata links to (the host of the link sees the user's address).</summary>
+    /// <summary>
+    /// Download the covers that a song's metadata or an imported playlist file links to (the host of the link sees the
+    /// user's address).
+    /// </summary>
     [ObservableProperty]
     public partial bool DownloadArtworkEnabled { get; set; } = true;
 
@@ -55,6 +59,11 @@ public partial class AppSettings : ObservableObject
     [JsonConverter(typeof(JsonStringEnumConverter<UpdateChannel>))]
     public partial UpdateChannel UpdateChannel { get; set; }
 
+    /// <summary>The order of the Albums page.</summary>
+    [ObservableProperty]
+    [JsonConverter(typeof(JsonStringEnumConverter<AlbumSort>))]
+    public partial AlbumSort AlbumSort { get; set; }
+
     /// <summary>Size of the lyrics text in points; the lyrics panel keeps it between 12 and 32.</summary>
     [ObservableProperty]
     public partial double LyricsTextSize { get; set; } = 17;
@@ -66,6 +75,28 @@ public partial class AppSettings : ObservableObject
     /// <summary>Show the dots that mark an instrumental break in timed lyrics.</summary>
     [ObservableProperty]
     public partial bool ShowPauseMarkers { get; set; } = true;
+
+    /// <summary>Blur the lines of timed lyrics that the song has passed.</summary>
+    [ObservableProperty]
+    public partial bool BlurPassedLyrics { get; set; } = true;
+
+    /// <summary>Show the line of timed lyrics being sung a little larger.</summary>
+    [ObservableProperty]
+    public partial bool EnlargeCurrentLyric { get; set; } = true;
+
+    /// <summary>
+    /// How far down the lyrics panel the current line is kept, in percent. The panel keeps it between 20 and 60.
+    /// </summary>
+    [ObservableProperty]
+    public partial double LyricsLinePosition { get; set; } = 35;
+
+    /// <summary>Show the translation under each line of lyrics that have one.</summary>
+    [ObservableProperty]
+    public partial bool ShowLyricsTranslation { get; set; } = true;
+
+    /// <summary>Show the romanization under each line of lyrics that have one.</summary>
+    [ObservableProperty]
+    public partial bool ShowLyricsRomanization { get; set; } = true;
 
     /// <summary>
     /// How much later than the player's clock the lyrics move, in milliseconds (the sound leaves the device a little after
@@ -157,6 +188,23 @@ public partial class AppSettings : ObservableObject
     /// <summary>Name of the chosen <see cref="Theme"/>.</summary>
     [ObservableProperty]
     public partial string ThemeName { get; set; } = Theme.Dark.Name;
+
+    /// <summary>When the seasonal look applies (see <see cref="ChristmasState"/>).</summary>
+    [ObservableProperty]
+    [JsonConverter(typeof(JsonStringEnumConverter<ChristmasMode>))]
+    public partial ChristmasMode Christmas { get; set; }
+
+    /// <summary>Show seasonal colours in place of the chosen theme while Christmas mode is on.</summary>
+    [ObservableProperty]
+    public partial bool ChristmasTheme { get; set; } = true;
+
+    /// <summary>Let snow fall over the window while Christmas mode is on.</summary>
+    [ObservableProperty]
+    public partial bool ChristmasSnow { get; set; } = true;
+
+    /// <summary>Quiet interface sounds in Christmas mode; off until asked for, in an app that is about listening.</summary>
+    [ObservableProperty]
+    public partial bool ChristmasSounds { get; set; }
 
     /// <summary>Loads <paramref name="path"/>, or the defaults when there is no usable file there.</summary>
     public static AppSettings Load(string path)

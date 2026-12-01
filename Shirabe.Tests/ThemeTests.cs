@@ -1,5 +1,7 @@
 using Avalonia.Media;
+
 using Shirabe.Client.Services;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -17,7 +19,8 @@ public sealed class ThemeTests : IDisposable
     [Fact]
     public void Parse_takes_the_colours_given_and_the_rest_from_dark()
     {
-        var theme = Theme.Parse("""{ "name": " Midnight ", "background": "#000011", "accent": "#112233" }""", out var error);
+        var theme = Theme.Parse("""{ "name": " Midnight ", "background": "#000011", "accent": "#112233" }""",
+            out var error);
 
         Assert.Null(error);
         Assert.NotNull(theme);
@@ -64,7 +67,8 @@ public sealed class ThemeTests : IDisposable
         Assert.Equal(["Dark", "OLED", "Good"], catalog.Themes.Select(theme => theme.Name));
         Assert.Equal(2, catalog.Problems.Count);
         Assert.Contains(catalog.Problems, problem => problem.StartsWith("broken.json:"));
-        Assert.Contains(catalog.Problems, problem => problem.StartsWith("clash.json:") && problem.Contains("already exists"));
+        Assert.Contains(catalog.Problems,
+            problem => problem.StartsWith("clash.json:") && problem.Contains("already exists"));
     }
 
     [Fact]

@@ -1,0 +1,22 @@
+"area: audio":
+  - changed-files:
+      - any-glob-to-any-file: ["Shirabe.Audio/**"]
+
+"area: infrastructure":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+          - ".github/labeler.yml"
+          - ".github/dependabot.yml"
+
+"area: localization":
+  - changed-files:
+      - any-glob-to-any-file: ["**/*.resx", "crowdin.yml"]
+
+"area: packaging":
+  - changed-files:
+      - any-glob-to-any-file: ["packaging/**"]
+
+"type: documentation":
+  - changed-files:
+      - all-globs-to-all-files: ["**/*.md"]

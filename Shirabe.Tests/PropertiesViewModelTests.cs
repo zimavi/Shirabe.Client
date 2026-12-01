@@ -1,15 +1,18 @@
 using System.Text.Json;
+
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
 using Shirabe.Metadata;
+
 using Xunit;
 
 namespace Shirabe.Tests;
 
 public class PropertiesViewModelTests
 {
-    private static readonly TrackSummary Song = new(Guid.NewGuid(), "Example Song", "Example Artist", "Example Album", null, "file:///C:/music/a.flac");
+    private static readonly TrackSummary Song = new(Guid.NewGuid(), "Example Song", "Example Artist", "Example Album",
+        null, "file:///C:/music/a.flac");
 
     private readonly FakeMetadataStore _store = new();
     private readonly FakeFileTags _fileTags = new();
@@ -31,7 +34,11 @@ public class PropertiesViewModelTests
         _store.Definitions["local:mood"] = new FieldDefinition("local:mood", FieldType.Text, Label: "Mood");
         _store.Definitions["local:bpm"] = new FieldDefinition("local:bpm", FieldType.Number, Label: "Tempo");
         _store.Values[(Song.RecordingId, "local:mood")] = Json("\"calm\"");
-        _fileTags.Rows = [new FileTag("Tags", "Title", "Example Song"), new FileTag("Tags", "Artist", "Example Artist"), new FileTag("Audio", "Format", "FLAC")];
+        _fileTags.Rows =
+        [
+            new FileTag("Tags", "Title", "Example Song"), new FileTag("Tags", "Artist", "Example Artist"),
+            new FileTag("Audio", "Format", "FLAC")
+        ];
 
         var dialog = await Open();
 
@@ -40,7 +47,8 @@ public class PropertiesViewModelTests
         var field = Assert.Single(dialog.Fields);
         Assert.Equal(("Mood", "calm"), (field.Name, field.Text));
         Assert.True(dialog.HasFields);
-        Assert.Equal(["Tempo"], dialog.AvailableFields.Select(d => d.DisplayName)); // defined elsewhere, not on this song
+        Assert.Equal(["Tempo"],
+            dialog.AvailableFields.Select(d => d.DisplayName)); // defined elsewhere, not on this song
         Assert.Equal(["Title", "Artist"], dialog.Tags.Select(t => t.Name));
         Assert.Equal(["Format"], dialog.Audio.Select(t => t.Name));
         Assert.False(dialog.HasTagsError);
@@ -301,7 +309,7 @@ public class PropertiesViewModelTests
         dialog.Closed += (_, _) => closed = true;
 
         dialog.Fields.Single(f => f.Definition.Key == "local:mood").Text = "tense"; // fine
-        dialog.Fields.Single(f => f.Definition.Key == "local:bpm").Text = "fast";   // not a number
+        dialog.Fields.Single(f => f.Definition.Key == "local:bpm").Text = "fast"; // not a number
         await dialog.SaveCommand.ExecuteAsync(null);
 
         Assert.Empty(_store.Calls); // the good edit was not written either
@@ -353,7 +361,8 @@ public class PropertiesViewModelTests
     [Fact]
     public void Without_a_properties_factory_the_menu_entry_is_unavailable()
     {
-        var songs = new SongsViewModel(new FakeLibrary(), new FakeScanner(), new FakeFolderPicker(), new PlayerViewModel(new FakeAudioPlayer()));
+        var songs = new SongsViewModel(new FakeLibrary(), new FakeScanner(), new FakeFolderPicker(),
+            new PlayerViewModel(new FakeAudioPlayer()));
 
         Assert.False(songs.ShowPropertiesCommand.CanExecute(Song));
     }
@@ -392,15 +401,19 @@ internal sealed class FakeMetadataStore : IMetadataStore
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<FieldValue>> GetFieldsAsync(Guid recordingId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<FieldValue>> GetFieldsAsync(Guid recordingId,
+        CancellationToken cancellationToken = default)
     {
         if (Failure is not null) throw Failure;
-        return Task.FromResult<IReadOnlyList<FieldValue>>([.. Values
-            .Where(v => v.Key.Item1 == recordingId)
-            .Select(v => new FieldValue(Definitions[v.Key.Item2], v.Value))]);
+        return Task.FromResult<IReadOnlyList<FieldValue>>([
+            .. Values
+                .Where(v => v.Key.Item1 == recordingId)
+                .Select(v => new FieldValue(Definitions[v.Key.Item2], v.Value))
+        ]);
     }
 
-    public Task SetFieldAsync(Guid recordingId, string key, JsonElement value, CancellationToken cancellationToken = default)
+    public Task SetFieldAsync(Guid recordingId, string key, JsonElement value,
+        CancellationToken cancellationToken = default)
     {
         if (SetFailure is not null) throw SetFailure;
         Calls.Add($"set {key}");
@@ -422,7 +435,8 @@ internal sealed class FakeFileTags : IFileTags
 
     public Exception? Failure { get; set; }
 
-    public Task<IReadOnlyList<FileTag>> ReadFileTagsAsync(Guid recordingId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<FileTag>> ReadFileTagsAsync(Guid recordingId,
+        CancellationToken cancellationToken = default)
     {
         if (Failure is not null) throw Failure;
         return Task.FromResult(Rows);

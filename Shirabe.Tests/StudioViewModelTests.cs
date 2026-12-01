@@ -1,6 +1,7 @@
 using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
 using Shirabe.Client.ViewModels;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -26,18 +27,18 @@ public sealed class StudioViewModelTests : IDisposable
     }
 
     private const string Valid = """
-        { "format": "shirabe.metadata", "version": "0.1",
-          "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
-          "layer": "personal", "source": { "kind": "user", "created": "2026-11-22T18:04:00Z" }, "revision": 1,
-          "fields": { "title": "My title" } }
-        """;
+                                 { "format": "shirabe.metadata", "version": "0.1",
+                                   "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
+                                   "layer": "personal", "source": { "kind": "user", "created": "2026-11-22T18:04:00Z" }, "revision": 1,
+                                   "fields": { "title": "My title" } }
+                                 """;
 
     private const string Broken = """
-        { "format": "shirabe.metadata", "version": "0.1",
-          "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
-          "layer": "personal", "source": { "kind": "user", "created": "2026-11-22T18:04:00Z" }, "revision": 1,
-          "fields": { "title": "My title", "mood": "calm", "artwork": [ { "url": "http://example.com/a.jpg", "role": "front" } ] } }
-        """;
+                                  { "format": "shirabe.metadata", "version": "0.1",
+                                    "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
+                                    "layer": "personal", "source": { "kind": "user", "created": "2026-11-22T18:04:00Z" }, "revision": 1,
+                                    "fields": { "title": "My title", "mood": "calm", "artwork": [ { "url": "http://example.com/a.jpg", "role": "front" } ] } }
+                                  """;
 
     [Fact]
     public void It_starts_empty_with_the_invitation_to_open_a_document()
@@ -79,7 +80,8 @@ public sealed class StudioViewModelTests : IDisposable
         Assert.False(document.IsValid);
         Assert.Equal((2, 0), (document.ErrorCount, document.WarningCount));
         Assert.Equal("Does not follow the standard: 2 errors", document.Status);
-        Assert.Equal(["fields.mood", "fields.artwork[0]"], document.Problems.Select(p => p.Path).Order(StringComparer.Ordinal).Reverse());
+        Assert.Equal(["fields.mood", "fields.artwork[0]"],
+            document.Problems.Select(p => p.Path).Order(StringComparer.Ordinal).Reverse());
     }
 
     [Theory]
@@ -240,13 +242,14 @@ internal sealed class FakeFilePicker : IFilePicker
 
     public int SaveAsked { get; private set; }
 
-    public Task<string?> PickOpenAsync(string title, string description, string pattern)
+    public Task<string?> PickOpenAsync(string title, string description, params string[] patterns)
     {
-        LastOpenPattern = pattern;
+        LastOpenPattern = string.Join(';', patterns);
         return Task.FromResult(OpenResult);
     }
 
-    public Task<string?> PickSaveAsync(string title, string suggestedName, string description, string pattern)
+    public Task<string?> PickSaveAsync(string title, string suggestedName, string description,
+        params string[] patterns)
     {
         SaveAsked++;
         LastSuggestedName = suggestedName;

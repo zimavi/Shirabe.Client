@@ -1,0 +1,56 @@
+﻿version: 2
+
+updates:
+  - package-ecosystem: nuget
+    directory: "/"
+
+    schedule:
+      interval: weekly
+      day: monday
+
+    open-pull-requests-limit: 5
+
+    labels:
+      - "type: maintenance"
+
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+    groups:
+      avalonia:
+        patterns:
+          - "Avalonia*"
+
+      microsoft:
+        patterns:
+          - "Microsoft.*"
+
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+
+    schedule:
+      interval: weekly
+      day: monday
+
+    open-pull-requests-limit: 5
+
+    labels:
+      - "type: maintenance"
+      - "area: infrastructure"
+
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+
+    groups:
+      github-actions:
+        patterns:
+          - "*"

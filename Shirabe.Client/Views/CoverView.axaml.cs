@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+
 using Shirabe.Client.Services;
 
 namespace Shirabe.Client.Views;
@@ -35,7 +36,8 @@ public partial class CoverView : UserControl
         var size = double.IsNaN(Width) ? 56 : Width;
         Placeholder.Width = Placeholder.Height = Math.Round(size * 0.43);
 
-        var picture = ArtworkBitmaps.Load(ArtworkPath, (int)(size * 2));
+        // One decode width for all large covers: the album grid stretches them, and every new width would decode again.
+        var picture = ArtworkBitmaps.Load(ArtworkPath, size < 100 ? (int)(size * 2) : 384);
         Picture.Source = picture;
         Placeholder.IsVisible = picture is null;
     }

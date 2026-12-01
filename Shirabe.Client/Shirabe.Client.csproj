@@ -34,6 +34,7 @@
         </PackageReference>
         <PackageReference Include="CommunityToolkit.Mvvm"/>
         <PackageReference Include="DiscordRichPresence"/>
+        <PackageReference Include="Tmds.DBus"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -84,6 +85,12 @@
       </Compile>
       <Compile Update="Views\ScrobbleStatusView.axaml.cs">
         <DependentUpon>ScrobbleStatusView.axaml</DependentUpon>
+      </Compile>
+      <Compile Update="Views\AlbumsView.axaml.cs">
+        <DependentUpon>AlbumsView.axaml</DependentUpon>
+      </Compile>
+      <Compile Update="Views\ArtistsView.axaml.cs">
+        <DependentUpon>ArtistsView.axaml</DependentUpon>
       </Compile>
     </ItemGroup>
 </Project>

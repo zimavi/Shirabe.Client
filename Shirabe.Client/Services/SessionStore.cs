@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+
 using Avalonia.Threading;
+
 using Shirabe.Client.ViewModels;
 
 namespace Shirabe.Client.Services;
@@ -60,7 +62,8 @@ public sealed class SessionStore
         {
             // IsPlaying: pausing saves the position. CurrentTrack: a new song.
             if (e.PropertyName is nameof(PlayerViewModel.Volume) or nameof(PlayerViewModel.IsShuffleOn)
-                or nameof(PlayerViewModel.Repeat) or nameof(PlayerViewModel.CurrentTrack) or nameof(PlayerViewModel.IsPlaying))
+                or nameof(PlayerViewModel.Repeat) or nameof(PlayerViewModel.CurrentTrack)
+                or nameof(PlayerViewModel.IsPlaying))
             {
                 _delay.Stop(); // restart the pause
                 _delay.Start();

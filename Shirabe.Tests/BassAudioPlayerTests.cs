@@ -1,7 +1,13 @@
+using System.Reflection;
+
+using ManagedBass;
+
 using Shirabe.Audio;
 using Shirabe.Core.Media;
-using Shirabe.Core.Playback;
+
 using Xunit;
+
+using PlaybackState = Shirabe.Core.Playback.PlaybackState;
 
 namespace Shirabe.Tests;
 
@@ -98,8 +104,8 @@ public class BassAudioPlayerTests : IDisposable
         var path = NewTempPath(".mp3");
         await File.WriteAllTextAsync(path, "this is not audio", TestContext.Current.CancellationToken);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
-            () => player.LoadAsync(new LocalFileSource(path), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            player.LoadAsync(new LocalFileSource(path), TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -204,6 +210,35 @@ public class BassAudioPlayerTests : IDisposable
         using var exclusive = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
     }
 
+    [Fact]
+    public async Task A_sound_effect_leaves_the_loaded_media_alone()
+    {
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), TestContext.Current.CancellationToken);
+        var changes = 0;
+        player.StateChanged += (_, _) => changes++;
+        var effect = await File.ReadAllBytesAsync(WriteWav(seconds: 0.1), TestContext.Current.CancellationToken);
+
+        player.PlayEffect(effect);
+        Assert.True(player.UseDevice(""));
+        player.PlayEffect(effect);
+
+        Assert.Equal(PlaybackState.Paused, player.State);
+        Assert.Equal(TimeSpan.Zero, player.Position);
+        Assert.Equal(0, changes);
+    }
+
+    [Fact]
+    public void A_sound_effect_that_cannot_be_played_is_left_out_without_an_error()
+    {
+        var player = CreatePlayer();
+
+        player.PlayEffect([1, 2, 3]);
+        player.PlayEffect([]);
+        player.Dispose();
+        player.PlayEffect(File.ReadAllBytes(WriteWav(seconds: 0.1)));
+    }
+
     // Attaching the effect without an error says nothing about hearing it, so this reads what BASS renders.
     [Fact]
     public async Task Reverb_leaves_an_echo_loud_enough_to_hear_after_the_sound_stops()
@@ -216,7 +251,7 @@ public class BassAudioPlayerTests : IDisposable
         await player.LoadAsync(new LocalFileSource(path), TestContext.Current.CancellationToken);
         // The player does not hand out its BASS handle, and nothing else can read the processed samples.
         var handle = (int)typeof(BassAudioPlayer)
-            .GetField("_handle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .GetField("_handle", BindingFlags.NonPublic | BindingFlags.Instance)!
             .GetValue(player)!;
 
         player.Play();
@@ -225,8 +260,8 @@ public class BassAudioPlayerTests : IDisposable
         while (player.State == PlaybackState.Playing && player.Position.TotalSeconds < 1.4)
         {
             var inTail = player.Position.TotalSeconds > 0.85;
-            var bytes = ManagedBass.Bass.ChannelGetData(handle, samples,
-                (int)ManagedBass.DataFlags.Float | samples.Length * sizeof(float));
+            var bytes = Bass.ChannelGetData(handle, samples,
+                (int)DataFlags.Float | samples.Length * sizeof(float));
             if (inTail && bytes > 0) echo = Math.Max(echo, samples.Take(bytes / sizeof(float)).Max(Math.Abs));
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }
@@ -279,7 +314,7 @@ public class BassAudioPlayerTests : IDisposable
     {
         try
         {
-            _ = ManagedBass.Bass.Version;
+            _ = Bass.Version;
             return true;
         }
         catch (DllNotFoundException)

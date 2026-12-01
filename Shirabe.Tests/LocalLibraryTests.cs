@@ -2,7 +2,9 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+
 using Shirabe.Library;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -70,7 +72,8 @@ public class LocalLibraryTests : IDisposable
         Assert.Equal(("Sunrise", "Artist C", "Album Y"), (track.Title, track.Artist, track.Album));
 
         await using var db = OpenDb();
-        var releaseTrack = await db.ReleaseTracks.Include(t => t.Release).SingleAsync(TestContext.Current.CancellationToken);
+        var releaseTrack = await db.ReleaseTracks.Include(t => t.Release)
+            .SingleAsync(TestContext.Current.CancellationToken);
         Assert.Equal((1, 3), (releaseTrack.DiscNumber, releaseTrack.TrackNumber));
         Assert.Equal(2019, releaseTrack.Release.Year);
         var albumArtist = await db.ArtistCredits.Where(c => c.Role == "album-artist").Select(c => c.Artist.Name)
@@ -134,20 +137,24 @@ public class LocalLibraryTests : IDisposable
         Fixture("a2.flac", "a2.flac");
         var library = LocalLibrary.Open(_dbPath);
         await library.ScanFolderAsync(_music, cancellationToken: TestContext.Current.CancellationToken);
-        var second = (await library.GetTracksAsync(TestContext.Current.CancellationToken)).Single(t => t.Title == "Second Song");
+        var second =
+            (await library.GetTracksAsync(TestContext.Current.CancellationToken)).Single(t => t.Title == "Second Song");
 
         File.Delete(Path.Combine(_music, "a2.flac"));
         var result = await library.ScanFolderAsync(_music, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.MarkedMissing);
-        Assert.Equal(["First Song"], (await library.GetTracksAsync(TestContext.Current.CancellationToken)).Select(t => t.Title));
+        Assert.Equal(["First Song"],
+            (await library.GetTracksAsync(TestContext.Current.CancellationToken)).Select(t => t.Title));
         await using (var db = OpenDb())
-            Assert.Equal(2, await db.Recordings.CountAsync(TestContext.Current.CancellationToken)); // nothing was deleted
+            Assert.Equal(2,
+                await db.Recordings.CountAsync(TestContext.Current.CancellationToken)); // nothing was deleted
 
         Fixture("a2.flac", "a2.flac");
         await library.ScanFolderAsync(_music, cancellationToken: TestContext.Current.CancellationToken);
 
-        var back = (await library.GetTracksAsync(TestContext.Current.CancellationToken)).Single(t => t.Title == "Second Song");
+        var back = (await library.GetTracksAsync(TestContext.Current.CancellationToken)).Single(t =>
+            t.Title == "Second Song");
         Assert.Equal(second.RecordingId, back.RecordingId);
     }
 
@@ -155,7 +162,8 @@ public class LocalLibraryTests : IDisposable
     public async Task An_unreadable_file_is_reported_and_the_rest_is_still_scanned()
     {
         Fixture("a1.flac", "a1.flac");
-        await File.WriteAllBytesAsync(Path.Combine(_music, "broken.flac"), [1, 2, 3, 4, 5, 6, 7, 8], TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(Path.Combine(_music, "broken.flac"), [1, 2, 3, 4, 5, 6, 7, 8],
+            TestContext.Current.CancellationToken);
         var library = LocalLibrary.Open(_dbPath);
 
         var result = await library.ScanFolderAsync(_music, cancellationToken: TestContext.Current.CancellationToken);
@@ -163,7 +171,8 @@ public class LocalLibraryTests : IDisposable
         Assert.Equal(1, result.Added);
         var failure = Assert.Single(result.Failed);
         Assert.EndsWith("broken.flac", failure.Path);
-        Assert.Equal(["First Song"], (await library.GetTracksAsync(TestContext.Current.CancellationToken)).Select(t => t.Title));
+        Assert.Equal(["First Song"],
+            (await library.GetTracksAsync(TestContext.Current.CancellationToken)).Select(t => t.Title));
     }
 
     [Fact]
@@ -187,7 +196,8 @@ public class LocalLibraryTests : IDisposable
     public async Task Reopening_the_database_keeps_the_data_and_makes_no_backup()
     {
         Fixture("a1.flac", "a1.flac");
-        await LocalLibrary.Open(_dbPath).ScanFolderAsync(_music, cancellationToken: TestContext.Current.CancellationToken);
+        await LocalLibrary.Open(_dbPath)
+            .ScanFolderAsync(_music, cancellationToken: TestContext.Current.CancellationToken);
 
         var reopened = LocalLibrary.Open(_dbPath);
 
@@ -203,7 +213,8 @@ public class LocalLibraryTests : IDisposable
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => library.ScanFolderAsync(_music, cancellationToken: cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            library.ScanFolderAsync(_music, cancellationToken: cts.Token));
     }
 
     [Fact]
@@ -225,7 +236,9 @@ public class LocalLibraryTests : IDisposable
 
         var cover = tracks["Covered One"].ArtworkPath!;
         Assert.EndsWith(".jpg", cover);
-        Assert.Equal(await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "coverA.jpg"), TestContext.Current.CancellationToken),
+        Assert.Equal(
+            await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "coverA.jpg"),
+                TestContext.Current.CancellationToken),
             await File.ReadAllBytesAsync(cover, TestContext.Current.CancellationToken));
     }
 
@@ -248,7 +261,8 @@ public class LocalLibraryTests : IDisposable
     {
         Fixture("cover-a1.flac", "cover-a1.flac");
         Directory.CreateDirectory(Path.GetDirectoryName(_dbPath)!);
-        await File.WriteAllTextAsync(Path.Combine(Path.GetDirectoryName(_dbPath)!, "artwork"), "a file where the folder should be",
+        await File.WriteAllTextAsync(Path.Combine(Path.GetDirectoryName(_dbPath)!, "artwork"),
+            "a file where the folder should be",
             TestContext.Current.CancellationToken);
         var library = LocalLibrary.Open(_dbPath);
 

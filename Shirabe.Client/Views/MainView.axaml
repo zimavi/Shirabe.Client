@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Shirabe.Client.ViewModels"
              xmlns:views="using:Shirabe.Client.Views"
+             xmlns:christmas="using:Shirabe.Client.Christmas"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
              x:Class="Shirabe.Client.Views.MainView"
              x:DataType="vm:MainViewModel"
@@ -19,7 +20,8 @@
                    VerticalAlignment="Center" />
 
         <Grid RowDefinitions="*,Auto"
-              IsVisible="{Binding Player, Converter={x:Static ObjectConverters.IsNotNull}}">
+              IsVisible="{Binding Player, Converter={x:Static ObjectConverters.IsNotNull}}"
+              christmas:SnowField.Current="{Binding #Snow.Field}">
             <Grid Grid.Row="0" ColumnDefinitions="232,*">
                 <views:SidebarView Grid.Column="0" />
 
@@ -34,6 +36,7 @@
                        Classes="queue-panel" Classes.open="{Binding Player.IsQueueOpen}"
                        IsEnabled="{Binding Player.IsQueueOpen}">
                     <views:QueueView DataContext="{Binding Player}" />
+                    <christmas:SnowCap Depth="10" VerticalAlignment="Top" Margin="0,-10,0,0" />
                 </Panel>
 
                 <!-- Lyrics take the queue's place (the player closes one when the other opens), with the same open/close style. -->
@@ -41,6 +44,7 @@
                        Classes="queue-panel" Classes.open="{Binding Player.IsLyricsOpen}"
                        IsEnabled="{Binding Player.IsLyricsOpen}">
                     <views:LyricsView DataContext="{Binding Lyrics}" />
+                    <christmas:SnowCap Depth="10" VerticalAlignment="Top" Margin="0,-10,0,0" />
                 </Panel>
 
                 <!-- Notifications float over everything in the page area -->
@@ -49,7 +53,18 @@
             </Grid>
 
             <views:PlayerBarView Grid.Row="1" DataContext="{Binding Player}" />
+            <!-- Christmas mode: the snow lying on the player bar -->
+            <christmas:SnowCap Grid.Row="1" Depth="12" VerticalAlignment="Top" Margin="0,-12,0,0" />
+
+            <!-- Christmas mode: over the whole shell, under the dialog and the title bar -->
+            <christmas:SnowOverlay x:Name="Snow" Grid.RowSpan="2" IsVisible="{Binding Settings.Christmas.IsSnowing}" />
         </Grid>
+
+        <!-- A dialog over the whole shell, sidebar and player bar included -->
+        <Border Background="#B0000000"
+                IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ContentControl Content="{Binding Dialog}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
 
         <!-- Outside the shell, so the window can still be moved and closed when the audio engine failed to start -->
         <views:TitleBarView VerticalAlignment="Top" />

@@ -1,0 +1,84 @@
+name: Maintainer review
+
+# Reports the commit status "Maintainer review", which the branch rules can require, for every open pull request into
+# the default branch: green for the repository owner's own, otherwise once the owner, or the code owners named in
+# .github/CODEOWNERS for everything changed, approved, and nobody with write access requests changes.
+# The rules are in .github/scripts/codeowner-review.js, the policy and its limits in .github/REVIEW_POLICY.md.
+# A commit status rather than the job's own check: it shows a changing text under a name that stays the same.
+# "Project review status" waits for this workflow by its name.
+#
+# Security: every trigger runs in the base repository's context with a token that can write statuses, also for pull
+# requests of forks, so nothing of a pull request is ever checked out or run. Keep it that way. Do not add pull_request
+# or pull_request_review here: those run the pull request's version of this file.
+on:
+  pull_request_target:
+    # edited: only a changed base matters. closed: pull requests sharing the commit are judged again.
+    types: [ opened, reopened, synchronize, edited, ready_for_review, closed ]
+  workflow_run: # "Project review signal" stands in for pull_request_review, whose runs for forks cannot write
+    workflows: [ Project review signal ]
+    types: [ completed ]
+  push: # CODEOWNERS or the base of open pull requests may have changed
+    branches: [ master ]
+  schedule: # what raises no event, such as changed repository permissions, and missed runs
+    - cron: "47 * * * *"
+  workflow_dispatch:
+
+permissions: { }
+
+jobs:
+  evaluate:
+    name: Evaluate maintainer review # not "Maintainer review": this job's check would then count as the required one
+    # Skipped: edits that keep the base, and pushes by Dependabot, whose token cannot write (the schedule covers them).
+    if: >-
+      (github.event.action != 'edited' || github.event.changes.base != null) &&
+      !(github.event_name == 'push' && github.actor == 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # the script, and CODEOWNERS of the base branch
+      pull-requests: read
+      statuses: write
+    # Every run looks at every open pull request, so a waiting run that a newer one replaces loses nothing.
+    concurrency:
+      group: maintainer-review
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }} # never the pull request's code
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - uses: actions/github-script@v9
+        with:
+          retries: 3
+          script: |
+            await require('./.github/scripts/codeowner-review.js')({ github, context, core });
+
+  # Off unless the repository variable AUTO_ASSIGN_REVIEWERS is "true". A job of its own, so that the token that
+  # posts the status never gets to write to pull requests.
+  assign:
+    name: Request code owner reviews
+    if: >-
+      vars.AUTO_ASSIGN_REVIEWERS == 'true' && github.event_name != 'push' && github.event.action != 'closed' &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # request reviewers
+    concurrency:
+      group: maintainer-review-assign
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const { assign } = require('./.github/scripts/codeowner-review.js');
+            await assign({ github, context, core });

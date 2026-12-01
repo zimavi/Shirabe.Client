@@ -1,8 +1,11 @@
 using System.Runtime.InteropServices;
+
 using ManagedBass;
 using ManagedBass.Fx;
+
 using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
+
 using PlaybackState = Shirabe.Core.Playback.PlaybackState; // ManagedBass has one too
 
 namespace Shirabe.Audio;
@@ -11,7 +14,7 @@ namespace Shirabe.Audio;
 /// <see cref="IAudioPlayer"/> on top of BASS. BASS is initialised per process, so create one
 /// instance and dispose it when the application exits.
 /// </summary>
-public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
+public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
 {
     // BASS_ATTRIB_VOLDSP: a factor on the sample data that may exceed 1. ManagedBass has no name for it.
     private const ChannelAttribute SampleGain = (ChannelAttribute)19;
@@ -20,6 +23,8 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
     private readonly int _defaultDevice;
     private readonly HashSet<int> _opened = []; // every device BASS was initialised on, to free them all
     private int _device;
+    private readonly Dictionary<byte[], (int Sample, int Device)> _effects = []; // by the very array
+    private bool _disposed;
     private bool _tempoStage; // the loaded stream goes through BASS_FX's tempo processing, needed to keep the pitch
     private int _reverbEffect;
     private int _equalizerEffect;
@@ -53,7 +58,10 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
 
     public PlaybackState State
     {
-        get { lock (_gate) return _state; }
+        get
+        {
+            lock (_gate) return _state;
+        }
     }
 
     public TimeSpan Position
@@ -224,11 +232,55 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
         }
     }
 
+    public void PlayEffect(byte[] wav)
+    {
+        lock (_gate)
+        {
+            if (_disposed) return;
+
+            LeaveMissingDevice();
+            // Only ever the device in use is selected, which a stream being created outside the lock relies on.
+            if (!Select(_device)) return;
+
+            if (_effects.TryGetValue(wav, out var effect) && effect.Device != _device)
+            {
+                Bass.SampleFree(effect.Sample); // a sample belongs to the device it was loaded on
+                _effects.Remove(wav);
+            }
+
+            if (!_effects.TryGetValue(wav, out effect))
+            {
+                var sample = Bass.SampleLoad(wav, 0, wav.Length, 3, BassFlags.SampleOverrideLongestPlaying);
+                if (sample == 0) return;
+                _effects[wav] = effect = (sample, _device);
+            }
+
+            var channel = Bass.SampleGetChannel(effect.Sample);
+            if (channel == 0)
+            {
+                // The device was lost and came back, say: load it again next time.
+                Bass.SampleFree(effect.Sample);
+                _effects.Remove(wav);
+                return;
+            }
+
+            Bass.ChannelSetAttribute(channel, ChannelAttribute.Volume, _volume);
+            Bass.ChannelPlay(channel);
+        }
+    }
+
+    // Caller holds _gate. The chosen device may have been unplugged since: the default takes over.
+    private void LeaveMissingDevice()
+    {
+        if (!Bass.GetDeviceInfo(_device, out var device) || !device.IsEnabled) _device = _defaultDevice;
+    }
+
     // Device 0 is "no sound", and the "Default" entry is what the id "" stands for.
     private static IEnumerable<(int Index, DeviceInfo Info)> Devices()
     {
         for (var i = 1; Bass.GetDeviceInfo(i, out var info); i++)
-            if (info.IsEnabled && !IsDefaultEntry(i, info)) yield return (i, info);
+            if (info.IsEnabled && !IsDefaultEntry(i, info))
+                yield return (i, info);
     }
 
     private static bool IsDefaultEntry(int index, DeviceInfo info) =>
@@ -300,7 +352,11 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
             // because the sum peaks far above the dry signal: loud songs get about 5 dB quieter instead of clipping.
             Bass.FXSetParameters(_reverbEffect, new ReverbParameters
             {
-                fDryMix = 0.4f, fWetMix = 1f, fRoomSize = 0.8f, fDamp = 0.45f, fWidth = 1,
+                fDryMix = 0.4f,
+                fWetMix = 1f,
+                fRoomSize = 0.8f,
+                fDamp = 0.45f,
+                fWidth = 1,
                 lChannel = FXChannelFlags.All,
             });
         }
@@ -407,11 +463,7 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
         var stream = await source.OpenReadAsync(cancellationToken).ConfigureAwait(false);
 
         var streamSource = new StreamSource(stream);
-        lock (_gate)
-        {
-            // The chosen device may have been unplugged since: the default takes over.
-            if (!Bass.GetDeviceInfo(_device, out var device) || !device.IsEnabled) _device = _defaultDevice;
-        }
+        lock (_gate) LeaveMissingDevice();
 
         var tempoStage = _keepPitch && SupportsEffects;
         var handle = CreateStream(streamSource, tempoStage);
@@ -481,7 +533,9 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
     {
         lock (_gate)
         {
+            _disposed = true;
             FreeCurrent();
+            _effects.Clear(); // freeing the devices frees their samples
             foreach (var device in _opened)
                 if (Select(device))
                     Bass.Free();
@@ -539,7 +593,11 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput
                 },
                 Length = _ => Guarded(() => _stream.Length, 0),
                 Read = (buffer, length, _) => Guarded(() => Read(buffer, length), 0),
-                Seek = (offset, _) => Guarded(() => { _stream.Position = offset; return true; }, false),
+                Seek = (offset, _) => Guarded(() =>
+                {
+                    _stream.Position = offset;
+                    return true;
+                }, false),
             };
         }
 

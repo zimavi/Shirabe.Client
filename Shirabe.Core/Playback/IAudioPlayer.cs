@@ -12,7 +12,8 @@ public enum PlaybackState
 /// <summary>The bands of <see cref="IAudioPlayer.Equalizer"/>: ten, an octave apart.</summary>
 public static class EqualizerBands
 {
-    public static IReadOnlyList<double> Frequencies { get; } = [31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+    public static IReadOnlyList<double> Frequencies { get; } =
+        [31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 
     /// <summary>The furthest a band goes either way, in dB.</summary>
     public const double MaxGain = 12;

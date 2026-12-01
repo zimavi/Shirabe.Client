@@ -1,3 +1,4 @@
+using Shirabe.Client.Christmas;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 
@@ -7,10 +8,11 @@ public sealed class AppearanceSettingsViewModel : SettingsPageViewModel
 {
     private readonly string? _themesFolder;
 
-    public AppearanceSettingsViewModel(AppSettings settings, ThemeCatalog themes)
+    public AppearanceSettingsViewModel(AppSettings settings, ThemeCatalog themes, ChristmasState? christmas = null)
         : base("Appearance_Title", "Appearance_Description", "Icon.Settings.Appearance")
     {
         Settings = settings;
+        Christmas = christmas ?? ChristmasState.OutOfSeason(settings);
         _themesFolder = themes.Folder;
         ThemeNames = [.. themes.Themes.Select(theme => theme.Name)];
         ThemeProblems = string.Join('\n', themes.Problems);
@@ -18,6 +20,18 @@ public sealed class AppearanceSettingsViewModel : SettingsPageViewModel
     }
 
     public AppSettings Settings { get; }
+
+    public ChristmasState Christmas { get; }
+
+    /// <summary><see cref="AppSettings.Christmas"/> as the index of the drop-down list.</summary>
+    public int ChristmasModeIndex
+    {
+        get => (int)Settings.Christmas;
+        set
+        {
+            if (value >= 0) Settings.Christmas = (ChristmasMode)value; // -1: the list has no selection for a moment
+        }
+    }
 
     public IReadOnlyList<string> ThemeNames { get; }
 

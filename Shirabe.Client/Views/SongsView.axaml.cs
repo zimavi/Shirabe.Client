@@ -1,8 +1,12 @@
+using System.ComponentModel;
+using System.Windows.Input;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 
@@ -24,8 +28,9 @@ public partial class SongsView : UserControl
 
     private void OnDoubleTapped(object? sender, TappedEventArgs e)
     {
-        // Ignore double clicks on empty space or the scroll bar: only a row plays.
-        if (e.Source is Visual source && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not null)
+        // Only a row plays: not empty space, the scroll bar, or a button in the row (an artist's name).
+        if (e.Source is Visual source && source.FindAncestorOfType<Button>(includeSelf: true) is null
+                                      && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not null)
             PlaySelected();
     }
 
@@ -46,10 +51,16 @@ public partial class SongsView : UserControl
         if (_menuTrack is not null) SongList.SelectedItem = _menuTrack;
     }
 
-    private void OnMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    private void OnMenuOpening(object? sender, CancelEventArgs e)
     {
         _menuTrack ??= SongList.SelectedItem as TrackSummary; // opened with the keyboard
         if (_menuTrack is null) e.Cancel = true; // right click on empty space
+        else
+        {
+            var viewModel = DataContext as SongsViewModel;
+            ArtistMenu.Fill(GoToArtist, _menuTrack, viewModel?.ShowArtistCommand);
+            PlaylistMenu.Fill(AddToPlaylist, [_menuTrack], viewModel?.PlaylistActions);
+        }
     }
 
     private void OnMenuClosed(object? sender, RoutedEventArgs e) => _menuTrack = null;
@@ -60,9 +71,10 @@ public partial class SongsView : UserControl
 
     private void OnAddToQueueClick(object? sender, RoutedEventArgs e) => Run(viewModel => viewModel.AddToQueueCommand);
 
-    private void OnPropertiesClick(object? sender, RoutedEventArgs e) => Run(viewModel => viewModel.ShowPropertiesCommand);
+    private void OnPropertiesClick(object? sender, RoutedEventArgs e) =>
+        Run(viewModel => viewModel.ShowPropertiesCommand);
 
-    private void Run(Func<SongsViewModel, System.Windows.Input.ICommand> command)
+    private void Run(Func<SongsViewModel, ICommand> command)
     {
         if (DataContext is SongsViewModel viewModel && _menuTrack is { } track)
             command(viewModel).Execute(track);

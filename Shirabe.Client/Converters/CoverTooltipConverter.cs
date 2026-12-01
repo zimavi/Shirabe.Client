@@ -1,5 +1,7 @@
 using System.Globalization;
+
 using Avalonia.Data.Converters;
+
 using Shirabe.Client.Views;
 
 namespace Shirabe.Client.Converters;

@@ -46,7 +46,8 @@ public sealed class StudioDocumentViewModel : ViewModelBase
         {
             var facts = new List<string>();
             if (Document.Layer is { } layer) facts.Add($"Layer: {layer}");
-            if (Document.SourceKind is { } kind) facts.Add($"From: {kind}{(Document.SourceName is { } name ? $", {name}" : "")}");
+            if (Document.SourceKind is { } kind)
+                facts.Add($"From: {kind}{(Document.SourceName is { } name ? $", {name}" : "")}");
             if (Document.Created is { } created) facts.Add($"Created: {created}");
             if (Document.Revision is { } revision) facts.Add($"Revision: {revision}");
             if (Document.SubjectId is { } subject) facts.Add($"About: {Document.SubjectType ?? "subject"} {subject}");
@@ -56,5 +57,4 @@ public sealed class StudioDocumentViewModel : ViewModelBase
             return facts;
         }
     }
-
 }

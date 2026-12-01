@@ -1,9 +1,14 @@
+using ManagedBass;
+
 using Microsoft.Data.Sqlite;
+
 using Shirabe.Audio;
 using Shirabe.Client.ViewModels;
-using Shirabe.Core.Playback;
 using Shirabe.Library;
+
 using Xunit;
+
+using PlaybackState = Shirabe.Core.Playback.PlaybackState;
 
 namespace Shirabe.Tests;
 
@@ -47,7 +52,7 @@ public class LibraryPlaybackTests : IDisposable
     {
         try
         {
-            _ = ManagedBass.Bass.Version;
+            _ = Bass.Version;
             return true;
         }
         catch (DllNotFoundException)

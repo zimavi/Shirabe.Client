@@ -18,4 +18,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Shirabe.Core\Shirabe.Core.csproj"/>
     </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Shirabe.Tests"/>
+  </ItemGroup>
 </Project>

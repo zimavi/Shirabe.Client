@@ -65,6 +65,9 @@ public partial class PlayerViewModel : ViewModelBase
     [ObservableProperty]
     public partial TrackSummary? CurrentTrack { get; set; }
 
+    /// <summary>Songs were put into a queue that already had one; starting playback is not this.</summary>
+    public event EventHandler? Queued;
+
     /// <summary>Raised when the user (not the playback clock) moves the position.</summary>
     public event EventHandler? Seeked;
 
@@ -164,6 +167,15 @@ public partial class PlayerViewModel : ViewModelBase
 
     public string DurationText => FormatTime(DurationSeconds);
 
+    /// <summary>The person pressed an artist's name in the player bar.</summary>
+    public event EventHandler<string>? ArtistRequested;
+
+    [RelayCommand]
+    private void ShowArtist(string? name)
+    {
+        if (name is not null) ArtistRequested?.Invoke(this, name);
+    }
+
     /// <summary>Plays a file that was not picked from the library (dropped, or passed on the command line).</summary>
     public Task OpenAsync(string path)
     {
@@ -174,6 +186,18 @@ public partial class PlayerViewModel : ViewModelBase
     }
 
     public Task PlayAsync(TrackSummary track) => PlayTracksAsync([track], 0);
+
+    /// <summary>
+    /// What a page's Play and Shuffle buttons do: plays the songs from the first one in order, or in random order. The
+    /// shuffle switch is set to match, so that it says what is happening.
+    /// </summary>
+    public Task PlayAllAsync(IReadOnlyList<TrackSummary> tracks, bool shuffle)
+    {
+        if (tracks.Count == 0) return Task.CompletedTask;
+
+        if (IsShuffleOn != shuffle) ToggleShuffleCommand.Execute(null);
+        return PlayTracksAsync(tracks, shuffle ? Random.Shared.Next(tracks.Count) : 0);
+    }
 
     /// <summary>Replaces the queue with <paramref name="tracks"/> and plays the one at <paramref name="startIndex"/>.</summary>
     public async Task PlayTracksAsync(IReadOnlyList<TrackSummary> tracks, int startIndex)
@@ -186,15 +210,57 @@ public partial class PlayerViewModel : ViewModelBase
     /// <summary>Puts a song at the end of the queue; starts it if nothing is playing.</summary>
     public async Task EnqueueAsync(TrackSummary track)
     {
-        if (_queue.Current is null) await PlayTracksAsync([track], 0);
-        else _queue.Enqueue(track);
+        if (_queue.Current is null)
+        {
+            await PlayTracksAsync([track], 0);
+            return;
+        }
+
+        _queue.Enqueue(track);
+        Queued?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Puts a song right after the current one; starts it if nothing is playing.</summary>
     public async Task PlayNextAsync(TrackSummary track)
     {
-        if (_queue.Current is null) await PlayTracksAsync([track], 0);
-        else _queue.PlayNext(track);
+        if (_queue.Current is null)
+        {
+            await PlayTracksAsync([track], 0);
+            return;
+        }
+
+        _queue.PlayNext(track);
+        Queued?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary><see cref="EnqueueAsync(TrackSummary)"/> for several songs, kept in their order.</summary>
+    public async Task EnqueueAsync(IReadOnlyList<TrackSummary> tracks)
+    {
+        if (tracks.Count == 0) return;
+        if (_queue.Current is null)
+        {
+            await PlayTracksAsync(tracks, 0);
+            return;
+        }
+
+        foreach (var track in tracks)
+            _queue.Enqueue(track);
+        Queued?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary><see cref="PlayNextAsync(TrackSummary)"/> for several songs, kept in their order.</summary>
+    public async Task PlayNextAsync(IReadOnlyList<TrackSummary> tracks)
+    {
+        if (tracks.Count == 0) return;
+        if (_queue.Current is null)
+        {
+            await PlayTracksAsync(tracks, 0);
+            return;
+        }
+
+        foreach (var track in tracks.Reverse())
+            _queue.PlayNext(track); // each goes in front of the one before
+        Queued?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>What <see cref="RestoreAsync"/> needs to bring the player back after a restart.</summary>
@@ -262,6 +328,39 @@ public partial class PlayerViewModel : ViewModelBase
     /// <summary>The engine's own clock, read right now. <see cref="PositionSeconds"/> is only refreshed every 100 ms, which is too coarse for lyrics.</summary>
     public TimeSpan EnginePosition => _player.Position;
 
+    /// <summary>What the engine is doing; <see cref="IsPlaying"/> cannot tell paused from stopped.</summary>
+    public PlaybackState State => _player.State;
+
+    /// <summary>Unlike <see cref="TogglePlayPauseCommand"/>, for callers that say which of the two they want.</summary>
+    public void Play()
+    {
+        if (HasMedia) _player.Play();
+    }
+
+    public void Pause()
+    {
+        if (HasMedia) _player.Pause();
+    }
+
+    /// <summary>Stops and goes back to the start of the song.</summary>
+    public void Stop()
+    {
+        if (!HasMedia) return;
+        _player.Stop();
+        RefreshPosition();
+    }
+
+    /// <summary>Moves to <paramref name="position"/> and says so with <see cref="Seeked"/>.</summary>
+    public void SeekTo(TimeSpan position)
+    {
+        if (!HasMedia) return;
+        _player.Seek(position);
+        RefreshPosition();
+        Seeked?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SetRepeat(RepeatMode mode) => Repeat = _queue.Repeat = mode;
+
     /// <summary>Copies the player's position to <see cref="PositionSeconds"/> without seeking.</summary>
     public void RefreshPosition() => SetPosition(_player.Position.TotalSeconds);
 
@@ -288,7 +387,10 @@ public partial class PlayerViewModel : ViewModelBase
             case nameof(AppSettings.PlaybackSpeed) or nameof(AppSettings.PlaybackSpeedControl):
                 ApplySpeed();
                 foreach (var property in (string[])
-                         [nameof(SpeedText), nameof(IsSpeedChanged), nameof(IsSlowed), nameof(IsNormalSpeed), nameof(IsSpedUp)])
+                         [
+                             nameof(SpeedText), nameof(IsSpeedChanged), nameof(IsSlowed), nameof(IsNormalSpeed),
+                             nameof(IsSpedUp)
+                         ])
                     OnPropertyChanged(property);
                 break;
             case nameof(AppSettings.KeepPitch): _player.KeepPitch = _settings.KeepPitch; break;
@@ -384,9 +486,7 @@ public partial class PlayerViewModel : ViewModelBase
         if (previous is null) return;
         if (previous == before) // far into the song, or nothing before it: start it over
         {
-            _player.Seek(TimeSpan.Zero);
-            RefreshPosition();
-            Seeked?.Invoke(this, EventArgs.Empty);
+            SeekTo(TimeSpan.Zero);
             return;
         }
 
@@ -402,16 +502,12 @@ public partial class PlayerViewModel : ViewModelBase
 
     /// <summary>Off, then repeat all, then repeat one.</summary>
     [RelayCommand]
-    private void CycleRepeat()
+    private void CycleRepeat() => SetRepeat(_queue.Repeat switch
     {
-        _queue.Repeat = _queue.Repeat switch
-        {
-            RepeatMode.Off => RepeatMode.All,
-            RepeatMode.All => RepeatMode.One,
-            _ => RepeatMode.Off,
-        };
-        Repeat = _queue.Repeat;
-    }
+        RepeatMode.Off => RepeatMode.All,
+        RepeatMode.All => RepeatMode.One,
+        _ => RepeatMode.Off,
+    });
 
     [RelayCommand]
     private void ToggleQueue() => IsQueueOpen = !IsQueueOpen;

@@ -1,4 +1,5 @@
 using Shirabe.Client.Services;
+
 using Xunit;
 
 namespace Shirabe.Tests;

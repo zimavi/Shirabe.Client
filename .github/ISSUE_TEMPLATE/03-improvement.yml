@@ -1,0 +1,43 @@
+﻿name: Improvement
+description: Suggest improvements to existing functionality.
+labels:
+  - "type: improvement"
+
+body:
+  - type: checkboxes
+    id: preliminary
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have searched for existing issues.
+          required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behaviour
+      description: Describe how the existing functionality works.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+      description: Describe how the existing functionality could be improved.
+    validations:
+      required: true
+
+  - type: textarea
+    id: benefits
+    attributes:
+      label: Expected benefits
+      description: Explain why this improvement would be useful.
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: Include screenshots, benchmarks or other relevant context.

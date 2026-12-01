@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -77,6 +78,11 @@ sealed class VelopackUpdater : ISelfUpdater
     public async Task<string?> GetLatestVersionAsync(CancellationToken cancellationToken = default)
     {
         _update = await _manager.CheckForUpdatesAsync().ConfigureAwait(false);
+        if (_update is { BaseRelease: { } local, DeltasToTarget.Length: > 0 } &&
+            !DeltaChain.IsUnbroken(local.Version.ToString(), _update.TargetFullRelease.Version.ToString(),
+                _update.DeltasToTarget.Select(d => (d.Version.ToString(), (string?)d.NotesMarkdown)).ToArray()))
+            _update = new UpdateInfo(_update.TargetFullRelease, false); // the full package only
+
         return _update?.TargetFullRelease.Version.ToString();
     }
 

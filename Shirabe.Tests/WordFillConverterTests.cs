@@ -1,6 +1,9 @@
 using System.Globalization;
+
 using Avalonia.Media;
+
 using Shirabe.Client.Converters;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -29,7 +32,8 @@ public class WordFillConverterTests
 
         var stops = brush.GradientStops;
         Assert.Equal(4, stops.Count);
-        Assert.True(stops.Select(s => s.Offset).SequenceEqual(stops.Select(s => s.Offset).Order())); // offsets never go backwards
+        Assert.True(stops.Select(s => s.Offset)
+            .SequenceEqual(stops.Select(s => s.Offset).Order())); // offsets never go backwards
         Assert.Equal([255, 255, 0, 0], stops.Select(s => (int)s.Color.A));
         Assert.InRange(stops[1].Offset, 0.3, 0.6); // the front is about halfway
     }

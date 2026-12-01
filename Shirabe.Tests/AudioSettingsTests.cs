@@ -289,7 +289,8 @@ public class AudioSettingsTests
     }
 
     private static TrackSummary Song(string title) =>
-        new(Guid.NewGuid(), title, null, null, null, new Uri(Path.Combine(Path.GetTempPath(), title + ".mp3")).AbsoluteUri);
+        new(Guid.NewGuid(), title, null, null, null,
+            new Uri(Path.Combine(Path.GetTempPath(), title + ".mp3")).AbsoluteUri);
 
     private sealed class FakeReplayGain : IReplayGainSource
     {

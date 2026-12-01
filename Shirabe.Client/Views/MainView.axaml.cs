@@ -1,9 +1,11 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
+using Shirabe.Client.Christmas;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 
@@ -19,7 +21,9 @@ public partial class MainView : UserControl
         InitializeComponent();
 
         // The class lets any page style a drop target, see ".dragover Panel.dropzone" in Controls.axaml.
-        AddHandler(DragDrop.DragEnterEvent, (_, _) => Classes.Set("dragover", true));
+        // Only for files from outside: what a page drags within itself is not for the drop targets.
+        AddHandler(DragDrop.DragEnterEvent,
+            (_, e) => Classes.Set("dragover", e.DataTransfer.Contains(DataFormat.File)));
         AddHandler(DragDrop.DragLeaveEvent, (_, _) => Classes.Set("dragover", false));
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
@@ -37,6 +41,7 @@ public partial class MainView : UserControl
         _topLevel = TopLevel.GetTopLevel(this);
         _topLevel?.AddHandler(KeyDownEvent, OnKeyDownFirst, RoutingStrategies.Tunnel);
         _topLevel?.AddHandler(KeyDownEvent, OnKeyDownLast, RoutingStrategies.Bubble);
+        _topLevel?.AddHandler(Button.ClickEvent, OnAnyClick, handledEventsToo: true);
     }
 
     protected override void OnUnloaded(RoutedEventArgs e)
@@ -45,7 +50,14 @@ public partial class MainView : UserControl
         _positionTimer.Stop();
         _topLevel?.RemoveHandler(KeyDownEvent, OnKeyDownFirst);
         _topLevel?.RemoveHandler(KeyDownEvent, OnKeyDownLast);
+        _topLevel?.RemoveHandler(Button.ClickEvent, OnAnyClick);
         _topLevel = null;
+    }
+
+    // Switches and check boxes sound in Christmas mode. By the click: their state also changes on its own.
+    private void OnAnyClick(object? sender, RoutedEventArgs e)
+    {
+        if (e.Source is ToggleButton) (DataContext as MainViewModel)?.Sounds?.Play(UiSound.Toggle);
     }
 
     // Shortcuts run before the focused control sees the key (a list would swallow Space)...
@@ -60,7 +72,7 @@ public partial class MainView : UserControl
     {
         if (IsNavigationKey(e)) RunShortcut(e);
         else if (e is { Key: Key.Escape, KeyModifiers: KeyModifiers.None } && DataContext is MainViewModel viewModel)
-            e.Handled = viewModel.ClosePanel(); // dialogs handle Esc themselves, before it gets here
+            e.Handled = viewModel.GoBack(); // dialogs handle Esc themselves, before it gets here
     }
 
     private static bool IsNavigationKey(KeyEventArgs e) =>

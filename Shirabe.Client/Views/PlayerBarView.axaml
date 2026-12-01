@@ -32,9 +32,17 @@
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" MaxWidth="240" />
                     <!-- The artist; replaced by the reason when the last attempt to play failed -->
-                    <TextBlock Text="{Binding Subtitle}" FontSize="12" MaxWidth="240" TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNull}}" />
+                    <Panel IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNull}}">
+                        <views:ArtistLinks Artists="{Binding CurrentTrack.Artists}" MaxWidth="240"
+                                           HorizontalAlignment="Left" TextElement.FontSize="12"
+                                           TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Command="{Binding ShowArtistCommand}" />
+                        <!-- A song outside the library has no artists to link to -->
+                        <TextBlock Text="{Binding Subtitle}" FontSize="12" MaxWidth="240"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   IsVisible="{Binding !CurrentTrack.Artists.Count, FallbackValue=True}" />
+                    </Panel>
                     <TextBlock Text="{Binding ErrorMessage}" FontSize="12" MaxWidth="240" MaxLines="2"
                                TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="IndianRed"
                                ToolTip.Tip="{Binding ErrorMessage}"

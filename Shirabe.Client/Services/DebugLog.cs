@@ -9,14 +9,14 @@ namespace Shirabe.Client.Services;
 /// </summary>
 public static class DebugLog
 {
-    [ThreadStatic]
-    private static bool _writing;
+    [ThreadStatic] private static bool _writing;
 
     [Conditional("DEBUG")]
     public static void Attach()
     {
         AppDomain.CurrentDomain.FirstChanceException += (_, e) => Write("thrown", e.Exception, fullTrace: false);
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Write("UNHANDLED", e.ExceptionObject as Exception, fullTrace: true);
+        AppDomain.CurrentDomain.UnhandledException +=
+            (_, e) => Write("UNHANDLED", e.ExceptionObject as Exception, fullTrace: true);
         TaskScheduler.UnobservedTaskException += (_, e) => Write("unobserved in a task", e.Exception, fullTrace: true);
     }
 
@@ -26,8 +26,10 @@ public static class DebugLog
     {
         if (fullTrace) return $"[Shirabe] {kind}: {exception}";
 
-        var frames = (exception.StackTrace ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(4);
-        return $"[Shirabe] {kind}: {exception.GetType().Name}: {exception.Message}{string.Concat(frames.Select(f => $"{Environment.NewLine}    {f}"))}";
+        var frames = (exception.StackTrace ?? "")
+            .Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(4);
+        return
+            $"[Shirabe] {kind}: {exception.GetType().Name}: {exception.Message}{string.Concat(frames.Select(f => $"{Environment.NewLine}    {f}"))}";
     }
 
     private static void Write(string kind, Exception? exception, bool fullTrace)

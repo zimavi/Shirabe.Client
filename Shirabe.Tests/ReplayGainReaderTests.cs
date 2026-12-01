@@ -1,5 +1,8 @@
+using ATL;
+
 using Shirabe.Core.Playback;
 using Shirabe.Library;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -18,7 +21,7 @@ public class ReplayGainReaderTests : IDisposable
     public async Task The_tags_of_a_file_are_read(string fixture)
     {
         var path = Copy(fixture);
-        var track = new ATL.Track(path);
+        var track = new Track(path);
         track.AdditionalFields["REPLAYGAIN_TRACK_GAIN"] = "-6.20 dB";
         track.AdditionalFields["REPLAYGAIN_TRACK_PEAK"] = "0.988";
         track.AdditionalFields["replaygain_album_gain"] = "+1.5 dB";

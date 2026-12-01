@@ -1,6 +1,8 @@
 using Microsoft.Data.Sqlite;
+
 using Shirabe.Core.Metadata;
 using Shirabe.Library;
+
 using Xunit;
 
 namespace Shirabe.Tests;
@@ -46,7 +48,8 @@ public class FileTagsTests : IDisposable
         Assert.Equal("Covered One", Value(tags, FileTag.TagsGroup, "Title"));
         Assert.Equal("Artist K", Value(tags, FileTag.TagsGroup, "Artist"));
         Assert.Equal("Album Z", Value(tags, FileTag.TagsGroup, "Album"));
-        Assert.Equal("generic", Value(tags, FileTag.TagsGroup, "Pictures")); // the type the fixture's picture was written with
+        Assert.Equal("generic",
+            Value(tags, FileTag.TagsGroup, "Pictures")); // the type the fixture's picture was written with
         Assert.Equal("Lavf60.17.100", Value(tags, FileTag.TagsGroup, "VORBIS-VENDOR")); // raw name, nothing hidden
         Assert.NotNull(Value(tags, FileTag.AudioGroup, "Format"));
         Assert.Equal("22,050 Hz", Value(tags, FileTag.AudioGroup, "Sample rate")?.Replace(' ', ','));
@@ -91,5 +94,6 @@ public class FileTagsTests : IDisposable
     }
 
     private void Fixture(string name) =>
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", name), Path.Combine(_music, name), overwrite: true);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", name), Path.Combine(_music, name),
+            overwrite: true);
 }

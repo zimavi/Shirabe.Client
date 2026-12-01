@@ -93,3 +93,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-------------------------------------------------------------------------------
+
+4. Tmds.DBus
+Copyright (c) Tom Deseyn; Alp Toker
+https://github.com/tmds/Tmds.DBus
+
+Licensed under the MIT License, whose text is given above for ManagedBass.

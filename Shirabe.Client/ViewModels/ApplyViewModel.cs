@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+
 using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
 using Shirabe.Metadata;
@@ -20,7 +21,8 @@ public partial class ApplyViewModel : ViewModelBase
     private readonly Func<Task>? _applied;
 
     /// <param name="applied">Called after the document was applied, so the caller can show the new state.</param>
-    public ApplyViewModel(IDocumentStore store, TrackSummary song, MetadataDocument document, Func<Task>? applied = null)
+    public ApplyViewModel(IDocumentStore store, TrackSummary song, MetadataDocument document,
+        Func<Task>? applied = null)
     {
         _store = store;
         _applied = applied;
@@ -34,8 +36,7 @@ public partial class ApplyViewModel : ViewModelBase
 
     public string Heading => $"Apply to \"{Song.Title}\"";
 
-    [ObservableProperty]
-    public partial IReadOnlyList<ApplyOutcomeRow> Rows { get; set; } = [];
+    [ObservableProperty] public partial IReadOnlyList<ApplyOutcomeRow> Rows { get; set; } = [];
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
@@ -109,10 +110,12 @@ public partial class ApplyViewModel : ViewModelBase
     private void Close() => Closed?.Invoke(this, EventArgs.Empty);
 
     private static IReadOnlyList<ApplyOutcomeRow> ToRows(IReadOnlyList<ApplyOutcome> outcomes) =>
-        [.. outcomes.Select(o => new ApplyOutcomeRow(
+    [
+        .. outcomes.Select(o => new ApplyOutcomeRow(
             o.Kind switch { ApplyKind.Set => "Change", ApplyKind.Keep => "Attach", _ => "Skipped" },
             o.Kind == ApplyKind.Skip ? o.Text.Replace("Skipped ", "", StringComparison.Ordinal) : o.Text,
-            o.Kind == ApplyKind.Skip))];
+            o.Kind == ApplyKind.Skip))
+    ];
 
     private static string Summarise(IReadOnlyList<ApplyOutcome> outcomes)
     {

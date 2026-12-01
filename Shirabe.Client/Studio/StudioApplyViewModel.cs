@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
@@ -14,7 +15,8 @@ public partial class StudioApplyViewModel : ViewModelBase
     private readonly IReadOnlyList<TrackSummary> _all;
     private readonly MetadataDocument _document;
 
-    public StudioApplyViewModel(IDocumentStore store, IReadOnlyList<TrackSummary> songs, MetadataDocument document, string heading)
+    public StudioApplyViewModel(IDocumentStore store, IReadOnlyList<TrackSummary> songs, MetadataDocument document,
+        string heading)
     {
         _store = store;
         _all = songs;
@@ -23,7 +25,8 @@ public partial class StudioApplyViewModel : ViewModelBase
         Songs = SongFilter.Filter(songs, "");
 
         // A document exported from this library names the recording it is about by its id.
-        if (Guid.TryParse(document.SubjectId, out var id) && songs.FirstOrDefault(t => t.RecordingId == id) is { } about)
+        if (Guid.TryParse(document.SubjectId, out var id) &&
+            songs.FirstOrDefault(t => t.RecordingId == id) is { } about)
         {
             SelectedSong = about;
             Hint = "This document says it is about this song.";
@@ -32,17 +35,13 @@ public partial class StudioApplyViewModel : ViewModelBase
 
     public string Heading { get; }
 
-    [ObservableProperty]
-    public partial string? Hint { get; set; }
+    [ObservableProperty] public partial string? Hint { get; set; }
 
-    [ObservableProperty]
-    public partial string Filter { get; set; } = "";
+    [ObservableProperty] public partial string Filter { get; set; } = "";
 
-    [ObservableProperty]
-    public partial IReadOnlyList<TrackSummary> Songs { get; set; }
+    [ObservableProperty] public partial IReadOnlyList<TrackSummary> Songs { get; set; }
 
-    [ObservableProperty]
-    public partial TrackSummary? SelectedSong { get; set; }
+    [ObservableProperty] public partial TrackSummary? SelectedSong { get; set; }
 
     /// <summary>What applying the document to the chosen song would do; null until a song is chosen.</summary>
     [ObservableProperty]
@@ -72,5 +71,4 @@ public partial class StudioApplyViewModel : ViewModelBase
 
     [RelayCommand]
     private void Close() => Closed?.Invoke(this, EventArgs.Empty);
-
 }

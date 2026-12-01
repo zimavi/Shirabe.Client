@@ -102,7 +102,9 @@ public sealed class LastFmClient(string apiKey, string secret, HttpClient? http 
     {
         var parameters = new Dictionary<string, string>
         {
-            ["sk"] = session.Key, ["artist" + index] = track.Artist, ["track" + index] = track.Title,
+            ["sk"] = session.Key,
+            ["artist" + index] = track.Artist,
+            ["track" + index] = track.Title,
         };
         if (!string.IsNullOrWhiteSpace(track.Album)) parameters["album" + index] = track.Album;
         if (track.Duration is { TotalSeconds: >= 1 } duration)

@@ -4,14 +4,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform;
 using Avalonia.Threading;
 
 using Shirabe.Audio;
+using Shirabe.Client.Christmas;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
 using Shirabe.Client.ViewModels;
 using Shirabe.Client.Views;
+using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
 using Shirabe.Core.Playback;
 using Shirabe.Library;
@@ -54,18 +57,38 @@ public partial class App : Application
         // shortcut: the theme problems are texts made once here, so they keep the startup language until a restart
         var themes = ThemeCatalog.Load(Path.Combine(dataFolder, "themes"));
 
+        // The date is looked at here only: the season does not begin or end while the app runs.
+        var christmas = new ChristmasState(settings, DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().DateTime));
+
         var mainViewModel = CreateMainViewModel(
             themes,
             (library, store) => new StudioViewModel(new FilePicker(GetMainWindow), library, store), settings,
-            out var player);
-        _ = new Appearance(this, settings, themes,
+            christmas, out var player);
+        _ = new Appearance(this, settings, themes, christmas,
             mainViewModel.Player); // subscribes itself; applies the theme before any window exists
+        if (player is ISoundEffects effects)
+        {
+            var engine = player;
+            mainViewModel.Sounds = new UiSounds(effects, ReadSound, () => christmas.IsSounding,
+                () => engine.State == PlaybackState.Playing, TimeProvider.System);
+            mainViewModel.Sounds.Attach(mainViewModel);
+        }
+
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow { DataContext = mainViewModel };
             desktop.MainWindow = window;
             SetUpTray(desktop, window, mainViewModel.Player, settings);
+
+            if (OperatingSystem.IsLinux() && mainViewModel.Player is { } mediaPlayer)
+                // The desktop file of the Flatpak is named after its app id, that of the packages "shirabe".
+                _ = new Mpris(mediaPlayer, settings,
+                    Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "shirabe",
+                    () => ShowWindow(window),
+                    // Posted, so that the reply leaves before the app does.
+                    () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
+                    action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background)).StartAsync();
 
             // Animation styles apply under ".motion" (Styles/Controls.axaml); "Reduce motion" removes the class.
             void SyncMotion() => window.Classes.Set("motion", !settings.ReduceMotion);
@@ -79,6 +102,16 @@ public partial class App : Application
             if (settings.CheckForUpdatesEnabled && UpdateSource is not null)
                 _ = new UpdateNotifier(UpdateSource(settings.UpdateChannel), mainViewModel.Notifications,
                     AppVersion.Current).CheckAsync();
+
+            // Unless Christmas mode is switched off. Not tied to the season being on: that is decided at startup, and an
+            // app left running since November is still open at midnight.
+            var newYear = new NewYearGreeting(mainViewModel.Notifications,
+                () => settings.Christmas != ChristmasMode.Off, TimeProvider.System);
+            DispatcherTimer.Run(() =>
+            {
+                newYear.Check();
+                return true; // for as long as the app runs
+            }, TimeSpan.FromSeconds(1));
 
             // Follows the "Discord presence" setting while the app runs.
             DiscordPresence? presence = null;
@@ -153,12 +186,7 @@ public partial class App : Application
         // Items go into the menu declared in App.axaml; replacing it (tray.Menu = new ...) crashes the macOS backend.
         if (tray.Menu is not { } menu) return;
 
-        void Open()
-        {
-            window.Show();
-            if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
-            window.Activate();
-        }
+        void Open() => ShowWindow(window);
 
         // Each item gets its text from a key, again whenever the language changes.
         void AddItem(string key, Action? click = null, ICommand? command = null)
@@ -198,10 +226,18 @@ public partial class App : Application
         };
     }
 
+    // Brings the window to the front, also out of the tray.
+    private static void ShowWindow(Window window)
+    {
+        window.Show();
+        if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+        window.Activate();
+    }
+
     // The app still opens without a working audio engine so the reason can be shown, e.g. a missing bass.dll.
     private static MainViewModel CreateMainViewModel(
         ThemeCatalog themes, Func<LocalLibrary?, IDocumentStore?, StudioViewModel> studio,
-        AppSettings appSettings, out IAudioPlayer? player)
+        AppSettings appSettings, ChristmasState christmas, out IAudioPlayer? player)
     {
         try
         {
@@ -222,7 +258,7 @@ public partial class App : Application
 
         // Made now, not when first shown: it moves the player to the saved output device.
         var settings = new SettingsViewModel(appSettings, themes, player as IAudioOutput, playerViewModel,
-            new LastFmViewModel(account, OpenInBrowser, appSettings));
+            new LastFmViewModel(account, OpenInBrowser, appSettings), christmas);
 
         var libraryPath = GetLibraryPath();
 
@@ -231,12 +267,18 @@ public partial class App : Application
         {
             var library = LocalLibrary.Open(libraryPath);
             _ = new LinkedCovers(playerViewModel, appSettings, library); // subscribes itself
+            Func<TrackSummary, PropertiesViewModel> properties = track =>
+                new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library);
             var songs = new SongsViewModel(library, library, new FolderPicker(GetMainWindow), playerViewModel,
-                track => new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library));
+                properties);
             // Studio writes through the player-aware store: the song that is playing is open, and a file that is open cannot be written to.
             var shell = new MainViewModel(playerViewModel, songs, null, settings: settings,
                 studioFactory: () => studio(library, new PlayerAwareDocumentStore(library, playerViewModel)),
-                lyricsSource: new LocalLyricsSource());
+                lyricsSource: new LocalLyricsSource(),
+                albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties),
+                artists: new ArtistsViewModel(library, playerViewModel, properties),
+                playlists: new PlaylistsViewModel(library, playerViewModel, properties,
+                    new FilePicker(GetMainWindow), library, appSettings));
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
             return shell;
@@ -250,6 +292,15 @@ public partial class App : Application
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!), shell);
             return shell;
         }
+    }
+
+    private static byte[] ReadSound(UiSound sound)
+    {
+        using var file = AssetLoader.Open(
+            new Uri($"avares://Shirabe.Client/Assets/Sounds/{sound.ToString().ToLowerInvariant()}.wav"));
+        var bytes = new MemoryStream();
+        file.CopyTo(bytes);
+        return bytes.ToArray();
     }
 
     private static LastFmAccount CreateLastFmAccount(LastFmClient client)

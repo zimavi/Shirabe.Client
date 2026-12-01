@@ -34,7 +34,8 @@ public static partial class LrcParser
             if (Tag().Match(row) is { Success: true } tag && !Stamp().IsMatch(row))
             {
                 if (tag.Groups[1].Value.Equals("offset", StringComparison.OrdinalIgnoreCase)
-                    && int.TryParse(tag.Groups[2].Value.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var ms))
+                    && int.TryParse(tag.Groups[2].Value.Trim(), NumberStyles.AllowLeadingSign,
+                        CultureInfo.InvariantCulture, out var ms))
                     offset = TimeSpan.FromMilliseconds(ms);
                 continue; // the other tags describe the song, not the lyrics
             }
@@ -50,14 +51,19 @@ public static partial class LrcParser
 
             var line = WordStamp().Replace(rest, "").Trim();
             if (starts.Count == 0) plain.Add(new LyricLine(null, null, line));
-            else foreach (var start in starts) timed.Add(new LyricLine(start, null, line));
+            else
+                foreach (var start in starts)
+                    timed.Add(new LyricLine(start, null, line));
         }
 
         if (timed.Count > 0)
         {
             // A positive offset means the lyrics should show earlier (the LRC convention).
-            return [.. timed.Select(l => l with { Start = Max(l.Start!.Value - offset, TimeSpan.Zero) })
-                .OrderBy(l => l.Start)]; // OrderBy is stable: two lines at one time stay in written order
+            return
+            [
+                .. timed.Select(l => l with { Start = Max(l.Start!.Value - offset, TimeSpan.Zero) })
+                    .OrderBy(l => l.Start)
+            ]; // OrderBy is stable: two lines at one time stay in written order
         }
 
         // Plain lyrics: no blank lines at the ends, and no more than one in a row.
@@ -74,7 +80,9 @@ public static partial class LrcParser
 
     private static TimeSpan ToTime(Match stamp)
     {
-        var fraction = stamp.Groups[3].Success ? double.Parse("0." + stamp.Groups[3].Value, CultureInfo.InvariantCulture) : 0;
+        var fraction = stamp.Groups[3].Success
+            ? double.Parse("0." + stamp.Groups[3].Value, CultureInfo.InvariantCulture)
+            : 0;
         return TimeSpan.FromMinutes(int.Parse(stamp.Groups[1].Value, CultureInfo.InvariantCulture))
                + TimeSpan.FromSeconds(int.Parse(stamp.Groups[2].Value, CultureInfo.InvariantCulture) + fraction);
     }

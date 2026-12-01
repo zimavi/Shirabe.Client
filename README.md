@@ -20,11 +20,15 @@ It works fully offline on your own files. No account, no server.
 ## What it does today
 
 - **Plays your music.** Add a folder, Shirabe scans it and keeps a library. Queue, shuffle, repeat, volume, keyboard
-  shortcuts you can change, and it remembers where you left off.
+  shortcuts you can change, and it remembers where you left off. On Linux it appears in the desktop's media controls
+  (MPRIS).
+- **Albums, artists and playlists.** Browse by album or artist. Make playlists with their own description and cover,
+  order them by dragging or with Alt+Up and Alt+Down, and import or export them as M3U files.
 - **Lyrics.** Open the lyrics panel and follow along. Synced lyrics highlight the current line and fill word by word,
   like karaoke. It reads `.lrc` and `.ttml` files (including the ones
   [Better Lyrics](https://composer.betterlyrics.org/) makes), or lyrics already inside the file's tags. Duets,
-  background vocals and breaks between lines are shown too. Click a line to jump to it.
+  background vocals and breaks between lines are shown too, and so are the translation and romanization a `.ttml` file
+  carries. Click a line to jump to it.
 - **Sound.** Output device, playback speed (slowed or sped up, with or without changing the pitch), reverb, a 10-band
   equalizer and ReplayGain volume normalization.
 - **Song details.** Right-click a song and choose Properties: the tags in the file, and your own custom fields.
@@ -32,10 +36,15 @@ It works fully offline on your own files. No account, no server.
   format, drafted in this project). Save it as a file next to the song, or into the song's own tags when you ask for it.
 - **Looks and language.** Themes (you can add your own), an accent colour that follows the cover, a reduce-motion
   switch, and a partly translated interface.
+- **Christmas mode.** From 1 December to 7 January (or whenever you choose, in Settings → Appearance) the app gets
+  festive colours and falling snow that gathers on the player bar, the panels and the album and artist covers, and shakes
+  off when they move fast. Quiet interface sounds are there too, off until you switch them on and silent while music
+  plays. Reduce motion turns the snow off. The snow also reacts to moving the window on Windows, macOS and X11, and under
+  Hyprland, Sway (untested) and KDE Plasma; other Wayland desktops cannot tell an app where its window is.
 - **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online or linked from a song's
   metadata, and a check for new versions.
 
-Not there yet: albums, artists and playlists pages, and a backend.
+Not there yet: a backend.
 
 The [wiki](https://github.com/zimavi/Shirabe.Client/wiki) explains each of these.
 
@@ -109,6 +118,9 @@ You can tune the text size, background vocals, break markers and timing in **Set
   `%LOCALAPPDATA%\ShirabeData` on Windows, `~/.local/share/Shirabe` on Linux, `~/Library/Application Support/Shirabe`
   on macOS. Uninstalling on Windows leaves it there; delete it yourself if you want it gone. (Up to the 0.2.0 betas,
   Windows used `%LOCALAPPDATA%\Shirabe`; the data is moved on the first start of a newer version.)
+- Playlists are kept in the library too, and the covers you choose for them in the `artwork` folder beside it. A song
+  whose file is moved, renamed or gone stays in its playlists, greyed out, and works again when the file is back where
+  it was. An exported `.m3u8` file carries the songs' paths, and for Shirabe also the description and the chosen cover.
 - Shirabe does not change your audio files, with one exception: if you choose **Write into the audio file** in Studio,
   it adds one tag (`SHIRABE_METADATA`) after asking you, keeps a copy while it works, and puts the original back if
   anything looks wrong.
@@ -125,9 +137,11 @@ You can tune the text size, background vocals, break markers and timing in **Set
 | `Shirabe.Core`           | The small interfaces everything else shares (playback, library, lyrics, metadata) |
 | `Shirabe.Audio`          | Playback, using BASS                                                              |
 | `Shirabe.Library`        | The local library: SQLite, scanning, reading tags                                 |
-| `Shirabe.Metadata`       | The metadata format: reading, checking and writing documents                      |
 | `Shirabe.Tests`          | Tests                                                                             |
 | `packaging`              | Icons and installer files                                                         |
+
+The metadata format (reading, checking and writing documents) is a package of its own,
+[Shirabe.Metadata](https://github.com/zimavi/Shirabe.Metadata).
 
 `CLAUDE.md` has the longer story of where the project is meant to go.
 
