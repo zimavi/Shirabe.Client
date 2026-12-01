@@ -36,6 +36,11 @@ It works fully offline on your own files. No account, no server.
   format, drafted in this project). Save it as a file next to the song, or into the song's own tags when you ask for it.
 - **Looks and language.** Themes (you can add your own), an accent colour that follows the cover, a reduce-motion
   switch, and a partly translated interface.
+- **Christmas mode.** From 1 December to 7 January (or whenever you choose, in Settings → Appearance) the app gets
+  festive colours and falling snow that gathers on the player bar, the panels and the album and artist covers, and shakes
+  off when they move fast. Quiet interface sounds are there too, off until you switch them on and silent while music
+  plays. Reduce motion turns the snow off. The snow also reacts to moving the window on Windows, macOS and X11, and under
+  Hyprland, Sway (untested) and KDE Plasma; other Wayland desktops cannot tell an app where its window is.
 - **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online or linked from a song's
   metadata, and a check for new versions.
 

@@ -3,6 +3,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Shirabe.Client.Christmas;
 using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
 using Shirabe.Core.Library;
@@ -209,6 +210,9 @@ public partial class MainViewModel : ViewModelBase
     public LyricsViewModel? Lyrics { get; }
 
     public SettingsViewModel Settings { get; }
+
+    /// <summary>The sounds of Christmas mode; null when the player cannot play them.</summary>
+    public UiSounds? Sounds { get; set; }
 
     /// <summary>Messages over the bottom right of the shell (a new version is available...).</summary>
     public NotificationCenter Notifications { get; } = new();

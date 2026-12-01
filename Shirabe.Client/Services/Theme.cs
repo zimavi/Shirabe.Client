@@ -41,6 +41,15 @@ public sealed record Theme(
     };
 
     /// <summary>
+    /// The colours of Christmas mode. Not one to pick, so not in <see cref="ThemeCatalog"/>: it stands in for the
+    /// chosen theme while the mode is on.
+    /// </summary>
+    public static readonly Theme Christmas = new(
+        "Christmas", Color.Parse("#E5484D"), Color.Parse("#0F1613"), Color.Parse("#14201A"), Color.Parse("#1B2A22"),
+        Color.Parse("#24372D"), Color.Parse("#223229"), Color.Parse("#F4F1EA"), Color.Parse("#9DB0A4"),
+        Color.Parse("#35493D"));
+
+    /// <summary>
     /// Reads a theme file: a JSON object with a <c>"name"</c> and any of <c>accent, background, sidebar, surface,
     /// surfaceHover, divider, textPrimary, textSecondary, track</c> as "#RRGGBB" strings. Colours left out come
     /// from <see cref="Dark"/>, so themes are meant to be dark ones (the cover accent is tuned for dark surfaces too).

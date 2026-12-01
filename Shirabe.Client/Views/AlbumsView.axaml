@@ -7,6 +7,7 @@
              xmlns:conv="using:Shirabe.Client.Converters"
              xmlns:views="using:Shirabe.Client.Views"
              xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:christmas="using:Shirabe.Client.Christmas"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="500"
              x:Class="Shirabe.Client.Views.AlbumsView"
              x:DataType="vm:AlbumsViewModel">
@@ -87,6 +88,9 @@
                                                                    IsVisible="{Binding Artist, Converter={x:Static ObjectConverters.IsNull}}" />
                                                     </StackPanel>
                                                 </Button>
+                                                <!-- Christmas mode: snow on the cover, kept by album as the rows come and go -->
+                                                <christmas:SnowCap PileKey="{Binding}" Depth="10" Margin="8,0"
+                                                                   VerticalAlignment="Top" />
                                                 <!-- Lies over the cover (no background, so clicks pass through); the play button
                                                      is in its lower right corner and visible only while the tile is hovered -->
                                                 <Panel Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top"

@@ -262,6 +262,32 @@
         <comment>Name of an on/off switch that turns animations off (an accessibility option, like the one in the operating system). Also its accessible name.</comment></data>
     <data name="Appearance_ReduceMotionDescription" xml:space="preserve"><value>Turns off the fade and slide animations.</value>
         <comment>Explanation under the "Reduce motion" switch.</comment></data>
+    <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>SEASONAL</value>
+        <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Appearance_Christmas" xml:space="preserve"><value>Christmas mode</value>
+        <comment>Name of the setting that chooses when the app looks festive. Also the accessible name of the drop-down list.</comment></data>
+    <data name="Appearance_ChristmasDescription" xml:space="preserve"><value>A festive look. Automatic turns it on from 1 December to 7 January, checked when the app starts.</value>
+        <comment>Explanation under the "Christmas mode" drop-down. "Automatic" is the text of Appearance_ChristmasAuto.</comment></data>
+    <data name="Appearance_ChristmasAuto" xml:space="preserve"><value>Automatic</value>
+        <comment>Choice of the "Christmas mode" drop-down: the mode follows the calendar.</comment></data>
+    <data name="Appearance_ChristmasOn" xml:space="preserve"><value>Always on</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+    <data name="Appearance_ChristmasOff" xml:space="preserve"><value>Off</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+    <data name="Appearance_ChristmasColors" xml:space="preserve"><value>Festive colours</value>
+        <comment>Name of an on/off switch for the colours of Christmas mode. Also its accessible name. The source uses British spelling.</comment></data>
+    <data name="Appearance_ChristmasColorsDescription" xml:space="preserve"><value>Green and red in place of your theme, which stays saved.</value>
+        <comment>Explanation under the "Festive colours" switch.</comment></data>
+    <data name="Appearance_ChristmasSnow" xml:space="preserve"><value>Snow</value>
+        <comment>Name of an on/off switch for the falling snow of Christmas mode. Also its accessible name.</comment></data>
+    <data name="Appearance_ChristmasSnowDescription" xml:space="preserve"><value>Snow falls over the window and gathers on parts of it. Not shown while "Reduce motion" is on.</value>
+        <comment>Explanation under the "Snow" switch. "Reduce motion" is the text of Appearance_ReduceMotion.</comment></data>
+    <data name="Appearance_ChristmasSounds" xml:space="preserve"><value>Sounds</value>
+        <comment>Name of an on/off switch for the interface sounds of Christmas mode. Also its accessible name.</comment></data>
+    <data name="Appearance_ChristmasSoundsDescription" xml:space="preserve"><value>Soft chimes as you move around the app. Silent while music plays.</value>
+        <comment>Explanation under the "Sounds" switch. "Chimes" are short bell sounds.</comment></data>
+    <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>Festive colours are showing in place of this theme.</value>
+        <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
 
     <!-- Settings: Lyrics -->
     <data name="Lyrics_Title" xml:space="preserve"><value>Lyrics</value>
@@ -587,6 +613,13 @@
         <comment>Body of the update notification when downloading or installing the new version failed.</comment></data>
     <data name="Update_TryAgain" xml:space="preserve"><value>Try again</value>
         <comment>Button of the update notification after a failed download: starts the download again. Short.</comment></data>
+    <data name="NewYear_Title" xml:space="preserve"><value>Happy New Year!</value>
+        <comment>Title of a notification shown at midnight on 1 January to people who have the app open.</comment></data>
+    <data name="NewYear_Message" xml:space="preserve"><value>Thank you for being a part of Shirabe's journey. I sincerely wish you happiness, good health, and countless wonderful moments in {0}.
+May your year be filled with great music and even greater memories.</value>
+        <comment>Body of the new year notification, a personal wish from the developer, so written in the first person. {0} is the year that has just begun. Keep the line break and keep "Shirabe" as it is.</comment></data>
+    <data name="NewYear_Signature" xml:space="preserve"><value>zimavi, developer of Shirabe</value>
+        <comment>Signature under the new year message, shown in italics after "— ". Keep the names "zimavi" and "Shirabe" as they are.</comment></data>
     <data name="Notification_Dismiss" xml:space="preserve"><value>Dismiss</value>
         <comment>Tooltip and accessible name of the close (X) button of a notification: it removes the notification.</comment></data>
     <data name="Common_Back" xml:space="preserve"><value>Back</value>

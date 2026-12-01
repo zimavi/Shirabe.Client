@@ -65,6 +65,9 @@ public partial class PlayerViewModel : ViewModelBase
     [ObservableProperty]
     public partial TrackSummary? CurrentTrack { get; set; }
 
+    /// <summary>Songs were put into a queue that already had one; starting playback is not this.</summary>
+    public event EventHandler? Queued;
+
     /// <summary>Raised when the user (not the playback clock) moves the position.</summary>
     public event EventHandler? Seeked;
 
@@ -207,35 +210,57 @@ public partial class PlayerViewModel : ViewModelBase
     /// <summary>Puts a song at the end of the queue; starts it if nothing is playing.</summary>
     public async Task EnqueueAsync(TrackSummary track)
     {
-        if (_queue.Current is null) await PlayTracksAsync([track], 0);
-        else _queue.Enqueue(track);
+        if (_queue.Current is null)
+        {
+            await PlayTracksAsync([track], 0);
+            return;
+        }
+
+        _queue.Enqueue(track);
+        Queued?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Puts a song right after the current one; starts it if nothing is playing.</summary>
     public async Task PlayNextAsync(TrackSummary track)
     {
-        if (_queue.Current is null) await PlayTracksAsync([track], 0);
-        else _queue.PlayNext(track);
+        if (_queue.Current is null)
+        {
+            await PlayTracksAsync([track], 0);
+            return;
+        }
+
+        _queue.PlayNext(track);
+        Queued?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary><see cref="EnqueueAsync(TrackSummary)"/> for several songs, kept in their order.</summary>
     public async Task EnqueueAsync(IReadOnlyList<TrackSummary> tracks)
     {
         if (tracks.Count == 0) return;
-        if (_queue.Current is null) await PlayTracksAsync(tracks, 0);
-        else
-            foreach (var track in tracks)
-                _queue.Enqueue(track);
+        if (_queue.Current is null)
+        {
+            await PlayTracksAsync(tracks, 0);
+            return;
+        }
+
+        foreach (var track in tracks)
+            _queue.Enqueue(track);
+        Queued?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary><see cref="PlayNextAsync(TrackSummary)"/> for several songs, kept in their order.</summary>
     public async Task PlayNextAsync(IReadOnlyList<TrackSummary> tracks)
     {
         if (tracks.Count == 0) return;
-        if (_queue.Current is null) await PlayTracksAsync(tracks, 0);
-        else
-            foreach (var track in tracks.Reverse())
-                _queue.PlayNext(track); // each goes in front of the one before
+        if (_queue.Current is null)
+        {
+            await PlayTracksAsync(tracks, 0);
+            return;
+        }
+
+        foreach (var track in tracks.Reverse())
+            _queue.PlayNext(track); // each goes in front of the one before
+        Queued?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>What <see cref="RestoreAsync"/> needs to bring the player back after a restart.</summary>

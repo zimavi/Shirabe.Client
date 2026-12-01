@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 
+using Shirabe.Client.Christmas;
 using Shirabe.Client.ViewModels;
 
 namespace Shirabe.Client.Services;
@@ -12,22 +13,26 @@ namespace Shirabe.Client.Services;
 /// <summary>
 /// Puts the chosen theme and accent on the running app by replacing the colour tokens of Styles/Theme.axaml
 /// (views use DynamicResource, so they follow at once). The accent is the cover's colour while that is switched on
-/// and the song has a colourful cover; otherwise the theme's own.
+/// and the song has a colourful cover; otherwise the theme's own. Christmas colours stand in for the chosen
+/// theme while <see cref="ChristmasState.IsThemed"/>.
 /// </summary>
 public sealed class Appearance
 {
     private readonly Application _app;
     private readonly AppSettings _settings;
     private readonly ThemeCatalog _themes;
+    private readonly ChristmasState _christmas;
     private readonly ColorPaletteResources _palette; // Fluent's own controls (selection, focus, popups)
     private readonly SolidColorBrush _accentBrush = new(Theme.Dark.Accent); // one brush, so its colour can fade
     private Color? _coverAccent;
 
-    public Appearance(Application app, AppSettings settings, ThemeCatalog themes, PlayerViewModel? player)
+    public Appearance(Application app, AppSettings settings, ThemeCatalog themes, ChristmasState christmas,
+        PlayerViewModel? player)
     {
         _app = app;
         _settings = settings;
         _themes = themes;
+        _christmas = christmas;
         _palette = app.Styles.OfType<FluentTheme>().First().Palettes[ThemeVariant.Dark]!;
 
         app.Resources["AccentBrush"] = _accentBrush;
@@ -36,6 +41,11 @@ public sealed class Appearance
         {
             if (e.PropertyName is nameof(AppSettings.ThemeName) or nameof(AppSettings.FollowCoverAccent)) Apply();
             if (e.PropertyName == nameof(AppSettings.ReduceMotion)) UpdateMotion();
+        };
+
+        christmas.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ChristmasState.IsThemed)) Apply();
         };
 
         if (player is not null)
@@ -70,7 +80,7 @@ public sealed class Appearance
 
     private void Apply()
     {
-        var theme = _themes.Find(_settings.ThemeName);
+        var theme = _christmas.IsThemed ? Theme.Christmas : _themes.Find(_settings.ThemeName);
         Set("AppBackgroundBrush", theme.Background);
         Set("SidebarBrush", theme.Sidebar);
         Set("SurfaceBrush", theme.Surface);

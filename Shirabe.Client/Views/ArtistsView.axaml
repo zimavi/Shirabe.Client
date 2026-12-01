@@ -7,6 +7,7 @@
              xmlns:conv="using:Shirabe.Client.Converters"
              xmlns:views="using:Shirabe.Client.Views"
              xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:christmas="using:Shirabe.Client.Christmas"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="500"
              x:Class="Shirabe.Client.Views.ArtistsView"
              x:DataType="vm:ArtistsViewModel">
@@ -47,21 +48,26 @@
                                     <ItemsControl.ItemTemplate>
                                         <!-- CoverGrid.Fit counts with the button's padding (8) and the spacing (8) -->
                                         <DataTemplate x:DataType="lib:ArtistSummary">
-                                            <Button Classes="album" Margin="0,0,0,8"
-                                                    AutomationProperties.Name="{Binding Name}"
-                                                    Command="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).OpenCommand}"
-                                                    CommandParameter="{Binding}">
-                                                <StackPanel
-                                                    Width="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).CoverSize}">
-                                                    <views:CoverView
-                                                        Width="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).CoverSize, FallbackValue=160}"
-                                                        Height="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).CoverSize}"
-                                                        ArtworkPath="{Binding ArtworkPath}" />
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
-                                                               Margin="0,8,0,0" TextTrimming="CharacterEllipsis"
-                                                               ToolTip.Tip="{Binding Name}" />
-                                                </StackPanel>
-                                            </Button>
+                                            <Panel Margin="0,0,0,8">
+                                                <Button Classes="album"
+                                                        AutomationProperties.Name="{Binding Name}"
+                                                        Command="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).OpenCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <StackPanel
+                                                        Width="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).CoverSize}">
+                                                        <views:CoverView
+                                                            Width="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).CoverSize, FallbackValue=160}"
+                                                            Height="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).CoverSize}"
+                                                            ArtworkPath="{Binding ArtworkPath}" />
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                                   Margin="0,8,0,0" TextTrimming="CharacterEllipsis"
+                                                                   ToolTip.Tip="{Binding Name}" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <!-- Christmas mode: snow on the cover -->
+                                                <christmas:SnowCap PileKey="{Binding}" Depth="10" Margin="8,0"
+                                                                   VerticalAlignment="Top" />
+                                            </Panel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -118,17 +124,22 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="lib:AlbumSummary">
-                                <Button Classes="album" Margin="0,0,8,8" AutomationProperties.Name="{Binding Title}"
-                                        Command="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).OpenAlbumCommand}"
-                                        CommandParameter="{Binding}">
-                                    <StackPanel Width="160">
-                                        <views:CoverView Width="160" Height="160" ArtworkPath="{Binding ArtworkPath}" />
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,8,0,0"
-                                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
-                                        <TextBlock Text="{Binding Year}" FontSize="12"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                                    </StackPanel>
-                                </Button>
+                                <Panel Margin="0,0,8,8">
+                                    <Button Classes="album" AutomationProperties.Name="{Binding Title}"
+                                            Command="{Binding $parent[views:ArtistsView].((vm:ArtistsViewModel)DataContext).OpenAlbumCommand}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel Width="160">
+                                            <views:CoverView Width="160" Height="160" ArtworkPath="{Binding ArtworkPath}" />
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,8,0,0"
+                                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                                            <TextBlock Text="{Binding Year}" FontSize="12"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <!-- Christmas mode: snow on the cover -->
+                                    <christmas:SnowCap PileKey="{Binding}" Depth="10" Margin="8,0"
+                                                       VerticalAlignment="Top" />
+                                </Panel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
