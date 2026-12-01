@@ -613,6 +613,13 @@
         <comment>Body of the update notification when downloading or installing the new version failed.</comment></data>
     <data name="Update_TryAgain" xml:space="preserve"><value>Try again</value>
         <comment>Button of the update notification after a failed download: starts the download again. Short.</comment></data>
+    <data name="NewYear_Title" xml:space="preserve"><value>Happy New Year!</value>
+        <comment>Title of a notification shown at midnight on 1 January to people who have the app open.</comment></data>
+    <data name="NewYear_Message" xml:space="preserve"><value>Thank you for being a part of Shirabe's journey. I sincerely wish you happiness, good health, and countless wonderful moments in {0}.
+May your year be filled with great music and even greater memories.</value>
+        <comment>Body of the new year notification, a personal wish from the developer, so written in the first person. {0} is the year that has just begun. Keep the line break and keep "Shirabe" as it is.</comment></data>
+    <data name="NewYear_Signature" xml:space="preserve"><value>zimavi, developer of Shirabe</value>
+        <comment>Signature under the new year message, shown in italics after "— ". Keep the names "zimavi" and "Shirabe" as they are.</comment></data>
     <data name="Notification_Dismiss" xml:space="preserve"><value>Dismiss</value>
         <comment>Tooltip and accessible name of the close (X) button of a notification: it removes the notification.</comment></data>
     <data name="Common_Back" xml:space="preserve"><value>Back</value>

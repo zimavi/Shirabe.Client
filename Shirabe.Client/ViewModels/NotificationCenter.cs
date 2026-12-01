@@ -42,6 +42,13 @@ public sealed partial class NotificationViewModel : ObservableObject
 
     [ObservableProperty] public partial string Message { get; set; }
 
+    /// <summary>Who the message is from, on a line of its own after "— "; null for the app's own notices.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSignature))]
+    public partial string? Signature { get; set; }
+
+    public bool HasSignature => Signature is not null;
+
     /// <summary>What the optional action button does (the link button is separate). Set it together with its label.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAction))]

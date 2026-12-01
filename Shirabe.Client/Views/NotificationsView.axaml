@@ -25,6 +25,10 @@
                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <TextBlock Text="{Binding Message}" FontSize="13" TextWrapping="Wrap"
                                            Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock FontSize="13" TextWrapping="Wrap" IsVisible="{Binding HasSignature}"
+                                           Foreground="{DynamicResource TextSecondaryBrush}">
+                                    <Run Text="— " /><Run Text="{Binding Signature}" FontStyle="Italic" />
+                                </TextBlock>
                                 <WrapPanel>
                                     <Button Classes="accent" Content="{Binding ActionLabel}" Command="{Binding Action}"
                                             IsVisible="{Binding HasAction}" Margin="0,8,8,0" />

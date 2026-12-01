@@ -103,6 +103,16 @@ public partial class App : Application
                 _ = new UpdateNotifier(UpdateSource(settings.UpdateChannel), mainViewModel.Notifications,
                     AppVersion.Current).CheckAsync();
 
+            // Unless Christmas mode is switched off. Not tied to the season being on: that is decided at startup, and an
+            // app left running since November is still open at midnight.
+            var newYear = new NewYearGreeting(mainViewModel.Notifications,
+                () => settings.Christmas != ChristmasMode.Off, TimeProvider.System);
+            DispatcherTimer.Run(() =>
+            {
+                newYear.Check();
+                return true; // for as long as the app runs
+            }, TimeSpan.FromSeconds(1));
+
             // Follows the "Discord presence" setting while the app runs.
             DiscordPresence? presence = null;
 
