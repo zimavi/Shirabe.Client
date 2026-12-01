@@ -7,7 +7,7 @@ using Avalonia.Threading;
 
 namespace Shirabe.Client.Immersive;
 
-/// <summary>The window side of immersive mode: the keyboard focus, and full screen.</summary>
+/// <summary>The window side of immersive mode: the keyboard focus, full screen, and fading when idle.</summary>
 public partial class ImmersiveView : UserControl
 {
     private ImmersiveViewModel? _model;
@@ -19,6 +19,7 @@ public partial class ImmersiveView : UserControl
     public ImmersiveView()
     {
         InitializeComponent();
+        WatchInput();
         SizeChanged += (_, e) => NowPlaying.MaxWidth = ImmersiveLayout.NowPlayingWidth(e.NewSize.Height);
         Panels.SizeChanged += (_, _) => FitLyrics();
         DataContextChanged += (_, _) =>
@@ -72,6 +73,8 @@ public partial class ImmersiveView : UserControl
 
         if (e.PropertyName == nameof(ImmersiveViewModel.IsFullScreen)) ApplyFullScreen(model.IsFullScreen);
         if (e.PropertyName != nameof(ImmersiveViewModel.IsOpen)) return;
+
+        StartOrStopIdle(model.IsOpen);
 
         if (model.IsOpen)
         {

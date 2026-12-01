@@ -9,6 +9,7 @@ using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
 using Shirabe.Core.Library;
 using Shirabe.Core.Lyrics;
+using Shirabe.Core.Metadata;
 
 namespace Shirabe.Client.ViewModels;
 
@@ -34,15 +35,16 @@ public partial class MainViewModel : ViewModelBase
     /// <param name="albums">Null when the music library could not be opened.</param>
     /// <param name="artists">Null when the music library could not be opened.</param>
     /// <param name="playlists">Null when the music library could not be opened.</param>
+    /// <param name="metadata">The person's own fields, for immersive mode. Null when the library could not be opened.</param>
     public MainViewModel(PlayerViewModel? player, SongsViewModel? songs, string? startupError,
         string? libraryNotice = null,
         SettingsViewModel? settings = null, Func<StudioViewModel>? studioFactory = null,
         ILyricsSource? lyricsSource = null, AlbumsViewModel? albums = null, ArtistsViewModel? artists = null,
-        PlaylistsViewModel? playlists = null)
+        PlaylistsViewModel? playlists = null, IMetadataStore? metadata = null)
     {
         Settings = settings ?? new SettingsViewModel(new AppSettings(), new ThemeCatalog([], []));
         Lyrics = player is null ? null : new LyricsViewModel(player, lyricsSource, Settings.Settings);
-        Immersive = player is null ? null : new ImmersiveViewModel(player, lyricsSource, Settings.Settings);
+        Immersive = player is null ? null : new ImmersiveViewModel(player, lyricsSource, Settings.Settings, metadata);
         _studioFactory = studioFactory;
         Player = player;
         Songs = songs;

@@ -84,6 +84,6 @@
         </Border>
 
         <!-- Outside the shell, so the window can still be moved and closed when the audio engine failed to start -->
-        <views:TitleBarView VerticalAlignment="Top" />
+        <views:TitleBarView VerticalAlignment="Top" Classes.idle="{Binding Immersive.IsIdle, FallbackValue=False}" />
     </Grid>
 </UserControl>

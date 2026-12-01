@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:immersive="using:Shirabe.Client.Immersive"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="600"
+             x:Class="Shirabe.Client.Immersive.SongDetailsView"
+             x:DataType="immersive:SongDetailsViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Row" x:DataType="immersive:DetailRow">
+            <Grid ColumnDefinitions="140,*" ColumnSpacing="16" Margin="0,6">
+                <TextBlock Grid.Column="0" Text="{Binding Label}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Values}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="immersive:DetailValue">
+                            <Panel HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding !IsLink}" />
+                                <Button Classes="artist-link" Tag="{Binding Url}" IsVisible="{Binding IsLink}"
+                                        Foreground="{DynamicResource AccentBrush}" ToolTip.Tip="{Binding Url}"
+                                        AutomationProperties.Name="{Binding Text}">
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                </Button>
+                            </Panel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <TextBlock Grid.Row="0" Text="{loc:T Details_Heading}" FontSize="20" FontWeight="SemiBold"
+                   Margin="20,16,20,8" />
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="20,0,20,16">
+                <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource Row}" />
+                <TextBlock Classes="section" Text="{loc:T Details_YourFields}" Margin="0,20,0,4"
+                           IsVisible="{Binding HasFields}" />
+                <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource Row}" />
+                <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="IndianRed" Margin="0,12,0,0"
+                           IsVisible="{Binding HasError}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

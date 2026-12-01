@@ -21,6 +21,13 @@ public class ImmersiveLayoutTests
     }
 
     [Fact]
+    public void Idle_the_cover_moves_down_by_half_the_hidden_controls_less_what_it_already_is_below_the_middle()
+    {
+        Assert.Equal(53, ImmersiveLayout.IdleShift(130, 12));
+        Assert.Equal(0, ImmersiveLayout.IdleShift(0, 12)); // never upwards
+    }
+
+    [Fact]
     public void A_fitted_size_stands_in_for_the_setting_and_takes_the_smaller_texts_with_it()
     {
         var lyrics = new LyricsViewModel(new PlayerViewModel(new FakeAudioPlayer()), null) { FittedFontSize = 40 };

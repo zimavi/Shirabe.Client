@@ -6,4 +6,5 @@ public enum ImmersivePanel
     None,
     Lyrics,
     Queue,
+    Details,
 }
