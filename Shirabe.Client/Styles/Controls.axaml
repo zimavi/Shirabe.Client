@@ -359,6 +359,54 @@
         <Setter Property="RenderTransform" Value="none" />
     </Style>
 
+    <!-- The look of the queue and lyrics views: a side panel of the shell, or bare in immersive mode. -->
+    <Style Selector="Border.side-panel">
+        <Setter Property="Background" Value="{DynamicResource SidebarBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
+    </Style>
+    <Style Selector=":is(UserControl).immersive Border.side-panel">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="views|LyricsView.immersive TextBlock.panel-title">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- Lines fade out towards the top and bottom instead of being cut off -->
+    <Style Selector="views|LyricsView.immersive ScrollViewer#Scroller">
+        <Setter Property="OpacityMask">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="Transparent" />
+                <GradientStop Offset="0.1" Color="Black" />
+                <GradientStop Offset="0.85" Color="Black" />
+                <GradientStop Offset="1" Color="Transparent" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+
+    <!-- Over text this large the scroll bar is in the way; the wheel and touch still scroll -->
+    <Style Selector="views|LyricsView.immersive ScrollViewer#Scroller">
+        <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
+    </Style>
+
+    <!-- Immersive mode: the cover and controls take the whole width while no panel stands beside them. The panels keep
+         their place also while hidden, so that lyrics are laid out and scrolled when they show. -->
+    <Style Selector="Grid.now-playing.solo">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="Panel.immersive-panel">
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Panel.immersive-panel.open">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+    <!-- A button that can be pressed but has nothing to show -->
+    <Style Selector="Button.icon.unavailable">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
     <!-- Immersive mode, over the shell: closed it is invisible and lets clicks through. -->
     <Style Selector="Panel.immersive-layer">
         <Setter Property="Opacity" Value="0" />
@@ -397,6 +445,10 @@
     <Style Selector="Button.lyric-line:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
     </Style>
+    <!-- Wider panels: room at the sides for the current line to grow into -->
+    <Style Selector="views|LyricsView.immersive Button.lyric-line">
+        <Setter Property="Margin" Value="16,10" />
+    </Style>
     <!-- The size is not set here: the rows inherit the lyrics text size setting from the list (LyricsView). -->
     <Style Selector="TextBlock.lyric">
         <Setter Property="FontWeight" Value="Bold" />
@@ -407,6 +459,9 @@
     <Style Selector="StackPanel.pause TextBlock.lyric">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Margin" Value="0,6" />
+    </Style>
+    <Style Selector="views|LyricsView.immersive StackPanel.pause TextBlock.lyric">
+        <Setter Property="FontSize" Value="20" />
     </Style>
     <Style Selector="Button.lyric-line.second TextBlock.lyric">
         <Setter Property="TextAlignment" Value="Right" />
@@ -520,6 +575,13 @@
         </Setter>
     </Style>
     <Style Selector=".motion Panel.scrobble-status">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector=".motion Panel.immersive-panel">
         <Setter Property="Transitions">
             <Transitions>
                 <DoubleTransition Property="Opacity" Duration="0:0:0.2" />

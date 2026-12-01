@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using Shirabe.Client.Christmas;
+using Shirabe.Client.Immersive;
 using Shirabe.Core.Playback;
 
 namespace Shirabe.Client.Services;
@@ -63,6 +64,11 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     [JsonConverter(typeof(JsonStringEnumConverter<AlbumSort>))]
     public partial AlbumSort AlbumSort { get; set; }
+
+    /// <summary>The panel immersive mode was last left with.</summary>
+    [ObservableProperty]
+    [JsonConverter(typeof(JsonStringEnumConverter<ImmersivePanel>))]
+    public partial ImmersivePanel ImmersivePanel { get; set; } = ImmersivePanel.Lyrics;
 
     /// <summary>Size of the lyrics text in points; the lyrics panel keeps it between 12 and 32.</summary>
     [ObservableProperty]

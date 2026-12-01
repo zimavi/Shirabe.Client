@@ -9,8 +9,7 @@
              mc:Ignorable="d" d:DesignWidth="340" d:DesignHeight="600"
              x:Class="Shirabe.Client.Views.QueueView"
              x:DataType="vm:PlayerViewModel">
-    <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource DividerBrush}"
-            BorderThickness="1,0,0,0">
+    <Border Classes="side-panel">
         <Grid RowDefinitions="Auto,*">
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="20,16,12,8">
                 <TextBlock Grid.Column="0" Text="{loc:T Player_Queue}" FontSize="20" FontWeight="SemiBold"

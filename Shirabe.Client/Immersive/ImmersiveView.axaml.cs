@@ -19,6 +19,8 @@ public partial class ImmersiveView : UserControl
     public ImmersiveView()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => NowPlaying.MaxWidth = ImmersiveLayout.NowPlayingWidth(e.NewSize.Height);
+        Panels.SizeChanged += (_, _) => FitLyrics();
         DataContextChanged += (_, _) =>
         {
             if (_model is not null)
@@ -32,7 +34,15 @@ public partial class ImmersiveView : UserControl
 
             _model.PropertyChanging += OnModelChanging;
             _model.PropertyChanged += OnModelChanged;
+            FitLyrics();
         };
+    }
+
+    private void FitLyrics()
+    {
+        if (_model is not null && Panels.Bounds.Height > 0)
+            _model.Lyrics.FittedFontSize =
+                ImmersiveLayout.LyricsTextSize(Panels.Bounds.Width, Panels.Bounds.Height);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

@@ -206,8 +206,8 @@ public sealed partial class LyricLineViewModel : ObservableObject
 }
 
 /// <summary>
-/// The content of the lyrics panel: the lyrics of the song that is loaded, and which line is current. Lyrics are looked up
-/// only while the panel is open (and once more when it opens), so a listener who never opens it pays nothing.
+/// The content of a lyrics panel: the lyrics of the song that is loaded, and which line is current. Lyrics are looked up
+/// only while <see cref="IsActive"/> (and once more when it becomes so), so a listener who never opens the panel pays nothing.
 /// </summary>
 public partial class LyricsViewModel : ViewModelBase
 {
@@ -233,22 +233,33 @@ public partial class LyricsViewModel : ViewModelBase
         _player.TrackLoaded += (_, _) => _ = RefreshAsync();
         _player.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(PlayerViewModel.IsLyricsOpen)) _ = RefreshAsync();
-            else if (e.PropertyName == nameof(PlayerViewModel.PositionSeconds))
+            if (e.PropertyName == nameof(PlayerViewModel.PositionSeconds))
             {
                 // While frames drive the lines (playing), the 100 ms copy of the position would only fight them.
                 if (!NeedsFrames) UpdateCurrent(TimeSpan.FromSeconds(_player.PositionSeconds));
             }
 
-            if (e.PropertyName is nameof(PlayerViewModel.IsLyricsOpen) or nameof(PlayerViewModel.IsPlaying))
-                OnPropertyChanged(nameof(NeedsFrames));
+            if (e.PropertyName == nameof(PlayerViewModel.IsPlaying)) OnPropertyChanged(nameof(NeedsFrames));
         };
     }
+
+    /// <summary>The panel can be seen; whoever shows it says so.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NeedsFrames))]
+    public partial bool IsActive { get; set; }
+
+    partial void OnIsActiveChanged(bool value) => _ = RefreshAsync();
 
     partial void OnIsSyncedChanged(bool value) => OnPropertyChanged(nameof(NeedsFrames));
 
     /// <summary>The size of the lyrics text; the rows inherit it. Kept in a range that stays readable whatever the settings file says.</summary>
-    public double FontSize => Math.Clamp(_settings.LyricsTextSize, 12, 32);
+    public double FontSize => FittedFontSize ?? Math.Clamp(_settings.LyricsTextSize, 12, 32);
+
+    /// <summary>A size that fits the panel, in place of the setting; the view of a panel that grows says it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FontSize), nameof(AsideFontSize), nameof(RomanizationFontSize),
+        nameof(TranslationFontSize))]
+    public partial double? FittedFontSize { get; set; }
 
     /// <summary>Background vocals and the like are a little smaller than the lead.</summary>
     public double AsideFontSize => FontSize * 0.82;
@@ -337,7 +348,7 @@ public partial class LyricsViewModel : ViewModelBase
     /// frame, so lines and words change at the right moment instead of at the next 100 ms step (a word can last less).
     /// Paused, nothing moves except by a seek, which <see cref="PlayerViewModel.PositionSeconds"/> reports.
     /// </summary>
-    public bool NeedsFrames => IsSynced && _player.IsLyricsOpen && _player.IsPlaying;
+    public bool NeedsFrames => IsSynced && IsActive && _player.IsPlaying;
 
     /// <summary>Brings the current line and words up to the engine's clock. Called by the view on every frame.</summary>
     public void Tick() => UpdateCurrent(_player.EnginePosition);
@@ -377,6 +388,12 @@ public partial class LyricsViewModel : ViewModelBase
     [RelayCommand]
     private void ResumeAutoScroll() => IsBrowsing = false;
 
+    /// <summary>
+    /// A look up found nothing. Unlike <see cref="HasNoLyrics"/> it is false until there has been an answer.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsMissing { get; private set; }
+
     public bool HasLyrics => Lines.Count > 0;
 
     public bool HasNoLyrics => Lines.Count == 0;
@@ -391,7 +408,7 @@ public partial class LyricsViewModel : ViewModelBase
     {
         _loading?.Cancel();
 
-        if (!_player.IsLyricsOpen) return; // looked up when the panel opens
+        if (!IsActive) return; // looked up when the panel opens
 
         var track = _player.CurrentTrack;
         var key = track is null ? (TrackKey?)null : new TrackKey(track.RecordingId, track.MediaUri);
@@ -436,6 +453,7 @@ public partial class LyricsViewModel : ViewModelBase
                     new LyricLineViewModel(l, i + 1 < lyrics.Lines.Count ? lyrics.Lines[i + 1].Start : null))
             ];
         ApplyDisplaySettings();
+        IsMissing = lyrics is null;
         OnPropertyChanged(nameof(NoLyricsText));
         OnPropertyChanged(nameof(NoLyricsHint));
         UpdateCurrent(_player.EnginePosition);

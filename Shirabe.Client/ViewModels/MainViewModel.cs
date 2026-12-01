@@ -42,7 +42,7 @@ public partial class MainViewModel : ViewModelBase
     {
         Settings = settings ?? new SettingsViewModel(new AppSettings(), new ThemeCatalog([], []));
         Lyrics = player is null ? null : new LyricsViewModel(player, lyricsSource, Settings.Settings);
-        Immersive = player is null ? null : new ImmersiveViewModel(player);
+        Immersive = player is null ? null : new ImmersiveViewModel(player, lyricsSource, Settings.Settings);
         _studioFactory = studioFactory;
         Player = player;
         Songs = songs;
@@ -73,6 +73,18 @@ public partial class MainViewModel : ViewModelBase
                 if (e.PropertyName == nameof(PlaylistsViewModel.OpenPlaylist)) MarkSidebar();
             };
             ListInSidebar();
+        }
+
+        if (player is not null)
+        {
+            player.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(PlayerViewModel.IsLyricsOpen)) ShowSideLyrics();
+            };
+            Immersive!.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ImmersiveViewModel.IsOpen)) ShowSideLyrics();
+            };
         }
 
         if (player is not null)
@@ -121,6 +133,9 @@ public partial class MainViewModel : ViewModelBase
         CurrentPage = Albums;
         await Albums.ShowAsync(album);
     }
+
+    // Under immersive mode the side panel cannot be seen, so its lyrics do nothing.
+    private void ShowSideLyrics() => Lyrics!.IsActive = Player!.IsLyricsOpen && !Immersive!.IsOpen;
 
     private void ListInSidebar()
     {
@@ -281,8 +296,12 @@ public partial class MainViewModel : ViewModelBase
                 if (Immersive is not { IsOpen: true }) return false;
                 Immersive.ToggleFullScreenCommand.Execute(null);
                 break;
-            // Their panels are under immersive mode, where nobody would see them change.
-            case ShortcutAction.Lyrics or ShortcutAction.Queue when Immersive is { IsOpen: true }:
+            // Immersive mode has panels of its own.
+            case ShortcutAction.Lyrics when Immersive is { IsOpen: true }:
+                Immersive.ToggleLyricsCommand.Execute(null);
+                break;
+            case ShortcutAction.Queue when Immersive is { IsOpen: true }:
+                Immersive.ToggleQueueCommand.Execute(null);
                 break;
             default:
                 ICommand command = action switch

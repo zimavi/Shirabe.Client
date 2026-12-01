@@ -78,7 +78,7 @@ public partial class LyricsView : UserControl
             FitBottom();
         }
 
-        if (e.PropertyName == nameof(LyricsViewModel.LinePosition))
+        if (e.PropertyName is nameof(LyricsViewModel.LinePosition) or nameof(LyricsViewModel.FontSize))
         {
             _jumpNext = true; // the slider moves the line with it, without a wave for every step
             FitBottom();
@@ -102,9 +102,16 @@ public partial class LyricsView : UserControl
         model.IsBrowsing = true;
     }
 
-    // Room under the last line, so that it too can come up to where the current line sits.
-    private void FitBottom() => LinesList.Margin = new Thickness(20, 8, 20,
-        _model is { IsSynced: true } model ? Math.Max(120, Scroller.Bounds.Height * (1 - model.LinePosition)) : 120);
+    // Room under the last line, so that it too can come up to where the current line sits, and at the sides, so that the
+    // current line can grow (it is 5% larger) without being cut off in a wide panel.
+    private void FitBottom()
+    {
+        var side = Math.Max(20, Scroller.Bounds.Width * 0.04);
+        LinesList.Margin = new Thickness(side, 8, side,
+            _model is { IsSynced: true } model
+                ? Math.Max(120, Scroller.Bounds.Height * (1 - model.LinePosition))
+                : 120);
+    }
 
     // Frames come from the display (TopLevel.RequestAnimationFrame), not from a timer: a timer at Background priority is late
     // and uneven when the UI is busy, which shows as lines and words stepping unevenly. The loop runs only while something
