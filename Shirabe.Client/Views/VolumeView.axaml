@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             mc:Ignorable="d" d:DesignWidth="160" d:DesignHeight="40"
+             x:Class="Shirabe.Client.Views.VolumeView"
+             x:DataType="vm:PlayerViewModel">
+    <!-- Mute and the volume slider. Used by the player bar and immersive mode. -->
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="icon" Command="{Binding ToggleMuteCommand}"
+                ToolTip.Tip="{loc:Hint Mute}" AutomationProperties.Name="{loc:T Player_Mute}">
+            <Panel>
+                <PathIcon Data="{DynamicResource Icon.VolumeOff}" IsVisible="{Binding IsVolumeMuted}" />
+                <PathIcon Data="{DynamicResource Icon.VolumeMute}" IsVisible="{Binding IsVolumeLow}" />
+                <PathIcon Data="{DynamicResource Icon.VolumeDown}" IsVisible="{Binding IsVolumeMedium}" />
+                <PathIcon Data="{DynamicResource Icon.Volume}" IsVisible="{Binding IsVolumeHigh}" />
+            </Panel>
+        </Button>
+        <!-- No "shirabe" class: that one hides the thumb until hovered, the volume thumb stays visible -->
+        <Slider Theme="{StaticResource ShirabeSlider}" Minimum="0" Maximum="1" Width="110"
+                Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="{loc:T Player_Volume}"
+                ToolTip.Tip="{Binding VolumeText}" ToolTip.ShowDelay="0"
+                PointerWheelChanged="OnVolumeWheel" />
+    </StackPanel>
+</UserControl>

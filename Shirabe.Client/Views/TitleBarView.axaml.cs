@@ -34,6 +34,8 @@ public partial class TitleBarView : UserControl
     private void UpdateMaximizeIcon()
     {
         var maximized = Window?.WindowState == WindowState.Maximized;
+        // Maximizing means nothing while the window covers the screen.
+        MaximizeButton.IsVisible = !TilingWindowManager.IsActive && Window?.WindowState != WindowState.FullScreen;
         MaximizeIcon.IsVisible = !maximized;
         RestoreIcon.IsVisible = maximized;
         AutomationProperties.SetName(MaximizeButton, Loc.Get(maximized ? "Window_Restore" : "Window_Maximize"));

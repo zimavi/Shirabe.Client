@@ -10,7 +10,12 @@ public static class ArtworkBitmaps
 {
     private const int MaxCached = 300;
 
+    // Full-window covers take megabytes each, so they are kept apart and only a few of them.
+    private const int LargeWidth = 512;
+    private const int MaxCachedLarge = 2;
+
     private static readonly Dictionary<(string Path, int Width), Bitmap?> Cache = [];
+    private static readonly Dictionary<(string Path, int Width), Bitmap?> LargeCache = [];
 
     /// <returns>The image, or null when there is no path, or the file is missing or not a readable image.</returns>
     public static Bitmap? Load(string? path, int width)
@@ -18,7 +23,8 @@ public static class ArtworkBitmaps
         if (path is null) return null;
 
         var key = (path, width);
-        if (Cache.TryGetValue(key, out var cached)) return cached;
+        var (cache, limit) = width > LargeWidth ? (LargeCache, MaxCachedLarge) : (Cache, MaxCached);
+        if (cache.TryGetValue(key, out var cached)) return cached;
 
         Bitmap? bitmap = null;
         try
@@ -33,8 +39,8 @@ public static class ArtworkBitmaps
         }
 
         // Simple bound on memory. Bitmaps still shown stay alive through their controls.
-        if (Cache.Count >= MaxCached) Cache.Clear();
-        Cache[key] = bitmap;
+        if (cache.Count >= limit) cache.Clear();
+        cache[key] = bitmap;
         return bitmap;
     }
 }

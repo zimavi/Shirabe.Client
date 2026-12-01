@@ -15,6 +15,10 @@ namespace Shirabe.Client.Christmas;
 /// </summary>
 public sealed class SnowOverlay : Control
 {
+    /// <summary>See <see cref="SnowField.IsCovered"/>.</summary>
+    public static readonly StyledProperty<bool> LedgesCoveredProperty =
+        AvaloniaProperty.Register<SnowOverlay, bool>(nameof(LedgesCovered));
+
     // A decoration does not need every display frame; half as often again behind another window.
     private static readonly TimeSpan ActiveStep = TimeSpan.FromSeconds(1.0 / 30);
     private static readonly TimeSpan InactiveStep = TimeSpan.FromSeconds(1.0 / 15);
@@ -47,6 +51,12 @@ public sealed class SnowOverlay : Control
 
     /// <summary>The ledges this snow gathers on; set it as <c>SnowField.Current</c> above them.</summary>
     public SnowField Field { get; } = new();
+
+    public bool LedgesCovered
+    {
+        get => GetValue(LedgesCoveredProperty);
+        set => SetValue(LedgesCoveredProperty, value);
+    }
 
     public override void Render(DrawingContext context)
     {
@@ -88,6 +98,7 @@ public sealed class SnowOverlay : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == LedgesCoveredProperty) Field.IsCovered = LedgesCovered;
         if (change.Property != IsVisibleProperty) return;
 
         if (!IsVisible)
