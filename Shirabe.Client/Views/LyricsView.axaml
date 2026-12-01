@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Shirabe.Client.ViewModels"
              xmlns:conv="using:Shirabe.Client.Converters"
+             xmlns:views="using:Shirabe.Client.Views"
              xmlns:loc="using:Shirabe.Client.Localization"
              mc:Ignorable="d" d:DesignWidth="340" d:DesignHeight="600"
              x:Class="Shirabe.Client.Views.LyricsView"
@@ -25,7 +26,7 @@
             </Grid>
         </DataTemplate>
         <ItemsPanelTemplate x:Key="Words">
-            <WrapPanel />
+            <views:BaselineWrapPanel />
         </ItemsPanelTemplate>
     </UserControl.Resources>
     <Border Classes="side-panel">
