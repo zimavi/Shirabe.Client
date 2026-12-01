@@ -675,7 +675,7 @@ public class LyricsViewModelTests
 
         At(17.5); // the echo has started; the lead is still in its second word
         Assert.Equal([true, true], [lead.IsCurrent, echo.IsCurrent]);
-        Assert.Equal(1, _lyrics.CurrentIndex); // the view follows the latest line
+        Assert.Equal((0, 1), (_lyrics.CurrentIndex, _lyrics.LatestIndex)); // the view stays on the line still sung
         Assert.Equal([1.0, 0.5], lead.Words.Select(w => w.Progress));
         Assert.Equal([0.5, 0.0], echo.Words.Select(w => w.Progress));
 
@@ -683,6 +683,8 @@ public class LyricsViewModelTests
         Assert.Equal([false, true], [lead.IsCurrent, echo.IsCurrent]);
         Assert.All(lead.Words, w => Assert.Equal(0, w.Progress)); // and it starts over, ready for a seek back
         Assert.Equal([1.0, 0.5], echo.Words.Select(w => w.Progress));
+
+        Assert.Equal((1, 1), (_lyrics.CurrentIndex, _lyrics.LatestIndex)); // and now moves on
 
         At(30); // after everything the echo stays current until the next line starts
         Assert.Equal([false, true], [lead.IsCurrent, echo.IsCurrent]);
@@ -710,6 +712,30 @@ public class LyricsViewModelTests
         At(5);
         Assert.Equal([false, false], [lead.IsCurrent, echo.IsCurrent]);
         Assert.Equal(-1, _lyrics.CurrentIndex);
+    }
+
+    // "Last Christmas", 3:52: a background vocal keeps one line going while the next two come and go.
+    [Fact]
+    public async Task A_line_still_sung_over_the_next_two_holds_the_view_until_it_ends()
+    {
+        static LyricLine Line(double start, double end) =>
+            new(TimeSpan.FromSeconds(start), TimeSpan.FromSeconds(end), "x");
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _player.IsLyricsOpen = true;
+        _source.Answer(a, SongLyrics.Of([Line(10, 23), Line(14, 18), Line(19, 21), Line(24, 28)], "x"));
+        await Settle();
+
+        foreach (var (seconds, held, latest) in new[]
+                     { (12.0, 0, 0), (15.0, 0, 1), (18.5, 0, 1), (20.0, 0, 2), (23.5, 2, 2), (25.0, 3, 3) })
+        {
+            At(seconds);
+            Assert.Equal((held, latest), (_lyrics.CurrentIndex, _lyrics.LatestIndex));
+        }
+
+        At(18.5); // the second line is over, though nothing newer has started
+        Assert.True(_lyrics.Lines[0].IsCurrent);
+        Assert.False(_lyrics.Lines[0].IsPassed);
     }
 
     [Fact]
