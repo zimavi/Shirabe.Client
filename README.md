@@ -29,6 +29,11 @@ It works fully offline on your own files. No account, no server.
   [Better Lyrics](https://composer.betterlyrics.org/) makes), or lyrics already inside the file's tags. Duets,
   background vocals and breaks between lines are shown too, and so are the translation and romanization a `.ttml` file
   carries. Click a line to jump to it.
+- **Immersive mode.** Press F, or the button at the right of the player bar, to give the whole window to the song: a
+  large cover over slowly drifting colours taken from it, with lyrics, the queue or the song's details beside it. F11
+  makes it full screen, and the controls fade away while you only listen. The screen stays on while a song plays there
+  (switch it off in Settings → General; not every Linux desktop honours the request, and it is untested on Windows and
+  macOS). Esc leaves.
 - **Sound.** Output device, playback speed (slowed or sped up, with or without changing the pitch), reverb, a 10-band
   equalizer and ReplayGain volume normalization.
 - **Song details.** Right-click a song and choose Properties: the tags in the file, and your own custom fields.

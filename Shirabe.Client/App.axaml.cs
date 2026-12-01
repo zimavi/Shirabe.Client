@@ -9,6 +9,7 @@ using Avalonia.Threading;
 
 using Shirabe.Audio;
 using Shirabe.Client.Christmas;
+using Shirabe.Client.Immersive;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
@@ -89,6 +90,17 @@ public partial class App : Application
                     // Posted, so that the reply leaves before the app does.
                     () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                     action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background)).StartAsync();
+
+            if (mainViewModel is { Immersive: { } immersive, Player: { } shown }
+                && IScreenAwake.ForThisPlatform() is { } screen)
+            {
+                var keeper = new ScreenAwakeKeeper(screen, immersive, shown, settings); // subscribes itself
+                window.PropertyChanged += (_, e) =>
+                {
+                    if (e.Property == Visual.IsVisibleProperty || e.Property == Window.WindowStateProperty)
+                        keeper.IsWindowShown = window.IsVisible && window.WindowState != WindowState.Minimized;
+                };
+            }
 
             // Animation styles apply under ".motion" (Styles/Controls.axaml); "Reduce motion" removes the class.
             void SyncMotion() => window.Classes.Set("motion", !settings.ReduceMotion);

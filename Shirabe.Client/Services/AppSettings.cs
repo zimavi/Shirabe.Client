@@ -32,6 +32,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool KeepRunningInTray { get; set; } = !OperatingSystem.IsLinux();
 
+    /// <summary>Keep the screen from dimming or sleeping while immersive mode is open and a song plays.</summary>
+    [ObservableProperty]
+    public partial bool KeepScreenAwake { get; set; } = true;
+
     /// <summary>Show the song that is playing on the user's Discord profile.</summary>
     [ObservableProperty]
     public partial bool DiscordPresenceEnabled { get; set; } = true;
