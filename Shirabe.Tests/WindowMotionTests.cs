@@ -18,14 +18,86 @@ public class WindowMotionTests
         """;
 
     [Theory]
-    [InlineData(false, "", "", WindowMotionKind.Window)] // Windows, macOS
-    [InlineData(true, "", "", WindowMotionKind.Window)] // X11
-    [InlineData(true, "", "abc", WindowMotionKind.Window)] // X11, with a variable left from another session
-    [InlineData(true, "wayland-1", "abc", WindowMotionKind.Hyprland)]
-    [InlineData(true, "wayland-0", "", WindowMotionKind.None)]
-    public void The_source_follows_the_platform(bool linux, string wayland, string hyprland, WindowMotionKind expected) =>
-        Assert.Equal(expected, WindowMotion.Select(linux,
-            name => name == "WAYLAND_DISPLAY" ? wayland : name == "HYPRLAND_INSTANCE_SIGNATURE" ? hyprland : null));
+    [InlineData(false, "", "", "", "", WindowMotionKind.Window)] // Windows, macOS
+    [InlineData(true, "", "", "", "", WindowMotionKind.Window)] // X11
+    [InlineData(true, "", "abc", "", "", WindowMotionKind.Window)] // X11, with a variable left from another session
+    [InlineData(true, "wayland-1", "abc", "", "Hyprland", WindowMotionKind.Hyprland)]
+    [InlineData(true, "wayland-1", "abc", "", "", WindowMotionKind.Hyprland)] // started by hand
+    [InlineData(true, "wayland-1", "", "/sway.sock", "sway:wlroots", WindowMotionKind.Sway)]
+    [InlineData(true, "wayland-1", "abc", "/sway.sock", "sway", WindowMotionKind.Sway)] // the desktop's name wins
+    [InlineData(true, "wayland-0", "abc", "/sway.sock", "KDE", WindowMotionKind.None)]
+    [InlineData(true, "wayland-0", "", "", "GNOME", WindowMotionKind.None)]
+    public void The_source_follows_the_platform(bool linux, string wayland, string hyprland, string sway,
+        string desktop, WindowMotionKind expected)
+    {
+        var variables = new Dictionary<string, string>
+        {
+            ["WAYLAND_DISPLAY"] = wayland,
+            ["HYPRLAND_INSTANCE_SIGNATURE"] = hyprland,
+            ["SWAYSOCK"] = sway,
+            ["XDG_CURRENT_DESKTOP"] = desktop,
+        };
+
+        Assert.Equal(expected, WindowMotion.Select(linux, variables.GetValueOrDefault));
+    }
+
+    // Cut down from the shape sway-ipc(7) describes: not captured from a running Sway.
+    private const string Tree = """
+        {"type":"root","rect":{"x":0,"y":0},"nodes":[
+          {"type":"output","rect":{"x":0,"y":0},"nodes":[
+            {"type":"workspace","rect":{"x":0,"y":0},
+             "nodes":[{"type":"con","pid":100,"rect":{"x":10,"y":20},"nodes":[]}],
+             "floating_nodes":[{"type":"floating_con","pid":200,"rect":{"x":300,"y":-40},"nodes":[]}]}]}]}
+        """;
+
+    [Theory]
+    [InlineData(100, 10, 20)]
+    [InlineData(200, 300, -40)]
+    public void The_window_of_the_process_is_found_in_Sways_tree(int process, double x, double y) =>
+        Assert.Equal(new Point(x, y), SwayMotion.Parse(Encoding.UTF8.GetBytes(Tree), process));
+
+    [Fact]
+    public async Task Sway_is_asked_for_its_tree()
+    {
+        Assert.SkipUnless(Socket.OSSupportsUnixDomainSockets, "No Unix sockets here.");
+        var path = Path.Combine(Path.GetTempPath(), $"shirabe-sway-{Guid.NewGuid():N}"[..24]);
+        var cancel = TestContext.Current.CancellationToken;
+        using var server = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        try
+        {
+            server.Bind(new UnixDomainSocketEndPoint(path));
+            server.Listen();
+            var motion = new SwayMotion(path, 200);
+
+            motion.Start();
+            using (var connection = await server.AcceptAsync(cancel))
+            {
+                await using var stream = new NetworkStream(connection);
+                var question = new byte[14];
+                await stream.ReadExactlyAsync(question, cancel);
+                byte[] expected = [.. "i3-ipc"u8, .. BitConverter.GetBytes(0u), .. BitConverter.GetBytes(4u)];
+                Assert.Equal(expected, question);
+
+                var tree = Encoding.UTF8.GetBytes(Tree);
+                byte[] answer =
+                    [.. "i3-ipc"u8, .. BitConverter.GetBytes((uint)tree.Length), .. BitConverter.GetBytes(4u), .. tree];
+                await stream.WriteAsync(answer, cancel);
+            }
+
+            using (await server.AcceptAsync(cancel)) // asked again, so the first answer has been read
+                Assert.Equal(new Point(300, -40), motion.Position);
+
+            motion.Stop();
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void A_window_that_is_not_in_Sways_tree_has_no_place() =>
+        Assert.Null(SwayMotion.Parse(Encoding.UTF8.GetBytes(Tree), 300));
 
     [Fact]
     public void The_window_of_the_process_is_found_in_Hyprlands_answer()

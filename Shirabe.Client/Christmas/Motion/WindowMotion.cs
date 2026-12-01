@@ -12,6 +12,9 @@ public enum WindowMotionKind
 
     /// <summary>Hyprland is asked.</summary>
     Hyprland,
+
+    /// <summary>Sway is asked.</summary>
+    Sway,
 }
 
 /// <summary>Picks who can tell where the window is.</summary>
@@ -25,9 +28,16 @@ public static class WindowMotion
     {
         if (!linux || string.IsNullOrEmpty(variable("WAYLAND_DISPLAY"))) return WindowMotionKind.Window;
 
-        return string.IsNullOrEmpty(variable("HYPRLAND_INSTANCE_SIGNATURE"))
-            ? WindowMotionKind.None
-            : WindowMotionKind.Hyprland;
+        // A compositor's variable can be left over from another session, so a desktop that names itself wins, as in
+        // TilingWindowManager.
+        var desktops = variable("XDG_CURRENT_DESKTOP")?.Split(':', StringSplitOptions.RemoveEmptyEntries) ?? [];
+
+        bool Runs(string name, string socketVariable) =>
+            !string.IsNullOrEmpty(variable(socketVariable))
+            && (desktops.Length == 0 || desktops.Contains(name, StringComparer.OrdinalIgnoreCase));
+
+        if (Runs("Hyprland", "HYPRLAND_INSTANCE_SIGNATURE")) return WindowMotionKind.Hyprland;
+        return Runs("sway", "SWAYSOCK") ? WindowMotionKind.Sway : WindowMotionKind.None;
     }
 
     /// <summary>The source for this window on this system, or null when there is none.</summary>
@@ -36,6 +46,7 @@ public static class WindowMotion
         {
             WindowMotionKind.Window => new OwnWindowMotion(window),
             WindowMotionKind.Hyprland => HyprlandMotion.FromEnvironment(Environment.GetEnvironmentVariable),
+            WindowMotionKind.Sway => SwayMotion.FromEnvironment(Environment.GetEnvironmentVariable),
             _ => null,
         };
 }
