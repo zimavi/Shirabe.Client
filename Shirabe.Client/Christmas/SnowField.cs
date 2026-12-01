@@ -37,6 +37,20 @@ public sealed class SnowField
     /// <summary>Whether the ledges are to be taken as standing still, however they moved.</summary>
     public bool IsSettling => _settling > 0;
 
+    /// <summary>
+    /// Something opaque is over the ledges: snow keeps gathering on them, but none is shaken off, because it would be seen
+    /// falling from nowhere.
+    /// </summary>
+    public bool IsCovered
+    {
+        get;
+        set
+        {
+            if (field && !value) Settle(); // what moved meanwhile did not move in sight
+            field = value;
+        }
+    }
+
     /// <summary>How many seconds it has been snowing.</summary>
     public double Now { get; private set; }
 
@@ -77,7 +91,8 @@ public sealed class SnowField
     public void Step(double seconds)
     {
         _clock += seconds;
-        foreach (var cap in _caps) cap.Move(_clock, seconds, _jolt, _joltDirection);
+        if (!IsCovered)
+            foreach (var cap in _caps) cap.Move(_clock, seconds, _jolt, _joltDirection);
         _jolt = _joltDirection = 0;
         _settling -= seconds;
 

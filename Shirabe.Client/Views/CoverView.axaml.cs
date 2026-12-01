@@ -10,6 +10,9 @@ public partial class CoverView : UserControl
     public static readonly StyledProperty<string?> ArtworkPathProperty =
         AvaloniaProperty.Register<CoverView, string?>(nameof(ArtworkPath));
 
+    public static readonly StyledProperty<int> DecodeWidthProperty =
+        AvaloniaProperty.Register<CoverView, int>(nameof(DecodeWidth));
+
     public CoverView()
     {
         InitializeComponent();
@@ -23,11 +26,19 @@ public partial class CoverView : UserControl
         set => SetValue(ArtworkPathProperty, value);
     }
 
+    /// <summary>The width the picture is decoded at, for a cover shown larger than its Width (in a Viewbox); 0 decides by Width.</summary>
+    public int DecodeWidth
+    {
+        get => GetValue(DecodeWidthProperty);
+        set => SetValue(DecodeWidthProperty, value);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         // Width is also set while the XAML loads, before the named parts exist.
-        if (Picture is not null && (change.Property == ArtworkPathProperty || change.Property == WidthProperty))
+        if (Picture is not null && (change.Property == ArtworkPathProperty || change.Property == WidthProperty
+                                                                          || change.Property == DecodeWidthProperty))
             Refresh();
     }
 
@@ -37,7 +48,8 @@ public partial class CoverView : UserControl
         Placeholder.Width = Placeholder.Height = Math.Round(size * 0.43);
 
         // One decode width for all large covers: the album grid stretches them, and every new width would decode again.
-        var picture = ArtworkBitmaps.Load(ArtworkPath, size < 100 ? (int)(size * 2) : 384);
+        var decoded = DecodeWidth > 0 ? DecodeWidth : size < 100 ? (int)(size * 2) : 384;
+        var picture = ArtworkBitmaps.Load(ArtworkPath, decoded);
         Picture.Source = picture;
         Placeholder.IsVisible = picture is null;
     }

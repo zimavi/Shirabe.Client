@@ -74,6 +74,14 @@
         <comment>Tooltip and accessible name of the button that opens the panel with the words of the song (song lyrics, not poetry). Also the heading of that panel.</comment></data>
     <data name="Player_Queue" xml:space="preserve"><value>Queue</value>
         <comment>Tooltip and accessible name of the button that opens the list of songs that will play next (the play queue). Also the heading of that list.</comment></data>
+    <data name="Player_Immersive" xml:space="preserve"><value>Immersive mode</value>
+        <comment>Tooltip and accessible name of the button that fills the window with the song that is playing: a large cover and the playback controls. Also the name of its keyboard shortcut.</comment></data>
+    <data name="Immersive_Exit" xml:space="preserve"><value>Leave immersive mode</value>
+        <comment>Tooltip and accessible name of the button that goes from the large "now playing" view back to the normal window.</comment></data>
+    <data name="Immersive_FullScreen" xml:space="preserve"><value>Full screen</value>
+        <comment>Tooltip of the button in immersive mode that makes the window cover the whole screen. Also the name of its keyboard shortcut.</comment></data>
+    <data name="Immersive_ExitFullScreen" xml:space="preserve"><value>Leave full screen</value>
+        <comment>Tooltip of the same button while the window covers the whole screen: it goes back to a window.</comment></data>
     <data name="Player_Mute" xml:space="preserve"><value>Mute</value>
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
     <data name="Player_Volume" xml:space="preserve"><value>Volume</value>

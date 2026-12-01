@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using Shirabe.Client.Christmas;
+using Shirabe.Client.Immersive;
 using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
 using Shirabe.Core.Library;
@@ -41,6 +42,7 @@ public partial class MainViewModel : ViewModelBase
     {
         Settings = settings ?? new SettingsViewModel(new AppSettings(), new ThemeCatalog([], []));
         Lyrics = player is null ? null : new LyricsViewModel(player, lyricsSource, Settings.Settings);
+        Immersive = player is null ? null : new ImmersiveViewModel(player);
         _studioFactory = studioFactory;
         Player = player;
         Songs = songs;
@@ -76,6 +78,7 @@ public partial class MainViewModel : ViewModelBase
         if (player is not null)
             player.AudioSettingsRequested += (_, _) =>
             {
+                Immersive?.Close();
                 Settings.SelectedPage = Settings.Pages.OfType<AudioSettingsViewModel>().Single();
                 CurrentPage = Settings;
             };
@@ -98,6 +101,8 @@ public partial class MainViewModel : ViewModelBase
     public async Task ShowArtistAsync(string name)
     {
         if (Artists is null) return;
+
+        Immersive?.Close();
         if (CurrentPage == Artists && string.Equals(Artists.OpenArtist?.Name, name, StringComparison.OrdinalIgnoreCase))
             return;
 
@@ -171,6 +176,7 @@ public partial class MainViewModel : ViewModelBase
     // The sidebar starts a new path: what links led through is forgotten.
     private void ForgetHistory()
     {
+        Immersive?.Close(); // the person is going to a page, so it has to be seen
         _history.Clear();
         if (Albums is not null) Albums.Return = null;
         if (Artists is not null) Artists.Return = null;
@@ -210,6 +216,9 @@ public partial class MainViewModel : ViewModelBase
     public LyricsViewModel? Lyrics { get; }
 
     public SettingsViewModel Settings { get; }
+
+    /// <summary>Immersive mode; null when there is no player.</summary>
+    public ImmersiveViewModel? Immersive { get; }
 
     /// <summary>The sounds of Christmas mode; null when the player cannot play them.</summary>
     public UiSounds? Sounds { get; set; }
@@ -267,6 +276,14 @@ public partial class MainViewModel : ViewModelBase
             case ShortcutAction.SeekForward: Player.SeekBy(SeekSeconds); break;
             case ShortcutAction.VolumeUp: Player.ChangeVolume(VolumeStep); break;
             case ShortcutAction.VolumeDown: Player.ChangeVolume(-VolumeStep); break;
+            // Outside immersive mode the key is not used up.
+            case ShortcutAction.FullScreen:
+                if (Immersive is not { IsOpen: true }) return false;
+                Immersive.ToggleFullScreenCommand.Execute(null);
+                break;
+            // Their panels are under immersive mode, where nobody would see them change.
+            case ShortcutAction.Lyrics or ShortcutAction.Queue when Immersive is { IsOpen: true }:
+                break;
             default:
                 ICommand command = action switch
                 {
@@ -278,6 +295,7 @@ public partial class MainViewModel : ViewModelBase
                     ShortcutAction.Repeat => Player.CycleRepeatCommand,
                     ShortcutAction.Lyrics => Player.ToggleLyricsCommand,
                     ShortcutAction.Queue => Player.ToggleQueueCommand,
+                    ShortcutAction.Immersive => Immersive!.ToggleCommand,
                     ShortcutAction.Home => ShowHomeCommand,
                     ShortcutAction.Songs => ShowSongsCommand,
                     ShortcutAction.Albums => ShowAlbumsCommand,
@@ -303,14 +321,20 @@ public partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Escape: closes the shell's dialog, else the queue or lyrics panel, else leaves the open album, artist or playlist.
-    /// False when there was none of these.
+    /// Escape: closes the shell's dialog, else immersive mode, else the queue or lyrics panel, else leaves the open album,
+    /// artist or playlist. False when there was none of these.
     /// </summary>
     public bool GoBack()
     {
         if (Dialog is { } dialog)
         {
             dialog.CancelCommand.Execute(null);
+            return true;
+        }
+
+        if (Immersive is { IsOpen: true })
+        {
+            Immersive.Close();
             return true;
         }
 
@@ -354,6 +378,7 @@ public partial class MainViewModel : ViewModelBase
         if (_studioFactory is null) return;
 
         var studio = GetStudio();
+        Immersive?.Close();
         CurrentPage = studio;
         await studio.OpenPathAsync(path);
     }

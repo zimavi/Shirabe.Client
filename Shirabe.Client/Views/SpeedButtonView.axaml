@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:views="using:Shirabe.Client.Views"
+             mc:Ignorable="d" d:DesignWidth="40" d:DesignHeight="40"
+             x:Class="Shirabe.Client.Views.SpeedButtonView"
+             x:DataType="vm:PlayerViewModel"
+             IsVisible="{Binding Settings.PlaybackSpeedControl}">
+    <!-- The speed button and its menu, there while the speed control is switched on. Used by the player bar and immersive mode. -->
+    <Button Classes="icon" Classes.active="{Binding IsSpeedChanged}"
+            ToolTip.Tip="{loc:T Audio_Speed}" AutomationProperties.Name="{loc:T Audio_Speed}">
+        <Panel>
+            <PathIcon Data="{DynamicResource Icon.Speed}" IsVisible="{Binding !IsSpeedChanged}" />
+            <!-- Away from 1x the number takes the icon's place -->
+            <TextBlock Text="{Binding SpeedText}" IsVisible="{Binding IsSpeedChanged}" FontSize="11"
+                       FontWeight="SemiBold" />
+        </Panel>
+        <Button.Flyout>
+            <Flyout Placement="TopEdgeAlignedRight">
+                <views:SpeedMenuView />
+            </Flyout>
+        </Button.Flyout>
+    </Button>
+</UserControl>

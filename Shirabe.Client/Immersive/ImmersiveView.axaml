@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:immersive="using:Shirabe.Client.Immersive"
+             xmlns:views="using:Shirabe.Client.Views"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:services="using:Shirabe.Client.Services"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+             x:Class="Shirabe.Client.Immersive.ImmersiveView"
+             x:DataType="immersive:ImmersiveViewModel"
+             Focusable="True">
+    <!-- Always light on dark, whatever the theme: these stand in for its tokens inside this view. The accent stays. -->
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="AppBackgroundBrush" Color="#101012" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#1AFFFFFF" />
+        <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#26FFFFFF" />
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B3FFFFFF" />
+        <SolidColorBrush x:Key="TrackBrush" Color="#40FFFFFF" />
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource AppBackgroundBrush}" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
+        <!-- Centred; the cover takes what height the rest leaves. The top margin clears the title bar. -->
+        <Grid RowDefinitions="*,Auto" MaxWidth="520" MaxHeight="800" Margin="32,48,32,24"
+              VerticalAlignment="Center">
+            <Viewbox Grid.Row="0">
+                <views:CoverView Width="512" Height="512" DecodeWidth="1024"
+                                 ArtworkPath="{Binding Presentation.ArtworkPath}" />
+            </Viewbox>
+
+            <StackPanel Grid.Row="1" Margin="0,20,0,0" Spacing="4">
+                <TextBlock Text="{Binding Presentation.Title}" FontSize="24" FontWeight="SemiBold"
+                           TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
+                <!-- The artists; replaced by the reason when the last attempt to play failed -->
+                <Panel IsVisible="{Binding Player.ErrorMessage, Converter={x:Static ObjectConverters.IsNull}}">
+                    <views:ArtistLinks Artists="{Binding Presentation.Artists}" HorizontalAlignment="Center"
+                                       TextElement.FontSize="15"
+                                       TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
+                                       Command="{Binding Player.ShowArtistCommand}" />
+                    <!-- A song outside the library has no artists to link to -->
+                    <TextBlock Text="{Binding Presentation.Subtitle}" FontSize="15" TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"
+                               IsVisible="{Binding !Presentation.HasArtists}" />
+                </Panel>
+                <TextBlock Text="{Binding Player.ErrorMessage}" FontSize="13" Foreground="IndianRed"
+                           TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding Player.ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="{Binding Presentation.Album}" FontSize="13" TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"
+                           IsVisible="{Binding Presentation.Album, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <views:SeekBarView DataContext="{Binding Player}" Margin="0,12,0,0" />
+                <views:TransportView DataContext="{Binding Player}" HorizontalAlignment="Center" />
+
+                <DockPanel Margin="0,8,0,0">
+                    <Button DockPanel.Dock="Left" Classes="icon" Command="{Binding CloseCommand}"
+                            ToolTip.Tip="{loc:T Immersive_Exit}" AutomationProperties.Name="{loc:T Immersive_Exit}">
+                        <PathIcon Data="{DynamicResource Icon.Collapse}" Width="22" Height="22" />
+                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <views:VolumeView DataContext="{Binding Player}" />
+                        <views:SpeedButtonView DataContext="{Binding Player}" />
+                        <Button Classes="icon" Command="{Binding ToggleFullScreenCommand}"
+                                AutomationProperties.Name="{Binding FullScreenText}">
+                            <ToolTip.Tip>
+                                <MultiBinding StringFormat="{}{0}{1}">
+                                    <Binding Path="FullScreenText" />
+                                    <ReflectionBinding Path="[Key.FullScreen]"
+                                                       Source="{x:Static services:ShortcutHints.Instance}" />
+                                </MultiBinding>
+                            </ToolTip.Tip>
+                            <Panel>
+                                <PathIcon Data="{DynamicResource Icon.FullScreen}" IsVisible="{Binding !IsFullScreen}" />
+                                <PathIcon Data="{DynamicResource Icon.ExitFullScreen}"
+                                          IsVisible="{Binding IsFullScreen}" />
+                            </Panel>
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

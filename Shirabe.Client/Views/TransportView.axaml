@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:services="using:Shirabe.Client.Services"
+             mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="40"
+             x:Class="Shirabe.Client.Views.TransportView"
+             x:DataType="vm:PlayerViewModel">
+    <!-- Shuffle, previous, play, next, repeat. Used by the player bar and immersive mode. -->
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+        <Button Classes="icon" Classes.active="{Binding IsShuffleOn}"
+                Command="{Binding ToggleShuffleCommand}"
+                ToolTip.Tip="{loc:Hint Shuffle}" AutomationProperties.Name="{loc:T Player_Shuffle}">
+            <Panel>
+                <PathIcon Data="{DynamicResource Icon.Shuffle}" IsVisible="{Binding IsShuffleOn}" />
+                <PathIcon Data="{DynamicResource Icon.ShuffleOff}" IsVisible="{Binding !IsShuffleOn}" />
+            </Panel>
+        </Button>
+        <Button Classes="icon" Command="{Binding PreviousCommand}"
+                ToolTip.Tip="{loc:Hint Previous}" AutomationProperties.Name="{loc:T Player_Previous}">
+            <PathIcon Data="{DynamicResource Icon.SkipPrevious}" Width="22" Height="22" />
+        </Button>
+        <Button Classes="play" Command="{Binding TogglePlayPauseCommand}"
+                AutomationProperties.Name="{loc:T Player_PlayPause}">
+            <ToolTip.Tip>
+                <MultiBinding StringFormat="{}{0}{1}">
+                    <Binding Path="PlayPauseText" />
+                    <ReflectionBinding Path="[Key.PlayPause]"
+                                       Source="{x:Static services:ShortcutHints.Instance}" />
+                </MultiBinding>
+            </ToolTip.Tip>
+            <Panel>
+                <PathIcon Data="{DynamicResource Icon.Play}" Width="22" Height="22"
+                          IsVisible="{Binding !IsPlaying}" />
+                <PathIcon Data="{DynamicResource Icon.Pause}" Width="22" Height="22"
+                          IsVisible="{Binding IsPlaying}" />
+            </Panel>
+        </Button>
+        <Button Classes="icon" Command="{Binding NextCommand}"
+                ToolTip.Tip="{loc:Hint Next}" AutomationProperties.Name="{loc:T Player_Next}">
+            <PathIcon Data="{DynamicResource Icon.SkipNext}" Width="22" Height="22" />
+        </Button>
+        <Button Classes="icon" Classes.active="{Binding IsRepeatActive}"
+                Command="{Binding CycleRepeatCommand}"
+                AutomationProperties.Name="{loc:T Player_Repeat}">
+            <ToolTip.Tip>
+                <MultiBinding StringFormat="{}{0}{1}">
+                    <Binding Path="RepeatText" />
+                    <ReflectionBinding Path="[Key.Repeat]"
+                                       Source="{x:Static services:ShortcutHints.Instance}" />
+                </MultiBinding>
+            </ToolTip.Tip>
+            <Panel>
+                <PathIcon Data="{DynamicResource Icon.RepeatOff}" IsVisible="{Binding !IsRepeatActive}" />
+                <PathIcon Data="{DynamicResource Icon.Repeat}" IsVisible="{Binding !IsRepeatOne}" />
+                <PathIcon Data="{DynamicResource Icon.RepeatOne}" IsVisible="{Binding IsRepeatOne}" />
+            </Panel>
+        </Button>
+    </StackPanel>
+</UserControl>

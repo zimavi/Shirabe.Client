@@ -6,6 +6,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
 using Shirabe.Client.Christmas;
+using Shirabe.Client.Immersive;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 
@@ -63,8 +64,9 @@ public partial class MainView : UserControl
     // Shortcuts run before the focused control sees the key (a list would swallow Space)...
     private void OnKeyDownFirst(object? sender, KeyEventArgs e)
     {
-        // With nothing focused, no control wants any key, and Avalonia would use an arrow to focus a button.
-        if (!IsNavigationKey(e) || e.Source is TopLevel) RunShortcut(e);
+        // With nothing focused (or immersive mode itself), no control wants any key, and Avalonia would use an arrow to
+        // focus a button.
+        if (!IsNavigationKey(e) || e.Source is TopLevel or ImmersiveView) RunShortcut(e);
     }
 
     // ...except the plain keys controls move around with: those are shortcuts only when no control wanted them.

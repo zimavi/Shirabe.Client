@@ -5,6 +5,7 @@
              xmlns:vm="using:Shirabe.Client.ViewModels"
              xmlns:views="using:Shirabe.Client.Views"
              xmlns:christmas="using:Shirabe.Client.Christmas"
+             xmlns:immersive="using:Shirabe.Client.Immersive"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
              x:Class="Shirabe.Client.Views.MainView"
              x:DataType="vm:MainViewModel"
@@ -21,6 +22,7 @@
 
         <Grid RowDefinitions="*,Auto"
               IsVisible="{Binding Player, Converter={x:Static ObjectConverters.IsNotNull}}"
+              IsEnabled="{Binding !Immersive.IsOpen, FallbackValue=True}"
               christmas:SnowField.Current="{Binding #Snow.Field}">
             <Grid Grid.Row="0" ColumnDefinitions="232,*">
                 <views:SidebarView Grid.Column="0" />
@@ -55,10 +57,25 @@
             <views:PlayerBarView Grid.Row="1" DataContext="{Binding Player}" />
             <!-- Christmas mode: the snow lying on the player bar -->
             <christmas:SnowCap Grid.Row="1" Depth="12" VerticalAlignment="Top" Margin="0,-12,0,0" />
-
-            <!-- Christmas mode: over the whole shell, under the dialog and the title bar -->
-            <christmas:SnowOverlay x:Name="Snow" Grid.RowSpan="2" IsVisible="{Binding Settings.Christmas.IsSnowing}" />
         </Grid>
+
+        <!-- Immersive mode covers the shell, which stays as it was underneath, disabled so that it takes no focus -->
+        <Panel Classes="immersive-layer" Classes.open="{Binding Immersive.IsOpen, FallbackValue=False}"
+               IsEnabled="{Binding Immersive.IsOpen, FallbackValue=False}"
+               IsVisible="{Binding Immersive, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <immersive:ImmersiveView DataContext="{Binding Immersive}" />
+        </Panel>
+
+        <!-- Christmas mode: over the shell and immersive mode, under the dialog and the title bar -->
+        <christmas:SnowOverlay x:Name="Snow"
+                               LedgesCovered="{Binding Immersive.IsOpen, FallbackValue=False}">
+            <christmas:SnowOverlay.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="Settings.Christmas.IsSnowing" />
+                    <Binding Path="Player" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                </MultiBinding>
+            </christmas:SnowOverlay.IsVisible>
+        </christmas:SnowOverlay>
 
         <!-- A dialog over the whole shell, sidebar and player bar included -->
         <Border Background="#B0000000"

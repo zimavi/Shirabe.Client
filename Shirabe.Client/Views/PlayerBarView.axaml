@@ -6,7 +6,6 @@
              xmlns:views="using:Shirabe.Client.Views"
              xmlns:conv="using:Shirabe.Client.Converters"
              xmlns:loc="using:Shirabe.Client.Localization"
-             xmlns:services="using:Shirabe.Client.Services"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="88"
              x:Class="Shirabe.Client.Views.PlayerBarView"
              x:DataType="vm:PlayerViewModel">
@@ -20,7 +19,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="2*" />
                 <!-- Wide enough for the buttons and the volume slider in the narrowest window -->
-                <ColumnDefinition Width="*" MinWidth="272" />
+                <ColumnDefinition Width="*" MinWidth="312" />
             </Grid.ColumnDefinitions>
 
             <!-- Now playing -->
@@ -53,67 +52,8 @@
             <!-- Transport and progress -->
             <Grid Grid.Column="1" RowDefinitions="40,Auto" RowSpacing="2" MaxWidth="560" Margin="24,0"
                   VerticalAlignment="Center">
-                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                    <Button Classes="icon" Classes.active="{Binding IsShuffleOn}"
-                            Command="{Binding ToggleShuffleCommand}"
-                            ToolTip.Tip="{loc:Hint Shuffle}" AutomationProperties.Name="{loc:T Player_Shuffle}">
-                        <Panel>
-                            <PathIcon Data="{DynamicResource Icon.Shuffle}" IsVisible="{Binding IsShuffleOn}" />
-                            <PathIcon Data="{DynamicResource Icon.ShuffleOff}" IsVisible="{Binding !IsShuffleOn}" />
-                        </Panel>
-                    </Button>
-                    <Button Classes="icon" Command="{Binding PreviousCommand}"
-                            ToolTip.Tip="{loc:Hint Previous}" AutomationProperties.Name="{loc:T Player_Previous}">
-                        <PathIcon Data="{DynamicResource Icon.SkipPrevious}" Width="22" Height="22" />
-                    </Button>
-                    <Button Classes="play" Command="{Binding TogglePlayPauseCommand}"
-                            AutomationProperties.Name="{loc:T Player_PlayPause}">
-                        <ToolTip.Tip>
-                            <MultiBinding StringFormat="{}{0}{1}">
-                                <Binding Path="PlayPauseText" />
-                                <ReflectionBinding Path="[Key.PlayPause]"
-                                                   Source="{x:Static services:ShortcutHints.Instance}" />
-                            </MultiBinding>
-                        </ToolTip.Tip>
-                        <Panel>
-                            <PathIcon Data="{DynamicResource Icon.Play}" Width="22" Height="22"
-                                      IsVisible="{Binding !IsPlaying}" />
-                            <PathIcon Data="{DynamicResource Icon.Pause}" Width="22" Height="22"
-                                      IsVisible="{Binding IsPlaying}" />
-                        </Panel>
-                    </Button>
-                    <Button Classes="icon" Command="{Binding NextCommand}"
-                            ToolTip.Tip="{loc:Hint Next}" AutomationProperties.Name="{loc:T Player_Next}">
-                        <PathIcon Data="{DynamicResource Icon.SkipNext}" Width="22" Height="22" />
-                    </Button>
-                    <Button Classes="icon" Classes.active="{Binding IsRepeatActive}"
-                            Command="{Binding CycleRepeatCommand}"
-                            AutomationProperties.Name="{loc:T Player_Repeat}">
-                        <ToolTip.Tip>
-                            <MultiBinding StringFormat="{}{0}{1}">
-                                <Binding Path="RepeatText" />
-                                <ReflectionBinding Path="[Key.Repeat]"
-                                                   Source="{x:Static services:ShortcutHints.Instance}" />
-                            </MultiBinding>
-                        </ToolTip.Tip>
-                        <Panel>
-                            <PathIcon Data="{DynamicResource Icon.RepeatOff}" IsVisible="{Binding !IsRepeatActive}" />
-                            <PathIcon Data="{DynamicResource Icon.Repeat}" IsVisible="{Binding !IsRepeatOne}" />
-                            <PathIcon Data="{DynamicResource Icon.RepeatOne}" IsVisible="{Binding IsRepeatOne}" />
-                        </Panel>
-                    </Button>
-                </StackPanel>
-                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
-                    <TextBlock Grid.Column="0" Text="{Binding PositionText}" FontSize="12" MinWidth="36"
-                               VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <Slider Grid.Column="1" Classes="shirabe" Theme="{StaticResource ShirabeSlider}" Minimum="0"
-                            Maximum="{Binding DurationSeconds}"
-                            Value="{Binding PositionSeconds, Mode=TwoWay}"
-                            IsEnabled="{Binding HasMedia}" Margin="8,0" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="12" MinWidth="36"
-                               TextAlignment="Right" VerticalAlignment="Center"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                </Grid>
+                <views:TransportView Grid.Row="0" HorizontalAlignment="Center" />
+                <views:SeekBarView Grid.Row="1" />
             </Grid>
 
             <!-- Queue and volume -->
@@ -127,34 +67,12 @@
                         ToolTip.Tip="{loc:Hint Queue}" AutomationProperties.Name="{loc:T Player_Queue}">
                     <PathIcon Data="{DynamicResource Icon.Playlist}" />
                 </Button>
-                <Button Classes="icon" Command="{Binding ToggleMuteCommand}"
-                        ToolTip.Tip="{loc:Hint Mute}" AutomationProperties.Name="{loc:T Player_Mute}">
-                    <Panel>
-                        <PathIcon Data="{DynamicResource Icon.VolumeOff}" IsVisible="{Binding IsVolumeMuted}" />
-                        <PathIcon Data="{DynamicResource Icon.VolumeMute}" IsVisible="{Binding IsVolumeLow}" />
-                        <PathIcon Data="{DynamicResource Icon.VolumeDown}" IsVisible="{Binding IsVolumeMedium}" />
-                        <PathIcon Data="{DynamicResource Icon.Volume}" IsVisible="{Binding IsVolumeHigh}" />
-                    </Panel>
-                </Button>
-                <!-- No "shirabe" class: that one hides the thumb until hovered, the volume thumb stays visible -->
-                <Slider Theme="{StaticResource ShirabeSlider}" Minimum="0" Maximum="1" Width="110"
-                        Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="{loc:T Player_Volume}"
-                        ToolTip.Tip="{Binding VolumeText}" ToolTip.ShowDelay="0"
-                        PointerWheelChanged="OnVolumeWheel" />
-                <Button Classes="icon" Classes.active="{Binding IsSpeedChanged}"
-                        IsVisible="{Binding Settings.PlaybackSpeedControl}"
-                        ToolTip.Tip="{loc:T Audio_Speed}" AutomationProperties.Name="{loc:T Audio_Speed}">
-                    <Panel>
-                        <PathIcon Data="{DynamicResource Icon.Speed}" IsVisible="{Binding !IsSpeedChanged}" />
-                        <!-- Away from 1x the number takes the icon's place -->
-                        <TextBlock Text="{Binding SpeedText}" IsVisible="{Binding IsSpeedChanged}" FontSize="11"
-                                   FontWeight="SemiBold" />
-                    </Panel>
-                    <Button.Flyout>
-                        <Flyout Placement="TopEdgeAlignedRight">
-                            <views:SpeedMenuView />
-                        </Flyout>
-                    </Button.Flyout>
+                <views:VolumeView />
+                <views:SpeedButtonView />
+                <Button Classes="icon"
+                        Command="{Binding $parent[views:MainView].((vm:MainViewModel)DataContext).Immersive.ToggleCommand}"
+                        ToolTip.Tip="{loc:Hint Immersive}" AutomationProperties.Name="{loc:T Player_Immersive}">
+                    <PathIcon Data="{DynamicResource Icon.Expand}" Width="16" Height="16" />
                 </Button>
             </StackPanel>
         </Grid>
