@@ -232,6 +232,8 @@ that trigger: skip that case in the workflow's `if` before considering a copy.
   of every hour catches up. GitHub may delay or drop scheduled runs, and disables them after 60 days without activity.
 - **New workflows with a required check** must be added to the `workflow_run` list by name. `check_run` and
   `check_suite` do not fire for GitHub Actions' own checks.
+- **`Maintainer review`** (`workflows/maintainer-review.yml`, a commit status) is not in that list: the runs that post
+  it have no pull request commit to find it by. After an approval the board may lag until the run at minute 17.
 - **Strict ruleset:** when `master` moves, open pull requests that are behind return to In review until updated.
 - **First-time contributors:** their review and CI runs may wait for approval.
 - **Queue:** runs are serialised for the whole repository; beyond 100 waiting runs GitHub cancels new ones.
