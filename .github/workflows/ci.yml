@@ -68,6 +68,10 @@ jobs:
         if: runner.os == 'Linux' # the release job runs it on Linux
         run: bash packaging/changelog-test.sh
 
+      - name: Test the automation scripts # review enforcement and project status
+        if: runner.os == 'Linux'
+        run: node --test .github/scripts/*.test.js
+
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x

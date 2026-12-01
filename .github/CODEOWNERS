@@ -1,0 +1,8 @@
+# Whose approval the "Maintainer review" status asks for on pull requests of others. See .github/REVIEW_POLICY.md.
+# The last matching line wins. Only users with write access can approve; teams and e-mail addresses are not supported.
+# It is read from the base branch, so a pull request cannot change its own reviewers.
+
+* @zimavi
+
+# Review enforcement and the other automation. Keep this last, so that no line above takes it over.
+/.github/ @zimavi

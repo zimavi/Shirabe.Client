@@ -4,6 +4,8 @@
 // Every run reads the current state of GitHub and derives the statuses from it; the event only says which pull request
 // to look at. Run by .github/workflows/project-review-status.yml, described in .github/PROJECT_AUTOMATION.md.
 
+const { createApi, readReviews } = require('./codeowner-review.js'); // what counts as a change request
+
 const CHECK_NAME = 'Project / Status update';
 const OWN_CHECKS = [CHECK_NAME, 'Update project status']; // never count towards merge readiness
 const STATUS = {
@@ -48,8 +50,8 @@ function latestChecks(contexts) {
   return [...latest.values()].filter((c) => !OWN_CHECKS.includes(c.name));
 }
 
-const changesRequested = (pr) => pr.reviewDecision === 'CHANGES_REQUESTED'
-  || pr.reviews.some((r) => r.state === 'CHANGES_REQUESTED');
+/** `changeRequests` names the reviewers whose request stands, as the "Maintainer review" status judges it. */
+const changesRequested = (pr) => pr.changeRequests.length > 0;
 
 /** What stands between an open pull request and a merge, as far as the APIs tell. */
 function assess(pr, rules) {
@@ -290,6 +292,7 @@ const PAGE = 'pageInfo { hasNextPage endCursor }';
 const ITEM = 'id number title url repository { nameWithOwner }';
 
 function createReader(github, repo) {
+  const api = createApi(github, repo);
   const full = `${repo.owner}/${repo.repo}`.toLowerCase();
   const ownRepo = (item) => item.repository.nameWithOwner.toLowerCase() === full;
 
@@ -323,9 +326,7 @@ function createReader(github, repo) {
         .map((e) => e.createdAt).sort().pop() ?? null;
       pr.acceptedAt = lastOfLabel(pr.timelineItems);
       pr.removedAt = lastOfLabel(pr.removed);
-      pr.reviews = pr.state !== 'OPEN' ? [] : await connection(async (after) => (await query('pullRequest', number,
-        `latestOpinionatedReviews(first: 100, after: $after, writersOnly: true) { nodes { state } ${PAGE} }`,
-        after)).latestOpinionatedReviews);
+      pr.changeRequests = pr.state !== 'OPEN' ? [] : (await readReviews(api, number, pr.author?.login)).changes;
       pr.contexts = pr.state !== 'OPEN' ? [] : await connection(async (after) => {
         const data = await query('pullRequest', number,
           `commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100, after: $after) {
@@ -369,14 +370,9 @@ function createReader(github, repo) {
     },
 
     /** A user's permission on the repository: admin, write (also maintain), read (also triage) or none. */
-    async permission(username) {
-      try {
-        return (await github.rest.repos.getCollaboratorPermissionLevel({ ...repo, username })).data.permission;
-      } catch (error) {
-        if (error.status === 404) return 'none';
-        throw error;
-      }
-    },
+    permission: api.permission,
+
+    latestReviewStatus: api.latestStatus,
 
     /** The active rules of every ruleset that applies to a branch. */
     rules: (branch) => github.paginate('GET /repos/{owner}/{repo}/rules/branches/{branch}',
@@ -470,7 +466,7 @@ async function publishCheck(github, repo, sha, { conclusion, title, summary }) {
 // Run
 
 /** Which pull requests (or which issue) the event is about. */
-async function findTargets(github, context, prNumber) {
+async function findTargets(github, context, reader, prNumber) {
   const { repo, eventName, payload } = context;
   const fromPr = (pr) => ({ number: pr.number, sha: pr.head.sha });
   if (eventName === 'issues') return { issue: payload.issue.number, pulls: [] };
@@ -480,6 +476,17 @@ async function findTargets(github, context, prNumber) {
     return { pulls: [fromPr(data)] };
   }
   const open = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open', per_page: 100 });
+  // The runs of "Maintainer review" belong to no pull request commit, and a status posted with the workflow token
+  // raises no event. So: the pull requests whose status that run posted, which is none when nothing changed.
+  const finished = payload.workflow_run;
+  if (finished?.name === 'Maintainer review') {
+    const posted = [];
+    for (const pr of open) {
+      const status = await reader.latestReviewStatus(pr.head.sha);
+      if (status && status.created_at >= finished.run_started_at) posted.push(pr);
+    }
+    return { pulls: posted.map(fromPr) };
+  }
   // Check events name only a commit (the payload's pull request list is empty for forks). Several pull requests with
   // that head are all synchronised, each from its own state; none means the commit is outdated or not a pull request's.
   const sha = payload.workflow_run?.head_sha ?? payload.check_suite?.head_sha;
@@ -492,7 +499,7 @@ async function run({ github, context, core, getOctokit }, { env = process.env, s
   const dryRun = env.DRY_RUN === 'true';
   const prNumber = Number(env.PR_NUMBER) || null;
   const reader = createReader(github, repo);
-  const targets = await findTargets(github, context, prNumber);
+  const targets = await findTargets(github, context, reader, prNumber);
   let failed = false;
 
   // The periodic and the full manual run also look at recently closed pull requests whose open issues may still show
@@ -548,17 +555,11 @@ async function run({ github, context, core, getOctokit }, { env = process.env, s
     return evaluated.get(number);
   };
 
-  const permissions = new Map();
   /** Asked afresh in every run, so that a lost permission or a removed label takes effect. */
   const authorise = async (pr) => {
-    let permission = 'none';
     // Bots and deleted accounts have no permission to look up; they need the label.
-    if (pr.state !== 'MERGED' && pr.author?.__typename === 'User') {
-      const { login } = pr.author;
-      if (!permissions.has(login)) permissions.set(login, reader.permission(login));
-      permission = await permissions.get(login);
-    }
-    return authorisation(pr, permission);
+    const lookUp = pr.state !== 'MERGED' && pr.author?.__typename === 'User';
+    return authorisation(pr, lookUp ? await reader.permission(pr.author.login) : 'none');
   };
 
   const writes = []; // rows to read back after all mutations

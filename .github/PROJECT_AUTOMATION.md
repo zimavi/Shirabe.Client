@@ -8,7 +8,8 @@ the issues they close.
 | `workflows/project-review-status.yml` | Triggers, permissions, queueing |
 | `workflows/project-review-signal.yml` | Empty run on review events, so that reviews on fork and Dependabot PRs reach the workflow above |
 | `scripts/project-status.js` | The rules and the API calls |
-| `scripts/project-status.test.js` | Self-check: `node --test .github/scripts/project-status.test.js` |
+| `scripts/project-status.test.js` | Self-check, run by CI: `node --test .github/scripts/*.test.js` |
+| `scripts/codeowner-review.js` | Which change requests stand, shared with `Maintainer review` ([review policy](REVIEW_POLICY.md)) |
 
 ## Setup
 
@@ -66,11 +67,16 @@ Every pull request is tracked, whoever wrote it. First match:
 | State | Status |
 |---|---|
 | Merged, or closed | Done |
-| Draft, or changes requested by someone with write access | In progress |
+| Draft, or a standing change request (below) | In progress |
 | A blocking requirement is identified (below) | In review |
 | `mergeable` is `MERGEABLE` and `mergeStateStatus` is `CLEAN`, `HAS_HOOKS` or `UNSTABLE` | Ready for merge |
 | Mergeability `UNKNOWN` after 5 reads | In review; a later run checks again |
 | Anything else, such as `BLOCKED` | In review |
+
+A change request **stands** as in the [review policy](REVIEW_POLICY.md): the reviewer has write access and has not
+since approved or been dismissed. Comments keep it. Reviewers without write access, bots and the author do not count, and
+nothing stands against the repository owner's own pull requests. A **missing approval** is not a change request: it shows
+as the pending required check `Maintainer review`, so In review.
 
 Blocking requirements: a required check pending, failed or not reported (from the branch rules, plus whatever GitHub
 marks `isRequired`); a missing required review; unresolved review conversations when a rule requires resolving them;
@@ -232,8 +238,10 @@ that trigger: skip that case in the workflow's `if` before considering a copy.
   of every hour catches up. GitHub may delay or drop scheduled runs, and disables them after 60 days without activity.
 - **New workflows with a required check** must be added to the `workflow_run` list by name. `check_run` and
   `check_suite` do not fire for GitHub Actions' own checks.
-- **`Maintainer review`** (`workflows/maintainer-review.yml`, a commit status) is not in that list: the runs that post
-  it have no pull request commit to find it by. After an approval the board may lag until the run at minute 17.
+- **`Maintainer review`** is in that list although its runs have no pull request commit, and its status, posted with
+  the workflow token, raises no event: after each of its runs, the pull requests whose status was posted since the run
+  started are synchronised, and none if nothing changed. It costs one status read per open pull request. This workflow
+  must never trigger `Maintainer review` (a loop). It stays informational: never require `Update project status`.
 - **Strict ruleset:** when `master` moves, open pull requests that are behind return to In review until updated.
 - **First-time contributors:** their review and CI runs may wait for approval.
 - **Queue:** runs are serialised for the whole repository; beyond 100 waiting runs GitHub cancels new ones.
@@ -252,7 +260,8 @@ body says `Closes #<issue>`. After each step check the board, the custom check a
 5. Push a formatting error: In review, `Format result` listed as failed. Fix it.
 6. Markdown-only PR: no platform builds, both aggregates pass, reaches Ready for merge. A `.resx`-only PR builds and
    skips formatting.
-7. From a second account with write access, request changes: In progress. Dismiss the review: recalculated.
+7. On a pull request the owner did not author, request changes from an account with write access: In progress.
+   Dismiss the review: recalculated.
 8. Re-run all jobs of CI: still one custom check. Make an optional job fail (the PR labeler, for example): stays Ready.
 9. Open a second draft PR closing the same issue: issue In progress. Close it: issue follows the first PR.
 10. From an account **without** write access, open a fork PR closing a Backlog issue: PR tracked, issue untouched.

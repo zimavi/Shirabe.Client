@@ -13,9 +13,10 @@ on:
     types: [ opened, reopened, edited, synchronize, ready_for_review, converted_to_draft, closed, labeled, unlabeled ]
   # IMPORTANT: add every new workflow that provides a required check to this list, by its "name:".
   # check_suite and check_run do not fire for the checks of GitHub Actions, so they cannot replace the list.
-  # "Project review signal" stands in for pull_request_review.
+  # "Project review signal" stands in for pull_request_review. "Maintainer review" posts a commit status, which raises
+  # no event of its own; nothing here may start that workflow, or the two would run in a loop.
   workflow_run:
-    workflows: [ CI, .NET Format, CodeQL, Dependency Review, PR title, Project review signal ]
+    workflows: [ CI, .NET Format, CodeQL, Dependency Review, PR title, Project review signal, Maintainer review ]
     types: [ in_progress, completed ]
   check_suite: # other apps, such as code scanning; the scheduled run covers what this misses
     types: [ completed ]
@@ -47,12 +48,15 @@ permissions:
 jobs:
   sync:
     name: Update project status
-    # Skipped: CI and format runs of pushes (no pull request), labels other than the acceptance label, and pushes by
-    # Dependabot, which get no Actions secrets (the scheduled run covers them).
+    # Skipped: CI and format runs of pushes (no pull request), "Maintainer review" runs that have not finished or did
+    # nothing, labels other than the acceptance label, and pushes by Dependabot, which get no Actions secrets (the
+    # scheduled run covers them).
     if: >-
       (github.event_name != 'workflow_run' ||
       github.event.workflow_run.event == 'pull_request' ||
-      github.event.workflow_run.event == 'pull_request_review') &&
+      github.event.workflow_run.event == 'pull_request_review' ||
+      (github.event.workflow_run.name == 'Maintainer review' && github.event.action == 'completed' &&
+      github.event.workflow_run.conclusion != 'skipped')) &&
       ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
       github.event.label.name == 'triage: accepted') &&
       !(github.event_name == 'push' && github.actor == 'dependabot[bot]')
