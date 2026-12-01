@@ -18,68 +18,103 @@
         <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF" />
         <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B3FFFFFF" />
         <SolidColorBrush x:Key="TrackBrush" Color="#40FFFFFF" />
+        <SolidColorBrush x:Key="DividerBrush" Color="#1AFFFFFF" />
     </UserControl.Resources>
 
     <Border Background="{DynamicResource AppBackgroundBrush}" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
-        <!-- Centred; the cover takes what height the rest leaves. The top margin clears the title bar. -->
-        <Grid RowDefinitions="*,Auto" MaxWidth="520" MaxHeight="800" Margin="32,48,32,24"
-              VerticalAlignment="Center">
-            <Viewbox Grid.Row="0">
-                <views:CoverView Width="512" Height="512" DecodeWidth="1024"
-                                 ArtworkPath="{Binding Presentation.ArtworkPath}" />
-            </Viewbox>
+        <!-- The cover and controls on the left, one panel on the right -->
+        <Grid ColumnDefinitions="9*,11*">
+            <!-- Centred; the cover takes what height the rest leaves. The top margin clears the title bar. -->
+            <!-- Its MaxWidth follows the view's height, see ImmersiveLayout -->
+            <Grid x:Name="NowPlaying" Classes="now-playing" Classes.solo="{Binding !HasPanel}" RowDefinitions="*,Auto"
+                  Margin="32,48,32,24" VerticalAlignment="Center">
+                <Viewbox Grid.Row="0">
+                    <views:CoverView Width="512" Height="512" DecodeWidth="1024"
+                                     ArtworkPath="{Binding Presentation.ArtworkPath}" />
+                </Viewbox>
 
-            <StackPanel Grid.Row="1" Margin="0,20,0,0" Spacing="4">
-                <TextBlock Text="{Binding Presentation.Title}" FontSize="24" FontWeight="SemiBold"
-                           TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"
-                           TextTrimming="CharacterEllipsis" />
-                <!-- The artists; replaced by the reason when the last attempt to play failed -->
-                <Panel IsVisible="{Binding Player.ErrorMessage, Converter={x:Static ObjectConverters.IsNull}}">
-                    <views:ArtistLinks Artists="{Binding Presentation.Artists}" HorizontalAlignment="Center"
-                                       TextElement.FontSize="15"
-                                       TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
-                                       Command="{Binding Player.ShowArtistCommand}" />
-                    <!-- A song outside the library has no artists to link to -->
-                    <TextBlock Text="{Binding Presentation.Subtitle}" FontSize="15" TextAlignment="Center"
+                <StackPanel Grid.Row="1" Margin="0,20,0,0" Spacing="4">
+                    <TextBlock Text="{Binding Presentation.Title}" FontSize="24" FontWeight="SemiBold"
+                               TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"
+                               TextTrimming="CharacterEllipsis" />
+                    <!-- The artists; replaced by the reason when the last attempt to play failed -->
+                    <Panel IsVisible="{Binding Player.ErrorMessage, Converter={x:Static ObjectConverters.IsNull}}">
+                        <views:ArtistLinks Artists="{Binding Presentation.Artists}" HorizontalAlignment="Center"
+                                           TextElement.FontSize="15"
+                                           TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Command="{Binding Player.ShowArtistCommand}" />
+                        <!-- A song outside the library has no artists to link to -->
+                        <TextBlock Text="{Binding Presentation.Subtitle}" FontSize="15" TextAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   IsVisible="{Binding !Presentation.HasArtists}" />
+                    </Panel>
+                    <TextBlock Text="{Binding Player.ErrorMessage}" FontSize="13" Foreground="IndianRed"
+                               TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding Player.ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="{Binding Presentation.Album}" FontSize="13" TextAlignment="Center"
                                TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"
-                               IsVisible="{Binding !Presentation.HasArtists}" />
-                </Panel>
-                <TextBlock Text="{Binding Player.ErrorMessage}" FontSize="13" Foreground="IndianRed"
-                           TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
-                           IsVisible="{Binding Player.ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock Text="{Binding Presentation.Album}" FontSize="13" TextAlignment="Center"
-                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"
-                           IsVisible="{Binding Presentation.Album, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                               IsVisible="{Binding Presentation.Album, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-                <views:SeekBarView DataContext="{Binding Player}" Margin="0,12,0,0" />
-                <views:TransportView DataContext="{Binding Player}" HorizontalAlignment="Center" />
+                    <views:SeekBarView DataContext="{Binding Player}" Margin="0,12,0,0" />
+                    <views:TransportView DataContext="{Binding Player}" HorizontalAlignment="Center" />
 
-                <DockPanel Margin="0,8,0,0">
-                    <Button DockPanel.Dock="Left" Classes="icon" Command="{Binding CloseCommand}"
-                            ToolTip.Tip="{loc:T Immersive_Exit}" AutomationProperties.Name="{loc:T Immersive_Exit}">
-                        <PathIcon Data="{DynamicResource Icon.Collapse}" Width="22" Height="22" />
-                    </Button>
-                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                        <views:VolumeView DataContext="{Binding Player}" />
-                        <views:SpeedButtonView DataContext="{Binding Player}" />
-                        <Button Classes="icon" Command="{Binding ToggleFullScreenCommand}"
-                                AutomationProperties.Name="{Binding FullScreenText}">
-                            <ToolTip.Tip>
-                                <MultiBinding StringFormat="{}{0}{1}">
-                                    <Binding Path="FullScreenText" />
-                                    <ReflectionBinding Path="[Key.FullScreen]"
-                                                       Source="{x:Static services:ShortcutHints.Instance}" />
-                                </MultiBinding>
-                            </ToolTip.Tip>
-                            <Panel>
-                                <PathIcon Data="{DynamicResource Icon.FullScreen}" IsVisible="{Binding !IsFullScreen}" />
-                                <PathIcon Data="{DynamicResource Icon.ExitFullScreen}"
-                                          IsVisible="{Binding IsFullScreen}" />
-                            </Panel>
+                    <DockPanel Margin="0,8,0,0">
+                        <Button DockPanel.Dock="Left" Classes="icon" Command="{Binding CloseCommand}"
+                                ToolTip.Tip="{loc:T Immersive_Exit}" AutomationProperties.Name="{loc:T Immersive_Exit}">
+                            <PathIcon Data="{DynamicResource Icon.Collapse}" Width="22" Height="22" />
                         </Button>
-                    </StackPanel>
-                </DockPanel>
-            </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Classes="icon" Classes.active="{Binding IsLyricsChosen}"
+                                    Classes.unavailable="{Binding IsLyricsMissing}"
+                                    Command="{Binding ToggleLyricsCommand}"
+                                    AutomationProperties.Name="{loc:T Player_Lyrics}">
+                                <ToolTip.Tip>
+                                    <MultiBinding StringFormat="{}{0}{1}">
+                                        <Binding Path="LyricsText" />
+                                        <ReflectionBinding Path="[Key.Lyrics]"
+                                                           Source="{x:Static services:ShortcutHints.Instance}" />
+                                    </MultiBinding>
+                                </ToolTip.Tip>
+                                <PathIcon Data="{DynamicResource Icon.Lyrics}" />
+                            </Button>
+                            <Button Classes="icon" Classes.active="{Binding IsQueueShown}"
+                                    Command="{Binding ToggleQueueCommand}" ToolTip.Tip="{loc:Hint Queue}"
+                                    AutomationProperties.Name="{loc:T Player_Queue}">
+                                <PathIcon Data="{DynamicResource Icon.Playlist}" />
+                            </Button>
+                            <views:VolumeView DataContext="{Binding Player}" />
+                            <views:SpeedButtonView DataContext="{Binding Player}" />
+                            <Button Classes="icon" Command="{Binding ToggleFullScreenCommand}"
+                                    AutomationProperties.Name="{Binding FullScreenText}">
+                                <ToolTip.Tip>
+                                    <MultiBinding StringFormat="{}{0}{1}">
+                                        <Binding Path="FullScreenText" />
+                                        <ReflectionBinding Path="[Key.FullScreen]"
+                                                           Source="{x:Static services:ShortcutHints.Instance}" />
+                                    </MultiBinding>
+                                </ToolTip.Tip>
+                                <Panel>
+                                    <PathIcon Data="{DynamicResource Icon.FullScreen}" IsVisible="{Binding !IsFullScreen}" />
+                                    <PathIcon Data="{DynamicResource Icon.ExitFullScreen}"
+                                              IsVisible="{Binding IsFullScreen}" />
+                                </Panel>
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Grid>
+
+            <Panel x:Name="Panels" Grid.Column="1" Margin="0,48,32,24">
+                <Panel Classes="immersive-panel" Classes.open="{Binding IsLyricsShown}"
+                       IsEnabled="{Binding IsLyricsShown}">
+                    <views:LyricsView Classes="immersive" DataContext="{Binding Lyrics}" />
+                </Panel>
+                <!-- A list this wide would be hard to follow across -->
+                <Panel Classes="immersive-panel" Classes.open="{Binding IsQueueShown}"
+                       IsEnabled="{Binding IsQueueShown}" MaxWidth="720">
+                    <views:QueueView Classes="immersive" DataContext="{Binding Player}" />
+                </Panel>
+            </Panel>
         </Grid>
     </Border>
 </UserControl>

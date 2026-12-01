@@ -28,11 +28,10 @@
             <WrapPanel />
         </ItemsPanelTemplate>
     </UserControl.Resources>
-    <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource DividerBrush}"
-            BorderThickness="1,0,0,0">
+    <Border Classes="side-panel">
         <Grid RowDefinitions="Auto,*,Auto">
             <StackPanel Grid.Row="0" Margin="20,16,20,8" Spacing="2">
-                <TextBlock Text="{loc:T Player_Lyrics}" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Classes="panel-title" Text="{loc:T Player_Lyrics}" FontSize="20" FontWeight="SemiBold" />
                 <TextBlock Text="{Binding SourceText}" FontSize="12" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            IsVisible="{Binding SourceText, Converter={x:Static ObjectConverters.IsNotNull}}" />

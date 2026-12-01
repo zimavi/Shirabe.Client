@@ -69,7 +69,7 @@ public class LyricsViewModelTests
         await _player.PlayAsync(a);
         Assert.Empty(_source.Asked);
 
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Timed((1, "one")));
         await Settle();
 
@@ -84,7 +84,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         var b = Song("B");
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         await _player.PlayAsync(a); // asks for A, no answer yet
         await _player.PlayAsync(b); // asks for B
 
@@ -101,7 +101,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Timed((5, "one"), (10, "two"), (20, "three")));
         await Settle();
         Assert.Equal(-1, _lyrics.CurrentIndex); // before the first line
@@ -138,7 +138,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Worded());
         await Settle();
         var words = _lyrics.Lines[0].Words;
@@ -166,7 +166,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Worded());
         await Settle();
         var words = _lyrics.Lines[0].Words;
@@ -211,7 +211,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, SongLyrics.Of(
         [
             new LyricLine(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(8), "lead (ooh aah)",
@@ -241,7 +241,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a,
             SongLyrics.Of([new LyricLine(TimeSpan.FromSeconds(1), null, "lead (ooh)", null, "(ooh)")], "x"));
         await Settle();
@@ -255,7 +255,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, SongLyrics.Of(
         [
             new LyricLine(TimeSpan.Zero, TimeSpan.FromSeconds(9), ""),
@@ -284,7 +284,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         // The break has no end of its own (like an empty line in LRC): it lasts until the next line.
         _source.Answer(a, SongLyrics.Of(
             [new LyricLine(TimeSpan.FromSeconds(10), null, ""), new LyricLine(TimeSpan.FromSeconds(20), null, "next")],
@@ -322,7 +322,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, SongLyrics.Of(
         [
             new LyricLine(TimeSpan.FromSeconds(5), null, "one"), new LyricLine(TimeSpan.FromSeconds(10), null, ""),
@@ -346,7 +346,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Plain("words", "more"));
         await Settle();
         _player.PositionSeconds = 7;
@@ -363,7 +363,7 @@ public class LyricsViewModelTests
         await _player.PlayAsync(a);
         Assert.False(_lyrics.NeedsFrames); // panel closed
 
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Timed((1, "one")));
         await Settle();
         Assert.True(_lyrics.NeedsFrames);
@@ -372,7 +372,7 @@ public class LyricsViewModelTests
         Assert.False(_lyrics.NeedsFrames);
 
         _audio.Play();
-        _player.IsLyricsOpen = false;
+        _lyrics.IsActive = false;
         Assert.False(_lyrics.NeedsFrames);
     }
 
@@ -382,7 +382,7 @@ public class LyricsViewModelTests
         var a = Song("A");
         await _player.PlayAsync(a);
         _audio.Pause();
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Timed((5, "one"), (10, "two")));
         await Settle();
 
@@ -397,7 +397,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Timed((5, "one"), (10, "two")));
         await Settle();
         At(10.02);
@@ -414,7 +414,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Timed((10, "one"), (20, "two")));
         await Settle();
 
@@ -454,7 +454,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, SongLyrics.Of(
         [
             new LyricLine(TimeSpan.Zero, TimeSpan.FromSeconds(9), ""),
@@ -478,7 +478,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, SongLyrics.Of(
         [
             new LyricLine(TimeSpan.FromSeconds(1), null, "lead (ooh)", null, "(ooh)"),
@@ -505,7 +505,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, SongLyrics.Of(
         [
             new LyricLine(TimeSpan.FromSeconds(1), null, "一", Translation: "one", Romanization: "ichi",
@@ -575,7 +575,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Overlapping());
         await Settle();
 
@@ -597,7 +597,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Timed((1, "one"), (5, "two")));
         await Settle();
 
@@ -665,7 +665,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Overlapping());
         await Settle();
         var (lead, echo) = (_lyrics.Lines[0], _lyrics.Lines[1]);
@@ -699,7 +699,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Overlapping());
         await Settle();
         var (lead, echo) = (_lyrics.Lines[0], _lyrics.Lines[1]);
@@ -722,7 +722,7 @@ public class LyricsViewModelTests
             new(TimeSpan.FromSeconds(start), TimeSpan.FromSeconds(end), "x");
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, SongLyrics.Of([Line(10, 23), Line(14, 18), Line(19, 21), Line(24, 28)], "x"));
         await Settle();
 
@@ -743,7 +743,7 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         _source.Answer(a, Plain("words", "more words"));
         await Settle();
 
@@ -757,7 +757,7 @@ public class LyricsViewModelTests
     [Fact]
     public async Task A_song_without_lyrics_and_no_song_at_all_say_so()
     {
-        _player.IsLyricsOpen = true;
+        _lyrics.IsActive = true;
         await Settle();
         Assert.True(_lyrics.HasNoLyrics);
         Assert.Equal("Nothing is playing", _lyrics.NoLyricsText);
@@ -776,8 +776,7 @@ public class LyricsViewModelTests
     [Fact]
     public async Task Without_a_source_the_panel_just_has_no_lyrics()
     {
-        var lyrics = new LyricsViewModel(_player, null);
-        _player.IsLyricsOpen = true;
+        var lyrics = new LyricsViewModel(_player, null) { IsActive = true };
         await _player.PlayAsync(Song("A"));
         await Settle();
 
@@ -789,8 +788,8 @@ public class LyricsViewModelTests
     {
         var a = Song("A");
         await _player.PlayAsync(a);
-        _player.IsLyricsOpen = true;
-        _player.IsLyricsOpen = false;
+        _lyrics.IsActive = true;
+        _lyrics.IsActive = false;
 
         _source.Answer(a, Timed((1, "too late")));
         await Settle();

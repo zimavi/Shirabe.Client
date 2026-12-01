@@ -2,16 +2,31 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using Shirabe.Client.Localization;
+using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
+using Shirabe.Core.Lyrics;
 
 namespace Shirabe.Client.Immersive;
 
 /// <summary>Immersive mode: the song that is playing, over the whole window.</summary>
 public partial class ImmersiveViewModel : ViewModelBase
 {
-    public ImmersiveViewModel(PlayerViewModel player)
+    private readonly AppSettings _settings;
+
+    /// <param name="lyricsSource">Where lyrics come from. Null: there are none.</param>
+    public ImmersiveViewModel(PlayerViewModel player, ILyricsSource? lyricsSource, AppSettings settings)
     {
+        _settings = settings;
         Player = player;
+        Lyrics = new LyricsViewModel(player, lyricsSource, settings);
+        Lyrics.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(LyricsViewModel.IsMissing)) OnPanelChanged();
+        };
+        settings.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppSettings.ImmersivePanel)) OnPanelChanged();
+        };
         Presentation = Present();
         player.PropertyChanged += (_, e) =>
         {
@@ -22,10 +37,59 @@ public partial class ImmersiveViewModel : ViewModelBase
                 or nameof(PlayerViewModel.CurrentTrack))
                 Presentation = Present();
         };
-        RefreshOnLanguageChange(nameof(FullScreenText));
+        RefreshOnLanguageChange(nameof(FullScreenText), nameof(LyricsText));
     }
 
     public PlayerViewModel Player { get; }
+
+    /// <summary>The lyrics panel of immersive mode, which scrolls on its own, apart from the side panel's.</summary>
+    public LyricsViewModel Lyrics { get; }
+
+    /// <summary>The panel the person chose.</summary>
+    public ImmersivePanel Panel
+    {
+        get => _settings.ImmersivePanel;
+        private set => _settings.ImmersivePanel = value;
+    }
+
+    /// <summary>The panel that is shown: none in place of lyrics a song does not have, so that the cover is centred.</summary>
+    public ImmersivePanel EffectivePanel => IsLyricsMissing ? ImmersivePanel.None : Panel;
+
+    public bool HasPanel => EffectivePanel != ImmersivePanel.None;
+
+    public bool IsLyricsShown => EffectivePanel == ImmersivePanel.Lyrics;
+
+    public bool IsQueueShown => EffectivePanel == ImmersivePanel.Queue;
+
+    public bool IsLyricsChosen => Panel == ImmersivePanel.Lyrics;
+
+    /// <summary>The lyrics are chosen, and the song turned out to have none.</summary>
+    public bool IsLyricsMissing => IsLyricsChosen && Lyrics.IsMissing;
+
+    /// <summary>The tooltip of the lyrics button.</summary>
+    public string LyricsText => Loc.Get(IsLyricsMissing ? "LyricsPanel_NoLyrics" : "Player_Lyrics");
+
+    /// <summary>Shows the lyrics beside the cover, or puts them away.</summary>
+    [RelayCommand]
+    private void ToggleLyrics() => Toggle(ImmersivePanel.Lyrics);
+
+    [RelayCommand]
+    private void ToggleQueue() => Toggle(ImmersivePanel.Queue);
+
+    private void Toggle(ImmersivePanel panel) => Panel = Panel == panel ? ImmersivePanel.None : panel;
+
+    private void OnPanelChanged()
+    {
+        Lyrics.IsActive = IsOpen && IsLyricsChosen;
+        foreach (var property in (string[])
+                 [
+                     nameof(Panel), nameof(EffectivePanel), nameof(HasPanel), nameof(IsLyricsShown),
+                     nameof(IsQueueShown), nameof(IsLyricsChosen), nameof(IsLyricsMissing), nameof(LyricsText)
+                 ])
+            OnPropertyChanged(property);
+    }
+
+    partial void OnIsOpenChanged(bool value) => Lyrics.IsActive = value && IsLyricsChosen;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ToggleCommand))]
