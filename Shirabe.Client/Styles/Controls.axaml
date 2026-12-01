@@ -476,8 +476,17 @@
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.lyric.aside, ItemsControl.aside TextBlock.lyric">
-        <Setter Property="FontStyle" Value="Italic" />
         <Setter Property="Opacity" Value="0.7" />
+    </Style>
+    <Style Selector="TextBlock.lyric.aside">
+        <Setter Property="FontStyle" Value="Italic" />
+    </Style>
+    <!-- Timed words are slanted as a whole instead: the mask that fills a word is cut to the word's box, and italic
+         letters lean out of it. -->
+    <Style Selector="ItemsControl.aside Grid.word">
+        <Setter Property="RenderTransform" Value="skewX(-10deg)" />
+        <!-- about the baseline -->
+        <Setter Property="RenderTransformOrigin" Value="0%,80%" />
     </Style>
     <!-- Under a line: the romanization in an outlined box as wide as its text, then the translation -->
     <Style Selector="Border.romanization">
