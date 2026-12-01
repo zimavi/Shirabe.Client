@@ -82,6 +82,28 @@
         <comment>Tooltip of the button in immersive mode that makes the window cover the whole screen. Also the name of its keyboard shortcut.</comment></data>
     <data name="Immersive_ExitFullScreen" xml:space="preserve"><value>Leave full screen</value>
         <comment>Tooltip of the same button while the window covers the whole screen: it goes back to a window.</comment></data>
+    <data name="Details_Heading" xml:space="preserve"><value>Song details</value>
+        <comment>Heading of the panel in immersive mode with what is known about the song that is playing. Also tooltip and accessible name of its button.</comment></data>
+    <data name="Details_Title" xml:space="preserve"><value>Title</value>
+        <comment>Label in the song details: the name of the song.</comment></data>
+    <data name="Details_Artists" xml:space="preserve"><value>Artists</value>
+        <comment>Label in the song details, followed by one or more names.</comment></data>
+    <data name="Details_Featured" xml:space="preserve"><value>Featuring</value>
+        <comment>Label in the song details, followed by the names of guest artists.</comment></data>
+    <data name="Details_Album" xml:space="preserve"><value>Album</value>
+        <comment>Label in the song details.</comment></data>
+    <data name="Details_Length" xml:space="preserve"><value>Length</value>
+        <comment>Label in the song details: how long the song lasts.</comment></data>
+    <data name="Details_Link" xml:space="preserve"><value>Link</value>
+        <comment>Label in the song details: a web page about the song.</comment></data>
+    <data name="Details_YourFields" xml:space="preserve"><value>YOUR FIELDS</value>
+        <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Details_Yes" xml:space="preserve"><value>Yes</value>
+        <comment>Value of a yes/no field in the song details.</comment></data>
+    <data name="Details_No" xml:space="preserve"><value>No</value>
+        <comment>Value of a yes/no field in the song details.</comment></data>
+    <data name="Details_LoadFailed" xml:space="preserve"><value>Could not load your fields: {0}</value>
+        <comment>Error in the song details. {0} is the technical reason, often in English.</comment></data>
     <data name="Player_Mute" xml:space="preserve"><value>Mute</value>
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
     <data name="Player_Volume" xml:space="preserve"><value>Volume</value>

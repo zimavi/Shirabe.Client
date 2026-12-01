@@ -103,7 +103,7 @@
                     Content="{loc:T LyricsPanel_ResumeScroll}" Command="{Binding ResumeAutoScrollCommand}"
                     IsVisible="{Binding IsBrowsing}" />
 
-            <Border Grid.Row="2" Padding="16,8" BorderThickness="0,1,0,0"
+            <Border Grid.Row="2" Classes="lyrics-toggles" Padding="16,8" BorderThickness="0,1,0,0"
                     BorderBrush="{DynamicResource DividerBrush}" IsVisible="{Binding HasToggles}">
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                     <Button Classes="icon" Classes.active="{Binding IsTranslationOn}"

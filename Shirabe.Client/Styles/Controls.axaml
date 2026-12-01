@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:views="using:Shirabe.Client.Views">
+        xmlns:views="using:Shirabe.Client.Views"
+        xmlns:immersive="using:Shirabe.Client.Immersive">
     <Styles.Resources>
         <!-- Horizontal slider: thin track, accent fill. A ControlTheme, because a plain Style cannot replace
              Fluent's template. Same part names as Fluent's, so seeking and dragging keep working. -->
@@ -417,6 +418,16 @@
         <Setter Property="IsHitTestVisible" Value="True" />
     </Style>
 
+    <!-- Immersive mode left alone: the controls and the title bar go, and the pointer with them. They keep their place,
+         so nothing else moves. -->
+    <Style Selector="immersive|ImmersiveView.idle :is(Control).idle-fades, immersive|ImmersiveView.idle :is(Control).lyrics-toggles">
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="views|TitleBarView.idle">
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+
     <!-- The scrobble message in the title bar: there, and seen only while "open". -->
     <Style Selector="Panel.scrobble-status">
         <Setter Property="Opacity" Value="0" />
@@ -590,6 +601,13 @@
             </Transitions>
         </Setter>
     </Style>
+    <Style Selector=".motion immersive|ImmersiveView :is(Control).idle-fades, .motion immersive|ImmersiveView :is(Control).lyrics-toggles, .motion views|TitleBarView">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
+            </Transitions>
+        </Setter>
+    </Style>
     <Style Selector=".motion Panel.immersive-panel">
         <Setter Property="Transitions">
             <Transitions>
@@ -694,5 +712,13 @@
     <Style Selector="ToggleSwitch">
         <Setter Property="OnContent" Value="" />
         <Setter Property="OffContent" Value="" />
+    </Style>
+
+    <!-- Last in the file: it has to win over every rule that sets a pointer (see ".idle" above) -->
+    <Style Selector=":is(Control).idle">
+        <Setter Property="Cursor" Value="None" />
+    </Style>
+    <Style Selector=":is(Control).idle :is(Control)">
+        <Setter Property="Cursor" Value="None" />
     </Style>
 </Styles>

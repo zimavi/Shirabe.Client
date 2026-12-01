@@ -5,6 +5,7 @@ using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Lyrics;
+using Shirabe.Core.Metadata;
 
 namespace Shirabe.Client.Immersive;
 
@@ -14,8 +15,11 @@ public partial class ImmersiveViewModel : ViewModelBase
     private readonly AppSettings _settings;
 
     /// <param name="lyricsSource">Where lyrics come from. Null: there are none.</param>
-    public ImmersiveViewModel(PlayerViewModel player, ILyricsSource? lyricsSource, AppSettings settings)
+    /// <param name="metadata">Where the person's own fields come from. Null: the details panel shows none.</param>
+    public ImmersiveViewModel(PlayerViewModel player, ILyricsSource? lyricsSource, AppSettings settings,
+        IMetadataStore? metadata = null)
     {
+        Details = new SongDetailsViewModel(player, metadata);
         _settings = settings;
         Player = player;
         Lyrics = new LyricsViewModel(player, lyricsSource, settings, immersive: true);
@@ -45,6 +49,12 @@ public partial class ImmersiveViewModel : ViewModelBase
     /// <summary>The lyrics panel of immersive mode, which scrolls on its own, apart from the side panel's.</summary>
     public LyricsViewModel Lyrics { get; }
 
+    public SongDetailsViewModel Details { get; }
+
+    /// <summary>Nothing has been done for a while, so the controls are out of sight. The view says so.</summary>
+    [ObservableProperty]
+    public partial bool IsIdle { get; set; }
+
     /// <summary>The panel the person chose.</summary>
     public ImmersivePanel Panel
     {
@@ -61,6 +71,8 @@ public partial class ImmersiveViewModel : ViewModelBase
 
     public bool IsQueueShown => EffectivePanel == ImmersivePanel.Queue;
 
+    public bool IsDetailsShown => EffectivePanel == ImmersivePanel.Details;
+
     public bool IsLyricsChosen => Panel == ImmersivePanel.Lyrics;
 
     /// <summary>The lyrics are chosen, and the song turned out to have none.</summary>
@@ -76,20 +88,31 @@ public partial class ImmersiveViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleQueue() => Toggle(ImmersivePanel.Queue);
 
+    [RelayCommand]
+    private void ToggleDetails() => Toggle(ImmersivePanel.Details);
+
     private void Toggle(ImmersivePanel panel) => Panel = Panel == panel ? ImmersivePanel.None : panel;
 
     private void OnPanelChanged()
     {
-        Lyrics.IsActive = IsOpen && IsLyricsChosen;
+        ActivatePanels();
         foreach (var property in (string[])
                  [
                      nameof(Panel), nameof(EffectivePanel), nameof(HasPanel), nameof(IsLyricsShown),
-                     nameof(IsQueueShown), nameof(IsLyricsChosen), nameof(IsLyricsMissing), nameof(LyricsText)
+                     nameof(IsQueueShown), nameof(IsDetailsShown),
+                     nameof(IsLyricsChosen), nameof(IsLyricsMissing), nameof(LyricsText)
                  ])
             OnPropertyChanged(property);
     }
 
-    partial void OnIsOpenChanged(bool value) => Lyrics.IsActive = value && IsLyricsChosen;
+    partial void OnIsOpenChanged(bool value) => ActivatePanels();
+
+    // Only the panel that can be seen looks anything up.
+    private void ActivatePanels()
+    {
+        Lyrics.IsActive = IsOpen && IsLyricsChosen;
+        Details.IsActive = IsOpen && Panel == ImmersivePanel.Details;
+    }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ToggleCommand))]

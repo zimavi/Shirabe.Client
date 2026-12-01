@@ -23,7 +23,12 @@
 
     <Border Background="{DynamicResource AppBackgroundBrush}" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
         <!-- The cover and controls on the left, one panel on the right -->
-        <Grid ColumnDefinitions="9*,11*">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <!-- Never narrower than the row of buttons under the seek bar -->
+                <ColumnDefinition Width="9*" MinWidth="448" />
+                <ColumnDefinition Width="11*" />
+            </Grid.ColumnDefinitions>
             <!-- Centred; the cover takes what height the rest leaves. The top margin clears the title bar. -->
             <!-- Its MaxWidth follows the view's height, see ImmersiveLayout -->
             <Grid x:Name="NowPlaying" Classes="now-playing" Classes.solo="{Binding !HasPanel}" RowDefinitions="*,Auto"
@@ -55,52 +60,59 @@
                                TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"
                                IsVisible="{Binding Presentation.Album, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-                    <views:SeekBarView DataContext="{Binding Player}" Margin="0,12,0,0" />
-                    <views:TransportView DataContext="{Binding Player}" HorizontalAlignment="Center" />
+                    <StackPanel x:Name="Controls" Classes="idle-fades" Spacing="4">
+                        <views:SeekBarView DataContext="{Binding Player}" Margin="0,12,0,0" />
+                        <views:TransportView DataContext="{Binding Player}" HorizontalAlignment="Center" />
 
-                    <DockPanel Margin="0,8,0,0">
-                        <Button DockPanel.Dock="Left" Classes="icon" Command="{Binding CloseCommand}"
-                                ToolTip.Tip="{loc:T Immersive_Exit}" AutomationProperties.Name="{loc:T Immersive_Exit}">
-                            <PathIcon Data="{DynamicResource Icon.Collapse}" Width="22" Height="22" />
-                        </Button>
-                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                            <Button Classes="icon" Classes.active="{Binding IsLyricsChosen}"
-                                    Classes.unavailable="{Binding IsLyricsMissing}"
-                                    Command="{Binding ToggleLyricsCommand}"
-                                    AutomationProperties.Name="{loc:T Player_Lyrics}">
-                                <ToolTip.Tip>
-                                    <MultiBinding StringFormat="{}{0}{1}">
-                                        <Binding Path="LyricsText" />
-                                        <ReflectionBinding Path="[Key.Lyrics]"
-                                                           Source="{x:Static services:ShortcutHints.Instance}" />
-                                    </MultiBinding>
-                                </ToolTip.Tip>
-                                <PathIcon Data="{DynamicResource Icon.Lyrics}" />
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Left" Classes="icon" Command="{Binding CloseCommand}"
+                                    ToolTip.Tip="{loc:T Immersive_Exit}" AutomationProperties.Name="{loc:T Immersive_Exit}">
+                                <PathIcon Data="{DynamicResource Icon.Collapse}" Width="22" Height="22" />
                             </Button>
-                            <Button Classes="icon" Classes.active="{Binding IsQueueShown}"
-                                    Command="{Binding ToggleQueueCommand}" ToolTip.Tip="{loc:Hint Queue}"
-                                    AutomationProperties.Name="{loc:T Player_Queue}">
-                                <PathIcon Data="{DynamicResource Icon.Playlist}" />
-                            </Button>
-                            <views:VolumeView DataContext="{Binding Player}" />
-                            <views:SpeedButtonView DataContext="{Binding Player}" />
-                            <Button Classes="icon" Command="{Binding ToggleFullScreenCommand}"
-                                    AutomationProperties.Name="{Binding FullScreenText}">
-                                <ToolTip.Tip>
-                                    <MultiBinding StringFormat="{}{0}{1}">
-                                        <Binding Path="FullScreenText" />
-                                        <ReflectionBinding Path="[Key.FullScreen]"
-                                                           Source="{x:Static services:ShortcutHints.Instance}" />
-                                    </MultiBinding>
-                                </ToolTip.Tip>
-                                <Panel>
-                                    <PathIcon Data="{DynamicResource Icon.FullScreen}" IsVisible="{Binding !IsFullScreen}" />
-                                    <PathIcon Data="{DynamicResource Icon.ExitFullScreen}"
-                                              IsVisible="{Binding IsFullScreen}" />
-                                </Panel>
-                            </Button>
-                        </StackPanel>
-                    </DockPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                <Button Classes="icon" Classes.active="{Binding IsLyricsChosen}"
+                                        Classes.unavailable="{Binding IsLyricsMissing}"
+                                        Command="{Binding ToggleLyricsCommand}"
+                                        AutomationProperties.Name="{loc:T Player_Lyrics}">
+                                    <ToolTip.Tip>
+                                        <MultiBinding StringFormat="{}{0}{1}">
+                                            <Binding Path="LyricsText" />
+                                            <ReflectionBinding Path="[Key.Lyrics]"
+                                                               Source="{x:Static services:ShortcutHints.Instance}" />
+                                        </MultiBinding>
+                                    </ToolTip.Tip>
+                                    <PathIcon Data="{DynamicResource Icon.Lyrics}" />
+                                </Button>
+                                <Button Classes="icon" Classes.active="{Binding IsQueueShown}"
+                                        Command="{Binding ToggleQueueCommand}" ToolTip.Tip="{loc:Hint Queue}"
+                                        AutomationProperties.Name="{loc:T Player_Queue}">
+                                    <PathIcon Data="{DynamicResource Icon.Playlist}" />
+                                </Button>
+                                <Button Classes="icon" Classes.active="{Binding IsDetailsShown}"
+                                        Command="{Binding ToggleDetailsCommand}" ToolTip.Tip="{loc:T Details_Heading}"
+                                        AutomationProperties.Name="{loc:T Details_Heading}">
+                                    <PathIcon Data="{DynamicResource Icon.Info}" />
+                                </Button>
+                                <views:VolumeView DataContext="{Binding Player}" />
+                                <views:SpeedButtonView DataContext="{Binding Player}" />
+                                <Button Classes="icon" Command="{Binding ToggleFullScreenCommand}"
+                                        AutomationProperties.Name="{Binding FullScreenText}">
+                                    <ToolTip.Tip>
+                                        <MultiBinding StringFormat="{}{0}{1}">
+                                            <Binding Path="FullScreenText" />
+                                            <ReflectionBinding Path="[Key.FullScreen]"
+                                                               Source="{x:Static services:ShortcutHints.Instance}" />
+                                        </MultiBinding>
+                                    </ToolTip.Tip>
+                                    <Panel>
+                                        <PathIcon Data="{DynamicResource Icon.FullScreen}" IsVisible="{Binding !IsFullScreen}" />
+                                        <PathIcon Data="{DynamicResource Icon.ExitFullScreen}"
+                                                  IsVisible="{Binding IsFullScreen}" />
+                                    </Panel>
+                                </Button>
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
 
@@ -113,6 +125,10 @@
                 <Panel Classes="immersive-panel" Classes.open="{Binding IsQueueShown}"
                        IsEnabled="{Binding IsQueueShown}" MaxWidth="720">
                     <views:QueueView Classes="immersive" DataContext="{Binding Player}" />
+                </Panel>
+                <Panel Classes="immersive-panel" Classes.open="{Binding IsDetailsShown}"
+                       IsEnabled="{Binding IsDetailsShown}" MaxWidth="720">
+                    <immersive:SongDetailsView DataContext="{Binding Details}" />
                 </Panel>
             </Panel>
         </Grid>
