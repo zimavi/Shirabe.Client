@@ -637,11 +637,27 @@ public class LyricsViewModelTests
         _lyrics.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
         Assert.Equal((true, true), (_lyrics.BlurPassed, _lyrics.EnlargeCurrent));
 
-        _settings.BlurPassedLyrics = false;
+        _settings.LyricsBlur = 0;
         _settings.EnlargeCurrentLyric = false;
 
         Assert.Equal((false, false), (_lyrics.BlurPassed, _lyrics.EnlargeCurrent));
-        Assert.Equal([nameof(LyricsViewModel.BlurPassed), nameof(LyricsViewModel.EnlargeCurrent)], changed);
+        Assert.Equal(
+            [nameof(LyricsViewModel.BlurRadius), nameof(LyricsViewModel.BlurPassed),
+                nameof(LyricsViewModel.EnlargeCurrent)], changed);
+    }
+
+    [Fact]
+    public void Immersive_mode_has_a_blur_and_a_size_of_its_own()
+    {
+        var immersive = new LyricsViewModel(_player, null, _settings, immersive: true) { FittedFontSize = 40 };
+
+        _settings.LyricsBlur = 0;
+        _settings.ImmersiveLyricsBlur = 80;
+        _settings.ImmersiveLyricsSize = 150;
+
+        Assert.False(_lyrics.BlurPassed);
+        Assert.Equal((8, 60), (immersive.BlurRadius, immersive.FontSize));
+        Assert.Equal(17, _lyrics.FontSize);
     }
 
     // "I Don't Know (C.Y.T. Remix)": a line starts (24.85 s) while the one before it is still being sung (until 26.18 s).

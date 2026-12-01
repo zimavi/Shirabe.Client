@@ -82,9 +82,41 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ShowPauseMarkers { get; set; } = true;
 
-    /// <summary>Blur the lines of timed lyrics that the song has passed.</summary>
-    [ObservableProperty]
-    public partial bool BlurPassedLyrics { get; set; } = true;
+    /// <summary>
+    /// How strongly the lyrics panel blurs the lines of timed lyrics that the song has passed, in percent; 0 is not at all.
+    /// </summary>
+    public double LyricsBlur
+    {
+        get;
+        set => SetProperty(ref field, Percent(value, 0, 100));
+    } = 30;
+
+    /// <summary><see cref="LyricsBlur"/> for immersive mode.</summary>
+    public double ImmersiveLyricsBlur
+    {
+        get;
+        set => SetProperty(ref field, Percent(value, 0, 100));
+    } = 30;
+
+    /// <summary>The size of the lyrics in immersive mode, in percent of the size that fits its window; 50 to 200.</summary>
+    public double ImmersiveLyricsSize
+    {
+        get;
+        set => SetProperty(ref field, Percent(value, 50, 200));
+    } = 100;
+
+    private static double Percent(double value, double min, double max) => Math.Clamp(Math.Round(value), min, max);
+
+    /// <summary>The on/off switch that came before the strengths: read from an older file, never written.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? BlurPassedLyrics
+    {
+        get => null;
+        set
+        {
+            if (value == false) LyricsBlur = ImmersiveLyricsBlur = 0;
+        }
+    }
 
     /// <summary>Show the line of timed lyrics being sung a little larger.</summary>
     [ObservableProperty]

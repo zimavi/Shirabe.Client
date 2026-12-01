@@ -515,7 +515,7 @@
     <!-- Lines the song has passed go soft, except while the person is scrolling through them -->
     <Style Selector="ItemsControl.timed.blur:not(.browsing) Button.lyric-line.passed">
         <Setter Property="Opacity" Value="0.25" />
-        <Setter Property="Effect" Value="blur(3)" />
+        <Setter Property="Effect" Value="{DynamicResource LyricBlur}" />
     </Style>
     <Style Selector="ItemsControl.timed Button.lyric-line:pointerover">
         <Setter Property="Opacity" Value="0.75" />

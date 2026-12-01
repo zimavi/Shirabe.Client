@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -33,6 +34,7 @@ public partial class LyricsView : UserControl
             if (_model is not null) _model.PropertyChanged -= OnModelChanged;
             _model = DataContext as LyricsViewModel;
             if (_model is not null) _model.PropertyChanged += OnModelChanged;
+            SetBlur();
             RequestFrame();
         };
 
@@ -69,8 +71,18 @@ public partial class LyricsView : UserControl
         _attached = false;
     }
 
+    // The strength is a setting, and a style cannot bind to it: it takes the effect from this resource.
+    private void SetBlur()
+    {
+        if (_model is { } model)
+            Resources["LyricBlur"] =
+                Avalonia.Media.Effect.Parse(string.Create(CultureInfo.InvariantCulture, $"blur({model.BlurRadius})"));
+    }
+
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(LyricsViewModel.BlurRadius)) SetBlur();
+
         if (e.PropertyName == nameof(LyricsViewModel.Lines))
         {
             _jumpNext = true;
