@@ -101,6 +101,9 @@ When submitting a pull request:
 6. Complete the pull request checklist.
 7. Ensure that the required CI checks pass.
 
+The `Maintainer review` status stays red until the maintainer approves your latest commit; a new push needs a new
+approval.
+
 Use draft pull requests for work that is not yet ready for review.
 
 For substantial architectural changes, consider opening an issue before beginning implementation.

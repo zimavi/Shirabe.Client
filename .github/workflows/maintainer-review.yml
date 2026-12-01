@@ -1,0 +1,66 @@
+name: Maintainer review
+
+# Reports the commit status "Maintainer review", which the branch rules can require. It is green for the repository
+# owner's pull requests (GitHub lets nobody approve their own), otherwise only once the owner approved the latest commit.
+# A commit status rather than the job's own check: it shows a changing text under a name that stays the same.
+#
+# Security: every trigger runs in the base repository's context with a token that can write statuses, also for pull
+# requests of forks, so nothing of a pull request is ever checked out or run. Keep it that way.
+on:
+  pull_request_target:
+    types: [ opened, reopened, synchronize ]
+  workflow_run: # "Project review signal" stands in for pull_request_review, whose runs for forks cannot write
+    workflows: [ Project review signal ]
+    types: [ completed ]
+  workflow_dispatch:
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+jobs:
+  evaluate:
+    name: Evaluate maintainer review # not "Maintainer review": this job's check would then count as the required one
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Every run looks at every open pull request, so a waiting run that a newer one replaces loses nothing.
+    concurrency:
+      group: maintainer-review
+      cancel-in-progress: false
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAINTAINER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          pulls=$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq '.[] | "\(.number) \(.head.sha) \(.user.login)"')
+
+          declare -A verdicts=() # by commit, because that is what a status belongs to
+          while read -r number sha author; do
+            [[ -n $number ]] || continue
+            if [[ $author == "$MAINTAINER" ]]; then
+              verdict='success:author is maintainer'
+            else
+              # The maintainer's last review that decides something: a later comment does not take an approval back.
+              last=$(gh api --paginate "repos/$REPO/pulls/$number/reviews?per_page=100" \
+                --jq '.[] | select(.user.login == env.MAINTAINER and .state != "COMMENTED" and .state != "PENDING")
+                          | "\(.state) \(.commit_id)"' | tail -n 1)
+              if [[ $last == "APPROVED $sha" ]]; then
+                verdict='success:approved by maintainer'
+              else
+                verdict='failure:approval required'
+              fi
+            fi
+            echo "#$number by $author: ${verdict#*:}"
+            # Pull requests sharing a head commit share its status: one that needs approval wins.
+            [[ ${verdicts[$sha]-} == failure:* ]] || verdicts[$sha]=$verdict
+          done <<< "$pulls"
+
+          # shortcut: posts also when nothing changed. GitHub takes 1000 statuses per commit and name; compare with the
+          # current one first if a pull request ever gets near that.
+          for sha in "${!verdicts[@]}"; do
+            gh api "repos/$REPO/statuses/$sha" --silent -f context='Maintainer review' \
+              -f state="${verdicts[$sha]%%:*}" -f description="${verdicts[$sha]#*:}"
+          done
