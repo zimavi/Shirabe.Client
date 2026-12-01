@@ -11,8 +11,6 @@ permissions: { }
 jobs:
   conventional:
     name: Conventional Commit title
-    # Crowdin writes its own titles; the changelog reads the translation files it changes, not its commits.
-    if: ${{ !startsWith(github.head_ref, 'l10n_') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
