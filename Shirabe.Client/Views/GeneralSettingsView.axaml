@@ -23,6 +23,10 @@
                 <ToggleSwitch IsChecked="{Binding Settings.KeepRunningInTray}"
                               AutomationProperties.Name="{loc:T General_KeepInTray}" />
             </views:SettingRow>
+            <views:SettingRow Title="{loc:T General_KeepAwake}" Description="{loc:T General_KeepAwakeDescription}">
+                <ToggleSwitch IsChecked="{Binding Settings.KeepScreenAwake}"
+                              AutomationProperties.Name="{loc:T General_KeepAwake}" />
+            </views:SettingRow>
         </StackPanel>
 
         <StackPanel Spacing="6">
