@@ -1,9 +1,5 @@
-using System.Runtime.InteropServices;
-
-using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 
 namespace Shirabe.Client.Services;
 
@@ -22,20 +18,7 @@ public static class CoverAccent
     private const double MaxLuminance = 0.30;
 
     /// <returns>Null when the cover has no real colour (greyscale, mostly transparent).</returns>
-    public static Color? FromBitmap(Bitmap bitmap)
-    {
-        using var copy = new WriteableBitmap(bitmap.PixelSize, new Vector(96, 96), PixelFormat.Bgra8888,
-            AlphaFormat.Unpremul);
-        using var frame = copy.Lock();
-        bitmap.CopyPixels(frame);
-
-        var width = bitmap.PixelSize.Width * 4;
-        var pixels = new byte[width * bitmap.PixelSize.Height];
-        for (var row = 0; row < bitmap.PixelSize.Height; row++)
-            Marshal.Copy(frame.Address + row * frame.RowBytes, pixels, row * width, width);
-
-        return FromBgra(pixels);
-    }
+    public static Color? FromBitmap(Bitmap bitmap) => FromBgra(BitmapPixels.CopyBgra(bitmap));
 
     /// <param name="bgra">Tightly packed 4-byte pixels, blue first.</param>
     public static Color? FromBgra(ReadOnlySpan<byte> bgra)
