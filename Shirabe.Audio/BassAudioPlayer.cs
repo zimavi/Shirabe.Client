@@ -399,7 +399,9 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
     {
         Select(_device); // a new stream belongs to the current device
 
-        var flags = tempoStage ? BassFlags.Float | BassFlags.Decode : BassFlags.Float;
+        // Prescan: without it a seek in a VBR MP3 lands up to seconds away while the position says otherwise.
+        // shortcut: reads the whole MP3 on the caller's thread, load off it if slow drives or remote sources stall.
+        var flags = BassFlags.Float | BassFlags.Prescan | (tempoStage ? BassFlags.Decode : 0);
         var handle = Bass.CreateStream(StreamSystem.NoBuffer, flags, source.Procedures);
         if (handle == 0 || !tempoStage) return handle;
 

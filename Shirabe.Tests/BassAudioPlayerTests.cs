@@ -50,6 +50,30 @@ public class BassAudioPlayerTests : IDisposable
         Assert.Equal(0.5, player.Position.TotalSeconds, precision: 2);
     }
 
+    // The length shows whether the file was scanned: guessed from the first frame's bitrate it comes out near 29 s,
+    // and seeks in such a file land as far off.
+    [Fact]
+    public async Task A_variable_bitrate_mp3_is_scanned_so_that_seeks_land_where_they_say()
+    {
+        var path = Path.ChangeExtension(Path.GetTempFileName(), ".mp3");
+        _files.Add(path);
+        using (var file = File.Create(path))
+        {
+            // 100 silent MPEG-1 Layer III frames at 32 kbit/s, then 100 at 320 kbit/s (44.1 kHz stereo, no Xing header).
+            foreach (var (bitrateByte, length) in new (byte, int)[] { (0x10, 104), (0xE0, 1044) })
+            {
+                var frame = new byte[length];
+                (frame[0], frame[1], frame[2]) = (0xFF, 0xFB, bitrateByte);
+                for (var i = 0; i < 100; i++) file.Write(frame);
+            }
+        }
+
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(path), TestContext.Current.CancellationToken);
+
+        Assert.Equal(200 * 1152 / 44100.0, player.Duration!.Value.TotalSeconds, precision: 1);
+    }
+
     [Fact]
     public async Task Play_advances_the_position_and_Pause_holds_it()
     {
