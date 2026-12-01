@@ -8,7 +8,7 @@ const { CHECK_NAME, assess, derivePrStatus, authorisation, deriveIssueStatus, de
 const ACCEPTED = 'triage: accepted';
 const ago = (days) => new Date(Date.now() - days * 86400000).toISOString();
 const pr = (over) => ({
-  state: 'OPEN', isDraft: false, reviewDecision: null, reviews: [], mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN',
+  state: 'OPEN', isDraft: false, reviewDecision: null, changeRequests: [], mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN',
   contexts: [], labels: [], acceptedAt: null, lastEditedAt: null, closedAt: null, connectedAt: null, removedAt: null, ...over,
 });
 const check = (name, databaseId, conclusion, { app = 15368, slug = 'github-actions', isRequired = false } = {}) => ({
@@ -25,7 +25,7 @@ test('pull request status', () => {
   const status = (over, rules) => derive(over, rules).status;
   assert.equal(status({}), 'Ready for merge'); // no approval needed when no rule asks for it
   assert.equal(status({ isDraft: true }), 'In progress');
-  assert.equal(status({ reviews: [{ state: 'CHANGES_REQUESTED' }] }), 'In progress');
+  assert.equal(status({ changeRequests: ['someone'] }), 'In progress');
   assert.equal(status({ reviewDecision: 'REVIEW_REQUIRED' }), 'In review');
   for (const mergeStateStatus of ['BEHIND', 'BLOCKED', 'DIRTY']) assert.equal(status({ mergeStateStatus }), 'In review');
   assert.equal(status({ mergeable: 'CONFLICTING' }), 'In review');
@@ -159,7 +159,7 @@ test('check titles', () => {
 function world({ pull: over = {}, permission = 'admin', others = [] } = {}) {
   const state = {
     items: new Map(), checks: [], published: 0, mutations: 0, failed: null, warnings: [], summary: '', permission,
-    publishError: null,
+    publishError: null, reviews: {}, statuses: {}, permissionOf: {},
   };
   const repository = { nameWithOwner: 'o/r' };
   const issue = { id: 'I', number: 16, title: 'Issue | @someone', url: 'u16', state: 'OPEN', repository };
@@ -182,7 +182,6 @@ function world({ pull: over = {}, permission = 'admin', others = [] } = {}) {
     graphql: async (q, v) => {
       const answer = (value) => ({ repository: value });
       const p = pulls.find((x) => x.number === v.number);
-      if (q.includes('latestOpinionatedReviews')) return answer({ pullRequest: { latestOpinionatedReviews: page([]) } });
       if (q.includes('statusCheckRollup')) return answer({ pullRequest: { commits: { nodes: [] } } });
       if (q.includes('closingIssuesReferences')) return answer({ pullRequest: { closingIssuesReferences: page([issue]) } });
       if (q.includes('closedByPullRequestsReferences')) {
@@ -201,11 +200,17 @@ function world({ pull: over = {}, permission = 'admin', others = [] } = {}) {
     },
     paginate: async (route, params) => {
       if (route === 'listForRef') return state.checks.filter((c) => c.head_sha === params.ref);
+      if (route === 'listReviews') return state.reviews[params.pull_number] ?? [];
+      if (route === 'listStatuses') return state.statuses[params.ref] ?? [];
       return route === list ? (await list(params)).data : [];
     },
     rest: {
-      pulls: { list },
-      repos: { getCollaboratorPermissionLevel: async () => ({ data: { permission: state.permission } }) },
+      pulls: { list, listReviews: 'listReviews' },
+      repos: {
+        listCommitStatusesForRef: 'listStatuses',
+        getCollaboratorPermissionLevel: async ({ username }) =>
+          ({ data: { permission: state.permissionOf[username] ?? state.permission } }),
+      },
       checks: {
         listForRef: 'listForRef',
         create: async (c) => {
@@ -249,10 +254,10 @@ function world({ pull: over = {}, permission = 'admin', others = [] } = {}) {
     info() {}, error() {}, warning: (m) => state.warnings.push(m), setFailed: (m) => { state.failed = m; },
     summary: { addRaw(text) { state.summary += text; return this; }, async write() {} },
   };
-  const go = ({ event = 'pull_request_target', action = 'synchronize', label, env = {} } = {}) => {
+  const go = ({ event = 'pull_request_target', action = 'synchronize', label, workflowRun, env = {} } = {}) => {
     const payload = event === 'pull_request_target'
       ? { action, label: label && { name: label }, pull_request: { number: 24, head: { sha: 'sha24' } } }
-      : {};
+      : { workflow_run: workflowRun };
     const context = { repo: { owner: 'o', repo: 'r' }, eventName: event, payload };
     return run({ github, context, core, getOctokit: () => project },
       { env: { PROJECT_TOKEN: 't', PROJECT_OWNER: 'o', PROJECT_NUMBER: '6', ...env }, sleep: async () => {} });
@@ -440,4 +445,60 @@ test('dry run changes nothing', async () => {
   const { state, go } = world();
   await go({ env: { DRY_RUN: 'true' } });
   assert.equal(state.mutations + state.published, 0);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Together with the "Maintainer review" status
+
+const review = (id, login, state) => ({ id, state, submitted_at: ago(10 - id), user: { login, type: 'User' } });
+const maintainerStatus = (createdAt) => ({
+  context: 'Maintainer review', state: 'success', created_at: createdAt, creator: { login: 'github-actions[bot]' },
+});
+
+test('only a standing change request of someone with write access moves a pull request to In progress', async () => {
+  const cases = [
+    ['stands', [review(1, 'dev', 'CHANGES_REQUESTED')], 'In progress'],
+    ['a later comment keeps it', [review(1, 'dev', 'CHANGES_REQUESTED'), review(2, 'dev', 'COMMENTED')], 'In progress'],
+    ['superseded', [review(1, 'dev', 'CHANGES_REQUESTED'), review(2, 'dev', 'APPROVED')], 'Ready for merge'],
+    ['dismissed', [review(1, 'dev', 'DISMISSED')], 'Ready for merge'],
+    ['no write access', [review(1, 'passer-by', 'CHANGES_REQUESTED')], 'Ready for merge'],
+    ['own review', [review(1, 'someone', 'CHANGES_REQUESTED')], 'Ready for merge'],
+  ];
+  for (const [name, reviews, expected] of cases) {
+    const { state, go } = world();
+    state.permissionOf['passer-by'] = 'read';
+    state.reviews[24] = reviews;
+    await go();
+    assert.equal(state.status('P'), expected, name);
+    assert.equal(state.failed, null, name);
+  }
+});
+
+test('the repository owner is exempt: a change request does not hold their pull request back', async () => {
+  const { state, go } = world({ pull: { author: { __typename: 'User', login: 'O' } } });
+  state.reviews[24] = [review(1, 'dev', 'CHANGES_REQUESTED')];
+  await go();
+  assert.equal(state.status('P'), 'Ready for merge');
+});
+
+test('a missing approval is In review, not In progress', async () => {
+  const pending = { __typename: 'StatusContext', context: 'Maintainer review', state: 'PENDING', isRequired: true };
+  const { state, go } = world({ pull: { contexts: [pending], mergeStateStatus: 'BLOCKED' } });
+  await go();
+  assert.equal(state.status('P'), 'In review');
+});
+
+test('after "Maintainer review", only pull requests whose status it posted are synchronised', async () => {
+  const workflowRun = { name: 'Maintainer review', head_sha: 'master', run_started_at: ago(0.001) };
+  const after = async (statuses) => {
+    const { state, go } = world();
+    state.statuses.sha24 = statuses;
+    await go({ event: 'workflow_run', action: 'completed', workflowRun });
+    return state;
+  };
+  assert.equal((await after([maintainerStatus(ago(0))])).status('P'), 'Ready for merge');
+  for (const unchanged of [[], [maintainerStatus(ago(1))]]) {
+    const state = await after(unchanged);
+    assert.equal(state.mutations + state.published, 0);
+  }
 });
