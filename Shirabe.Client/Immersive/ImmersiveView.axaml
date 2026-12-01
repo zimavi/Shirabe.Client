@@ -32,7 +32,7 @@
             <!-- Centred; the cover takes what height the rest leaves. The top margin clears the title bar. -->
             <!-- Its MaxWidth follows the view's height, see ImmersiveLayout -->
             <Grid x:Name="NowPlaying" Classes="now-playing" Classes.solo="{Binding !HasPanel}" RowDefinitions="*,Auto"
-                  Margin="32,48,32,24" VerticalAlignment="Center">
+                  Margin="32,48,32,24" VerticalAlignment="Center" RenderTransform="translateY(0px)">
                 <Viewbox Grid.Row="0">
                     <views:CoverView Width="512" Height="512" DecodeWidth="1024"
                                      ArtworkPath="{Binding Presentation.ArtworkPath}" />

@@ -608,6 +608,13 @@
             </Transitions>
         </Setter>
     </Style>
+    <Style Selector=".motion immersive|ImmersiveView Grid.now-playing">
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.4" Easing="CubicEaseInOut" />
+            </Transitions>
+        </Setter>
+    </Style>
     <Style Selector=".motion Panel.immersive-panel">
         <Setter Property="Transitions">
             <Transitions>

@@ -1,14 +1,18 @@
+using System.Globalization;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Shirabe.Client.Immersive;
 
-// The controls and the pointer go out of sight while nothing is done (see IdleFade and ".idle" in Controls.axaml).
+// The controls and the pointer go out of sight while nothing is done (see IdleFade and ".idle" in Controls.axaml),
+// and the cover and title move to the middle.
 public partial class ImmersiveView
 {
     private const double TitleBarHeight = 40;
@@ -18,6 +22,7 @@ public partial class ImmersiveView
     private TopLevel? _input;
     private Point? _pointer;
     private bool _pressed;
+    private double _shift;
 
     private static TimeSpan Now => TimeSpan.FromMilliseconds(Environment.TickCount64);
 
@@ -104,5 +109,20 @@ public partial class ImmersiveView
     {
         Classes.Set("idle", idle);
         if (_model is not null) _model.IsIdle = idle;
+        Centre(idle);
+    }
+
+    // What stays in sight moves to the middle. A transform, so that nothing is laid out again.
+    private void Centre(bool idle)
+    {
+        var margin = NowPlaying.Margin;
+        var shift = idle
+            ? ImmersiveLayout.IdleShift(Controls.Bounds.Height, (margin.Top - margin.Bottom) / 2)
+            : 0;
+        if (shift == _shift) return; // setting it again would restart the transition
+
+        _shift = shift;
+        NowPlaying.RenderTransform = TransformOperations.Parse(
+            string.Create(CultureInfo.InvariantCulture, $"translateY({shift}px)"));
     }
 }
