@@ -25,7 +25,8 @@ public class WindowMotionTests
     [InlineData(true, "wayland-1", "abc", "", "", WindowMotionKind.Hyprland)] // started by hand
     [InlineData(true, "wayland-1", "", "/sway.sock", "sway:wlroots", WindowMotionKind.Sway)]
     [InlineData(true, "wayland-1", "abc", "/sway.sock", "sway", WindowMotionKind.Sway)] // the desktop's name wins
-    [InlineData(true, "wayland-0", "abc", "/sway.sock", "KDE", WindowMotionKind.None)]
+    [InlineData(true, "wayland-0", "abc", "/sway.sock", "KDE", WindowMotionKind.KWin)]
+    [InlineData(true, "", "", "", "KDE", WindowMotionKind.Window)] // Plasma on X11
     [InlineData(true, "wayland-0", "", "", "GNOME", WindowMotionKind.None)]
     public void The_source_follows_the_platform(bool linux, string wayland, string hyprland, string sway,
         string desktop, WindowMotionKind expected)
@@ -93,6 +94,30 @@ public class WindowMotionTests
         {
             File.Delete(path);
         }
+    }
+
+    [Theory]
+    [InlineData("373.55192906139973;186.5", 373.55192906139973, 186.5)]
+    [InlineData("-90;1e-7", -90, 1e-7)]
+    public void What_the_script_sends_is_a_position(string text, double x, double y) =>
+        Assert.Equal(new Point(x, y), KWinMotion.ParsePosition(text));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("12")]
+    [InlineData("1;2;3")]
+    [InlineData("a;b")]
+    [InlineData("NaN;1")]
+    public void Anything_else_is_not(string text) => Assert.Null(KWinMotion.ParsePosition(text));
+
+    [Fact]
+    public void The_script_names_the_process_and_the_service_it_calls()
+    {
+        var script = KWinMotion.ScriptFor(4242, "org.shirabe.Client.WindowMotion.p4242");
+
+        Assert.Contains("const PID = 4242;", script);
+        Assert.Contains("\"org.shirabe.Client.WindowMotion.p4242\"", script);
+        Assert.DoesNotContain("@", script);
     }
 
     [Fact]

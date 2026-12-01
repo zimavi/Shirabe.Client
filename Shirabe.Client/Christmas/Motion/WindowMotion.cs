@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 
+using Shirabe.Library;
+
 namespace Shirabe.Client.Christmas.Motion;
 
 public enum WindowMotionKind
@@ -15,6 +17,9 @@ public enum WindowMotionKind
 
     /// <summary>Sway is asked.</summary>
     Sway,
+
+    /// <summary>KWin (KDE Plasma) is asked, through a script.</summary>
+    KWin,
 }
 
 /// <summary>Picks who can tell where the window is.</summary>
@@ -37,7 +42,8 @@ public static class WindowMotion
             && (desktops.Length == 0 || desktops.Contains(name, StringComparer.OrdinalIgnoreCase));
 
         if (Runs("Hyprland", "HYPRLAND_INSTANCE_SIGNATURE")) return WindowMotionKind.Hyprland;
-        return Runs("sway", "SWAYSOCK") ? WindowMotionKind.Sway : WindowMotionKind.None;
+        if (Runs("sway", "SWAYSOCK")) return WindowMotionKind.Sway;
+        return desktops.Contains("KDE", StringComparer.OrdinalIgnoreCase) ? WindowMotionKind.KWin : WindowMotionKind.None;
     }
 
     /// <summary>The source for this window on this system, or null when there is none.</summary>
@@ -47,6 +53,8 @@ public static class WindowMotion
             WindowMotionKind.Window => new OwnWindowMotion(window),
             WindowMotionKind.Hyprland => HyprlandMotion.FromEnvironment(Environment.GetEnvironmentVariable),
             WindowMotionKind.Sway => SwayMotion.FromEnvironment(Environment.GetEnvironmentVariable),
+            WindowMotionKind.KWin => KWinMotion.Create(Path.Combine(DataFolder.Locate(), "kwin"),
+                Environment.GetEnvironmentVariable),
             _ => null,
         };
 }
