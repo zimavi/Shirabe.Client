@@ -1,0 +1,52 @@
+using System.Runtime.Loader;
+
+using Shirabe.Metadata;
+using Shirabe.Plugins;
+
+namespace TestPluginFixture;
+
+/// <summary>
+/// Behaves as <c>behavior.txt</c> in its data folder says:
+/// <c>start-throw</c>, <c>start-hang</c>, <c>leak</c> (keeps a reference from outside its own context, so it cannot be
+/// unloaded), <c>lyrics-throw</c>, <c>lyrics-hang</c>; anything else, or no file, is a plugin that works.
+/// </summary>
+public sealed class TestPlugin : IShirabePlugin
+{
+    private IPluginHost? _host;
+
+    public async Task StartAsync(IPluginHost host, CancellationToken cancellationToken)
+    {
+        _host = host;
+        var behavior = Behavior(host);
+        if (behavior == "start-throw") throw new InvalidOperationException("The plugin refuses to start.");
+        if (behavior == "start-hang") await Task.Delay(Timeout.Infinite).ConfigureAwait(false); // ignores the token
+        if (behavior == "leak") AppDomain.CurrentDomain.SetData("shirabe.test.leak", this);
+
+        host.Register(new Lyrics(host));
+        host.Playback.Changed += (_, e) => File.AppendAllText(Path.Combine(host.DataFolder, "events.txt"), $"{e.Reason}\n");
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    internal static string Behavior(IPluginHost host)
+    {
+        var path = Path.Combine(host.DataFolder, "behavior.txt");
+        return File.Exists(path) ? File.ReadAllText(path).Trim() : "";
+    }
+
+    private sealed class Lyrics(IPluginHost host) : ILyricsProvider
+    {
+        public async Task<LyricsText?> FindAsync(TrackInfo track, CancellationToken cancellationToken)
+        {
+            var behavior = Behavior(host);
+            if (behavior == "lyrics-throw") throw new InvalidOperationException("No lyrics today.");
+            if (behavior == "lyrics-hang") await Task.Delay(Timeout.Infinite).ConfigureAwait(false);
+
+            // Where this plugin's own copy of Shirabe.Metadata comes from, and where the shared contract comes from.
+            var own = AssemblyLoadContext.GetLoadContext(typeof(MetadataDocument).Assembly)!.Name;
+            var shared = AssemblyLoadContext.GetLoadContext(typeof(IShirabePlugin).Assembly)!.Name;
+            var version = typeof(MetadataDocument).Assembly.GetName().Version;
+            return new LyricsText($"{track.Title}|{own}|{shared}|{version}");
+        }
+    }
+}

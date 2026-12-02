@@ -92,5 +92,8 @@
       <Compile Update="Views\ArtistsView.axaml.cs">
         <DependentUpon>ArtistsView.axaml</DependentUpon>
       </Compile>
+      <Compile Update="Immersive\ImmersiveView.axaml.cs">
+        <DependentUpon>ImmersiveView.axaml</DependentUpon>
+      </Compile>
     </ItemGroup>
 </Project>

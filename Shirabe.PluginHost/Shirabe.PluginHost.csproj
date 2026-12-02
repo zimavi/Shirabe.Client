@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Loads, runs and stops plugins. No UI and no reference to the rest of the app: what a plugin may reach comes in
+         through IPluginServices. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>latest</LangVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- From https://github.com/zimavi/Shirabe.Plugins -->
+        <PackageReference Include="Shirabe.Plugins.Abstractions"/>
+        <PackageReference Include="Shirabe.Plugins.Packaging"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Shirabe.Tests"/>
+    </ItemGroup>
+</Project>

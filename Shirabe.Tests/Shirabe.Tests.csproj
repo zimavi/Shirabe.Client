@@ -19,12 +19,24 @@
         <ProjectReference Include="..\Shirabe.Audio\Shirabe.Audio.csproj"/>
         <ProjectReference Include="..\Shirabe.Library\Shirabe.Library.csproj"/>
         <ProjectReference Include="..\Shirabe.Client\Shirabe.Client.csproj"/>
+        <ProjectReference Include="..\Shirabe.PluginHost\Shirabe.PluginHost.csproj"/>
+        <!-- Built beside the tests (its output is copied below), not referenced. -->
+        <ProjectReference Include="..\Shirabe.Tests.Plugins\TestPlugin\TestPlugin.csproj" ReferenceOutputAssembly="false"/>
     </ItemGroup>
 
     <ItemGroup>
         <!-- Tiny silent FLAC files with known tags, generated with ffmpeg -->
         <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest"/>
     </ItemGroup>
+
+    <!-- A plugin to load in the plugin host's tests -->
+    <Target Name="CopyTestPlugin" AfterTargets="Build">
+        <ItemGroup>
+            <TestPluginFile Include="..\Shirabe.Tests.Plugins\TestPlugin\bin\$(Configuration)\net10.0\**"/>
+        </ItemGroup>
+        <Copy SourceFiles="@(TestPluginFile)"
+              DestinationFiles="@(TestPluginFile->'$(OutDir)PluginFixtures\TestPlugin\%(RecursiveDir)%(Filename)%(Extension)')"/>
+    </Target>
 
     <Import Project="..\build\BassNative.props"/>
 </Project>
