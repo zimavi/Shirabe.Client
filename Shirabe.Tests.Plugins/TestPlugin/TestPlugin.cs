@@ -23,8 +23,28 @@ public sealed class TestPlugin : IShirabePlugin
         if (behavior == "leak") AppDomain.CurrentDomain.SetData("shirabe.test.leak", this);
 
         host.Register(new Lyrics(host));
-        host.Playback.Changed += (_, e) => File.AppendAllText(Path.Combine(host.DataFolder, "events.txt"), $"{e.Reason}\n");
+        host.Playback.Changed += (_, e) => Note(host, e.Reason.ToString());
+
+        await host.Settings.DeclareAsync(
+        [
+            new SettingField("greeting", SettingKind.Text, "Greeting", Default: "hi"),
+            new SettingField("loud", SettingKind.Bool, "Loud", Default: "false"),
+            new SettingField("volume", SettingKind.Number, "Volume", Default: "0.5"),
+            new SettingField("mode", SettingKind.Choice, "Mode", Default: "a", Choices: [new("a", "A"), new("b", "B")]),
+            new SettingField("token", SettingKind.Secret, "Token"),
+            new SettingField("server", SettingKind.ServerAddress, "Server"),
+            new SettingField("ping", SettingKind.Button, "Ping"),
+        ], cancellationToken);
+        host.Settings.Changed += (_, e) => Note(host, "changed:" + e.Key);
+        host.Settings.ButtonClicked += async (_, e) =>
+        {
+            Note(host, "button:" + e.Key);
+            await host.Secrets.SetAsync("pinged", "1");
+        };
     }
+
+    private static void Note(IPluginHost host, string line) =>
+        File.AppendAllText(Path.Combine(host.DataFolder, "events.txt"), line + "\n");
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
@@ -46,7 +66,8 @@ public sealed class TestPlugin : IShirabePlugin
             var own = AssemblyLoadContext.GetLoadContext(typeof(MetadataDocument).Assembly)!.Name;
             var shared = AssemblyLoadContext.GetLoadContext(typeof(IShirabePlugin).Assembly)!.Name;
             var version = typeof(MetadataDocument).Assembly.GetName().Version;
-            return new LyricsText($"{track.Title}|{own}|{shared}|{version}");
+            var greeting = await host.Settings.GetAsync("greeting", cancellationToken);
+            return new LyricsText($"{track.Title}|{own}|{shared}|{version}|{greeting}");
         }
     }
 }

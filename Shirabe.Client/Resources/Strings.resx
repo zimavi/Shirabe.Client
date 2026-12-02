@@ -826,4 +826,160 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Line of the notification after reading a playlist file whose cover is a web link that gave no picture.</comment></data>
     <data name="Playlists_ExportCoverLeftOut" xml:space="preserve"><value>The cover picture could not be read, so the file has none.</value>
         <comment>Line of the notification after writing a playlist file without its cover.</comment></data>
+    <data name="Plugins_Title" xml:space="preserve"><value>Plugins</value>
+        <comment>Name of a settings page, in the list of pages. Plugins are add-ons made by other people that extend Shirabe, for example with lyrics from another website.</comment></data>
+    <data name="Plugins_Description" xml:space="preserve"><value>Add-ons from other people</value>
+        <comment>One line under the name of the Plugins page in the list of settings pages.</comment></data>
+    <data name="Plugins_NotAvailable" xml:space="preserve"><value>Plugins are not available in this run of Shirabe.</value>
+        <comment>Shown on the Plugins page when the plugin system could not be started.</comment></data>
+    <data name="Plugins_NotSandboxedTitle" xml:space="preserve"><value>Plugins are not sandboxed</value>
+        <comment>Heading of a warning at the top of the Plugins page.</comment></data>
+    <data name="Plugins_NotSandboxed" xml:space="preserve"><value>A plugin runs inside Shirabe with the same access to your files and account as Shirabe itself. The permissions below control what Shirabe lets a plugin do, they cannot stop a plugin that wants to bypass them. Install only plugins from people you trust.</value>
+        <comment>Warning at the top of the Plugins page. "Sandboxed" means locked into a restricted environment.</comment></data>
+    <data name="Plugins_SafeMode" xml:space="preserve"><value>Shirabe was started without plugins (--no-plugins). Nothing is loaded and plugins cannot be switched on until the next normal start.</value>
+        <comment>Shown on the Plugins page when the app was started in safe mode. "--no-plugins" is a command-line option: do not translate it.</comment></data>
+    <data name="Plugins_SecretsInMemory" xml:space="preserve"><value>This system has no secure storage Shirabe can use, so secrets that plugins save are kept only until Shirabe closes.</value>
+        <comment>Shown on the Plugins page on systems where passwords and keys cannot be stored securely.</comment></data>
+    <data name="Plugins_Install" xml:space="preserve"><value>Install plugin...</value>
+        <comment>Button that lets the user choose a plugin file to install.</comment></data>
+    <data name="Plugins_AddFolder" xml:space="preserve"><value>Add developer folder...</value>
+        <comment>Button for plugin developers: loads a plugin straight from its build folder instead of a plugin file.</comment></data>
+    <data name="Plugins_PickPackageTitle" xml:space="preserve"><value>Choose a plugin</value>
+        <comment>Title of the dialog in which the user picks a plugin file.</comment></data>
+    <data name="Plugins_PackageFilter" xml:space="preserve"><value>Shirabe plugins</value>
+        <comment>Name of the file type in the open-file dialog, for files ending in .shplugin.</comment></data>
+    <data name="Plugins_InvalidPackage" xml:space="preserve"><value>This is not a valid plugin file: {0}</value>
+        <comment>Shown when a chosen file cannot be used as a plugin. {0} is the technical reason, in English.</comment></data>
+    <data name="Plugins_InstallFailed" xml:space="preserve"><value>The plugin could not be installed: {0}</value>
+        <comment>Shown when installing a plugin failed. {0} is the technical reason, in English.</comment></data>
+    <data name="Plugins_Installed" xml:space="preserve"><value>{0} was added. Switch it on to use it.</value>
+        <comment>Shown after a plugin was installed. {0} is the plugin name.</comment></data>
+    <data name="Plugins_Updated" xml:space="preserve"><value>{0} was updated. Reload it to use the new version.</value>
+        <comment>Shown after a newer version of a plugin was installed. {0} is the plugin name. "Reload" is the name of a button on the same page.</comment></data>
+    <data name="Plugins_InstallTitle" xml:space="preserve"><value>Install {0} {1}?</value>
+        <comment>Question before installing a plugin. {0} is the plugin name, {1} its version.</comment></data>
+    <data name="Plugins_UpdateTitle" xml:space="preserve"><value>Update {0} from {1} to {2}?</value>
+        <comment>Question before updating a plugin. {0} is the plugin name, {1} the installed version, {2} the new version.</comment></data>
+    <data name="Plugins_InstallButton" xml:space="preserve"><value>Install</value>
+        <comment>Button that installs the plugin the user picked.</comment></data>
+    <data name="Plugins_UpdateButton" xml:space="preserve"><value>Update</value>
+        <comment>Button that updates the plugin the user picked.</comment></data>
+    <data name="Plugins_By" xml:space="preserve"><value>By {0}</value>
+        <comment>Who made a plugin. {0} is one or more names.</comment></data>
+    <data name="Plugins_PreviewAsks" xml:space="preserve"><value>It asks for these permissions. You decide on each one when you switch the plugin on:</value>
+        <comment>Introduces a list of permissions a plugin asks for, shown before installing.</comment></data>
+    <data name="Plugins_Unsigned" xml:space="preserve"><value>This plugin is not signed, so Shirabe cannot tell who made it. It will run with full access to your account and files.</value>
+        <comment>Warning in the confirmation before installing a plugin.</comment></data>
+    <data name="Plugins_Checksum" xml:space="preserve"><value>SHA-256 checksum of the file</value>
+        <comment>Label of a checksum the user can compare with the one the plugin author published.</comment></data>
+    <data name="Plugins_Cancel" xml:space="preserve"><value>Cancel</value>
+        <comment>Button that closes a question without doing anything.</comment></data>
+    <data name="Plugins_PromptTitle" xml:space="preserve"><value>What may {0} do?</value>
+        <comment>Heading of the permission question shown when a plugin is switched on. {0} is the plugin name.</comment></data>
+    <data name="Plugins_PromptHint" xml:space="preserve"><value>Everything is off until you switch it on. You can change each answer later.</value>
+        <comment>Explanation under the heading of the permission question.</comment></data>
+    <data name="Plugins_PromptEnable" xml:space="preserve"><value>Switch on</value>
+        <comment>Button that switches the plugin on with the chosen permissions.</comment></data>
+    <data name="Plugins_PromptSave" xml:space="preserve"><value>Save</value>
+        <comment>Button that saves the chosen permissions of a plugin that is already on.</comment></data>
+    <data name="Plugins_SectionInstalled" xml:space="preserve"><value>Installed plugins</value>
+        <comment>Small heading above the list of installed plugins.</comment></data>
+    <data name="Plugins_Empty" xml:space="preserve"><value>No plugins are installed.</value>
+        <comment>Shown instead of the list when there are no plugins.</comment></data>
+    <data name="Plugins_Version" xml:space="preserve"><value>Version {0}</value>
+        <comment>Version of a plugin. {0} is a number such as 1.2.0.</comment></data>
+    <data name="Plugins_DeveloperTag" xml:space="preserve"><value>Developer folder</value>
+        <comment>Tag on a plugin that is loaded from a developer folder instead of a plugin file.</comment></data>
+    <data name="Plugins_UpdateInstalled" xml:space="preserve"><value>An update is installed. Reload to use it.</value>
+        <comment>Shown on a running plugin when a newer version was installed. "Reload" is the name of a button on the same card.</comment></data>
+    <data name="Plugins_NewPermissions" xml:space="preserve"><value>New permissions to review</value>
+        <comment>Shown on a plugin that asks for permissions the user has not answered yet.</comment></data>
+    <data name="Plugins_Review" xml:space="preserve"><value>Review</value>
+        <comment>Button that opens the question about the new permissions.</comment></data>
+    <data name="Plugins_Reload" xml:space="preserve"><value>Reload</value>
+        <comment>Button that stops a plugin and starts it again, for example to use an updated version.</comment></data>
+    <data name="Plugins_MoveUp" xml:space="preserve"><value>Move up</value>
+        <comment>Button that moves a plugin one place up in the list. Plugins higher in the list are asked first.</comment></data>
+    <data name="Plugins_MoveDown" xml:space="preserve"><value>Move down</value>
+        <comment>Button that moves a plugin one place down in the list.</comment></data>
+    <data name="Plugins_Remove" xml:space="preserve"><value>Remove</value>
+        <comment>Button that removes a plugin.</comment></data>
+    <data name="Plugins_RemoveHint" xml:space="preserve"><value>The plugin is removed from Shirabe. A developer folder itself is never deleted.</value>
+        <comment>Explanation in the question before a plugin is removed.</comment></data>
+    <data name="Plugins_DeleteData" xml:space="preserve"><value>Also delete what the plugin saved (its files and secrets)</value>
+        <comment>Option in the question before a plugin is removed.</comment></data>
+    <data name="Plugins_Permissions" xml:space="preserve"><value>Permissions</value>
+        <comment>Heading of the list of permissions of a plugin.</comment></data>
+    <data name="Plugins_NetworkNote" xml:space="preserve"><value>A network permission covers requests the plugin makes through Shirabe. It cannot stop a plugin from reaching the network in other ways.</value>
+        <comment>Explanation above the list of permissions of a plugin.</comment></data>
+    <data name="Plugins_Settings" xml:space="preserve"><value>Settings</value>
+        <comment>Heading of the settings a plugin offers.</comment></data>
+    <data name="Plugins_Activity" xml:space="preserve"><value>Activity</value>
+        <comment>Heading of the log of what a plugin and Shirabe reported about it.</comment></data>
+    <data name="Plugins_Status_Disabled" xml:space="preserve"><value>Off</value>
+        <comment>State of a plugin that is switched off.</comment></data>
+    <data name="Plugins_Status_Starting" xml:space="preserve"><value>Starting...</value>
+        <comment>State of a plugin that is starting.</comment></data>
+    <data name="Plugins_Status_Running" xml:space="preserve"><value>Running</value>
+        <comment>State of a plugin that is on and working.</comment></data>
+    <data name="Plugins_Status_Failed" xml:space="preserve"><value>Could not start</value>
+        <comment>State of a plugin that failed to start. The reason is shown below it.</comment></data>
+    <data name="Plugins_Status_RestartRequired" xml:space="preserve"><value>Restart Shirabe to finish</value>
+        <comment>State of a plugin that was stopped but could not be removed from memory. It can only be started again after Shirabe restarts.</comment></data>
+    <data name="Plugins_Save" xml:space="preserve"><value>Save</value>
+        <comment>Button that saves the value of a plugin setting.</comment></data>
+    <data name="Plugins_Reset" xml:space="preserve"><value>Reset</value>
+        <comment>Button that puts a plugin setting back to its default (or deletes a saved secret).</comment></data>
+    <data name="Plugins_SecretSaved" xml:space="preserve"><value>A value is saved. Type a new one to replace it, or press Reset to delete it.</value>
+        <comment>Shown under a plugin setting for a password or key that is already stored.</comment></data>
+    <data name="Plugins_PlainHttpTitle" xml:space="preserve"><value>This address is not encrypted</value>
+        <comment>Heading of a warning about an address that starts with http:// instead of https://.</comment></data>
+    <data name="Plugins_PlainHttpText" xml:space="preserve"><value>Anyone on the network between you and {0} can read what the plugin sends and receives. Use this only for a server on your own network.</value>
+        <comment>Warning about an http:// address. {0} is the server name.</comment></data>
+    <data name="Plugins_PlainHttpAccept" xml:space="preserve"><value>Use http anyway</value>
+        <comment>Button that accepts an unencrypted address.</comment></data>
+    <data name="Plugins_InvalidValue" xml:space="preserve"><value>That value does not fit this setting.</value>
+        <comment>Shown under a plugin setting when what the user typed is not accepted.</comment></data>
+    <data name="Plugins_SettingFailed" xml:space="preserve"><value>The setting could not be saved.</value>
+        <comment>Shown under a plugin setting when saving failed.</comment></data>
+    <data name="Plugins_Perm_lyrics_provide" xml:space="preserve"><value>Provide lyrics</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+    <data name="Plugins_Perm_lyrics_provide_description" xml:space="preserve"><value>Lets the plugin supply lyrics for songs that have none of their own.</value>
+        <comment>Explains the permission "Provide lyrics".</comment></data>
+    <data name="Plugins_Perm_cover_provide" xml:space="preserve"><value>Provide covers</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+    <data name="Plugins_Perm_cover_provide_description" xml:space="preserve"><value>Lets the plugin supply cover pictures, for example for the Discord card and for songs without a cover.</value>
+        <comment>Explains the permission "Provide covers". "Discord" is a product name.</comment></data>
+    <data name="Plugins_Perm_metadata_provide" xml:space="preserve"><value>Provide metadata</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+    <data name="Plugins_Perm_metadata_provide_description" xml:space="preserve"><value>Lets the plugin offer song information that you can look through and apply.</value>
+        <comment>Explains the permission "Provide metadata".</comment></data>
+    <data name="Plugins_Perm_playback_observe" xml:space="preserve"><value>See what is playing</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+    <data name="Plugins_Perm_playback_observe_description" xml:space="preserve"><value>Lets the plugin read the current song and the playback state, and be told when they change.</value>
+        <comment>Explains the permission "See what is playing".</comment></data>
+    <data name="Plugins_Perm_playback_control" xml:space="preserve"><value>Control playback</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+    <data name="Plugins_Perm_playback_control_description" xml:space="preserve"><value>Lets the plugin play, pause, skip, seek and change the volume.</value>
+        <comment>Explains the permission "Control playback".</comment></data>
+    <data name="Plugins_Perm_queue_read" xml:space="preserve"><value>See the play queue</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+    <data name="Plugins_Perm_queue_read_description" xml:space="preserve"><value>Lets the plugin read the list of queued songs and be told when it changes.</value>
+        <comment>Explains the permission "See the play queue".</comment></data>
+    <data name="Plugins_Perm_queue_edit" xml:space="preserve"><value>Change the play queue</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+    <data name="Plugins_Perm_queue_edit_description" xml:space="preserve"><value>Lets the plugin jump to, remove and reorder queued songs and clear what is upcoming.</value>
+        <comment>Explains the permission "Change the play queue".</comment></data>
+    <data name="Plugins_Perm_secrets" xml:space="preserve"><value>Keep secrets</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+    <data name="Plugins_Perm_secrets_description" xml:space="preserve"><value>Lets the plugin store passwords and keys in your system's secure storage.</value>
+        <comment>Explains the permission "Keep secrets".</comment></data>
+    <data name="Plugins_Perm_notifications" xml:space="preserve"><value>Show notifications</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+    <data name="Plugins_Perm_notifications_description" xml:space="preserve"><value>Lets the plugin show messages inside Shirabe.</value>
+        <comment>Explains the permission "Show notifications".</comment></data>
+    <data name="Plugins_Perm_network" xml:space="preserve"><value>Connect to {0}</value>
+        <comment>Name of a permission a plugin can ask for. {0} is a server name such as lyrics.example.com.</comment></data>
+    <data name="Plugins_Perm_network_description" xml:space="preserve"><value>Lets the plugin send requests to this server through Shirabe. It cannot stop other ways a plugin could reach the network.</value>
+        <comment>Explains the permission to connect to one server.</comment></data>
 </root>

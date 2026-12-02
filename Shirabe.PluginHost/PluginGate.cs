@@ -8,7 +8,7 @@ namespace Shirabe.PluginHost;
 /// The permission check of one running plugin, asked on every call so that a grant or revoke acts at once. Once the
 /// plugin is stopped every call is refused.
 /// </summary>
-internal sealed class PluginGate(Func<string, bool> granted)
+internal sealed class PluginGate(Func<string, bool> granted, Func<string, bool>? plainHttp = null)
 {
     private volatile bool _stopped;
 
@@ -22,6 +22,9 @@ internal sealed class PluginGate(Func<string, bool> granted)
         ThrowIfStopped();
         if (!granted(permission)) throw new PermissionDeniedException(permission);
     }
+
+    /// <summary>Whether the user accepted plain http for this host.</summary>
+    public bool AllowsPlainHttp(string host) => plainHttp?.Invoke(host) ?? false;
 
     /// <summary>For events, which are dropped instead of refused.</summary>
     public bool Allows(string permission) => !_stopped && granted(permission);
@@ -57,8 +60,8 @@ internal sealed class EventPump
 }
 
 /// <summary>
-/// Sends the plugin's web requests only to <c>https</c> addresses on hosts the user allowed, and checks again at every
-/// redirect. It covers this client only, not other ways a plugin could reach the network.
+/// Sends the plugin's web requests only to <c>https</c> addresses (plain <c>http</c> only for a host the user accepted it
+/// for) on hosts the user allowed, and checks again at every redirect. It covers this client only, not other ways a plugin could reach the network.
 /// </summary>
 internal sealed class GatedHandler : DelegatingHandler
 {
@@ -107,7 +110,8 @@ internal sealed class GatedHandler : DelegatingHandler
 
     private void Check(Uri? uri)
     {
-        if (uri is not { IsAbsoluteUri: true, Scheme: "https" })
+        if (uri is not { IsAbsoluteUri: true, Scheme: "https" or "http" } ||
+            (uri.Scheme == "http" && !_gate.AllowsPlainHttp(uri.IdnHost)))
             throw new HttpRequestException("Only https addresses are allowed.");
 
         _gate.Need(PluginPermissions.Network(uri.IdnHost));

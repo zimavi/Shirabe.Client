@@ -20,7 +20,13 @@ public enum PluginStatus
 /// <param name="Manifest">Null when <c>plugin.json</c> is missing or breaks a rule (see <paramref name="Error"/>).</param>
 /// <param name="Answers">What the user answered, by permission id.</param>
 /// <param name="PendingPermissions">Permissions the plugin asks for that the user has not answered yet (new in an update). They count as denied.</param>
+/// <param name="Requested">Every permission the plugin asks for: the manifest's, and one network permission for each host of a server-address setting.</param>
 /// <param name="UpdatePending">A newer version is installed than the one running; Reload applies it.</param>
+/// <param name="Fields">The settings the running plugin declared; empty while it is not running.</param>
+/// <param name="Values">What the user set for them (secret settings are not here, see <paramref name="SecretNames"/>).</param>
+/// <param name="SecretNames">The secrets kept for the plugin; a secret setting with its key in this list has a value.</param>
+/// <param name="ServerHosts">Server-address setting key → host of its value.</param>
+/// <param name="PlainHttpHosts">Hosts the user accepted plain http for.</param>
 public sealed record PluginInfo(
     string Id,
     string Name,
@@ -32,7 +38,13 @@ public sealed record PluginInfo(
     IReadOnlyList<string> PendingPermissions,
     bool IsDeveloperFolder,
     string Folder,
-    bool UpdatePending);
+    bool UpdatePending,
+    IReadOnlyList<string> Requested,
+    IReadOnlyList<SettingField> Fields,
+    IReadOnlyDictionary<string, string> Values,
+    IReadOnlyList<string> SecretNames,
+    IReadOnlyDictionary<string, string> ServerHosts,
+    IReadOnlyList<string> PlainHttpHosts);
 
 /// <summary>
 /// Installs, enables, runs, reloads and removes plugins, and remembers what the user answered. All plugin code is started
@@ -48,6 +60,7 @@ public sealed class PluginManager
         public PluginManifest? Manifest { get; set; }
         public string? Problem { get; set; }
         public LoadedPlugin? Loaded { get; set; }
+        public PluginSettings? Settings { get; set; }
         public PluginStatus Status { get; set; }
         public string? Error { get; set; }
         public SemaphoreSlim Lock { get; } = new(1, 1);
@@ -133,6 +146,7 @@ public sealed class PluginManager
             try
             {
                 await LoadAsync(entry).ConfigureAwait(false);
+                RaiseChanged(); // the page shows "Starting..." until it hears the result
             }
             finally
             {
@@ -259,7 +273,7 @@ public sealed class PluginManager
                     if (PluginPermissions.IsKnown(permission)) entry.Record.Answers[permission] = granted;
                 }
 
-                foreach (var permission in Requested(entry.Manifest))
+                foreach (var permission in Requested(entry))
                     entry.Record.Answers.TryAdd(permission, false);
 
                 entry.Record.Enabled = true;
@@ -329,8 +343,106 @@ public sealed class PluginManager
             }
 
             if (entry.Record.DeveloperFolder is null) DeleteQuietly(FolderOf(entry.Record));
-            if (deleteData) DeleteQuietly(DataFolderOf(entry.Id));
+            if (!deleteData) return;
+
+            DeleteQuietly(DataFolderOf(entry.Id));
+            foreach (var name in entry.Record.SecretNames)
+            {
+                try
+                {
+                    await _services.Secrets.DeleteAsync(SecretKey(entry.Id, name)).ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    _services.Log(entry.Id, $"A secret could not be deleted: {ex.Message}");
+                }
+            }
         });
+
+    /// <summary>Moves a plugin to <paramref name="newIndex"/> in the user's order, which is the order its providers are asked in.</summary>
+    public void Move(string id, int newIndex)
+    {
+        lock (_sync)
+        {
+            var record = _entries[id].Record;
+            var index = Math.Clamp(newIndex, 0, _state.Plugins.Count - 1);
+            _state.Plugins.Remove(record);
+            _state.Plugins.Insert(index, record);
+            _state.Save();
+        }
+
+        RaiseChanged();
+    }
+
+    /// <summary>
+    /// Sets a setting the running plugin declared. A secret setting goes to secure storage (an empty value deletes it); null puts
+    /// a setting's default back. The plugin is told.
+    /// </summary>
+    /// <exception cref="ArgumentException">The setting does not exist, or the value does not fit it.</exception>
+    /// <exception cref="InvalidOperationException">The plugin is not running, so it has declared nothing.</exception>
+    public async Task SetSettingAsync(string id, string key, string? value)
+    {
+        PluginSettings settings;
+        PluginRecord record;
+        SettingField? field;
+        lock (_sync)
+        {
+            var entry = _entries[id];
+            record = entry.Record;
+            settings = entry.Settings ?? throw new InvalidOperationException("The plugin is not running.");
+            field = settings.Fields.FirstOrDefault(f => f.Key == key);
+        }
+
+        if (field is not { Kind: SettingKind.Secret })
+        {
+            settings.Set(key, value);
+            return;
+        }
+
+        if (string.IsNullOrEmpty(value))
+        {
+            await _services.Secrets.DeleteAsync(SecretKey(id, key)).ConfigureAwait(false);
+            RememberSecret(record, key, false);
+        }
+        else
+        {
+            await _services.Secrets.SetAsync(SecretKey(id, key), value).ConfigureAwait(false);
+            RememberSecret(record, key, true);
+        }
+
+        settings.NotifyChanged(key);
+    }
+
+    /// <summary>The user pressed the button of a declared setting; the plugin is told.</summary>
+    /// <exception cref="InvalidOperationException">The plugin is not running.</exception>
+    public void PressButton(string id, string key)
+    {
+        PluginSettings settings;
+        lock (_sync) settings = _entries[id].Settings ?? throw new InvalidOperationException("The plugin is not running.");
+
+        settings.Press(key);
+    }
+
+    /// <summary>
+    /// The user read the warning and accepts plain http for this host (an address typed into a server-address setting). It still
+    /// needs the host's network permission, and it ends when no address is a plain http address to the host any more.
+    /// </summary>
+    /// <exception cref="ArgumentException">No server-address setting of the plugin has this host.</exception>
+    public void AllowPlainHttp(string id, string host)
+    {
+        lock (_sync)
+        {
+            var record = _entries[id].Record;
+            host = host.ToLowerInvariant();
+            if (!PluginSettings.PlainHttpAddressHosts(record).Contains(host))
+                throw new ArgumentException($"No server address of the plugin is a plain http address to \"{host}\".", nameof(host));
+
+            if (!record.PlainHttpHosts.Contains(host)) record.PlainHttpHosts.Add(host);
+            _state.Save();
+        }
+
+        RaiseChanged();
+    }
 
     /// <summary>Stops every running plugin; call when the app closes.</summary>
     public async Task StopAllAsync()
@@ -385,6 +497,29 @@ public sealed class PluginManager
         }
 
         return result.Where(p => IsGranted(p.PluginId, permission)).ToList();
+    }
+
+    private bool IsPlainHttpAllowed(string id, string host)
+    {
+        lock (_sync) return _entries.TryGetValue(id, out var entry) && entry.Record.PlainHttpHosts.Contains(host.ToLowerInvariant());
+    }
+
+    // The name a plugin's secret has in secure storage; the host adds the same prefix when the plugin asks.
+    private static string SecretKey(string id, string name) => id + ":" + name;
+
+    private void RememberSecret(PluginRecord record, string name, bool saved)
+    {
+        lock (_sync)
+        {
+            if (saved && !record.SecretNames.Contains(name)) record.SecretNames.Add(name);
+            else if (!saved) record.SecretNames.Remove(name);
+            _state.Save();
+        }
+    }
+
+    private void SaveState()
+    {
+        lock (_sync) _state.Save();
     }
 
     private bool IsGranted(string id, string permission)
@@ -447,7 +582,10 @@ public sealed class PluginManager
         {
             var id = entry.Id;
             Directory.CreateDirectory(DataFolderOf(id));
-            var host = new PluginHostApi(id, DataFolderOf(id), _services, new PluginGate(permission => IsGranted(id, permission)));
+            var settings = entry.Settings = new PluginSettings(entry.Record, _sync, SaveState, RaiseChanged);
+            var gate = new PluginGate(permission => IsGranted(id, permission), host => IsPlainHttpAllowed(id, host));
+            var host = new PluginHostApi(id, DataFolderOf(id), _services, settings, gate,
+                (name, saved) => RememberSecret(entry.Record, name, saved));
             entry.Loaded = await LoadedPlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, host,
                 message => _services.Log(id, message), CallTimeout).ConfigureAwait(false);
             entry.Status = PluginStatus.Running;
@@ -460,6 +598,7 @@ public sealed class PluginManager
                 lock (_sync) _stuck.Add(entry.Id);
             }
 
+            entry.Settings = null;
             Fail(entry, freed ? PluginStatus.Failed : PluginStatus.RestartRequired, ex.Message);
         }
         finally
@@ -475,6 +614,7 @@ public sealed class PluginManager
         if (loaded is null) return;
 
         entry.Loaded = null;
+        entry.Settings = null;
         var freed = await loaded.StopAsync(CallTimeout).ConfigureAwait(false);
         loaded = null;
         if (freed)
@@ -570,14 +710,19 @@ public sealed class PluginManager
         }
     }
 
-    private static IEnumerable<string> Requested(PluginManifest manifest) =>
-        manifest.Permissions.Concat(manifest.Network.Select(PluginPermissions.Network));
+    // Called with _sync held.
+    private static List<string> Requested(Entry entry) =>
+        entry.Manifest is null
+            ? []
+            : entry.Manifest.Permissions.Concat(entry.Manifest.Network.Select(PluginPermissions.Network))
+                .Concat(entry.Record.ServerHosts.Values.Select(PluginPermissions.Network)).Distinct().ToList();
 
     // Called with _sync held.
     private PluginInfo Describe(Entry entry)
     {
         var manifest = entry.Manifest;
         var answers = new Dictionary<string, bool>(entry.Record.Answers);
+        var requested = Requested(entry);
         return new PluginInfo(
             entry.Id,
             manifest?.Name ?? entry.Id,
@@ -586,10 +731,16 @@ public sealed class PluginManager
             entry.Status,
             entry.Error ?? entry.Problem,
             answers,
-            manifest is null ? [] : Requested(manifest).Where(p => !answers.ContainsKey(p)).ToList(),
+            requested.Where(p => !answers.ContainsKey(p)).ToList(),
             entry.Record.DeveloperFolder is not null,
             FolderOf(entry.Record),
-            entry.Loaded is { } loaded && manifest is not null && loaded.Manifest.Version != manifest.Version);
+            entry.Loaded is { } loaded && manifest is not null && loaded.Manifest.Version != manifest.Version,
+            requested,
+            entry.Settings?.Fields ?? [],
+            new Dictionary<string, string>(entry.Record.Settings),
+            [.. entry.Record.SecretNames],
+            new Dictionary<string, string>(entry.Record.ServerHosts),
+            [.. entry.Record.PlainHttpHosts]);
     }
 
     // A virus scanner can hold a file of a folder that was just written for a moment, and Windows then refuses the move.

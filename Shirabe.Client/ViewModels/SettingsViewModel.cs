@@ -12,7 +12,8 @@ public partial class SettingsViewModel : ViewModelBase
     /// <param name="output">Where the sound goes, for the Audio page; null when there is no player that can tell.</param>
     /// <param name="christmas">The seasonal mode; null counts as outside the season.</param>
     public SettingsViewModel(AppSettings settings, ThemeCatalog themes, IAudioOutput? output = null,
-        PlayerViewModel? player = null, LastFmViewModel? lastFm = null, ChristmasState? christmas = null)
+        PlayerViewModel? player = null, LastFmViewModel? lastFm = null, ChristmasState? christmas = null,
+        PluginsSettingsViewModel? plugins = null)
     {
         Settings = settings;
         Christmas = christmas ?? ChristmasState.OutOfSeason(settings);
@@ -25,6 +26,7 @@ public partial class SettingsViewModel : ViewModelBase
             new LyricsSettingsViewModel(settings),
             new ShortcutsSettingsViewModel(settings),
             new ConnectionsSettingsViewModel(settings, lastFm ?? new LastFmViewModel()),
+            plugins ?? new PluginsSettingsViewModel(),
             new AboutViewModel(),
         ];
         SelectedPage = Pages[0];

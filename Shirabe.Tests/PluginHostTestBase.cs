@@ -1,0 +1,109 @@
+using Shirabe.PluginHost;
+using Shirabe.Plugins;
+using Shirabe.Plugins.Packaging;
+
+using Xunit;
+
+namespace Shirabe.Tests;
+
+/// <summary>Setup shared by the tests that load a real plugin (Shirabe.Tests.Plugins/TestPlugin) from disk.</summary>
+public abstract class PluginHostTestBase : IAsyncLifetime
+{
+    protected const string Id = "test.shirabe.plugin";
+
+    protected static readonly string Fixture = Path.Combine(AppContext.BaseDirectory, "PluginFixtures", "TestPlugin");
+
+    protected readonly string _work = Path.Combine(Path.GetTempPath(), "shirabe-plugin-tests-" + Guid.NewGuid().ToString("N"));
+    protected readonly string _root;
+    protected readonly FakeServices _services = new();
+    private readonly List<PluginManager> _managers = [];
+
+    protected PluginHostTestBase()
+    {
+        _root = Path.Combine(_work, "data");
+    }
+
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
+
+    public async ValueTask DisposeAsync()
+    {
+        AppDomain.CurrentDomain.SetData("shirabe.test.leak", null);
+        foreach (var manager in _managers) await manager.StopAllAsync();
+
+        try
+        {
+            if (Directory.Exists(_work)) Directory.Delete(_work, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A copy that could not be unloaded is still locked; it is in the temp folder.
+        }
+    }
+
+    protected PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false)
+    {
+        var manager = new PluginManager(_root, _services) { CallTimeout = timeout ?? TimeSpan.FromSeconds(10), SafeMode = safeMode };
+        _managers.Add(manager);
+        return manager;
+    }
+
+    protected string Pack(Func<PluginManifest, PluginManifest>? change = null)
+    {
+        var folder = Path.Combine(_work, "package-" + Guid.NewGuid().ToString("N"));
+        CopyFolder(Fixture, folder);
+        if (change is not null)
+        {
+            var manifest = PluginManifest.TryParse(File.ReadAllText(Path.Combine(folder, "plugin.json")), out var m, out _) ? m : throw new InvalidOperationException();
+            File.WriteAllText(Path.Combine(folder, "plugin.json"), change(manifest).ToJson());
+        }
+
+        var package = folder + PluginPackage.Extension;
+        PluginPackage.Pack(folder, package);
+        return package;
+    }
+
+    protected static PluginManifest Copy(PluginManifest m, string? version = null, string? api = null, IReadOnlyList<string>? permissions = null) => new()
+    {
+        Id = m.Id,
+        Name = m.Name,
+        Version = version ?? m.Version,
+        Api = api ?? m.Api,
+        Entry = m.Entry,
+        Authors = m.Authors,
+        Description = m.Description,
+        License = m.License,
+        Permissions = permissions ?? m.Permissions,
+        Network = m.Network,
+    };
+
+    protected static void CopyFolder(string from, string to)
+    {
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(to, Path.GetRelativePath(from, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target);
+        }
+    }
+
+    protected void Behave(string behavior)
+    {
+        var folder = Path.Combine(_root, "plugin-data", Id);
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "behavior.txt"), behavior);
+    }
+
+    protected static Dictionary<string, bool> AllAllowed(PluginInfo info) =>
+        info.Manifest!.Permissions.Concat(info.Manifest.Network.Select(PluginPermissions.Network)).ToDictionary(p => p, _ => true);
+
+    protected async Task<PluginManager> InstalledAndRunning()
+    {
+        var manager = NewManager();
+        var info = await manager.InstallAsync(Pack());
+        await manager.EnableAsync(Id, AllAllowed(info));
+        return manager;
+    }
+
+    protected static Task<LyricsText?> Ask(GuardedProvider<ILyricsProvider> provider) =>
+        provider.CallAsync<LyricsText>((p, ct) => p.FindAsync(new TrackInfo("Song", ["Artist"]), ct), TestContext.Current.CancellationToken);
+}

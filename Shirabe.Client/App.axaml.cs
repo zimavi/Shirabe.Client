@@ -11,6 +11,7 @@ using Shirabe.Audio;
 using Shirabe.Client.Christmas;
 using Shirabe.Client.Immersive;
 using Shirabe.Client.Localization;
+using Shirabe.Client.Plugins;
 using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
 using Shirabe.Client.ViewModels;
@@ -19,12 +20,15 @@ using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
 using Shirabe.Core.Playback;
 using Shirabe.Library;
+using Shirabe.PluginHost;
 
 namespace Shirabe.Client;
 
 public partial class App : Application
 {
     private static string? _libraryPath;
+
+    private const string SafeModeOption = "--no-plugins";
 
     /// <summary>
     /// Where the newest released version of a channel is asked from; the head provides it. Null: no update check.
@@ -61,10 +65,18 @@ public partial class App : Application
         // The date is looked at here only: the season does not begin or end while the app runs.
         var christmas = new ChristmasState(settings, DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().DateTime));
 
+        // Plugins live in the data folder too. "--no-plugins" starts the app without loading any (safe mode).
+        var pluginServices = new PluginServices(ISecretStore.ForThisPlatform());
+        var plugins = new PluginManager(dataFolder, pluginServices)
+        {
+            SafeMode = Environment.GetCommandLineArgs().Contains(SafeModeOption),
+        };
+
         var mainViewModel = CreateMainViewModel(
             themes,
             (library, store) => new StudioViewModel(new FilePicker(GetMainWindow), library, store), settings,
-            christmas, out var player);
+            christmas, new PluginsSettingsViewModel(plugins, pluginServices, new FilePicker(GetMainWindow),
+                new FolderPicker(GetMainWindow)), out var player);
         _ = new Appearance(this, settings, themes, christmas,
             mainViewModel.Player); // subscribes itself; applies the theme before any window exists
         if (player is ISoundEffects effects)
@@ -81,6 +93,12 @@ public partial class App : Application
             var window = new MainWindow { DataContext = mainViewModel };
             desktop.MainWindow = window;
             SetUpTray(desktop, window, mainViewModel.Player, settings);
+
+            // What a plugin says to the user, and starting the enabled plugins once the window is up (never before: a slow
+            // plugin must not delay the start). They are stopped when the app closes.
+            pluginServices.Notified += (_, notice) => Dispatcher.UIThread.Post(() =>
+                mainViewModel.Notifications.Show(plugins.Find(notice.PluginId)?.Name ?? notice.PluginId, notice.Message));
+            Dispatcher.UIThread.Post(() => _ = plugins.LoadEnabledAsync(), DispatcherPriority.Background);
 
             if (OperatingSystem.IsLinux() && mainViewModel.Player is { } mediaPlayer)
                 // The desktop file of the Flatpak is named after its app id, that of the packages "shirabe".
@@ -150,6 +168,7 @@ public partial class App : Application
             {
                 session.Flush(); // before the player goes away: it reads the position
                 presence?.Dispose();
+                plugins.StopAllAsync().Wait(TimeSpan.FromSeconds(5)); // the plugins' own stop calls are cut off after ten seconds each
                 player?.Dispose();
             };
 
@@ -164,7 +183,7 @@ public partial class App : Application
 
                     // "Open with Shirabe" / `Shirabe.Client.Desktop.exe song.mp3`: play the first argument instead of the restored song.
                     // A metadata document opens in Studio; anything else is audio to play.
-                    if (desktop.Args is [var path, ..])
+                    if (desktop.Args?.Where(arg => arg != SafeModeOption).ToArray() is [var path, ..])
                     {
                         if (path.EndsWith(".shirabe.json", StringComparison.OrdinalIgnoreCase))
                             await mainViewModel.OpenInStudioAsync(path);
@@ -249,7 +268,7 @@ public partial class App : Application
     // The app still opens without a working audio engine so the reason can be shown, e.g. a missing bass.dll.
     private static MainViewModel CreateMainViewModel(
         ThemeCatalog themes, Func<LocalLibrary?, IDocumentStore?, StudioViewModel> studio,
-        AppSettings appSettings, ChristmasState christmas, out IAudioPlayer? player)
+        AppSettings appSettings, ChristmasState christmas, PluginsSettingsViewModel pluginsPage, out IAudioPlayer? player)
     {
         try
         {
@@ -270,7 +289,7 @@ public partial class App : Application
 
         // Made now, not when first shown: it moves the player to the saved output device.
         var settings = new SettingsViewModel(appSettings, themes, player as IAudioOutput, playerViewModel,
-            new LastFmViewModel(account, OpenInBrowser, appSettings), christmas);
+            new LastFmViewModel(account, OpenInBrowser, appSettings), christmas, pluginsPage);
 
         var libraryPath = GetLibraryPath();
 
