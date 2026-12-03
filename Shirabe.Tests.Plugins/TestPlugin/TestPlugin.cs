@@ -46,7 +46,14 @@ public sealed class TestPlugin : IShirabePlugin
     private static void Note(IPluginHost host, string line) =>
         File.AppendAllText(Path.Combine(host.DataFolder, "events.txt"), line + "\n");
 
-    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    public async ValueTask DisposeAsync()
+    {
+        if (_host is not { } host) return;
+
+        // Without ConfigureAwait(false), as a plugin author may well write it.
+        await Task.Delay(20);
+        Note(host, "stopped");
+    }
 
     internal static string Behavior(IPluginHost host)
     {
