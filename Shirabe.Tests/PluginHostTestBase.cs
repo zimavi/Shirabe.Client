@@ -27,7 +27,6 @@ public abstract class PluginHostTestBase : IAsyncLifetime
 
     public async ValueTask DisposeAsync()
     {
-        AppDomain.CurrentDomain.SetData("shirabe.test.leak", null);
         foreach (var manager in _managers) await manager.StopAllAsync();
 
         try
