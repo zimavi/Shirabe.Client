@@ -8,7 +8,8 @@ namespace TestPluginFixture;
 /// <summary>
 /// Behaves as <c>behavior.txt</c> in its data folder says:
 /// <c>start-throw</c>, <c>start-hang</c>, <c>leak</c> (keeps a reference from outside its own context, so it cannot be
-/// unloaded), <c>lyrics-throw</c>, <c>lyrics-hang</c>; anything else, or no file, is a plugin that works.
+/// unloaded), <c>lyrics-throw</c>, <c>lyrics-hang</c>, <c>cover:url</c> and <c>cover:url sha256</c> (what its cover
+/// provider answers, which it otherwise does not); anything else, or no file, is a plugin that works.
 /// </summary>
 public sealed class TestPlugin : IShirabePlugin
 {
@@ -23,6 +24,7 @@ public sealed class TestPlugin : IShirabePlugin
         if (behavior == "leak") AppDomain.CurrentDomain.SetData("shirabe.test.leak", this);
 
         host.Register(new Lyrics(host));
+        host.Register(new Covers(host));
         host.Playback.Changed += (_, e) => Note(host, e.Reason.ToString());
 
         await host.Settings.DeclareAsync(
@@ -59,6 +61,19 @@ public sealed class TestPlugin : IShirabePlugin
     {
         var path = Path.Combine(host.DataFolder, "behavior.txt");
         return File.Exists(path) ? File.ReadAllText(path).Trim() : "";
+    }
+
+    private sealed class Covers(IPluginHost host) : ICoverProvider
+    {
+        public Task<CoverLink?> FindAsync(TrackInfo track, CancellationToken cancellationToken)
+        {
+            Note(host, "cover:" + track.Title);
+            var behavior = Behavior(host);
+            if (!behavior.StartsWith("cover:", StringComparison.Ordinal)) return Task.FromResult<CoverLink?>(null);
+
+            var parts = behavior["cover:".Length..].Split(' ', 2);
+            return Task.FromResult<CoverLink?>(new CoverLink(parts[0], parts.Length > 1 ? parts[1] : null));
+        }
     }
 
     private sealed class Lyrics(IPluginHost host) : ILyricsProvider

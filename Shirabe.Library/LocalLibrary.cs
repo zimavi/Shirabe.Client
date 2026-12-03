@@ -109,10 +109,12 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
             return row.Track with { Artist = Resolution.Join(artists), Artists = artists };
         }).ToList();
 
+        var covered = await WithPluginCoversAsync(db, WithDocuments(tracks, documents), cancellationToken);
+
         // Sorted here, not by SQLite: it compares character codes, which puts І before А and É after Z.
         return
         [
-            .. WithDocuments(tracks, documents)
+            .. covered
                 .OrderBy(t => t.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(t => t.RecordingId),
         ];
     }

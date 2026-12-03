@@ -77,7 +77,7 @@ public partial class App : Application
             themes,
             (library, store) => new StudioViewModel(new FilePicker(GetMainWindow), library, store), settings,
             christmas, new PluginsSettingsViewModel(plugins, pluginServices, new FilePicker(GetMainWindow),
-                new FolderPicker(GetMainWindow)), plugins, out var player);
+                new FolderPicker(GetMainWindow)), pluginServices, plugins, out var player);
         _ = new Appearance(this, settings, themes, christmas,
             mainViewModel.Player); // subscribes itself; applies the theme before any window exists
         if (mainViewModel.Player is { } playerForPlugins) pluginServices.UsePlayer(playerForPlugins);
@@ -152,7 +152,7 @@ public partial class App : Application
             {
                 var wanted = settings.DiscordPresenceEnabled && DiscordPresence.ApplicationId.Length > 0 &&
                              mainViewModel.Player is not null;
-                if (wanted && presence is null) presence = new DiscordPresence(mainViewModel.Player!, settings);
+                if (wanted && presence is null) presence = new DiscordPresence(mainViewModel.Player!, settings, new PluginCoverSource(plugins));
                 else if (!wanted && presence is not null)
                 {
                     presence.Dispose();
@@ -270,7 +270,8 @@ public partial class App : Application
     // The app still opens without a working audio engine so the reason can be shown, e.g. a missing bass.dll.
     private static MainViewModel CreateMainViewModel(
         ThemeCatalog themes, Func<LocalLibrary?, IDocumentStore?, StudioViewModel> studio,
-        AppSettings appSettings, ChristmasState christmas, PluginsSettingsViewModel pluginsPage, PluginManager plugins, out IAudioPlayer? player)
+        AppSettings appSettings, ChristmasState christmas, PluginsSettingsViewModel pluginsPage,
+        PluginServices pluginServices, PluginManager plugins, out IAudioPlayer? player)
     {
         try
         {
@@ -299,7 +300,9 @@ public partial class App : Application
         try
         {
             var library = LocalLibrary.Open(libraryPath);
-            _ = new LinkedCovers(playerViewModel, appSettings, library); // subscribes itself
+            var covers = new LinkedCovers(playerViewModel, appSettings, library, library, new PluginCoverSource(plugins));
+            plugins.Changed += (_, _) => Dispatcher.UIThread.Post(covers.PluginsChanged);
+            pluginServices.UseCovers(library);
             Func<TrackSummary, PropertiesViewModel> properties = track =>
                 new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library);
             var songs = new SongsViewModel(library, library, new FolderPicker(GetMainWindow), playerViewModel,

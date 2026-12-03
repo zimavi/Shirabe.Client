@@ -23,4 +23,7 @@ public interface IPluginServices
     void Log(string pluginId, string message);
 
     void Notify(string pluginId, string message);
+
+    /// <summary>Deletes what the app itself keeps for a plugin whose data the user asked to have deleted.</summary>
+    Task DeleteDataAsync(string pluginId);
 }

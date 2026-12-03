@@ -96,6 +96,23 @@ public sealed record TrackSummary(
     }
 }
 
+/// <summary>
+/// Covers that plugins found for songs with none of their own, remembered per song. The pictures themselves are fetched and
+/// kept as linked ones are (<see cref="IArtworkLinks"/>).
+/// </summary>
+public interface IPluginCovers
+{
+    /// <summary>The path of the picture remembered for the song, or null when none is or it is no longer on this computer.</summary>
+    Task<string?> FindCoverAsync(Guid recordingId, CancellationToken cancellationToken = default);
+
+    /// <summary>Remembers where the song's cover came from, replacing what was remembered. A song outside the library is skipped.</summary>
+    Task RememberCoverAsync(Guid recordingId, string pluginId, string url, string? sha256,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Forgets every cover this plugin gave.</summary>
+    Task ForgetCoversAsync(string pluginId, CancellationToken cancellationToken = default);
+}
+
 /// <summary>Pictures that metadata documents link to (standard, section 7). Fetching is always the caller's decision.</summary>
 public interface IArtworkLinks
 {
