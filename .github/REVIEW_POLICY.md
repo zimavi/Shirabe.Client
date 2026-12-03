@@ -13,7 +13,10 @@ Owners" rule. Unlike the native rule, it exempts the repository owner.
 
 ## Policy
 
-Every open pull request into the default branch (`master`) gets a status. First match:
+Every open pull request into the default branch (`master`) gets a status, also one higher up in a
+[stack](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) based on it. Such a pull request is
+judged on its own changes (against the branch below it), with the `CODEOWNERS` of `master`. A pull request into another
+branch outside a stack gets none. First match:
 
 | Situation | State |
 |---|---|
@@ -32,7 +35,8 @@ commits.
 ## CODEOWNERS
 
 - Looked for as `.github/CODEOWNERS`, `CODEOWNERS`, then `docs/CODEOWNERS`; the first found counts.
-- Read from the **current tip of the base branch**, never from the pull request. A change to it takes effect once merged.
+- Read from the **current tip of the base branch** (of a stack: the base of the stack), never from the pull request. A
+  change to it takes effect once merged.
 - GitHub's syntax: the **last matching line wins**; a line without owners leaves its paths unowned; paths are case
   sensitive; `docs/*` covers direct children only; `apps/` any folder of that name; `/apps/` only at the root; `**`
   crosses folders; `#` starts a comment; `\ ` is a space in a pattern.
@@ -86,7 +90,8 @@ not do. The `assign` job is therefore only an optional **gap filler**, off by de
 has next to nothing to do. To enable it, set the Actions **variable** `AUTO_ASSIGN_REVIEWERS` to `true`
 (Settings > Secrets and variables > Actions > Variables).
 
-- Only for `pending`, non-draft pull requests into the default branch that the owner did not author.
+- Only for `pending`, non-draft pull requests into the default branch (directly or in a stack) that the owner did not
+  author.
 - A group is left alone when any of its eligible owners is requested, was ever requested (also if removed since) or has
   reviewed. So it asks at most once, picks no replacement, and never removes a request.
 - Greedy smallest set covering the other groups; ties by fewest open review requests, then login. A group without an
@@ -95,7 +100,7 @@ has next to nothing to do. To enable it, set the Actions **variable** `AUTO_ASSI
 
 ## When it is evaluated
 
-Every run judges **all** open pull requests into `master` from their current state, and posts only what differs from the
+Every run judges **all** open pull requests into `master`, stacked ones included, from their current state, and posts only what differs from the
 status already there.
 
 | Trigger | Covers |

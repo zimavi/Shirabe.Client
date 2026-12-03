@@ -13,6 +13,9 @@ const WRITE = ['admin', 'write']; // maintain is reported as write
 const DECIDING = ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED']; // a comment changes nothing a reviewer said before
 const WORST_FIRST = ['error', 'failure', 'pending', 'success'];
 
+// Where a pull request ends up. In a stack that is the base of the stack, against which GitHub also applies the rules of
+// every pull request in it; otherwise the branch it names.
+const targetOf = (pull) => pull.stack?.base.ref ?? pull.base.ref;
 const lower = (login) => String(login ?? '').toLowerCase(); // logins ignore case, paths do not
 const mentions = (logins, separator = ', ') => logins.map((login) => `@${login}`).join(separator);
 const verdict = (state, description, more) => ({ state, description, ...more });
@@ -283,8 +286,8 @@ async function evaluatePull(api, pull) {
   const settled = reviewVerdict(reviews, api.owner);
   if (settled) return settled;
 
-  // From the base branch, never from the pull request: otherwise it could name its own approvers.
-  const text = await api.codeowners(base.ref);
+  // From the target branch, never from the pull request or one below it in a stack: they could name their own approvers.
+  const text = await api.codeowners(targetOf(pull));
   const { rules, errors } = parseCodeowners(text ?? '');
   if (errors.length) {
     return verdict('error', `CODEOWNERS is invalid (line ${errors[0].line}); only the repository owner can approve`);
@@ -322,12 +325,13 @@ async function publish(api, sha, status) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Runs
 
-/** Evaluates every open pull request into the default branch, whatever the event was. */
+/** Evaluates every open pull request into the default branch, directly or through a stack, whatever the event was. */
 async function run({ github, context, core }) {
   const api = createApi(github, context.repo);
   let pulls;
   try {
-    pulls = await api.openPulls({ base: await api.defaultBranch() });
+    const branch = await api.defaultBranch();
+    pulls = (await api.openPulls()).filter((pull) => targetOf(pull) === branch);
   } catch (error) {
     // Nothing can be judged: at least do not leave the commit of this event looking approved.
     const sha = context.payload.pull_request?.head.sha ?? context.payload.workflow_run?.head_sha;
@@ -375,7 +379,7 @@ async function assign({ github, context, core }) {
   for (const pull of pulls) for (const user of pull.requested_reviewers ?? []) count(lower(user.login));
 
   for (const pull of pulls) {
-    if (pull.base.ref !== branch || pull.draft || api.isOwner(pull.user?.login)) continue;
+    if (targetOf(pull) !== branch || pull.draft || api.isOwner(pull.user?.login)) continue;
     try {
       const { state, missing } = await evaluatePull(api, pull);
       if (state !== 'pending') continue;

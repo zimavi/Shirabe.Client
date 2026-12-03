@@ -1,7 +1,7 @@
 name: Maintainer review
 
 # Reports the commit status "Maintainer review", which the branch rules can require, for every open pull request into
-# the default branch: green for the repository owner's own, otherwise once the owner, or the code owners named in
+# the default branch, directly or in a stack: green for the repository owner's own, otherwise once the owner, or the code owners named in
 # .github/CODEOWNERS for everything changed, approved, and nobody with write access requests changes.
 # The rules are in .github/scripts/codeowner-review.js, the policy and its limits in .github/REVIEW_POLICY.md.
 # A commit status rather than the job's own check: it shows a changing text under a name that stays the same.
