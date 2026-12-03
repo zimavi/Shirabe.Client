@@ -346,6 +346,15 @@ public sealed class PluginManager
             if (!deleteData) return;
 
             DeleteQuietly(DataFolderOf(entry.Id));
+            try
+            {
+                await _services.DeleteDataAsync(entry.Id).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                _services.Log(entry.Id, $"Some of its data could not be deleted: {ex.Message}");
+            }
+
             foreach (var name in entry.Record.SecretNames)
             {
                 try

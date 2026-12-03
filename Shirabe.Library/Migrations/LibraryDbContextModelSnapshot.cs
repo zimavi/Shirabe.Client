@@ -215,6 +215,35 @@ namespace Shirabe.Library.Migrations
                     b.ToTable("PlaylistEntries");
                 });
 
+            modelBuilder.Entity("Shirabe.Library.Model.PluginCover", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PluginId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RecordingId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Sha256")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PluginId");
+
+                    b.HasIndex("RecordingId")
+                        .IsUnique();
+
+                    b.ToTable("PluginCovers");
+                });
+
             modelBuilder.Entity("Shirabe.Library.Model.Recording", b =>
                 {
                     b.Property<Guid>("Id")
@@ -371,6 +400,15 @@ namespace Shirabe.Library.Migrations
                         .IsRequired();
 
                     b.Navigation("Recording");
+                });
+
+            modelBuilder.Entity("Shirabe.Library.Model.PluginCover", b =>
+                {
+                    b.HasOne("Shirabe.Library.Model.Recording", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Shirabe.Library.Model.ReleaseTrack", b =>

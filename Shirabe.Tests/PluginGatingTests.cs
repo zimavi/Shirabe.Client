@@ -29,6 +29,14 @@ public sealed class FakeServices : IPluginServices
     }
 
     public void Notify(string pluginId, string message) => Notifications.Add($"{pluginId}: {message}");
+
+    public List<string> Deleted { get; } = [];
+
+    public Task DeleteDataAsync(string pluginId)
+    {
+        Deleted.Add(pluginId);
+        return Task.CompletedTask;
+    }
 }
 
 public sealed class FakePlayback : IPlayback

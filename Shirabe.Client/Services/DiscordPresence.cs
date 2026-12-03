@@ -3,7 +3,9 @@ using System.Text;
 
 using DiscordRPC;
 
+using Shirabe.Client.Plugins;
 using Shirabe.Client.ViewModels;
+using Shirabe.Core.Library;
 
 namespace Shirabe.Client.Services;
 
@@ -24,15 +26,23 @@ public sealed class DiscordPresence : IDisposable
     /// <summary>Key of the image uploaded under the application's Rich Presence assets.</summary>
     private const string FallbackImage = "main";
 
+    /// <summary>The longest image address the Discord library takes; it throws on a longer one.</summary>
+    private const int MaxImageAddress = 256;
+
     private readonly PlayerViewModel _player;
     private readonly AppSettings _settings;
     private readonly DiscordRpcClient _client;
     private readonly CoverLookup _covers = new();
+    private readonly PluginCoverSource? _plugins;
 
-    public DiscordPresence(PlayerViewModel player, AppSettings settings)
+    // What the plugins said about the last song asked about: the card is redrawn on every seek, and must not ask again.
+    private (TrackSummary Track, string Asking, Task<string?> Url)? _asked;
+
+    public DiscordPresence(PlayerViewModel player, AppSettings settings, PluginCoverSource? plugins = null)
     {
         _player = player;
         _settings = settings;
+        _plugins = plugins;
         _client = new DiscordRpcClient(ApplicationId);
         _client.Initialize();
         _player.PropertyChanged += OnPlayerPropertyChanged;
@@ -76,21 +86,49 @@ public sealed class DiscordPresence : IDisposable
     private async void Update()
     {
         // A cover the song's own metadata points to is already a public address: no need to look one up.
-        string? cover = _player.CurrentTrack?.CoverUrl;
-        var artist = _player.Subtitle;
-        var album = _player.Album;
-        var lookup = cover is null && _settings.CoverLookupEnabled && artist is not (null or "Unknown artist") &&
-                     !string.IsNullOrWhiteSpace(album);
-        var cached = lookup && _covers.TryGetCached(artist!, album!, out cover);
+        var track = _player.CurrentTrack;
+        if (track is not { CoverUrl: null } || !_settings.CoverLookupEnabled)
+        {
+            SetPresence(track?.CoverUrl);
+            return;
+        }
 
-        SetPresence(cover);
-
-        if (!lookup || cached) return;
+        var lookup = LookUpAsync(track, _player.Subtitle, _player.Album);
+        SetPresence(lookup.IsCompletedSuccessfully ? lookup.Result : null);
+        if (lookup.IsCompleted) return;
 
         // Show the card at once, then again with the cover once it is found (if the same song is still playing).
-        var found = await _covers.FindAsync(artist!, album!);
-        if (found is not null && _player.IsPlaying && _player.Subtitle == artist && _player.Album == album)
+        var found = await lookup;
+        if (found is not null && !_client.IsDisposed && _player.IsPlaying && _player.CurrentTrack == track)
             SetPresence(found);
+    }
+
+    /// <summary>The plugins first, then iTunes.</summary>
+    private async Task<string?> LookUpAsync(TrackSummary track, string? artist, string? album)
+    {
+        if (await FromPluginsAsync(track) is { } offered) return offered;
+
+        if (artist is null or "Unknown artist" || string.IsNullOrWhiteSpace(album)) return null;
+
+        return await _covers.FindAsync(artist, album);
+    }
+
+    private Task<string?> FromPluginsAsync(TrackSummary track)
+    {
+        if (_plugins is null) return Task.FromResult<string?>(null);
+
+        var asking = _plugins.Asking;
+        if (_asked is not { } last || last.Track != track || last.Asking != asking)
+            _asked = (track, asking, FirstOfferAsync(_plugins, track));
+        return _asked.Value.Url;
+    }
+
+    private static async Task<string?> FirstOfferAsync(PluginCoverSource plugins, TrackSummary track)
+    {
+        await foreach (var offer in plugins.OffersAsync(track))
+            if (offer.Url.Length <= MaxImageAddress) return offer.Url;
+
+        return null;
     }
 
     private void SetPresence(string? cover)
@@ -123,7 +161,7 @@ public sealed class DiscordPresence : IDisposable
         // A cover must be a public URL (see CoverLookup); without one, show the app's own image uploaded in the portal.
         presence.Assets = new Assets
         {
-            LargeImageKey = coverUrl ?? FallbackImage,
+            LargeImageKey = coverUrl is { Length: <= MaxImageAddress } ? coverUrl : FallbackImage,
             LargeImageText = Fit(album),
             SmallImageKey =
                 isPlaying ? (isRepeatOne ? RepeatId : isRepeat ? PlaylistRepeatId : PlayingId) : PausedId,

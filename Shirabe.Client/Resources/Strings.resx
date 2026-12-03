@@ -410,16 +410,16 @@
         <comment>Accessible name of the switch.</comment></data>
     <data name="Connections_CoverLookup" xml:space="preserve"><value>Look up album covers online</value>
         <comment>Name of an on/off switch. A cover is the album artwork.</comment></data>
-    <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Sends the artist and album name to Apple's iTunes Search to find a cover for the Discord card. Nothing else leaves your computer.</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it.</comment></data>
+    <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Asks your cover plugins, then Apple's iTunes Search, for a cover for the Discord card. iTunes is sent the artist and album name. A plugin is told the song's title, artists, album and length.</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it. "Plugins" are add-ons made by other people.</comment></data>
     <data name="Connections_CoverLookupName" xml:space="preserve"><value>Cover lookup</value>
         <comment>Accessible name of the switch.</comment></data>
     <data name="Connections_SectionArtwork" xml:space="preserve"><value>ARTWORK</value>
         <comment>Small heading above the setting about downloading cover images. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Connections_DownloadArtwork" xml:space="preserve"><value>Download linked artwork</value>
         <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
-    <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>When a song's metadata links to a cover, it is downloaded as the song is shown and kept on this computer. The website it comes from can see your address and that you played this song. A cover linked by a playlist file is downloaded when you import the file.</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address.</comment></data>
+    <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>When a song's metadata links to a cover, it is downloaded as the song is shown and kept on this computer. For a song with no cover, your cover plugins are asked for one. The website a cover comes from can see your address and that you played this song. A cover linked by a playlist file is downloaded when you import the file.</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Plugins" are add-ons made by other people.</comment></data>
 
     <!-- Settings: Connections, Last.fm -->
     <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
@@ -906,7 +906,7 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Button that removes a plugin.</comment></data>
     <data name="Plugins_RemoveHint" xml:space="preserve"><value>The plugin is removed from Shirabe. A developer folder itself is never deleted.</value>
         <comment>Explanation in the question before a plugin is removed.</comment></data>
-    <data name="Plugins_DeleteData" xml:space="preserve"><value>Also delete what the plugin saved (its files and secrets)</value>
+    <data name="Plugins_DeleteData" xml:space="preserve"><value>Also delete what the plugin saved (its files, secrets and the covers it found)</value>
         <comment>Option in the question before a plugin is removed.</comment></data>
     <data name="Plugins_Permissions" xml:space="preserve"><value>Permissions</value>
         <comment>Heading of the list of permissions of a plugin.</comment></data>

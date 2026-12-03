@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
+using Shirabe.Core.Library;
 using Shirabe.PluginHost;
 using Shirabe.Plugins;
 
@@ -44,6 +45,13 @@ public sealed class PluginServices : IPluginServices
         _playback = new PluginPlayback(player);
         _queue = new PluginQueue(player);
     }
+
+    private IPluginCovers? _covers;
+
+    /// <summary>The covers plugins found, so that removing a plugin with its data forgets them.</summary>
+    public void UseCovers(IPluginCovers covers) => _covers = covers;
+
+    public Task DeleteDataAsync(string pluginId) => _covers?.ForgetCoversAsync(pluginId) ?? Task.CompletedTask;
 
     public ISecrets Secrets { get; }
 

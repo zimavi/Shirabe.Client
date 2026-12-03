@@ -12,10 +12,6 @@ public sealed class CoverLookup
 
     private readonly Dictionary<string, string?> _cache = new();
 
-    /// <summary>The cached answer, or false if <see cref="FindAsync"/> has not finished for this album yet.</summary>
-    public bool TryGetCached(string artist, string album, out string? url) =>
-        _cache.TryGetValue(Key(artist, album), out url);
-
     /// <summary>A cover URL, or null when nothing matches. A network failure is not cached, so it is tried again later.</summary>
     public async Task<string?> FindAsync(string artist, string album, CancellationToken cancellationToken = default)
     {

@@ -42,6 +42,15 @@ public class DiscordPresenceTests
     }
 
     [Fact]
+    public void An_image_address_too_long_for_discord_falls_back_to_the_main_image()
+    {
+        var presence = DiscordPresence.Build("Song", null, null, "https://example.com/" + new string('a', 300), true,
+            false, false, TimeSpan.Zero, TimeSpan.Zero, Now);
+
+        Assert.Equal("main", presence.Assets.LargeImageKey);
+    }
+
+    [Fact]
     public void Fields_discord_would_reject_are_fitted()
     {
         var presence = DiscordPresence.Build(new string('я', 200), null, "A", null, true, false, false, TimeSpan.Zero,

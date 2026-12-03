@@ -29,6 +29,8 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
 
     public DbSet<PlaylistEntry> PlaylistEntries => Set<PlaylistEntry>();
 
+    public DbSet<PluginCover> PluginCovers => Set<PluginCover>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Ids are generated in code (GUID v7), never by the database.
@@ -74,6 +76,13 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
             e.HasOne<Playlist>().WithMany(p => p.Entries).HasForeignKey(x => x.PlaylistId);
             e.HasOne(x => x.Recording).WithMany().HasForeignKey(x => x.RecordingId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.PlaylistId, x.Position });
+        });
+
+        modelBuilder.Entity<PluginCover>(e =>
+        {
+            e.HasOne<Recording>().WithMany().HasForeignKey(c => c.RecordingId);
+            e.HasIndex(c => c.RecordingId).IsUnique();
+            e.HasIndex(c => c.PluginId);
         });
 
         modelBuilder.Entity<ArtistCredit>(e =>
