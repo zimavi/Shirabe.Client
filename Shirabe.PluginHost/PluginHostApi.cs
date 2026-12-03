@@ -23,7 +23,10 @@ internal sealed class PluginHostApi : IPluginHost
     private readonly List<object> _providers = [];
     private EventHandler? _languageChanged;
 
-    public PluginHostApi(string id, string dataFolder, IPluginServices services, PluginGate gate)
+    /// <param name="settings">The plugin's settings; the manager owns them, because their values outlive the plugin.</param>
+    /// <param name="secretChanged">Told when the plugin saves (true) or deletes (false) a secret, to know what to delete when the plugin is removed.</param>
+    public PluginHostApi(string id, string dataFolder, IPluginServices services, IPluginSettings settings, PluginGate gate,
+        Action<string, bool> secretChanged)
     {
         _id = id;
         _services = services;
@@ -35,8 +38,8 @@ internal sealed class PluginHostApi : IPluginHost
         _permissions = new PermissionView(gate, _pump);
         _playback = new GatedPlayback(services.Playback, gate, _pump);
         _queue = new GatedQueue(services.Queue, gate, _pump);
-        _settings = new ForwardedSettings(services.SettingsFor(id), gate, _pump);
-        _secrets = new GatedSecrets(services.Secrets, gate, id + ":");
+        _settings = new ForwardedSettings(settings, gate, _pump);
+        _secrets = new GatedSecrets(services.Secrets, gate, id + ":", secretChanged);
         services.LanguageChanged += OnLanguageChanged;
     }
 
@@ -328,7 +331,7 @@ internal sealed class ForwardedSettings : IPluginSettings
     private void OnButtonClicked(object? sender, SettingEventArgs e) => _pump.Post(() => _buttonClicked?.Invoke(this, e));
 }
 
-internal sealed class GatedSecrets(ISecrets inner, PluginGate gate, string prefix) : ISecrets
+internal sealed class GatedSecrets(ISecrets inner, PluginGate gate, string prefix, Action<string, bool> changed) : ISecrets
 {
     public async Task<string?> GetAsync(string name, CancellationToken cancellationToken = default)
     {
@@ -340,12 +343,14 @@ internal sealed class GatedSecrets(ISecrets inner, PluginGate gate, string prefi
     {
         gate.Need(PluginPermissions.Secrets);
         await inner.SetAsync(prefix + Checked(name), secret, cancellationToken).ConfigureAwait(false);
+        changed(name, true);
     }
 
     public async Task DeleteAsync(string name, CancellationToken cancellationToken = default)
     {
         gate.Need(PluginPermissions.Secrets);
         await inner.DeleteAsync(prefix + Checked(name), cancellationToken).ConfigureAwait(false);
+        changed(name, false);
     }
 
     private static string Checked(string name) =>

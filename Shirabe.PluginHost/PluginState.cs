@@ -14,6 +14,18 @@ public sealed class PluginRecord
 
     /// <summary>The folder a developer plugin is loaded from; null for a plugin installed from a package.</summary>
     public string? DeveloperFolder { get; set; }
+
+    /// <summary>The values the user set for the plugin's declared settings (never a secret).</summary>
+    public Dictionary<string, string> Settings { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>Names of the secrets kept for the plugin (those it saved and those the user typed into a secret setting), so removing the plugin can delete them.</summary>
+    public List<string> SecretNames { get; set; } = [];
+
+    /// <summary>Server-address setting key → the host of its value. The host is a network permission the user has to allow.</summary>
+    public Dictionary<string, string> ServerHosts { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>Hosts the user accepted to reach over plain http, after a warning.</summary>
+    public List<string> PlainHttpHosts { get; set; } = [];
 }
 
 /// <summary><c>plugins.json</c>: the plugins in the order the user keeps them, and the answers to the permission prompts.</summary>

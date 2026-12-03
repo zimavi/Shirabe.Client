@@ -1,0 +1,255 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:views="using:Shirabe.Client.Views"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="800"
+             x:Class="Shirabe.Client.Views.PluginsSettingsView"
+             x:DataType="vm:PluginsSettingsViewModel">
+    <UserControl.DataTemplates>
+        <!-- The settings a plugin declared, one template per kind of field -->
+        <DataTemplate DataType="vm:TextFieldViewModel">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" TextWrapping="Wrap"
+                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding Text}" IsVisible="{Binding !IsSecret}" AutomationProperties.Name="{Binding Label}" />
+                    <TextBox Text="{Binding Text}" IsVisible="{Binding IsSecret}" PasswordChar="•"
+                             AutomationProperties.Name="{Binding Label}" />
+                    <Button Grid.Column="1" Classes="accent" Content="{loc:T Plugins_Save}" Command="{Binding SaveCommand}"
+                            IsEnabled="{Binding IsDirty}" />
+                    <Button Grid.Column="2" Classes="quiet" Content="{loc:T Plugins_Reset}" Command="{Binding ResetCommand}" />
+                </Grid>
+                <TextBlock Text="{loc:T Plugins_SecretSaved}" IsVisible="{Binding HasSavedSecret}" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Border IsVisible="{Binding IsWarningAboutHttp}" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="{DynamicResource RadiusSmall}" Padding="12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{loc:T Plugins_PlainHttpTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding PlainHttpText}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Classes="quiet" Content="{loc:T Plugins_Cancel}" Command="{Binding CancelPlainHttpCommand}" />
+                            <Button Classes="accent" Content="{loc:T Plugins_PlainHttpAccept}"
+                                    Command="{Binding AcceptPlainHttpCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="12" Foreground="IndianRed"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="vm:BoolFieldViewModel">
+            <StackPanel Spacing="4">
+                <views:SettingRow Title="{Binding Label}" Description="{Binding Description}">
+                    <ToggleSwitch IsChecked="{Binding IsOn}" AutomationProperties.Name="{Binding Label}" />
+                </views:SettingRow>
+                <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="12" Foreground="IndianRed"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="vm:ChoiceFieldViewModel">
+            <StackPanel Spacing="4">
+                <views:SettingRow Title="{Binding Label}" Description="{Binding Description}">
+                    <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" MinWidth="160"
+                              AutomationProperties.Name="{Binding Label}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </views:SettingRow>
+                <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="12" Foreground="IndianRed"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="vm:ButtonFieldViewModel">
+            <StackPanel Spacing="4">
+                <views:SettingRow Title="{Binding Label}" Description="{Binding Description}">
+                    <Button Content="{Binding Label}" Command="{Binding PressCommand}" />
+                </views:SettingRow>
+                <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="12" Foreground="IndianRed"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <StackPanel Spacing="12">
+        <TextBlock Text="{loc:T Plugins_NotAvailable}" IsVisible="{Binding !IsAvailable}" TextWrapping="Wrap"
+                   Foreground="{DynamicResource TextSecondaryBrush}" />
+
+        <StackPanel Spacing="12" IsVisible="{Binding IsAvailable}">
+            <!-- What plugins can and cannot be trusted with: said once, at the top -->
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="16">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{loc:T Plugins_NotSandboxedTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:T Plugins_NotSandboxed}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{loc:T Plugins_SafeMode}" IsVisible="{Binding SafeMode}" TextWrapping="Wrap"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="{loc:T Plugins_SecretsInMemory}" IsVisible="{Binding SecretsInMemoryOnly}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+
+            <WrapPanel>
+                <Button Classes="accent" Content="{loc:T Plugins_Install}" Command="{Binding InstallCommand}"
+                        Margin="0,0,8,8" />
+                <Button Content="{loc:T Plugins_AddFolder}" Command="{Binding AddFolderCommand}" Margin="0,0,8,8" />
+            </WrapPanel>
+
+            <TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" TextWrapping="Wrap" />
+
+            <!-- A package waits for the user to confirm it -->
+            <Border IsVisible="{Binding HasPreview}" Background="{DynamicResource SurfaceBrush}"
+                    CornerRadius="{DynamicResource RadiusSmall}" Padding="16">
+                <StackPanel Spacing="10" DataContext="{Binding Preview}" x:DataType="vm:InstallPreviewViewModel">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding By}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="{loc:T Plugins_PreviewAsks}" TextWrapping="Wrap" IsVisible="{Binding AsksForPermissions}"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ItemsControl ItemsSource="{Binding Permissions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="12,0,0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{loc:T Plugins_Unsigned}" TextWrapping="Wrap" Foreground="IndianRed" />
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{loc:T Plugins_Checksum}" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox Text="{Binding Checksum}" IsReadOnly="True" FontFamily="Consolas,Menlo,monospace"
+                                 FontSize="12" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Classes="quiet" Content="{loc:T Plugins_Cancel}" Command="{Binding CancelCommand}" />
+                        <Button Classes="accent" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- The permission prompt: all off until the user decides -->
+            <Border IsVisible="{Binding HasPrompt}" Background="{DynamicResource SurfaceBrush}"
+                    CornerRadius="{DynamicResource RadiusSmall}" Padding="16">
+                <StackPanel Spacing="10" DataContext="{Binding Prompt}" x:DataType="vm:PermissionPromptViewModel">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:T Plugins_PromptHint}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PermissionRowViewModel">
+                                <views:SettingRow Title="{Binding Title}" Description="{Binding Description}">
+                                    <ToggleSwitch IsChecked="{Binding IsAllowed}" AutomationProperties.Name="{Binding Title}" />
+                                </views:SettingRow>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Classes="quiet" Content="{loc:T Plugins_Cancel}" Command="{Binding CancelCommand}" />
+                        <Button Classes="accent" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="{loc:T Plugins_SectionInstalled}" Margin="0,12,0,0" />
+            <TextBlock Text="{loc:T Plugins_Empty}" IsVisible="{Binding !HasCards}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+
+            <ItemsControl ItemsSource="{Binding Cards}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PluginCardViewModel">
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource RadiusSmall}"
+                                Padding="16" Margin="0,0,0,12">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding VersionText}" FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{Binding AuthorsText}" FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                                  Command="{Binding ToggleCommand}" VerticalAlignment="Top"
+                                                  AutomationProperties.Name="{Binding Name}" />
+                                </Grid>
+                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
+                                           IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <WrapPanel>
+                                    <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" Margin="0,0,12,0" />
+                                    <TextBlock Text="{loc:T Plugins_DeveloperTag}" IsVisible="{Binding IsDeveloperFolder}"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0" />
+                                    <TextBlock Text="{loc:T Plugins_UpdateInstalled}" IsVisible="{Binding UpdatePending}"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding ErrorText}" IsVisible="{Binding HasError}" TextWrapping="Wrap"
+                                           Foreground="IndianRed" />
+
+                                <!-- Permissions the plugin asks for that have not been answered -->
+                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPending}">
+                                    <TextBlock Text="{loc:T Plugins_NewPermissions}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                    <Button Content="{loc:T Plugins_Review}" Command="{Binding ReviewCommand}" />
+                                </StackPanel>
+
+                                <WrapPanel>
+                                    <Button Classes="quiet" Content="{loc:T Plugins_Reload}" Command="{Binding ReloadCommand}"
+                                            IsEnabled="{Binding CanReload}" Margin="0,0,8,0" />
+                                    <Button Classes="quiet" Content="{loc:T Plugins_MoveUp}" Command="{Binding MoveUpCommand}"
+                                            IsEnabled="{Binding CanMoveUp}" Margin="0,0,8,0" />
+                                    <Button Classes="quiet" Content="{loc:T Plugins_MoveDown}" Command="{Binding MoveDownCommand}"
+                                            IsEnabled="{Binding CanMoveDown}" Margin="0,0,8,0" />
+                                    <Button Classes="quiet" Content="{loc:T Plugins_Remove}" Command="{Binding AskRemoveCommand}" />
+                                </WrapPanel>
+
+                                <Border IsVisible="{Binding IsConfirmingRemove}" BorderBrush="{DynamicResource TextSecondaryBrush}"
+                                        BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{loc:T Plugins_RemoveHint}" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <CheckBox IsChecked="{Binding DeleteData}" Content="{loc:T Plugins_DeleteData}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <Button Classes="quiet" Content="{loc:T Plugins_Cancel}" Command="{Binding CancelRemoveCommand}" />
+                                            <Button Classes="accent" Content="{loc:T Plugins_Remove}" Command="{Binding ConfirmRemoveCommand}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <Expander Header="{loc:T Plugins_Permissions}" IsVisible="{Binding HasPermissions}">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{loc:T Plugins_NetworkNote}" TextWrapping="Wrap" FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <ItemsControl ItemsSource="{Binding Permissions}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:PermissionRowViewModel">
+                                                    <views:SettingRow Title="{Binding Title}" Description="{Binding Description}">
+                                                        <ToggleSwitch IsChecked="{Binding IsAllowed}"
+                                                                      AutomationProperties.Name="{Binding Title}" />
+                                                    </views:SettingRow>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Expander>
+
+                                <Expander Header="{loc:T Plugins_Settings}" IsVisible="{Binding HasFields}">
+                                    <ItemsControl ItemsSource="{Binding Fields}" />
+                                </Expander>
+
+                                <Expander Header="{loc:T Plugins_Activity}">
+                                    <TextBox Text="{Binding LogText, Mode=OneWay}" IsReadOnly="True" MinHeight="60" MaxHeight="200"
+                                             FontFamily="Consolas,Menlo,monospace" FontSize="12" />
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

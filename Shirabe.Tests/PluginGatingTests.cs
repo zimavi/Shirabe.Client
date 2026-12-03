@@ -8,7 +8,7 @@ using Xunit;
 namespace Shirabe.Tests;
 
 /// <summary>What the app offers plugins, with doubles that record what reaches them.</summary>
-internal sealed class FakeServices : IPluginServices
+public sealed class FakeServices : IPluginServices
 {
     public FakePlayback FakePlayback { get; } = new();
     public FakeQueue FakeQueue { get; } = new();
@@ -20,7 +20,6 @@ internal sealed class FakeServices : IPluginServices
     public IPlayback Playback => FakePlayback;
     public IQueue Queue => FakeQueue;
     public ISecrets Secrets => FakeSecrets;
-    public IPluginSettings SettingsFor(string pluginId) => FakeSettings;
     public string Language { get; set; } = "en";
     public event EventHandler? LanguageChanged;
     public void RaiseLanguageChanged() => LanguageChanged?.Invoke(this, EventArgs.Empty);
@@ -32,7 +31,7 @@ internal sealed class FakeServices : IPluginServices
     public void Notify(string pluginId, string message) => Notifications.Add($"{pluginId}: {message}");
 }
 
-internal sealed class FakePlayback : IPlayback
+public sealed class FakePlayback : IPlayback
 {
     private static readonly PlaybackSnapshot Snapshot = new(null, PlaybackState.Stopped, TimeSpan.Zero, null, 1, 1);
 
@@ -54,7 +53,7 @@ internal sealed class FakePlayback : IPlayback
     }
 }
 
-internal sealed class FakeQueue : IQueue
+public sealed class FakeQueue : IQueue
 {
     public List<string> Calls { get; } = [];
     public event EventHandler<QueueChangedEventArgs>? Changed;
@@ -74,7 +73,7 @@ internal sealed class FakeQueue : IQueue
     }
 }
 
-internal sealed class FakeSecrets : ISecrets
+public sealed class FakeSecrets : ISecrets
 {
     public Dictionary<string, string> Stored { get; } = [];
     public Task<string?> GetAsync(string name, CancellationToken cancellationToken = default) => Task.FromResult(Stored.GetValueOrDefault(name));
@@ -92,7 +91,7 @@ internal sealed class FakeSecrets : ISecrets
     }
 }
 
-internal sealed class FakeSettings : IPluginSettings
+public sealed class FakeSettings : IPluginSettings
 {
     public event EventHandler<SettingEventArgs>? Changed;
     public event EventHandler<SettingEventArgs>? ButtonClicked;
@@ -106,10 +105,11 @@ public class PluginGatingTests
 {
     private readonly FakeServices _services = new();
     private readonly HashSet<string> _granted = [];
+    private readonly List<string> _secretChanges = [];
 
     private PluginHostApi NewHost()
     {
-        lock (_granted) return new PluginHostApi("test.plugin", Path.GetTempPath(), _services, Gate());
+        lock (_granted) return new PluginHostApi("test.plugin", Path.GetTempPath(), _services, _services.FakeSettings, Gate(), (name, saved) => _secretChanges.Add($"{name}:{saved}"));
     }
 
     private PluginGate Gate()
@@ -202,6 +202,7 @@ public class PluginGatingTests
         Assert.Equal(["test.plugin:key"], _services.FakeSecrets.Stored.Keys);
         await host.Secrets.DeleteAsync("key", TestContext.Current.CancellationToken);
         Assert.Empty(_services.FakeSecrets.Stored);
+        Assert.Equal(["key:True", "key:False"], _secretChanges);
     }
 
     [Fact]

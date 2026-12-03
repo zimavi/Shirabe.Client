@@ -7,106 +7,8 @@ using Xunit;
 namespace Shirabe.Tests;
 
 /// <summary>The plugin host with a real plugin (Shirabe.Tests.Plugins/TestPlugin) loaded from disk.</summary>
-public sealed class PluginManagerTests : IAsyncLifetime
+public sealed class PluginManagerTests : PluginHostTestBase
 {
-    private const string Id = "test.shirabe.plugin";
-
-    private static readonly string Fixture = Path.Combine(AppContext.BaseDirectory, "PluginFixtures", "TestPlugin");
-
-    private readonly string _work = Path.Combine(Path.GetTempPath(), "shirabe-plugin-tests-" + Guid.NewGuid().ToString("N"));
-    private readonly string _root;
-    private readonly FakeServices _services = new();
-    private readonly List<PluginManager> _managers = [];
-
-    public PluginManagerTests()
-    {
-        _root = Path.Combine(_work, "data");
-    }
-
-    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
-
-    public async ValueTask DisposeAsync()
-    {
-        AppDomain.CurrentDomain.SetData("shirabe.test.leak", null);
-        foreach (var manager in _managers) await manager.StopAllAsync();
-
-        try
-        {
-            if (Directory.Exists(_work)) Directory.Delete(_work, recursive: true);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // A copy that could not be unloaded is still locked; it is in the temp folder.
-        }
-    }
-
-    private PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false)
-    {
-        var manager = new PluginManager(_root, _services) { CallTimeout = timeout ?? TimeSpan.FromSeconds(10), SafeMode = safeMode };
-        _managers.Add(manager);
-        return manager;
-    }
-
-    private string Pack(Func<PluginManifest, PluginManifest>? change = null)
-    {
-        var folder = Path.Combine(_work, "package-" + Guid.NewGuid().ToString("N"));
-        CopyFolder(Fixture, folder);
-        if (change is not null)
-        {
-            var manifest = PluginManifest.TryParse(File.ReadAllText(Path.Combine(folder, "plugin.json")), out var m, out _) ? m : throw new InvalidOperationException();
-            File.WriteAllText(Path.Combine(folder, "plugin.json"), change(manifest).ToJson());
-        }
-
-        var package = folder + PluginPackage.Extension;
-        PluginPackage.Pack(folder, package);
-        return package;
-    }
-
-    private static PluginManifest Copy(PluginManifest m, string? version = null, string? api = null, IReadOnlyList<string>? permissions = null) => new()
-    {
-        Id = m.Id,
-        Name = m.Name,
-        Version = version ?? m.Version,
-        Api = api ?? m.Api,
-        Entry = m.Entry,
-        Authors = m.Authors,
-        Description = m.Description,
-        License = m.License,
-        Permissions = permissions ?? m.Permissions,
-        Network = m.Network,
-    };
-
-    private static void CopyFolder(string from, string to)
-    {
-        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
-        {
-            var target = Path.Combine(to, Path.GetRelativePath(from, file));
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(file, target);
-        }
-    }
-
-    private void Behave(string behavior)
-    {
-        var folder = Path.Combine(_root, "plugin-data", Id);
-        Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, "behavior.txt"), behavior);
-    }
-
-    private static Dictionary<string, bool> AllAllowed(PluginInfo info) =>
-        info.Manifest!.Permissions.Concat(info.Manifest.Network.Select(PluginPermissions.Network)).ToDictionary(p => p, _ => true);
-
-    private async Task<PluginManager> InstalledAndRunning()
-    {
-        var manager = NewManager();
-        var info = await manager.InstallAsync(Pack());
-        await manager.EnableAsync(Id, AllAllowed(info));
-        return manager;
-    }
-
-    private static Task<LyricsText?> Ask(GuardedProvider<ILyricsProvider> provider) =>
-        provider.CallAsync<LyricsText>((p, ct) => p.FindAsync(new TrackInfo("Song", ["Artist"]), ct), TestContext.Current.CancellationToken);
-
     [Fact]
     public async Task An_installed_plugin_is_disabled_and_every_permission_is_pending()
     {
@@ -161,6 +63,7 @@ public sealed class PluginManagerTests : IAsyncLifetime
         Assert.Equal(Id, lyrics[1]); // its own Shirabe.Metadata is loaded into the plugin's context ...
         Assert.Equal("Default", lyrics[2]); // ... while the contract is the app's own
         Assert.Equal("0.1.1.0", lyrics[3]); // an older version than the app's, side by side with it
+        Assert.Equal("hi", lyrics[4]); // the plugin reads its own setting (the default, as the user set none)
     }
 
     [Fact]
@@ -172,8 +75,11 @@ public sealed class PluginManagerTests : IAsyncLifetime
 
         var second = NewManager();
         Assert.Equal(PluginStatus.Disabled, second.Find(Id)!.Status);
+        PluginStatus? lastAnnounced = null;
+        second.Changed += (_, _) => lastAnnounced = second.Find(Id)!.Status;
         await second.LoadEnabledAsync();
 
+        Assert.Equal(PluginStatus.Running, lastAnnounced); // the page learns the result, not just "Starting"
         var info = second.Find(Id)!;
         Assert.Equal(PluginStatus.Running, info.Status);
         Assert.False(info.Answers[PluginPermissions.LyricsProvide]);

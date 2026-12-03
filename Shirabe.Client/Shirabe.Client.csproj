@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
@@ -41,6 +41,7 @@
         <ProjectReference Include="..\Shirabe.Core\Shirabe.Core.csproj"/>
         <ProjectReference Include="..\Shirabe.Audio\Shirabe.Audio.csproj"/>
         <ProjectReference Include="..\Shirabe.Library\Shirabe.Library.csproj"/>
+        <ProjectReference Include="..\Shirabe.PluginHost\Shirabe.PluginHost.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

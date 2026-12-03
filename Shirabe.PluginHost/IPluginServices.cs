@@ -16,9 +16,6 @@ public interface IPluginServices
     /// <summary>Secure storage. The host adds the plugin's id to every name, so plugins cannot read each other's secrets.</summary>
     ISecrets Secrets { get; }
 
-    /// <summary>The settings of one plugin.</summary>
-    IPluginSettings SettingsFor(string pluginId);
-
     string Language { get; }
 
     event EventHandler? LanguageChanged;
