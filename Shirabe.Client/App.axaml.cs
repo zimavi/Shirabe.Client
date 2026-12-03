@@ -304,7 +304,8 @@ public partial class App : Application
             plugins.Changed += (_, _) => Dispatcher.UIThread.Post(covers.PluginsChanged);
             pluginServices.UseCovers(library);
             Func<TrackSummary, PropertiesViewModel> properties = track =>
-                new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library);
+                new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library,
+                    new PluginMetadataSource(plugins));
             var songs = new SongsViewModel(library, library, new FolderPicker(GetMainWindow), playerViewModel,
                 properties);
             // Studio writes through the player-aware store: the song that is playing is open, and a file that is open cannot be written to.

@@ -24,6 +24,7 @@ public abstract partial class SongPageViewModel(Func<TrackSummary, PropertiesVie
 
         var dialog = propertiesFactory(track);
         dialog.Closed += (_, _) => Properties = null;
+        dialog.DocumentKept += async (_, _) => await LoadAsync();
         dialog.CanEditInStudio = EditInStudioRequested is not null;
         dialog.EditRequested += (_, document) =>
         {
@@ -35,6 +36,9 @@ public abstract partial class SongPageViewModel(Func<TrackSummary, PropertiesVie
     }
 
     private bool CanShowProperties() => propertiesFactory is not null;
+
+    /// <summary>Reads what the page lists again. Says so itself when that fails.</summary>
+    public abstract Task LoadAsync();
 
     /// <summary>Where "back" leads when another page sent the person here; null: to this page's own list.</summary>
     public Func<Task>? Return

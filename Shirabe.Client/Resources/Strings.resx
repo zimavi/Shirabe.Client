@@ -982,4 +982,18 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Name of a permission a plugin can ask for. {0} is a server name such as lyrics.example.com.</comment></data>
     <data name="Plugins_Perm_network_description" xml:space="preserve"><value>Lets the plugin send requests to this server through Shirabe. It cannot stop other ways a plugin could reach the network.</value>
         <comment>Explains the permission to connect to one server.</comment></data>
+    <data name="Properties_FindMetadata" xml:space="preserve"><value>Find metadata...</value>
+        <comment>Button in the properties of a song. "Metadata" is information about the song, such as its title, artists and release.</comment></data>
+    <data name="Properties_FindMetadataHint" xml:space="preserve"><value>Asks your metadata plugins. They are told the song's title, artists, album and length. Nothing changes until you apply a result.</value>
+        <comment>Explanation under the "Find metadata..." button: keep the privacy meaning exact. "Plugins" are add-ons made by other people.</comment></data>
+    <data name="Properties_Searching" xml:space="preserve"><value>Asking your plugins...</value>
+        <comment>Shown while the search for metadata runs.</comment></data>
+    <data name="Properties_NothingFound" xml:space="preserve"><value>No plugin found anything for this song.</value>
+        <comment>Shown when the search for metadata has no results.</comment></data>
+    <data name="Properties_NoAnswer" xml:space="preserve"><value>No answer from {0}. The plugin's log in Settings > Plugins says why.</value>
+        <comment>Shown after a search for metadata when a plugin failed. {0} is the name of one or more plugins. "Settings > Plugins" is the settings page.</comment></data>
+    <data name="Properties_Preview" xml:space="preserve"><value>Preview...</value>
+        <comment>Button on a search result: shows what applying it would change, before anything is changed.</comment></data>
+    <data name="Properties_FoundBy" xml:space="preserve"><value>From {0}</value>
+        <comment>Line under a search result. {0} is the name of the plugin that found it.</comment></data>
 </root>

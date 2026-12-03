@@ -1,4 +1,5 @@
 using System.Runtime.Loader;
+using System.Text.Json;
 
 using Shirabe.Metadata;
 using Shirabe.Plugins;
@@ -9,7 +10,8 @@ namespace TestPluginFixture;
 /// Behaves as <c>behavior.txt</c> in its data folder says:
 /// <c>start-throw</c>, <c>start-hang</c>, <c>leak</c> (keeps a reference from outside its own context, so it cannot be
 /// unloaded), <c>lyrics-throw</c>, <c>lyrics-hang</c>, <c>cover:url</c> and <c>cover:url sha256</c> (what its cover
-/// provider answers, which it otherwise does not); anything else, or no file, is a plugin that works.
+/// provider answers, which it otherwise does not), <c>metadata-throw</c>, <c>metadata-hang</c>; its two metadata providers offer what
+/// <c>candidates.json</c> and <c>more.json</c> in the data folder list; anything else, or no file, is a plugin that works.
 /// </summary>
 public sealed class TestPlugin : IShirabePlugin
 {
@@ -25,6 +27,8 @@ public sealed class TestPlugin : IShirabePlugin
 
         host.Register(new Lyrics(host));
         host.Register(new Covers(host));
+        host.Register(new Metadata(host, "candidates.json"));
+        host.Register(new Metadata(host, "more.json"));
         host.Playback.Changed += (_, e) => Note(host, e.Reason.ToString());
 
         await host.Settings.DeclareAsync(
@@ -73,6 +77,22 @@ public sealed class TestPlugin : IShirabePlugin
 
             var parts = behavior["cover:".Length..].Split(' ', 2);
             return Task.FromResult<CoverLink?>(new CoverLink(parts[0], parts.Length > 1 ? parts[1] : null));
+        }
+    }
+
+    private sealed class Metadata(IPluginHost host, string file) : IMetadataProvider
+    {
+        public async Task<IReadOnlyList<MetadataCandidate>> FindAsync(TrackInfo track, CancellationToken cancellationToken)
+        {
+            if (Behavior(host) == "metadata-throw") throw new InvalidOperationException("The source is down.");
+            if (Behavior(host) == "metadata-hang") await Task.Delay(Timeout.Infinite).ConfigureAwait(false);
+
+            var path = Path.Combine(host.DataFolder, file);
+            if (!File.Exists(path)) return [];
+
+            // Lazily, as a plugin may well answer.
+            var listed = JsonSerializer.Deserialize<string?[][]>(await File.ReadAllTextAsync(path, cancellationToken))!;
+            return listed.Select(c => new MetadataCandidate(c[0]!, c[1], c[2]!)).ToList();
         }
     }
 

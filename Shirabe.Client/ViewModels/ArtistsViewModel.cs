@@ -88,7 +88,7 @@ public partial class ArtistsViewModel : SongPageViewModel
     /// <summary>Fills a grid this wide: as many columns as fit, the covers stretched over what is left.</summary>
     public void FitGrid(double width) => (Columns, CoverSize) = CoverGrid.Fit(width);
 
-    public async Task LoadAsync()
+    public override async Task LoadAsync()
     {
         try
         {

@@ -159,7 +159,7 @@ public partial class AlbumsViewModel : SongPageViewModel
         }
     }
 
-    public async Task LoadAsync()
+    public override async Task LoadAsync()
     {
         try
         {

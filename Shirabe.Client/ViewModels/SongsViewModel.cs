@@ -45,7 +45,7 @@ public partial class SongsViewModel(
     // The page reloads every time it opens (MainViewModel.ShowSongsAsync), so this follows a language change by itself.
     public string Summary => Loc.Get("Songs_Summary", Tracks.Count);
 
-    public async Task LoadAsync()
+    public override async Task LoadAsync()
     {
         try
         {

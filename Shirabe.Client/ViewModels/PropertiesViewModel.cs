@@ -4,6 +4,8 @@ using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Shirabe.Client.Localization;
+using Shirabe.Client.Plugins;
 using Shirabe.Client.Services;
 using Shirabe.Core.Library;
 using Shirabe.Core.Metadata;
@@ -27,14 +29,19 @@ public partial class PropertiesViewModel : ViewModelBase
     private readonly IFileTags _fileTags;
     private readonly IFilePicker? _filePicker;
     private readonly IDocumentStore? _documents;
+    private readonly PluginMetadataSource? _metadata;
     private IReadOnlyList<FieldDefinition> _definitions = [];
+    private CancellationTokenSource? _search;
 
     /// <param name="filePicker">Where "Export" asks for a file. Null: no export (tests).</param>
     /// <param name="documents">The documents that came with the song's files. Null: the section is not shown (tests).</param>
+    /// <param name="metadata">The plugins that find metadata. Null: no search.</param>
     public PropertiesViewModel(
         IMetadataStore store, IFileTags fileTags, TrackSummary track, IFilePicker? filePicker = null,
-        IDocumentStore? documents = null)
+        IDocumentStore? documents = null, PluginMetadataSource? metadata = null)
     {
+        _metadata = metadata;
+        Closed += (_, _) => _search?.Cancel();
         _store = store;
         _fileTags = fileTags;
         _filePicker = filePicker;
@@ -126,7 +133,23 @@ public partial class PropertiesViewModel : ViewModelBase
 
     public bool HasDocumentsNotice => DocumentsNotice is not null;
 
-    public bool HasDocumentsSection => HasDocuments || HasDocumentsNotice;
+    public bool HasDocumentsSection => HasDocuments || HasDocumentsNotice || CanFindMetadata;
+
+    /// <summary>"Find metadata..." is offered when a plugin that may provide it is running.</summary>
+    public bool CanFindMetadata => _documents is not null && _metadata?.IsAvailable == true;
+
+    /// <summary>What the last search found.</summary>
+    public ObservableCollection<FoundMetadata> Found { get; } = [];
+
+    /// <summary>That a search is running, that it found nothing, or which plugins gave no answer.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSearchStatus))]
+    public partial string? SearchStatus { get; set; }
+
+    public bool HasSearchStatus => SearchStatus is not null;
+
+    /// <summary>A document was kept with the song, so what lists show about it may have changed.</summary>
+    public event EventHandler? DocumentKept;
 
     /// <summary>The panel that shows what copying a document into the person's fields would do, while one is open.</summary>
     [ObservableProperty]
@@ -229,7 +252,48 @@ public partial class PropertiesViewModel : ViewModelBase
         }
 
         Error = null;
-        var apply = new ApplyViewModel(_documents, Track, document.Document, LoadFieldsAsync);
+        await PreviewAsync(new ApplyViewModel(_documents, Track, document.Document, LoadFieldsAsync));
+    }
+
+    /// <summary>Asks the plugins. Nothing is changed: a result is applied only from its preview.</summary>
+    [RelayCommand]
+    private async Task FindMetadataAsync()
+    {
+        if (_metadata is null || _documents is null) return;
+
+        var search = _search = new CancellationTokenSource();
+        Found.Clear();
+        SearchStatus = Loc.Get("Properties_Searching");
+        var failed = new List<string>();
+        try
+        {
+            await foreach (var found in _metadata.FindAsync(Track, failed.Add, search.Token)) Found.Add(found);
+            SearchStatus = failed.Count > 0
+                ? Loc.Get("Properties_NoAnswer", string.Join(", ", failed.Distinct()))
+                : Found.Count == 0 ? Loc.Get("Properties_NothingFound") : null;
+        }
+        catch (OperationCanceledException)
+        {
+            // The dialog was closed.
+        }
+    }
+
+    [RelayCommand]
+    private async Task PreviewFoundAsync(FoundMetadata? found)
+    {
+        if (_documents is null || found is null) return;
+
+        // A community document leaves the person's own fields alone, so unsaved edits can stay.
+        Error = null;
+        await PreviewAsync(new ApplyViewModel(_documents, Track, found.Document, async () =>
+        {
+            await LoadDocumentsAsync();
+            DocumentKept?.Invoke(this, EventArgs.Empty);
+        }));
+    }
+
+    private async Task PreviewAsync(ApplyViewModel apply)
+    {
         apply.Closed += (_, _) =>
         {
             if (ReferenceEquals(Apply, apply)) Apply = null;

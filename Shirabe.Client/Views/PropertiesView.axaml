@@ -5,6 +5,8 @@
              xmlns:vm="using:Shirabe.Client.ViewModels"
              xmlns:core="using:Shirabe.Core.Metadata"
              xmlns:meta="using:Shirabe.Metadata"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:plugins="using:Shirabe.Client.Plugins"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="600"
              x:Class="Shirabe.Client.Views.PropertiesView"
              x:DataType="vm:PropertiesViewModel">
@@ -134,6 +136,37 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <!-- Search by the metadata plugins: a result is applied only from its preview -->
+                        <StackPanel Spacing="6" IsVisible="{Binding CanFindMetadata}">
+                            <Button Classes="quiet" Content="{loc:T Properties_FindMetadata}" Padding="14,8"
+                                    HorizontalAlignment="Left" Command="{Binding FindMetadataCommand}" />
+                            <TextBlock Text="{loc:T Properties_FindMetadataHint}" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <ItemsControl ItemsSource="{Binding Found}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="plugins:FoundMetadata">
+                                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource RadiusSmall}"
+                                                Padding="14,10" Margin="0,0,0,8">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                                <StackPanel Spacing="3">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Description}" FontSize="12" TextWrapping="Wrap"
+                                                               IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                    <TextBlock Text="{Binding By}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Classes="quiet" Content="{loc:T Properties_Preview}" Padding="12,6"
+                                                        FontSize="12" VerticalAlignment="Center"
+                                                        Command="{Binding $parent[ItemsControl].((vm:PropertiesViewModel)DataContext).PreviewFoundCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding SearchStatus}" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding HasSearchStatus}" />
+                        </StackPanel>
 
                         <ContentControl Content="{Binding Apply}" />
                     </StackPanel>
