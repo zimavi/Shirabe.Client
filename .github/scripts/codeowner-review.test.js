@@ -370,6 +370,17 @@ test('only pull requests into the default branch are judged', async () => {
   assert.equal(w.state.posted, 0);
 });
 
+test('a stacked pull request is judged by where its stack ends up', async () => {
+  const stacked = (number, target) => pullOf(number, { base: { ref: 'lower' }, stack: { base: { ref: target } } });
+  const w = world({ pulls: [stacked(1, 'master'), stacked(2, 'release')] });
+  await w.go();
+  assert.equal(w.of(1).state, 'pending');
+  assert.equal(w.of(2), undefined);
+  assert.deepEqual([...new Set(w.state.refs)], ['tip of heads/master']); // not of the branch below
+  await w.assign();
+  assert.deepEqual(w.state.requests.map(([number]) => number), [1]);
+});
+
 test('pull requests sharing a commit share the worst result', async () => {
   const shared = { head: { sha: 'same' } };
   const w = world({
