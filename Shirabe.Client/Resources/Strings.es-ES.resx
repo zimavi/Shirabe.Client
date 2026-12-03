@@ -307,8 +307,6 @@
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_CoverLookup" xml:space="preserve"><value>Buscar portadas de álbumes en línea</value>
         <comment>Name of an on/off switch. A cover is the album artwork.</comment></data>
-  <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Envía el nombre del artista y del álbum a iTunes Search de Apple para encontrar una portada para la tarjeta de Discord. No se envía ningún otro dato desde tu equipo.</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it.</comment></data>
   <data name="Connections_CoverLookupName" xml:space="preserve"><value>Búsqueda de portadas</value>
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_SectionArtwork" xml:space="preserve"><value>PORTADAS</value>
