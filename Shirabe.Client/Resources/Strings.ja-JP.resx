@@ -307,8 +307,6 @@
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_CoverLookup" xml:space="preserve"><value>アルバムのジャケット画像をオンラインで検索する</value>
         <comment>Name of an on/off switch. A cover is the album artwork.</comment></data>
-  <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Discordカードに表示するジャケット画像を検索するため、アーティスト名とアルバム名をAppleのiTunes Searchに送信します。それ以外の情報がコンピューターの外部に送信されることはありません。</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it.</comment></data>
   <data name="Connections_CoverLookupName" xml:space="preserve"><value>ジャケット画像の検索</value>
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_SectionArtwork" xml:space="preserve"><value>ジャケット画像</value>
