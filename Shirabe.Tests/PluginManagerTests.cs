@@ -66,6 +66,35 @@ public sealed class PluginManagerTests : PluginHostTestBase
         Assert.Equal("hi", lyrics[4]); // the plugin reads its own setting (the default, as the user set none)
     }
 
+    // An interface thread that is blocked waiting (as at exit): whatever is posted to it never runs.
+    private sealed class BlockedContext : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+        }
+    }
+
+    [Fact]
+    public async Task Stopping_does_not_run_the_plugin_on_the_callers_thread()
+    {
+        var manager = await InstalledAndRunning();
+        var previous = SynchronizationContext.Current;
+        Task stopping;
+        SynchronizationContext.SetSynchronizationContext(new BlockedContext());
+        try
+        {
+            stopping = manager.StopAllAsync();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
+        }
+
+        await stopping.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        Assert.Contains("stopped", File.ReadAllLines(Path.Combine(_root, "plugin-data", Id, "events.txt")));
+    }
+
     [Fact]
     public async Task Answers_survive_a_restart_and_enabled_plugins_start_again()
     {

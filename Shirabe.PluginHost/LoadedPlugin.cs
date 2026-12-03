@@ -135,7 +135,8 @@ internal sealed class LoadedPlugin
 
         try
         {
-            await plugin.DisposeAsync().AsTask().WaitAsync(timeout).ConfigureAwait(false);
+            // On a pool thread: the caller may be the interface thread, and at exit that one is blocked waiting for this.
+            await Task.Run(() => plugin.DisposeAsync().AsTask()).WaitAsync(timeout).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
