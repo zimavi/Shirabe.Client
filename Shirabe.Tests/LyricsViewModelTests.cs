@@ -28,8 +28,9 @@ public class LyricsViewModelTests
 
         public Dictionary<string, TaskCompletionSource<SongLyrics?>> Answers { get; } = [];
 
-        public Task<SongLyrics?> FindAsync(string mediaUri, CancellationToken cancellationToken = default)
+        public Task<SongLyrics?> FindAsync(TrackSummary track, CancellationToken cancellationToken = default)
         {
+            var mediaUri = track.MediaUri;
             Asked.Add(mediaUri);
             if (!Answers.TryGetValue(mediaUri, out var answer)) Answers[mediaUri] = answer = new();
             return answer.Task;
@@ -93,6 +94,29 @@ public class LyricsViewModelTests
         _source.Answer(a, Timed((1, "A line"))); // arrives late
         await Settle();
 
+        Assert.Equal(["B line"], _lyrics.Lines.Select(l => l.Text));
+    }
+
+    [Fact]
+    public async Task A_slow_search_takes_the_lyrics_of_the_last_song_down_without_saying_there_are_none()
+    {
+        var a = Song("A");
+        var b = Song("B");
+        _lyrics.IsActive = true;
+        await _player.PlayAsync(a);
+        _source.Answer(a, Timed((1, "A line")));
+        await Settle();
+        Assert.Equal(["A line"], _lyrics.Lines.Select(l => l.Text));
+
+        await _player.PlayAsync(b); // B's answer is slow
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+
+        Assert.Empty(_lyrics.Lines);
+        Assert.False(_lyrics.IsMissing);
+        Assert.Null(_lyrics.SourceText);
+
+        _source.Answer(b, Timed((1, "B line")));
+        await Settle();
         Assert.Equal(["B line"], _lyrics.Lines.Select(l => l.Text));
     }
 

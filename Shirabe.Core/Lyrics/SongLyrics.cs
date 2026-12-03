@@ -42,4 +42,14 @@ public sealed record SongLyrics(IReadOnlyList<LyricLine> Lines, bool IsSynced, s
         lines is { Count: > 0 } && lines.Any(l => l.Text.Length > 0)
             ? new SongLyrics(lines, lines.All(l => l.Start is not null), source)
             : null;
+
+    /// <summary>
+    /// Lyrics from text. The content decides the format, not where the text came from: tags, files and providers are often
+    /// not what they say they are.
+    /// </summary>
+    /// <returns>The lyrics, or null when the text has none.</returns>
+    public static SongLyrics? FromText(string text, string source) =>
+        text.TrimStart().StartsWith('<')
+            ? Of(TtmlParser.Parse(text), source)
+            : Of(LrcParser.Parse(text), source);
 }

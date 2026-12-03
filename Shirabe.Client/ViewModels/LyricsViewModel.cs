@@ -214,6 +214,8 @@ public partial class LyricsViewModel : ViewModelBase
     private readonly PlayerViewModel _player;
     private readonly ILyricsSource? _source;
     private CancellationTokenSource? _loading;
+
+    private static readonly TimeSpan SlowSearch = TimeSpan.FromMilliseconds(250);
     private TrackKey? _loadedFor;
     private IReadOnlyList<LyricLine> _timeline = [];
     private readonly HashSet<int> _active = []; // rows being sung now (see LyricsTimeline.Active)
@@ -435,7 +437,10 @@ public partial class LyricsViewModel : ViewModelBase
         {
             try
             {
-                lyrics = await _source.FindAsync(track.MediaUri, token);
+                var search = _source.FindAsync(track, token);
+                // A provider on the internet can take seconds: the lyrics of the last song must not stay up (and be followed) meanwhile.
+                if (await Task.WhenAny(search, Task.Delay(SlowSearch, token)) != search) ClearWhileSearching(token);
+                lyrics = await search;
             }
             catch (OperationCanceledException)
             {
@@ -448,6 +453,19 @@ public partial class LyricsViewModel : ViewModelBase
 
         _loadedFor = key;
         Show(lyrics);
+    }
+
+    private void ClearWhileSearching(CancellationToken token)
+    {
+        if (token.IsCancellationRequested) return;
+        IsSynced = false;
+        SourceText = null;
+        CurrentIndex = -1;
+        LatestIndex = -1;
+        _timeline = [];
+        _active.Clear();
+        Lines = [];
+        IsMissing = false; // not "no lyrics": the answer is not in yet
     }
 
     private void Show(SongLyrics? lyrics)

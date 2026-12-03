@@ -1,5 +1,6 @@
 using System.Text;
 
+using Shirabe.Core.Library;
 using Shirabe.Core.Lyrics;
 
 namespace Shirabe.Library;
@@ -14,8 +15,8 @@ public sealed class LocalLyricsSource : ILyricsSource
     /// <summary>Lyrics are a few kilobytes; the same limit as for metadata documents.</summary>
     private const long MaxSize = 1024 * 1024;
 
-    public Task<SongLyrics?> FindAsync(string mediaUri, CancellationToken cancellationToken = default) =>
-        Task.Run(() => Find(mediaUri), cancellationToken);
+    public Task<SongLyrics?> FindAsync(TrackSummary track, CancellationToken cancellationToken = default) =>
+        Task.Run(() => Find(track.MediaUri), cancellationToken);
 
     private static SongLyrics? Find(string mediaUri)
     {
@@ -26,7 +27,7 @@ public sealed class LocalLyricsSource : ILyricsSource
         foreach (var extension in new[] { ".ttml", ".lrc" })
         {
             var path = Path.ChangeExtension(audio, extension);
-            if (ReadText(path) is { } text && Parse(text, $"beside the song: {Path.GetFileName(path)}") is { } lyrics)
+            if (ReadText(path) is { } text && SongLyrics.FromText(text, $"beside the song: {Path.GetFileName(path)}") is { } lyrics)
                 found.Add(lyrics);
         }
 
@@ -51,15 +52,9 @@ public sealed class LocalLyricsSource : ILyricsSource
 
         if (SongLyrics.Of(tags.Synced, where) is { } synced) yield return synced;
         foreach (var text in tags.Texts)
-            if (text.Length <= MaxSize && Parse(text, where) is { } lyrics)
+            if (text.Length <= MaxSize && SongLyrics.FromText(text, where) is { } lyrics)
                 yield return lyrics;
     }
-
-    // Judged by content, not by extension: tags and files are often not what their name says.
-    private static SongLyrics? Parse(string text, string source) =>
-        text.TrimStart().StartsWith('<')
-            ? SongLyrics.Of(TtmlParser.Parse(text), source)
-            : SongLyrics.Of(LrcParser.Parse(text), source);
 
     private static string? ReadText(string path)
     {

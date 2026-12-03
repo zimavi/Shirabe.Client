@@ -1,5 +1,6 @@
 using ATL;
 
+using Shirabe.Core.Library;
 using Shirabe.Core.Lyrics;
 using Shirabe.Library;
 
@@ -35,7 +36,9 @@ public sealed class LocalLyricsSourceTests : IDisposable
 
     private static string[] Texts(SongLyrics? lyrics) => [.. lyrics!.Lines.Select(l => l.Text)];
 
-    private Task<SongLyrics?> Find(string audio) => _source.FindAsync(new Uri(audio).AbsoluteUri, Ct);
+    private Task<SongLyrics?> Find(string audio) => _source.FindAsync(TrackAt(new Uri(audio).AbsoluteUri), Ct);
+
+    private static TrackSummary TrackAt(string mediaUri) => new(Guid.NewGuid(), "Song", null, null, null, mediaUri);
 
     private static void WriteTag(string audio, Action<Track> change)
     {
@@ -150,7 +153,7 @@ public sealed class LocalLyricsSourceTests : IDisposable
         Assert.Null(await Find(audio));
 
         Assert.Null(await Find(Path.Combine(_folder, "gone.flac")));
-        Assert.Null(await _source.FindAsync("https://example.com/song.mp3", Ct));
+        Assert.Null(await _source.FindAsync(TrackAt("https://example.com/song.mp3"), Ct));
     }
 
     [Fact]

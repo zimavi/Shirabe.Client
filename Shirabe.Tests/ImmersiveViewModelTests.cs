@@ -33,8 +33,8 @@ public class ImmersiveViewModelTests
         /// <summary>The songs that have lyrics, by title.</summary>
         public HashSet<string> With { get; } = [];
 
-        public Task<SongLyrics?> FindAsync(string mediaUri, CancellationToken cancellationToken = default) =>
-            Task.FromResult(With.Any(title => mediaUri.EndsWith(title + ".mp3", StringComparison.Ordinal))
+        public Task<SongLyrics?> FindAsync(TrackSummary track, CancellationToken cancellationToken = default) =>
+            Task.FromResult(With.Any(title => track.MediaUri.EndsWith(title + ".mp3", StringComparison.Ordinal))
                 ? SongLyrics.Of([new LyricLine(null, null, "words")], "in a test")
                 : null);
     }

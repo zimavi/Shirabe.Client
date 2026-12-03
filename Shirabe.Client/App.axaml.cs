@@ -17,6 +17,7 @@ using Shirabe.Client.Studio;
 using Shirabe.Client.ViewModels;
 using Shirabe.Client.Views;
 using Shirabe.Core.Library;
+using Shirabe.Core.Lyrics;
 using Shirabe.Core.Metadata;
 using Shirabe.Core.Playback;
 using Shirabe.Library;
@@ -76,7 +77,7 @@ public partial class App : Application
             themes,
             (library, store) => new StudioViewModel(new FilePicker(GetMainWindow), library, store), settings,
             christmas, new PluginsSettingsViewModel(plugins, pluginServices, new FilePicker(GetMainWindow),
-                new FolderPicker(GetMainWindow)), out var player);
+                new FolderPicker(GetMainWindow)), plugins, out var player);
         _ = new Appearance(this, settings, themes, christmas,
             mainViewModel.Player); // subscribes itself; applies the theme before any window exists
         if (mainViewModel.Player is { } playerForPlugins) pluginServices.UsePlayer(playerForPlugins);
@@ -269,7 +270,7 @@ public partial class App : Application
     // The app still opens without a working audio engine so the reason can be shown, e.g. a missing bass.dll.
     private static MainViewModel CreateMainViewModel(
         ThemeCatalog themes, Func<LocalLibrary?, IDocumentStore?, StudioViewModel> studio,
-        AppSettings appSettings, ChristmasState christmas, PluginsSettingsViewModel pluginsPage, out IAudioPlayer? player)
+        AppSettings appSettings, ChristmasState christmas, PluginsSettingsViewModel pluginsPage, PluginManager plugins, out IAudioPlayer? player)
     {
         try
         {
@@ -306,7 +307,7 @@ public partial class App : Application
             // Studio writes through the player-aware store: the song that is playing is open, and a file that is open cannot be written to.
             var shell = new MainViewModel(playerViewModel, songs, null, settings: settings,
                 studioFactory: () => studio(library, new PlayerAwareDocumentStore(library, playerViewModel)),
-                lyricsSource: new LocalLyricsSource(),
+                lyricsSource: new FirstLyricsSource([new LocalLyricsSource(), new PluginLyricsSource(plugins)]),
                 albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties),
                 artists: new ArtistsViewModel(library, playerViewModel, properties),
                 playlists: new PlaylistsViewModel(library, playerViewModel, properties,
