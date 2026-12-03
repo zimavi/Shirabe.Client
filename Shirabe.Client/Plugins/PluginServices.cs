@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
+using Shirabe.Client.ViewModels;
 using Shirabe.PluginHost;
 using Shirabe.Plugins;
 
@@ -11,8 +12,9 @@ namespace Shirabe.Client.Plugins;
 public sealed record PluginNotification(string PluginId, string Message);
 
 /// <summary>
-/// What the app gives its plugins (see <see cref="IPluginServices"/>): secure storage, the language, a log and notifications.
-/// The player and the queue are not offered yet: a plugin that asks for them gets an exception that says so.
+/// What the app gives its plugins (see <see cref="IPluginServices"/>): secure storage, the language, a log and notifications,
+/// and, once <see cref="UsePlayer"/> was called, the player and the queue. Until then a plugin that asks for them gets an
+/// exception that says so.
 /// </summary>
 public sealed class PluginServices : IPluginServices
 {
@@ -28,9 +30,20 @@ public sealed class PluginServices : IPluginServices
         Loc.Instance.LanguageChanged += (_, _) => LanguageChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public IPlayback Playback { get; } = new UnavailablePlayback();
+    // Replaced once, on the UI thread, before the plugins start; they read it from other threads.
+    private volatile IPlayback _playback = new UnavailablePlayback();
+    private volatile IQueue _queue = new UnavailableQueue();
 
-    public IQueue Queue { get; } = new UnavailableQueue();
+    public IPlayback Playback => _playback;
+
+    public IQueue Queue => _queue;
+
+    /// <summary>Offers the player and the queue to plugins. Call it on the UI thread, before the plugins are loaded.</summary>
+    public void UsePlayer(PlayerViewModel player)
+    {
+        _playback = new PluginPlayback(player);
+        _queue = new PluginQueue(player);
+    }
 
     public ISecrets Secrets { get; }
 

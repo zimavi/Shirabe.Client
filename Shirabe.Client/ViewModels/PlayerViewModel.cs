@@ -528,6 +528,12 @@ public partial class PlayerViewModel : ViewModelBase
         if (item is not null) _queue.Remove(item);
     }
 
+    /// <summary>Like <see cref="RemoveQueueItemCommand"/>, for callers that need to know whether it worked.</summary>
+    public bool RemoveFromQueue(QueueItem item) => _queue.Remove(item);
+
+    /// <summary>Moves a queue entry to <paramref name="newIndex"/> (see <see cref="PlaybackQueue.MoveItem"/>); the song that plays keeps playing.</summary>
+    public bool MoveInQueue(QueueItem item, int newIndex) => _queue.MoveItem(item, newIndex);
+
     [RelayCommand]
     private void ClearQueue() => _queue.ClearUpcoming();
 

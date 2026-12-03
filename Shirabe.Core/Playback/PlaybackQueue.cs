@@ -179,6 +179,26 @@ public sealed class PlaybackQueue(Random? random = null)
         return true;
     }
 
+    /// <summary>
+    /// Moves an entry to <paramref name="newIndex"/> in the play order, counted after the move. The song that is playing stays
+    /// the current one, wherever it ends up. With shuffle on only the play order changes: turning shuffle off goes back to the
+    /// order the songs were queued in.
+    /// </summary>
+    /// <returns>False when the entry is not in the queue or the index is out of range.</returns>
+    public bool MoveItem(QueueItem item, int newIndex)
+    {
+        var index = _playOrder.IndexOf(item);
+        if (index < 0 || newIndex < 0 || newIndex >= _playOrder.Count) return false;
+        if (index == newIndex) return true;
+
+        _playOrder.RemoveAt(index);
+        _playOrder.Insert(newIndex, item);
+        if (!_shuffle) _natural = [.. _playOrder]; // without shuffle the two orders are the same
+        if (_current is not null) _position = _playOrder.IndexOf(_current);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
     /// <summary>Empties the queue except for the song that is playing.</summary>
     public void ClearUpcoming()
     {

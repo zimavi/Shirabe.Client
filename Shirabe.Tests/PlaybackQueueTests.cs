@@ -242,6 +242,65 @@ public class PlaybackQueueTests
         Assert.Equal(4, changes);
     }
 
+    [Fact]
+    public void Moving_an_entry_reorders_the_queue_and_the_current_song_stays_current()
+    {
+        _queue.SetQueue(Tracks("A", "B", "C", "D"), startIndex: 1);
+        var changes = 0;
+        _queue.Changed += (_, _) => changes++;
+
+        Assert.True(_queue.MoveItem(_queue.Items[3], 0)); // D to the front, before the current B
+
+        Assert.Equal(["D", "A", "B", "C"], Titles(_queue.Items));
+        Assert.Equal("B", _queue.Current!.Track.Title);
+        Assert.Equal(2, _queue.Position);
+        Assert.Equal(1, changes);
+
+        Assert.True(_queue.MoveItem(_queue.Current, 3)); // the current song itself moves
+        Assert.Equal(["D", "A", "C", "B"], Titles(_queue.Items));
+        Assert.Equal(3, _queue.Position);
+        Assert.Equal("B", _queue.Current!.Track.Title);
+    }
+
+    [Fact]
+    public void A_move_is_refused_for_an_entry_that_is_gone_or_an_index_out_of_range()
+    {
+        _queue.SetQueue(Tracks("A", "B"), 0);
+        var other = new PlaybackQueue();
+        other.SetQueue(Tracks("X"), 0);
+
+        Assert.False(_queue.MoveItem(other.Items[0], 0));
+        Assert.False(_queue.MoveItem(_queue.Items[0], 2));
+        Assert.False(_queue.MoveItem(_queue.Items[0], -1));
+        Assert.Equal(["A", "B"], Titles(_queue.Items));
+    }
+
+    [Fact]
+    public void Without_shuffle_a_move_is_kept_when_shuffle_is_turned_on_and_off_again()
+    {
+        _queue.SetQueue(Tracks("A", "B", "C"), 0);
+        _queue.MoveItem(_queue.Items[2], 1);
+
+        _queue.Shuffle = true;
+        _queue.Shuffle = false;
+
+        Assert.Equal(["A", "C", "B"], Titles(_queue.Items));
+    }
+
+    [Fact]
+    public void With_shuffle_a_move_changes_the_play_order_only()
+    {
+        _queue.SetQueue(Tracks("A", "B", "C", "D"), 0);
+        _queue.Shuffle = true;
+        var last = _queue.Items[3];
+
+        _queue.MoveItem(last, 1);
+        Assert.Same(last, _queue.Items[1]);
+
+        _queue.Shuffle = false; // back to the order they were queued in
+        Assert.Equal(["A", "B", "C", "D"], Titles(_queue.Items));
+    }
+
     private static TrackSummary Track(string title) =>
         new(Guid.NewGuid(), title, "Artist", "Album", TimeSpan.FromMinutes(3), $"file:///music/{title}.flac");
 

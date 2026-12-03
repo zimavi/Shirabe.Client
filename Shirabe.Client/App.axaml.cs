@@ -79,6 +79,7 @@ public partial class App : Application
                 new FolderPicker(GetMainWindow)), out var player);
         _ = new Appearance(this, settings, themes, christmas,
             mainViewModel.Player); // subscribes itself; applies the theme before any window exists
+        if (mainViewModel.Player is { } playerForPlugins) pluginServices.UsePlayer(playerForPlugins);
         if (player is ISoundEffects effects)
         {
             var engine = player;
