@@ -1,0 +1,625 @@
+using Shirabe.Plugins;
+using Shirabe.Plugins.Packaging;
+
+namespace Shirabe.PluginHost;
+
+public enum PluginStatus
+{
+    Disabled,
+    Starting,
+    Running,
+
+    /// <summary>It could not be loaded or started; <see cref="PluginInfo.Error"/> says why.</summary>
+    Failed,
+
+    /// <summary>It was stopped but still sits in memory. It cannot be loaded again until Shirabe restarts.</summary>
+    RestartRequired,
+}
+
+/// <summary>One plugin as the settings page shows it.</summary>
+/// <param name="Manifest">Null when <c>plugin.json</c> is missing or breaks a rule (see <paramref name="Error"/>).</param>
+/// <param name="Answers">What the user answered, by permission id.</param>
+/// <param name="PendingPermissions">Permissions the plugin asks for that the user has not answered yet (new in an update). They count as denied.</param>
+/// <param name="UpdatePending">A newer version is installed than the one running; Reload applies it.</param>
+public sealed record PluginInfo(
+    string Id,
+    string Name,
+    PluginManifest? Manifest,
+    bool Enabled,
+    PluginStatus Status,
+    string? Error,
+    IReadOnlyDictionary<string, bool> Answers,
+    IReadOnlyList<string> PendingPermissions,
+    bool IsDeveloperFolder,
+    string Folder,
+    bool UpdatePending);
+
+/// <summary>
+/// Installs, enables, runs, reloads and removes plugins, and remembers what the user answered. All plugin code is started
+/// and called off the calling thread. Folders under <c>root</c>: <c>plugins/&lt;id&gt;</c> (installed plugins),
+/// <c>plugin-data/&lt;id&gt;</c> (what a plugin keeps), <c>plugin-cache</c> (copies that are loaded, and start markers); the
+/// answers are in <c>plugins.json</c>.
+/// </summary>
+public sealed class PluginManager
+{
+    private sealed class Entry(PluginRecord record)
+    {
+        public PluginRecord Record { get; } = record;
+        public PluginManifest? Manifest { get; set; }
+        public string? Problem { get; set; }
+        public LoadedPlugin? Loaded { get; set; }
+        public PluginStatus Status { get; set; }
+        public string? Error { get; set; }
+        public SemaphoreSlim Lock { get; } = new(1, 1);
+        public string Id => Record.Id;
+    }
+
+    private readonly string _root;
+    private readonly IPluginServices _services;
+    private readonly string _hostApi;
+    private readonly PluginStateFile _state;
+    private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _stuck = new(StringComparer.Ordinal);
+    private readonly object _sync = new();
+
+    public PluginManager(string root, IPluginServices services, string hostApi = PluginApi.Version)
+    {
+        _root = root;
+        _services = services;
+        _hostApi = hostApi;
+        _state = new PluginStateFile(Path.Combine(root, "plugins.json"));
+        _state.Load();
+
+        // A plugin folder with no line in plugins.json (a lost or damaged file) is still an installed plugin.
+        if (Directory.Exists(PluginsFolder))
+        {
+            foreach (var folder in Directory.GetDirectories(PluginsFolder).Select(Path.GetFileName))
+            {
+                if (folder is not null && !folder.StartsWith('.') && _state.Plugins.All(r => r.Id != folder))
+                    _state.Plugins.Add(new PluginRecord { Id = folder });
+            }
+        }
+
+        foreach (var record in _state.Plugins)
+        {
+            var entry = new Entry(record);
+            Refresh(entry);
+            _entries[record.Id] = entry;
+        }
+    }
+
+    /// <summary>How long a start, a stop or a provider call may take (ten seconds).</summary>
+    public TimeSpan CallTimeout { get; init; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>Safe mode (<c>--no-plugins</c>): nothing is loaded, and nothing can be enabled or reloaded.</summary>
+    public bool SafeMode { get; init; }
+
+    /// <summary>Raised from any thread when a plugin's state changed.</summary>
+    public event EventHandler? Changed;
+
+    /// <summary>The plugins in the order the user keeps them.</summary>
+    public IReadOnlyList<PluginInfo> Plugins
+    {
+        get
+        {
+            lock (_sync) return _state.Plugins.Select(r => Describe(_entries[r.Id])).ToList();
+        }
+    }
+
+    private string PluginsFolder => Path.Combine(_root, "plugins");
+
+    private string CacheFolder => Path.Combine(_root, "plugin-cache");
+
+    private string DataFolderOf(string id) => Path.Combine(_root, "plugin-data", id);
+
+    private string FolderOf(PluginRecord record) => record.DeveloperFolder ?? Path.Combine(PluginsFolder, record.Id);
+
+    /// <summary>
+    /// Call once when the app has started: disables a plugin that stopped Shirabe while it was starting last time, clears
+    /// copies left over from earlier runs, and loads the enabled plugins. A plugin that asks for a permission the user has not
+    /// answered yet loads with the answers it has; the page marks it.
+    /// </summary>
+    public async Task LoadEnabledAsync()
+    {
+        DisableCrashedPlugins();
+        ClearCache();
+        if (SafeMode) return;
+
+        List<Entry> enabled;
+        lock (_sync) enabled = _state.Plugins.Where(r => r.Enabled).Select(r => _entries[r.Id]).ToList();
+        await Task.WhenAll(enabled.Select(async entry =>
+        {
+            await entry.Lock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                await LoadAsync(entry).ConfigureAwait(false);
+            }
+            finally
+            {
+                entry.Lock.Release();
+            }
+        })).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Installs a package, or updates the plugin if it is installed. A plugin that is running keeps running its old copy until
+    /// it is reloaded; the answers to earlier prompts stay. Check the package with <see cref="PluginPackage.Inspect"/> first to
+    /// show the user what they install.
+    /// </summary>
+    /// <exception cref="InvalidPackageException">The package breaks a rule, or is built for another plugin API.</exception>
+    /// <exception cref="InvalidOperationException">A developer plugin has this id.</exception>
+    public async Task<PluginInfo> InstallAsync(string packagePath)
+    {
+        var temp = Path.Combine(PluginsFolder, ".install-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(PluginsFolder);
+        try
+        {
+            var manifest = (await Task.Run(() => PluginPackage.Extract(packagePath, temp)).ConfigureAwait(false)).Manifest;
+            CheckApi(manifest);
+
+            Entry entry;
+            lock (_sync)
+            {
+                if (!_entries.TryGetValue(manifest.Id, out entry!))
+                {
+                    entry = new Entry(new PluginRecord { Id = manifest.Id });
+                }
+                else if (entry.Record.DeveloperFolder is not null)
+                {
+                    throw new InvalidOperationException($"\"{manifest.Id}\" is a developer plugin. Remove it first to install a package.");
+                }
+            }
+
+            await entry.Lock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                var target = FolderOf(entry.Record);
+                var old = temp + ".old";
+                if (Directory.Exists(target)) await MoveFolderAsync(target, old).ConfigureAwait(false);
+                try
+                {
+                    await MoveFolderAsync(temp, target).ConfigureAwait(false);
+                }
+                catch
+                {
+                    if (Directory.Exists(old)) await MoveFolderAsync(old, target).ConfigureAwait(false); // the plugin that was installed stays
+                    throw;
+                }
+
+                DeleteQuietly(old);
+                lock (_sync)
+                {
+                    if (_entries.TryAdd(entry.Id, entry)) _state.Plugins.Add(entry.Record);
+                    Refresh(entry);
+                    _state.Save();
+                }
+            }
+            finally
+            {
+                entry.Lock.Release();
+            }
+
+            RaiseChanged();
+            return Find(entry.Id)!;
+        }
+        finally
+        {
+            DeleteQuietly(temp);
+        }
+    }
+
+    /// <summary>
+    /// Adds a plugin that is loaded straight from its build folder (a folder with <c>plugin.json</c> and the plugin's files),
+    /// so a developer need not pack it again after every build. Nothing is copied, and removing it never deletes the folder.
+    /// </summary>
+    /// <exception cref="InvalidPackageException">The folder is not a valid plugin.</exception>
+    /// <exception cref="InvalidOperationException">A plugin with this id exists.</exception>
+    public PluginInfo AddDeveloperFolder(string folder)
+    {
+        folder = Path.GetFullPath(folder);
+        var record = new PluginRecord { DeveloperFolder = folder };
+        var manifestPath = Path.Combine(folder, PluginPackage.ManifestFileName);
+        if (!File.Exists(manifestPath)) throw new InvalidPackageException(["plugin.json is missing."]);
+        if (!PluginManifest.TryParse(File.ReadAllText(manifestPath), out var manifest, out var error))
+            throw new InvalidPackageException([error]);
+
+        record.Id = manifest.Id;
+        var entry = new Entry(record);
+        Refresh(entry);
+        if (entry.Manifest is null) throw new InvalidPackageException([entry.Problem!]);
+        CheckApi(entry.Manifest);
+
+        lock (_sync)
+        {
+            if (_entries.ContainsKey(record.Id)) throw new InvalidOperationException($"A plugin with the id \"{record.Id}\" exists already.");
+
+            _entries[record.Id] = entry;
+            _state.Plugins.Add(record);
+            _state.Save();
+        }
+
+        RaiseChanged();
+        return Find(record.Id)!;
+    }
+
+    /// <summary>
+    /// Records the answers of the permission prompt, switches the plugin on and starts it. A permission the plugin asks for that
+    /// is not in <paramref name="answers"/> and was not answered before counts as denied.
+    /// </summary>
+    public Task EnableAsync(string id, IReadOnlyDictionary<string, bool>? answers = null) =>
+        WithEntryAsync(id, async entry =>
+        {
+            if (SafeMode) throw new InvalidOperationException("Plugins are switched off for this run (safe mode).");
+            if (entry.Manifest is null) throw new InvalidOperationException(entry.Problem);
+
+            lock (_sync)
+            {
+                foreach (var (permission, granted) in answers ?? new Dictionary<string, bool>())
+                {
+                    if (PluginPermissions.IsKnown(permission)) entry.Record.Answers[permission] = granted;
+                }
+
+                foreach (var permission in Requested(entry.Manifest))
+                    entry.Record.Answers.TryAdd(permission, false);
+
+                entry.Record.Enabled = true;
+                _state.Save();
+            }
+
+            await LoadAsync(entry).ConfigureAwait(false);
+        });
+
+    /// <summary>Switches the plugin off and unloads it.</summary>
+    public Task DisableAsync(string id) =>
+        WithEntryAsync(id, async entry =>
+        {
+            lock (_sync)
+            {
+                entry.Record.Enabled = false;
+                _state.Save();
+            }
+
+            await UnloadAsync(entry).ConfigureAwait(false);
+            if (entry.Status == PluginStatus.RestartRequired) return;
+
+            entry.Status = PluginStatus.Disabled;
+            entry.Error = null;
+        });
+
+    /// <summary>Unloads the plugin and loads it again, from the installed files.</summary>
+    public Task ReloadAsync(string id) =>
+        WithEntryAsync(id, async entry =>
+        {
+            if (SafeMode) throw new InvalidOperationException("Plugins are switched off for this run (safe mode).");
+
+            await UnloadAsync(entry).ConfigureAwait(false);
+            Refresh(entry);
+            if (entry.Record.Enabled) await LoadAsync(entry).ConfigureAwait(false);
+        });
+
+    /// <summary>Allows or denies one permission of a plugin, at once, also while it runs.</summary>
+    /// <exception cref="ArgumentException"><paramref name="permission"/> is not a permission of this plugin API.</exception>
+    public void SetPermission(string id, string permission, bool granted)
+    {
+        if (!PluginPermissions.IsKnown(permission)) throw new ArgumentException($"\"{permission}\" is not a permission.", nameof(permission));
+
+        Entry entry;
+        lock (_sync)
+        {
+            entry = _entries[id];
+            entry.Record.Answers[permission] = granted;
+            _state.Save();
+        }
+
+        entry.Loaded?.Host.PermissionsChanged();
+        RaiseChanged();
+    }
+
+    /// <summary>Stops the plugin and removes it. A developer plugin's folder is left alone.</summary>
+    /// <param name="deleteData">Also delete the files the plugin kept (<c>plugin-data/&lt;id&gt;</c>).</param>
+    public Task RemoveAsync(string id, bool deleteData) =>
+        WithEntryAsync(id, async entry =>
+        {
+            await UnloadAsync(entry).ConfigureAwait(false);
+            lock (_sync)
+            {
+                _entries.Remove(entry.Id);
+                _state.Plugins.Remove(entry.Record);
+                _state.Save();
+            }
+
+            if (entry.Record.DeveloperFolder is null) DeleteQuietly(FolderOf(entry.Record));
+            if (deleteData) DeleteQuietly(DataFolderOf(entry.Id));
+        });
+
+    /// <summary>Stops every running plugin; call when the app closes.</summary>
+    public async Task StopAllAsync()
+    {
+        List<Entry> running;
+        lock (_sync) running = _entries.Values.Where(e => e.Loaded is not null).ToList();
+        await Task.WhenAll(running.Select(async entry =>
+        {
+            await entry.Lock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                await UnloadAsync(entry).ConfigureAwait(false);
+            }
+            finally
+            {
+                entry.Lock.Release();
+            }
+        })).ConfigureAwait(false);
+    }
+
+    public PluginInfo? Find(string id)
+    {
+        lock (_sync) return _entries.TryGetValue(id, out var entry) ? Describe(entry) : null;
+    }
+
+    /// <summary>The lyrics providers the user allows, in the user's order.</summary>
+    public IReadOnlyList<GuardedProvider<ILyricsProvider>> LyricsProviders => Providers<ILyricsProvider>(PluginPermissions.LyricsProvide);
+
+    /// <summary>The cover providers the user allows, in the user's order.</summary>
+    public IReadOnlyList<GuardedProvider<ICoverProvider>> CoverProviders => Providers<ICoverProvider>(PluginPermissions.CoverProvide);
+
+    /// <summary>The metadata providers the user allows, in the user's order.</summary>
+    public IReadOnlyList<GuardedProvider<IMetadataProvider>> MetadataProviders => Providers<IMetadataProvider>(PluginPermissions.MetadataProvide);
+
+    private List<GuardedProvider<T>> Providers<T>(string permission) where T : class
+    {
+        var result = new List<GuardedProvider<T>>();
+        lock (_sync)
+        {
+            foreach (var record in _state.Plugins)
+            {
+                var entry = _entries[record.Id];
+                if (entry.Status != PluginStatus.Running || entry.Loaded is not { } loaded) continue;
+
+                var id = record.Id;
+                foreach (var provider in loaded.Host.Providers<T>())
+                {
+                    result.Add(new GuardedProvider<T>(id, loaded.Manifest.Name, provider, permission, p => IsGranted(id, p),
+                        CallTimeout, message => _services.Log(id, message)));
+                }
+            }
+        }
+
+        return result.Where(p => IsGranted(p.PluginId, permission)).ToList();
+    }
+
+    private bool IsGranted(string id, string permission)
+    {
+        lock (_sync) return _entries.TryGetValue(id, out var entry) && entry.Record.Answers.TryGetValue(permission, out var granted) && granted;
+    }
+
+    private async Task WithEntryAsync(string id, Func<Entry, Task> action)
+    {
+        Entry entry;
+        lock (_sync) entry = _entries.TryGetValue(id, out var found) ? found : throw new KeyNotFoundException($"No plugin \"{id}\".");
+
+        await entry.Lock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await action(entry).ConfigureAwait(false);
+        }
+        finally
+        {
+            entry.Lock.Release();
+        }
+
+        RaiseChanged();
+    }
+
+    // The caller holds the entry's lock.
+    private async Task LoadAsync(Entry entry)
+    {
+        if (entry.Loaded is not null) return;
+
+        bool stuck;
+        lock (_sync) stuck = _stuck.Contains(entry.Id);
+        if (stuck)
+        {
+            Fail(entry, PluginStatus.RestartRequired, "It could not be removed from memory. Restart Shirabe to load it again.");
+            return;
+        }
+
+        if (entry.Manifest is not { } manifest)
+        {
+            Fail(entry, PluginStatus.Failed, entry.Problem ?? "plugin.json is not valid.");
+            return;
+        }
+
+        if (!ApiCompatibility.IsSupported(manifest.Api, _hostApi))
+        {
+            Fail(entry, PluginStatus.Failed, $"It is built for plugin API {manifest.Api}; this Shirabe offers {_hostApi}.");
+            return;
+        }
+
+        entry.Status = PluginStatus.Starting;
+        entry.Error = null;
+        RaiseChanged();
+
+        // If Shirabe dies while the plugin starts, the marker is still there at the next start.
+        Directory.CreateDirectory(CacheFolder);
+        var marker = Path.Combine(CacheFolder, entry.Id + ".starting");
+        File.WriteAllText(marker, "");
+        try
+        {
+            var id = entry.Id;
+            Directory.CreateDirectory(DataFolderOf(id));
+            var host = new PluginHostApi(id, DataFolderOf(id), _services, new PluginGate(permission => IsGranted(id, permission)));
+            entry.Loaded = await LoadedPlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, host,
+                message => _services.Log(id, message), CallTimeout).ConfigureAwait(false);
+            entry.Status = PluginStatus.Running;
+        }
+        catch (Exception ex)
+        {
+            var freed = ex is not PluginStartException { Freed: false };
+            if (!freed)
+            {
+                lock (_sync) _stuck.Add(entry.Id);
+            }
+
+            Fail(entry, freed ? PluginStatus.Failed : PluginStatus.RestartRequired, ex.Message);
+        }
+        finally
+        {
+            File.Delete(marker);
+        }
+    }
+
+    // The caller holds the entry's lock.
+    private async Task UnloadAsync(Entry entry)
+    {
+        var loaded = entry.Loaded;
+        if (loaded is null) return;
+
+        entry.Loaded = null;
+        var freed = await loaded.StopAsync(CallTimeout).ConfigureAwait(false);
+        loaded = null;
+        if (freed)
+        {
+            entry.Status = PluginStatus.Disabled;
+            return;
+        }
+
+        lock (_sync) _stuck.Add(entry.Id);
+        entry.Status = PluginStatus.RestartRequired;
+        entry.Error = "It could not be removed from memory. Restart Shirabe to finish.";
+    }
+
+    private void Fail(Entry entry, PluginStatus status, string error)
+    {
+        entry.Status = status;
+        entry.Error = error;
+        _services.Log(entry.Id, error);
+    }
+
+    private void DisableCrashedPlugins()
+    {
+        if (!Directory.Exists(CacheFolder)) return;
+
+        foreach (var marker in Directory.GetFiles(CacheFolder, "*.starting"))
+        {
+            var id = Path.GetFileNameWithoutExtension(marker);
+            lock (_sync)
+            {
+                if (_entries.TryGetValue(id, out var entry))
+                {
+                    entry.Record.Enabled = false;
+                    entry.Status = PluginStatus.Failed;
+                    entry.Error = "Shirabe stopped while this plugin was starting, so it was switched off.";
+                    _state.Save();
+                }
+            }
+
+            File.Delete(marker);
+        }
+    }
+
+    private void ClearCache()
+    {
+        if (!Directory.Exists(CacheFolder)) return;
+
+        foreach (var folder in Directory.GetDirectories(CacheFolder)) DeleteQuietly(folder);
+    }
+
+    private void CheckApi(PluginManifest manifest)
+    {
+        if (!ApiCompatibility.IsSupported(manifest.Api, _hostApi))
+            throw new InvalidPackageException([$"The plugin is built for plugin API {manifest.Api}; this Shirabe offers {_hostApi}."]);
+    }
+
+    // Reads plugin.json from the plugin's folder.
+    private void Refresh(Entry entry)
+    {
+        entry.Manifest = null;
+        entry.Problem = null;
+        var folder = FolderOf(entry.Record);
+        try
+        {
+            var path = Path.Combine(folder, PluginPackage.ManifestFileName);
+            if (!File.Exists(path))
+            {
+                entry.Problem = "plugin.json is missing.";
+                return;
+            }
+
+            if (new FileInfo(path).Length > PackageLimits.MaxManifestBytes)
+            {
+                entry.Problem = "plugin.json is too large.";
+                return;
+            }
+
+            if (!PluginManifest.TryParse(File.ReadAllText(path), out var manifest, out var error))
+            {
+                entry.Problem = error;
+                return;
+            }
+
+            var problems = manifest.Validate().ToList();
+            if (manifest.Id != entry.Record.Id) problems.Add($"id: \"{manifest.Id}\" is not the id this plugin was installed as (\"{entry.Record.Id}\").");
+            if (!File.Exists(Path.Combine(folder, manifest.Entry))) problems.Add($"entry: {manifest.Entry} is not in the plugin's folder.");
+
+            if (problems.Count == 0) entry.Manifest = manifest;
+            else entry.Problem = string.Join(" ", problems);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            entry.Problem = ex.Message;
+        }
+    }
+
+    private static IEnumerable<string> Requested(PluginManifest manifest) =>
+        manifest.Permissions.Concat(manifest.Network.Select(PluginPermissions.Network));
+
+    // Called with _sync held.
+    private PluginInfo Describe(Entry entry)
+    {
+        var manifest = entry.Manifest;
+        var answers = new Dictionary<string, bool>(entry.Record.Answers);
+        return new PluginInfo(
+            entry.Id,
+            manifest?.Name ?? entry.Id,
+            manifest,
+            entry.Record.Enabled,
+            entry.Status,
+            entry.Error ?? entry.Problem,
+            answers,
+            manifest is null ? [] : Requested(manifest).Where(p => !answers.ContainsKey(p)).ToList(),
+            entry.Record.DeveloperFolder is not null,
+            FolderOf(entry.Record),
+            entry.Loaded is { } loaded && manifest is not null && loaded.Manifest.Version != manifest.Version);
+    }
+
+    // A virus scanner can hold a file of a folder that was just written for a moment, and Windows then refuses the move.
+    private static async Task MoveFolderAsync(string from, string to)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                Directory.Move(from, to);
+                return;
+            }
+            catch (Exception ex) when (attempt < 5 && ex is IOException or UnauthorizedAccessException)
+            {
+                await Task.Delay(200).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
+    private static void DeleteQuietly(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Temporary files and leftovers; nothing depends on them.
+        }
+    }
+}
