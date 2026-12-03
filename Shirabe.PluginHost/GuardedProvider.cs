@@ -25,6 +25,9 @@ public sealed class GuardedProvider<T> where T : class
     /// <summary>For the source line, such as "Lyrics from ExampleLyrics".</summary>
     public string PluginName { get; }
 
+    /// <summary>Adds a line to the plugin's log, such as why an answer of it was not used.</summary>
+    public void Log(string message) => _log(message);
+
     /// <returns>What the provider answered, or default when it may not be asked, failed, or took too long.</returns>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public async Task<TResult?> CallAsync<TResult>(Func<T, CancellationToken, Task<TResult?>> call, CancellationToken cancellationToken)

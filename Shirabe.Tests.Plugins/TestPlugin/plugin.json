@@ -6,6 +6,6 @@
   "entry": "TestPlugin.dll",
   "authors": ["Shirabe tests"],
   "description": "Used by the plugin host's tests.",
-  "permissions": ["lyrics.provide", "cover.provide", "playback.observe", "playback.control", "queue.read", "queue.edit", "secrets", "notifications"],
+  "permissions": ["lyrics.provide", "cover.provide", "metadata.provide", "playback.observe", "playback.control", "queue.read", "queue.edit", "secrets", "notifications"],
   "network": ["example.com"]
 }

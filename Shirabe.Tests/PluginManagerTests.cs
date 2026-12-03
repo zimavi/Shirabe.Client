@@ -275,13 +275,13 @@ public sealed class PluginManagerTests : PluginHostTestBase
     public async Task An_update_keeps_the_old_copy_running_until_reload_and_asks_only_about_new_permissions()
     {
         var manager = await InstalledAndRunning();
-        var newer = Pack(m => Copy(m, version: "1.1.0", permissions: [.. m.Permissions, PluginPermissions.MetadataProvide]));
+        var newer = Pack(m => Copy(m, version: "1.1.0", network: [.. m.Network, "example.org"]));
 
         var updated = await manager.InstallAsync(newer);
 
         Assert.Equal(PluginStatus.Running, updated.Status);
         Assert.True(updated.UpdatePending);
-        Assert.Equal([PluginPermissions.MetadataProvide], updated.PendingPermissions);
+        Assert.Equal([PluginPermissions.Network("example.org")], updated.PendingPermissions);
         Assert.True(updated.Answers[PluginPermissions.LyricsProvide]); // earlier answers stay
         Assert.NotNull(await Ask(Assert.Single(manager.LyricsProviders))); // the old copy still answers
 
@@ -291,14 +291,14 @@ public sealed class PluginManagerTests : PluginHostTestBase
         Assert.Equal(PluginStatus.Running, reloaded.Status);
         Assert.False(reloaded.UpdatePending);
         Assert.Equal("1.1.0", reloaded.Manifest!.Version);
-        Assert.Equal([PluginPermissions.MetadataProvide], reloaded.PendingPermissions); // still not answered, so not granted
+        Assert.Equal([PluginPermissions.Network("example.org")], reloaded.PendingPermissions); // still not answered, so not granted
     }
 
     [Fact]
     public async Task A_plugin_with_an_unanswered_new_permission_still_starts_with_the_old_answers()
     {
         var first = await InstalledAndRunning();
-        await first.InstallAsync(Pack(m => Copy(m, version: "1.1.0", permissions: [.. m.Permissions, PluginPermissions.MetadataProvide])));
+        await first.InstallAsync(Pack(m => Copy(m, version: "1.1.0", network: [.. m.Network, "example.org"])));
         await first.StopAllAsync();
 
         var second = NewManager();
@@ -306,7 +306,7 @@ public sealed class PluginManagerTests : PluginHostTestBase
 
         var info = second.Find(Id)!;
         Assert.Equal(PluginStatus.Running, info.Status);
-        Assert.Equal([PluginPermissions.MetadataProvide], info.PendingPermissions);
+        Assert.Equal([PluginPermissions.Network("example.org")], info.PendingPermissions);
         Assert.Single(second.LyricsProviders);
     }
 

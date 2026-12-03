@@ -61,19 +61,20 @@ public abstract class PluginHostTestBase : IAsyncLifetime
         return package;
     }
 
-    protected static PluginManifest Copy(PluginManifest m, string? version = null, string? api = null, IReadOnlyList<string>? permissions = null) => new()
-    {
-        Id = m.Id,
-        Name = m.Name,
-        Version = version ?? m.Version,
-        Api = api ?? m.Api,
-        Entry = m.Entry,
-        Authors = m.Authors,
-        Description = m.Description,
-        License = m.License,
-        Permissions = permissions ?? m.Permissions,
-        Network = m.Network,
-    };
+    protected static PluginManifest Copy(PluginManifest m, string? version = null, string? api = null, IReadOnlyList<string>? permissions = null,
+        IReadOnlyList<string>? network = null) => new()
+        {
+            Id = m.Id,
+            Name = m.Name,
+            Version = version ?? m.Version,
+            Api = api ?? m.Api,
+            Entry = m.Entry,
+            Authors = m.Authors,
+            Description = m.Description,
+            License = m.License,
+            Permissions = permissions ?? m.Permissions,
+            Network = network ?? m.Network,
+        };
 
     protected static void CopyFolder(string from, string to)
     {
