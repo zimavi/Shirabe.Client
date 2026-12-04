@@ -1,0 +1,13 @@
+<Project>
+    <!-- Experiment: copies libmpv next to the output when it was put in native/win-x64 by hand (see native/README.md).
+         Elsewhere the system's libmpv is used. -->
+    <Target Name="IncludeMpvNative" BeforeTargets="AssignTargetPaths" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+        <ItemGroup>
+            <None Include="$(MSBuildThisFileDirectory)../native/win-x64/libmpv-2.dll"
+                  Link="libmpv-2.dll"
+                  Visible="false"
+                  CopyToOutputDirectory="PreserveNewest"
+                  Condition="Exists('$(MSBuildThisFileDirectory)../native/win-x64/libmpv-2.dll')"/>
+        </ItemGroup>
+    </Target>
+</Project>

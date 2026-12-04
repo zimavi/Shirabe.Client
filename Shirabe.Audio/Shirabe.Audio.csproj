@@ -16,6 +16,7 @@
     </ItemGroup>
 
     <Import Project="..\build\BassNative.props"/>
+    <Import Project="..\build\MpvNative.props"/>
 
     <!-- Downloads the native BASS library for this platform into native/ when it is not there yet (see native/README.md).
          Only this platform's, only when missing. Offline or blocked: a warning, and the build goes on; the app then says the

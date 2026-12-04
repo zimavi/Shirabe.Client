@@ -34,3 +34,21 @@ the BASS page before distributing builds. Use of BASS in this project is subject
 There must be no donation or supporter features inside the app.
 
 Without the library the app starts and shows a "could not start the audio engine" message.
+
+## libmpv (experiment, branch `experiment/libmpv-audio`)
+
+On this branch the app uses libmpv by default (`SHIRABE_AUDIO=bass` for BASS), see `docs/libmpv-spike.md`.
+**The build does not download it.**
+
+- **Windows x64:** an LGPL build from [zhongfly/mpv-winbuild](https://github.com/zhongfly/mpv-winbuild), release
+  `2026-12-03-6a98198312`, file `mpv-dev-lgpl-x86_64-20261203-git-6a98198312.7z`. Put its `libmpv-2.dll` in
+  `native/win-x64/`. SHA-256:
+  - archive `f49cbdb00a14fca72266cf5bee8c123f9d42012bb9ab803ec4a6c1ace6b9e435` (matched the release's `sha256.txt`)
+  - `libmpv-2.dll` `2e6f50d5ffa2d6ac2b9246aa13e0ea9d6f7ddb65d120846c7f1dbd63baefe895`
+
+  Old releases there are pruned; if this one is gone, take a newer `lgpl` one and update the hashes.
+- **Linux:** the system's `libmpv.so.2` (`apt install libmpv2` on Ubuntu 24.04). Distribution builds are GPL: fine to
+  use for the experiment, not to bundle.
+- **macOS:** not tried.
+
+The mpv tests skip when the library is missing.

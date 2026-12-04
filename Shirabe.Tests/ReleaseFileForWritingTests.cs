@@ -1,5 +1,3 @@
-using ManagedBass;
-
 using Microsoft.Data.Sqlite;
 
 using Shirabe.Audio;
@@ -204,19 +202,13 @@ public sealed class WriteIntoPlayingSongTests : IDisposable
         Directory.Delete(_root, recursive: true);
     }
 
-    [Fact]
-    public async Task A_document_is_written_into_the_file_that_is_playing_and_the_song_plays_on_from_the_same_place()
+    [Theory]
+    [InlineData("bass")]
+    [InlineData("mpv")]
+    public async Task A_document_is_written_into_the_file_that_is_playing_and_the_song_plays_on_from_the_same_place(
+        string name)
     {
         var ct = TestContext.Current.CancellationToken;
-        try
-        {
-            _ = Bass.Version;
-        }
-        catch (DllNotFoundException)
-        {
-            Assert.Skip("The BASS native library is missing, see native/README.md.");
-        }
-
         var audioPath = Path.Combine(_root, "music", "c1.mp3");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "c1.mp3"), audioPath);
         var library = LocalLibrary.Open(Path.Combine(_root, "db", "library.db"));
@@ -224,7 +216,7 @@ public sealed class WriteIntoPlayingSongTests : IDisposable
         var track = Assert.Single(await library.GetTracksAsync(ct));
 
         SynchronizationContext.SetSynchronizationContext(null);
-        using var engine = new BassAudioPlayer(device: 0);
+        using var engine = TestEngines.Create(name);
         var player = new PlayerViewModel(engine);
         await player.PlayAsync(track);
         engine.Seek(TimeSpan.FromSeconds(0.2));

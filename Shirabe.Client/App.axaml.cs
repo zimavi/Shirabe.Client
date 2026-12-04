@@ -275,7 +275,10 @@ public partial class App : Application
     {
         try
         {
-            player = new BassAudioPlayer();
+            // Experiment: libmpv, with SHIRABE_AUDIO=bass for the engine on master.
+            player = Environment.GetEnvironmentVariable("SHIRABE_AUDIO") == "bass"
+                ? new BassAudioPlayer()
+                : new MpvAudioPlayer();
         }
         catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException
                                        or EntryPointNotFoundException or InvalidOperationException)

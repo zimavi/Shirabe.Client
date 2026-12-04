@@ -38,4 +38,5 @@
     </ItemGroup>
 
     <Import Project="..\build\BassNative.props"/>
+    <Import Project="..\build\MpvNative.props"/>
 </Project>
