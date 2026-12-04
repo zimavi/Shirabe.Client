@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- The process one plugin runs in. Shirabe starts it and talks to it over two pipes; it enforces nothing, every
+         permission is checked on Shirabe's side. -->
+    <PropertyGroup>
+        <!-- No console window on Windows; the same as Exe elsewhere. -->
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>latest</LangVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shirabe.PluginHost\Shirabe.PluginHost.csproj"/>
+    </ItemGroup>
+</Project>

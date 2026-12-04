@@ -16,5 +16,6 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="Shirabe.Tests"/>
+        <InternalsVisibleTo Include="Shirabe.PluginRunner"/>
     </ItemGroup>
 </Project>

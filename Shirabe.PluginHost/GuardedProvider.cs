@@ -44,7 +44,9 @@ public sealed class GuardedProvider<T> where T : class
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
-            _log($"{PluginName} gave no answer: {(ex is TimeoutException ? "it took too long." : ex.Message)}");
+            // A call that heeds its token ends as cancelled, one that ignores it as a TimeoutException: both took too long.
+            var late = ex is TimeoutException || timeout.IsCancellationRequested;
+            _log($"{PluginName} gave no answer: {(late ? "it took too long." : ex.Message)}");
             return default;
         }
     }
