@@ -25,6 +25,15 @@ internal static class Wire
     /// <summary>What the runner allows itself, below the limit, so that an ordinary plugin never reaches it.</summary>
     public const int RunnerCallSlots = 32;
 
+    /// <summary>The largest body of a plugin's web request.</summary>
+    public const int MaxRequestBody = 512 * 1024;
+
+    /// <summary>The largest piece of a web answer's body passed at once.</summary>
+    public const int HttpChunk = 64 * 1024;
+
+    /// <summary>Web answers of a plugin that Shirabe keeps at once, counting the requests still being sent.</summary>
+    public const int MaxOpenResponses = 16;
+
     public static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -104,6 +113,17 @@ internal sealed record KeyBody(string Key);
 internal sealed record DeclareBody(SettingField[] Fields);
 
 internal sealed record SecretBody(string Name, string? Secret = null);
+
+internal sealed record HttpHeader(string Name, string Value);
+
+internal sealed record HttpSendBody(string Method, string Url, HttpHeader[] Headers, HttpHeader[] ContentHeaders, byte[]? Content);
+
+/// <param name="Response">The number Shirabe keeps the answer under, for reading and closing it.</param>
+/// <param name="Url">The address that answered, after redirects.</param>
+internal sealed record HttpResponseBody(long Response, int Status, string? Reason, string Version, string Url,
+    HttpHeader[] Headers, HttpHeader[] ContentHeaders);
+
+internal sealed record HttpIdBody(long Response);
 
 /// <summary>
 /// An error as it crosses the pipe: one of a few kinds, never a serialized exception type. The receiving side makes an

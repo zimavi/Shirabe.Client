@@ -91,6 +91,16 @@ public abstract class PluginHostTestBase : IAsyncLifetime
         }
     }
 
+    /// <summary>What the plugin noted it was told, read in a way that lets it go on writing, also on Windows.</summary>
+    protected string[] EventLines()
+    {
+        var path = Path.Combine(_root, "plugin-data", Id, "events.txt");
+        if (!File.Exists(path)) return [];
+
+        using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+        return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+    }
+
     protected void Behave(string behavior)
     {
         var folder = Path.Combine(_root, "plugin-data", Id);

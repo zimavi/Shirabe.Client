@@ -1,4 +1,8 @@
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
 
 using Shirabe.PluginHost;
 using Shirabe.Plugins;
@@ -39,17 +43,7 @@ public sealed class PluginRunnerTests : PluginHostTestBase
         }
     }
 
-    private bool Heard(string line)
-    {
-        try
-        {
-            return File.ReadAllLines(DataFile("events.txt")).Contains(line);
-        }
-        catch (IOException)
-        {
-            return false; // not there yet, or being written
-        }
-    }
+    private bool Heard(string line) => EventLines().Contains(line);
 
     private bool Logged(string part)
     {
@@ -84,7 +78,7 @@ public sealed class PluginRunnerTests : PluginHostTestBase
             "snapshot=Stopped", "playPause=done", "next=done", "previous=done", "seek=done", "volume=done",
             "queue=0", "jump=True", "remove=True", "move=True", "clear=done",
             "save=done", "secret=value", "forget=done", "gone=null", "unnamed=ArgumentException",
-            "http=HttpRequestException", // not offered to a runner yet
+            "http=denied:network:unlisted.invalid",
             "language=en", "granted=True",
         ], lines);
         Assert.Equal(["play-pause", "next", "previous", "seek", "volume"], _services.FakePlayback.Calls);
@@ -109,6 +103,46 @@ public sealed class PluginRunnerTests : PluginHostTestBase
         Assert.Contains("granted=False", lines);
         Assert.Empty(_services.FakeQueue.Calls);
         Assert.Empty(_services.FakeSecrets.Stored);
+    }
+
+    [Fact]
+    public async Task A_web_request_goes_through_shirabe_and_its_answer_arrives_whole()
+    {
+        var manager = await InstalledAndRunning();
+        var page = RandomNumberGenerator.GetBytes(300 * 1024); // several pieces
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var served = ServeOnce(listener, page);
+        await manager.SetSettingAsync(Id, "server", $"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}/page");
+        manager.AllowPlainHttp(Id, "127.0.0.1");
+        manager.SetPermission(Id, PluginPermissions.Network("127.0.0.1"), true);
+        Behave("lyrics-fetch");
+
+        var answer = await Ask(Assert.Single(manager.LyricsProviders));
+
+        Assert.Equal($"200|{page.Length}|{Convert.ToHexString(SHA256.HashData(page))}", answer?.Text);
+        var request = await served.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+        Assert.StartsWith("POST /page HTTP/1.1", request);
+        Assert.EndsWith("ping", request);
+    }
+
+    // A server for one request on this machine; returns what it was sent.
+    private static async Task<string> ServeOnce(TcpListener listener, byte[] body)
+    {
+        using var client = await listener.AcceptTcpClientAsync(Ct);
+        var stream = client.GetStream();
+        var request = new StringBuilder();
+        var buffer = new byte[4096];
+        while (!request.ToString().EndsWith("ping", StringComparison.Ordinal))
+        {
+            var read = await stream.ReadAsync(buffer, Ct);
+            Assert.NotEqual(0, read);
+            request.Append(Encoding.ASCII.GetString(buffer, 0, read));
+        }
+
+        await stream.WriteAsync(Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n"), Ct);
+        await stream.WriteAsync(body, Ct);
+        return request.ToString();
     }
 
     [Fact]

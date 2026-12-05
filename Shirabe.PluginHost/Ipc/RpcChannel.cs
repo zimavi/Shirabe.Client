@@ -56,29 +56,31 @@ internal sealed class RpcChannel(Stream input, Stream output, RpcLimits limits) 
     /// <exception cref="FrameTooLargeException">The event does not fit a frame.</exception>
     public void Send(string method, object? body) => Post(new Message(0, "event", method, Element(body)));
 
+    /// <param name="abandoned">Told an answer that arrives after the caller gave up, so that what it holds can be let go.</param>
     /// <exception cref="OperationCanceledException">The token was cancelled; the other side is told to give up.</exception>
     /// <exception cref="ChannelClosedException">The channel closed before the answer came.</exception>
     /// <exception cref="FrameTooLargeException">The call does not fit a frame.</exception>
     /// <remarks>Also throws what the other side's error says, see <see cref="ErrorBody"/>.</remarks>
-    public Task<JsonElement> CallAsync(string method, object? body, CancellationToken cancellationToken = default)
+    public Task<JsonElement> CallAsync(string method, object? body, CancellationToken cancellationToken = default,
+        Action<JsonElement>? abandoned = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         // Not an async method up to here: when a slot is free, the call is queued before this returns, in order with Send.
         return _slots.Wait(0, CancellationToken.None)
-            ? SendCallAsync(method, body, cancellationToken)
+            ? SendCallAsync(method, body, cancellationToken, abandoned)
             : WaitForSlotAsync();
 
         async Task<JsonElement> WaitForSlotAsync()
         {
             await _slots.WaitAsync(cancellationToken).ConfigureAwait(false);
-            return await SendCallAsync(method, body, cancellationToken).ConfigureAwait(false);
+            return await SendCallAsync(method, body, cancellationToken, abandoned).ConfigureAwait(false);
         }
     }
 
     /// <summary>Closes after what is queued has been written: the other side then sees the end of the stream.</summary>
     public void Dispose() => Close(null);
 
-    private Task<JsonElement> SendCallAsync(string method, object? body, CancellationToken cancellationToken)
+    private Task<JsonElement> SendCallAsync(string method, object? body, CancellationToken cancellationToken, Action<JsonElement>? abandoned)
     {
         var id = Interlocked.Increment(ref _lastId);
         var answer = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -110,6 +112,9 @@ internal sealed class RpcChannel(Stream input, Stream output, RpcLimits limits) 
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 Post(new Message(id, "cancel"));
+                if (abandoned is not null)
+                    _ = answer.Task.ContinueWith(task => abandoned(task.Result), CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
                 throw;
             }
         }
