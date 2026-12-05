@@ -6,7 +6,10 @@ using Xunit;
 
 namespace Shirabe.Tests;
 
-/// <summary>The plugin host with a real plugin (Shirabe.Tests.Plugins/TestPlugin) loaded from disk.</summary>
+/// <summary>
+/// The plugin host with a real plugin (Shirabe.Tests.Plugins/TestPlugin) loaded from disk, run in a runner process as in
+/// the app; what is about unloading from memory is tested with the plugin loaded in this process.
+/// </summary>
 public sealed class PluginManagerTests : PluginHostTestBase
 {
     [Fact]
@@ -134,7 +137,7 @@ public sealed class PluginManagerTests : PluginHostTestBase
     [Fact]
     public async Task Disabling_unloads_a_well_behaved_plugin_completely()
     {
-        var manager = await InstalledAndRunning();
+        var manager = await InstalledAndRunning(inProcess: true);
 
         await manager.DisableAsync(Id);
 
@@ -152,7 +155,7 @@ public sealed class PluginManagerTests : PluginHostTestBase
     public async Task A_plugin_that_keeps_itself_alive_cannot_be_unloaded_until_restart()
     {
         Behave("leak");
-        var manager = await InstalledAndRunning();
+        var manager = await InstalledAndRunning(inProcess: true);
         Assert.Equal(PluginStatus.Running, manager.Find(Id)!.Status);
 
         await manager.DisableAsync(Id);

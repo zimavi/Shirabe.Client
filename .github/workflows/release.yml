@@ -71,6 +71,9 @@ jobs:
           fi
           dotnet publish Shirabe.Client.Desktop/Shirabe.Client.Desktop.csproj -c Release -r ${{ matrix.rid }} \
             --self-contained -p:SourceRevisionId="${GITHUB_SHA::9}" -o publish
+          runner=publish/Shirabe.PluginRunner
+          [[ "$RUNNER_OS" == Windows ]] && runner+=.exe
+          test -f "$runner" || { echo "::error::The plugin runner is missing from the publish folder"; exit 1; }
           # The build only warns when a BASS download fails; do not ship an app without its audio libraries.
           for library in "${{ matrix.bass }}" "${{ matrix.bassfx }}"; do
             test -f "publish/$library" || { echo "::error::$library is missing from the publish folder"; exit 1; }

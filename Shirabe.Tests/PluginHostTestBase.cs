@@ -39,9 +39,14 @@ public abstract class PluginHostTestBase : IAsyncLifetime
         }
     }
 
-    protected PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false)
+    protected PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false, bool inProcess = false)
     {
-        var manager = new PluginManager(_root, _services) { CallTimeout = timeout ?? TimeSpan.FromSeconds(10), SafeMode = safeMode };
+        var manager = new PluginManager(_root, _services)
+        {
+            CallTimeout = timeout ?? TimeSpan.FromSeconds(10),
+            SafeMode = safeMode,
+            InProcess = inProcess,
+        };
         _managers.Add(manager);
         return manager;
     }
@@ -96,9 +101,9 @@ public abstract class PluginHostTestBase : IAsyncLifetime
     protected static Dictionary<string, bool> AllAllowed(PluginInfo info) =>
         info.Manifest!.Permissions.Concat(info.Manifest.Network.Select(PluginPermissions.Network)).ToDictionary(p => p, _ => true);
 
-    protected async Task<PluginManager> InstalledAndRunning()
+    protected async Task<PluginManager> InstalledAndRunning(bool inProcess = false)
     {
-        var manager = NewManager();
+        var manager = NewManager(inProcess: inProcess);
         var info = await manager.InstallAsync(Pack());
         await manager.EnableAsync(Id, AllAllowed(info));
         return manager;

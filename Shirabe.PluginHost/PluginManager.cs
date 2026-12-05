@@ -59,7 +59,7 @@ public sealed class PluginManager
         public PluginRecord Record { get; } = record;
         public PluginManifest? Manifest { get; set; }
         public string? Problem { get; set; }
-        public LoadedPlugin? Loaded { get; set; }
+        public IRunningPlugin? Loaded { get; set; }
         public PluginSettings? Settings { get; set; }
         public PluginStatus Status { get; set; }
         public string? Error { get; set; }
@@ -106,6 +106,12 @@ public sealed class PluginManager
 
     /// <summary>Safe mode (<c>--no-plugins</c>): nothing is loaded, and nothing can be enabled or reloaded.</summary>
     public bool SafeMode { get; init; }
+
+    /// <summary>The program each plugin runs in, a process of its own per plugin.</summary>
+    internal string RunnerPath { get; init; } = RemotePlugin.DefaultRunnerPath;
+
+    /// <summary>Loads plugins into this process instead. Only tests do this until a plugin can ask for it.</summary>
+    internal bool InProcess { get; init; }
 
     /// <summary>Raised from any thread when a plugin's state changed.</summary>
     public event EventHandler? Changed;
@@ -531,6 +537,11 @@ public sealed class PluginManager
         lock (_sync) _state.Save();
     }
 
+    private string[] Granted(string id)
+    {
+        lock (_sync) return _entries.TryGetValue(id, out var entry) ? entry.Record.Answers.Where(a => a.Value).Select(a => a.Key).ToArray() : [];
+    }
+
     private bool IsGranted(string id, string permission)
     {
         lock (_sync) return _entries.TryGetValue(id, out var entry) && entry.Record.Answers.TryGetValue(permission, out var granted) && granted;
@@ -595,9 +606,14 @@ public sealed class PluginManager
             var gate = new PluginGate(permission => IsGranted(id, permission), host => IsPlainHttpAllowed(id, host));
             var host = new PluginHostApi(id, DataFolderOf(id), _services, settings, gate,
                 (name, saved) => RememberSecret(entry.Record, name, saved));
-            entry.Loaded = await LoadedPlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, host,
-                message => _services.Log(id, message), CallTimeout).ConfigureAwait(false);
+            Action<string> log = message => _services.Log(id, message);
+            IRunningPlugin running = InProcess
+                ? await LoadedPlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, host, log, CallTimeout).ConfigureAwait(false)
+                : await RemotePlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, host, () => Granted(id), RunnerPath,
+                    log, CallTimeout).ConfigureAwait(false);
+            entry.Loaded = running;
             entry.Status = PluginStatus.Running;
+            _ = WatchAsync(entry, running);
         }
         catch (Exception ex)
         {
@@ -614,6 +630,28 @@ public sealed class PluginManager
         {
             File.Delete(marker);
         }
+    }
+
+    // A plugin whose process ends on its own stays failed until the user reloads it.
+    private async Task WatchAsync(Entry entry, IRunningPlugin plugin)
+    {
+        var reason = await plugin.Died.ConfigureAwait(false);
+        await entry.Lock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (entry.Loaded != plugin) return; // stopped meanwhile
+
+            entry.Loaded = null;
+            entry.Settings = null;
+            await plugin.StopAsync(CallTimeout).ConfigureAwait(false);
+            Fail(entry, PluginStatus.Failed, reason);
+        }
+        finally
+        {
+            entry.Lock.Release();
+        }
+
+        RaiseChanged();
     }
 
     // The caller holds the entry's lock.

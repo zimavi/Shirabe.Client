@@ -35,6 +35,8 @@
 
   <ItemGroup>
         <ProjectReference Include="..\Shirabe.Client\Shirabe.Client.csproj"/>
+        <!-- Plugins run in this program, beside the app: the reference puts it into the build and publish folders. -->
+        <ProjectReference Include="..\Shirabe.PluginRunner\Shirabe.PluginRunner.csproj"/>
     </ItemGroup>
 
     <Import Project="..\build\BassNative.props"/>
