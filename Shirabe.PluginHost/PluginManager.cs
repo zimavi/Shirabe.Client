@@ -193,8 +193,8 @@ public sealed class PluginManager
 
     /// <summary>
     /// Installs a package, or updates the plugin if it is installed. A plugin that is running keeps running its old copy until
-    /// it is reloaded; the answers to earlier prompts stay. Check the package with <see cref="PluginPackage.Inspect"/> first to
-    /// show the user what they install.
+    /// it is reloaded; the answers to the permission prompts stay, but running without a sandbox or inside Shirabe has to be
+    /// allowed again. Check the package with <see cref="PluginPackage.Inspect"/> first to show the user what they install.
     /// </summary>
     /// <exception cref="InvalidPackageException">The package breaks a rule, or is built for another plugin API.</exception>
     /// <exception cref="InvalidOperationException">A developer plugin has this id.</exception>
@@ -223,6 +223,15 @@ public sealed class PluginManager
             await entry.Lock.WaitAsync().ConfigureAwait(false);
             try
             {
+                // What lets a plugin run unrestricted was allowed to the files then installed, and packages are unsigned: new ones
+                // are asked about again. Saved before the swap, so stopping half way never leaves the answers with the new files.
+                lock (_sync)
+                {
+                    entry.Record.AllowUnsandboxed = false;
+                    entry.Record.AllowFullAccess = false;
+                    _state.Save();
+                }
+
                 var target = FolderOf(entry.Record);
                 var old = temp + ".old";
                 if (Directory.Exists(target)) await MoveFolderAsync(target, old).ConfigureAwait(false);
@@ -349,7 +358,7 @@ public sealed class PluginManager
 
     /// <summary>
     /// Whether the plugin may run without restrictions when there is no sandbox for it (the user read a warning). Where
-    /// there is one, it is used all the same. A plugin that is on is loaded again at once.
+    /// there is one, it is used all the same. Installing a package asks again. A plugin that is on is loaded again at once.
     /// </summary>
     public Task AllowUnsandboxedAsync(string id, bool allow) =>
         WithEntryAsync(id, async entry =>
@@ -365,8 +374,9 @@ public sealed class PluginManager
         });
 
     /// <summary>
-    /// Whether a plugin that asks to run inside Shirabe may (the user read a warning): it can then do all Shirabe can. The
-    /// answer stays through updates that go on asking. A plugin that is on is loaded again at once, or stopped.
+    /// Whether a plugin that asks to run inside Shirabe may (the user read a warning): it can then do all Shirabe can.
+    /// Installing a package asks again; a developer folder keeps the answer while it goes on asking. A plugin that is on is
+    /// loaded again at once, or stopped.
     /// </summary>
     /// <exception cref="InvalidOperationException">The plugin does not ask for it.</exception>
     public Task AllowFullAccessAsync(string id, bool allow) =>
@@ -873,7 +883,8 @@ public sealed class PluginManager
             }
 
             entry.Manifest = manifest;
-            // Full access was allowed to a plugin that asked for it: one that stops, and asks again later, is asked about again.
+            // A developer folder changes without an install: one that stops asking for full access, and asks again later, is asked
+            // about again.
             if (manifest.Isolation is null && entry.Record.AllowFullAccess)
             {
                 lock (_sync)

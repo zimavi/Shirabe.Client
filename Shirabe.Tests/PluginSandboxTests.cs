@@ -45,6 +45,21 @@ public sealed class PluginSandboxTests : PluginHostTestBase
     }
 
     [Fact]
+    public async Task Installing_a_package_asks_again_before_running_without_a_sandbox()
+    {
+        var manager = NewManager(sandbox: new Unavailable());
+        await manager.EnableAsync(Id, AllAllowed(await manager.InstallAsync(Pack())));
+        await manager.AllowUnsandboxedAsync(Id, true);
+        Assert.Equal(PluginIsolation.Unsandboxed, manager.Find(Id)!.Isolation);
+
+        await manager.InstallAsync(Pack());
+        await manager.ReloadAsync(Id);
+
+        var info = manager.Find(Id)!;
+        Assert.Equal((PluginStatus.Failed, false, Why), (info.Status, info.AllowsUnsandboxed, info.SandboxProblem));
+    }
+
+    [Fact]
     public async Task A_plugin_that_fails_by_itself_is_not_offered_to_run_without_a_sandbox()
     {
         Behave("start-throw");

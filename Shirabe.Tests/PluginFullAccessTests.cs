@@ -59,20 +59,44 @@ public sealed class PluginFullAccessTests : PluginHostTestBase
     }
 
     [Fact]
-    public async Task The_answer_stays_while_updates_go_on_asking_and_is_forgotten_when_one_stops()
+    public async Task Installing_a_package_asks_again_even_when_it_asked_before()
     {
         var manager = await InstalledAndRunning(inProcess: true);
 
-        await manager.InstallAsync(Pack(m => Copy(m, version: "1.1.0", isolation: PluginManifest.InProcessIsolation)));
+        await manager.InstallAsync(PackInProcess());
+
+        Assert.False(manager.Find(Id)!.AllowsFullAccess);
+        Assert.False(NewManager().Find(Id)!.AllowsFullAccess); // saved
+        File.Delete(ProcessFile);
         await manager.ReloadAsync(Id);
+        var info = manager.Find(Id)!;
+        Assert.Equal((PluginStatus.Failed, true), (info.Status, info.NeedsFullAccess));
+        Assert.False(File.Exists(ProcessFile));
+    }
+
+    [Fact]
+    public async Task A_developer_folder_keeps_the_answer_while_it_asks_and_loses_it_when_it_stops()
+    {
+        var folder = Path.Combine(_work, "dev");
+        CopyFolder(Fixture, folder);
+        var manifestFile = Path.Combine(folder, "plugin.json");
+        var quiet = File.ReadAllText(manifestFile);
+        Assert.True(PluginManifest.TryParse(quiet, out var manifest, out _));
+        var asking = Copy(manifest, isolation: PluginManifest.InProcessIsolation).ToJson();
+        File.WriteAllText(manifestFile, asking);
+        var manager = NewManager();
+        await manager.EnableAsync(Id, AllAllowed(manager.AddDeveloperFolder(folder)));
+        await manager.AllowFullAccessAsync(Id, true);
+
+        await manager.ReloadAsync(Id); // as after another build
         Assert.Equal(PluginIsolation.InProcess, manager.Find(Id)!.Isolation);
 
-        await manager.InstallAsync(Pack());
+        File.WriteAllText(manifestFile, quiet);
         await manager.ReloadAsync(Id);
         Assert.False(manager.Find(Id)!.AllowsFullAccess);
         Assert.NotEqual(PluginIsolation.InProcess, manager.Find(Id)!.Isolation);
 
-        await manager.InstallAsync(PackInProcess());
+        File.WriteAllText(manifestFile, asking);
         await manager.ReloadAsync(Id);
         Assert.True(manager.Find(Id)!.NeedsFullAccess);
     }

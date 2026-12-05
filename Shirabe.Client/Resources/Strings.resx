@@ -882,7 +882,7 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Introduces a list of permissions a plugin asks for, shown before installing.</comment></data>
     <data name="Plugins_Unsigned" xml:space="preserve"><value>This plugin is not signed, so Shirabe cannot tell who made it. Install only plugins from people you trust.</value>
         <comment>Warning in the confirmation before installing a plugin.</comment></data>
-    <data name="Plugins_PreviewFullAccess" xml:space="preserve"><value>This plugin asks to run inside Shirabe with full access to your files and account. It cannot start unless you have allowed that on its card.</value>
+    <data name="Plugins_PreviewFullAccess" xml:space="preserve"><value>This plugin asks to run inside Shirabe with full access to your files and account. It starts only if you allow that after installing it.</value>
         <comment>Warning in the confirmation before installing such a plugin.</comment></data>
     <data name="Plugins_NeedsFullAccess" xml:space="preserve"><value>It asks to run inside Shirabe, with full access. It starts when you allow that.</value>
         <comment>Shown on a plugin that is switched on but does not start until the user accepts what it asks for.</comment></data>
