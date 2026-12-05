@@ -83,11 +83,11 @@
                    Foreground="{DynamicResource TextSecondaryBrush}" />
 
         <StackPanel Spacing="12" IsVisible="{Binding IsAvailable}">
-            <!-- What plugins can and cannot be trusted with: said once, at the top -->
+            <!-- How plugins are kept apart: said once, at the top -->
             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="16">
                 <StackPanel Spacing="6">
-                    <TextBlock Text="{loc:T Plugins_NotSandboxedTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock Text="{loc:T Plugins_NotSandboxed}" TextWrapping="Wrap"
+                    <TextBlock Text="{loc:T Plugins_IsolationTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:T Plugins_Isolation}" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
                 </StackPanel>
             </Border>
@@ -190,6 +190,31 @@
                                 </WrapPanel>
                                 <TextBlock Text="{Binding ErrorText}" IsVisible="{Binding HasError}" TextWrapping="Wrap"
                                            Foreground="IndianRed" />
+
+                                <TextBlock Text="{Binding IsolationText}" IsVisible="{Binding IsIsolated}" TextWrapping="Wrap"
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <StackPanel Spacing="4" IsVisible="{Binding IsNotIsolated}">
+                                    <TextBlock Text="{Binding IsolationText}" TextWrapping="Wrap" Foreground="IndianRed" />
+                                    <TextBlock Text="{Binding SandboxProblemText}" TextWrapping="Wrap" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                                <Button Content="{loc:T Plugins_AllowUnsandboxed}" Command="{Binding AskUnsandboxedCommand}"
+                                        IsVisible="{Binding CanAllowUnsandboxed}" />
+                                <Button Classes="quiet" Content="{loc:T Plugins_RequireSandbox}"
+                                        Command="{Binding RequireSandboxCommand}" IsVisible="{Binding CanRequireSandbox}" />
+                                <Border IsVisible="{Binding IsConfirmingUnsandboxed}" BorderBrush="{DynamicResource TextSecondaryBrush}"
+                                        BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{loc:T Plugins_AllowUnsandboxedWarning}" TextWrapping="Wrap"
+                                                   Foreground="IndianRed" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <Button Classes="quiet" Content="{loc:T Plugins_Cancel}"
+                                                    Command="{Binding CancelUnsandboxedCommand}" />
+                                            <Button Classes="accent" Content="{loc:T Plugins_AllowUnsandboxedConfirm}"
+                                                    Command="{Binding ConfirmUnsandboxedCommand}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
 
                                 <!-- Permissions the plugin asks for that have not been answered -->
                                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPending}">

@@ -1,3 +1,4 @@
+using Shirabe.PluginHost.Sandbox;
 using Shirabe.Plugins;
 using Shirabe.Plugins.Packaging;
 
@@ -16,6 +17,22 @@ public enum PluginStatus
     RestartRequired,
 }
 
+/// <summary>What stands between a running plugin and the rest of the user's account.</summary>
+public enum PluginIsolation
+{
+    /// <summary>It is not running.</summary>
+    None,
+
+    /// <summary>A process the operating system keeps to its own folder, without network.</summary>
+    Sandboxed,
+
+    /// <summary>A process of its own with no restrictions.</summary>
+    Unsandboxed,
+
+    /// <summary>Inside Shirabe's process.</summary>
+    InProcess,
+}
+
 /// <summary>One plugin as the settings page shows it.</summary>
 /// <param name="Manifest">Null when <c>plugin.json</c> is missing or breaks a rule (see <paramref name="Error"/>).</param>
 /// <param name="Answers">What the user answered, by permission id.</param>
@@ -27,6 +44,9 @@ public enum PluginStatus
 /// <param name="SecretNames">The secrets kept for the plugin; a secret setting with its key in this list has a value.</param>
 /// <param name="ServerHosts">Server-address setting key → host of its value.</param>
 /// <param name="PlainHttpHosts">Hosts the user accepted plain http for.</param>
+/// <param name="Isolation">How the running plugin is kept apart.</param>
+/// <param name="SandboxProblem">Why there was no sandbox at the last start: the plugin did not start, or runs without because the user allows it.</param>
+/// <param name="AllowsUnsandboxed">The user lets it run without restrictions when there is no sandbox.</param>
 public sealed record PluginInfo(
     string Id,
     string Name,
@@ -44,7 +64,10 @@ public sealed record PluginInfo(
     IReadOnlyDictionary<string, string> Values,
     IReadOnlyList<string> SecretNames,
     IReadOnlyDictionary<string, string> ServerHosts,
-    IReadOnlyList<string> PlainHttpHosts);
+    IReadOnlyList<string> PlainHttpHosts,
+    PluginIsolation Isolation,
+    string? SandboxProblem,
+    bool AllowsUnsandboxed);
 
 /// <summary>
 /// Installs, enables, runs, reloads and removes plugins, and remembers what the user answered. All plugin code is started
@@ -63,6 +86,7 @@ public sealed class PluginManager
         public PluginSettings? Settings { get; set; }
         public PluginStatus Status { get; set; }
         public string? Error { get; set; }
+        public string? SandboxProblem { get; set; }
         public SemaphoreSlim Lock { get; } = new(1, 1);
         public string Id => Record.Id;
     }
@@ -112,6 +136,9 @@ public sealed class PluginManager
 
     /// <summary>Loads plugins into this process instead. Only tests do this until a plugin can ask for it.</summary>
     internal bool InProcess { get; init; }
+
+    /// <summary>What keeps a runner apart from the rest of the user's account.</summary>
+    internal IPluginSandbox Sandbox { get; init; } = PluginSandbox.ForThisSystem();
 
     /// <summary>Raised from any thread when a plugin's state changed.</summary>
     public event EventHandler? Changed;
@@ -317,6 +344,36 @@ public sealed class PluginManager
             if (entry.Record.Enabled) await LoadAsync(entry).ConfigureAwait(false);
         });
 
+    /// <summary>
+    /// Whether the plugin may run without restrictions when there is no sandbox for it (the user read a warning). Where
+    /// there is one, it is used all the same. A plugin that is on is loaded again at once.
+    /// </summary>
+    public Task AllowUnsandboxedAsync(string id, bool allow) =>
+        WithEntryAsync(id, async entry =>
+        {
+            lock (_sync)
+            {
+                entry.Record.AllowUnsandboxed = allow;
+                _state.Save();
+            }
+
+            await UnloadAsync(entry).ConfigureAwait(false);
+            if (entry.Record.Enabled && !SafeMode) await LoadAsync(entry).ConfigureAwait(false);
+        });
+
+    /// <summary>
+    /// Whether Shirabe may fetch a picture a plugin points to: only from a host the user lets it reach, or a sandboxed
+    /// plugin could send out what it likes inside such an address. A refusal goes to the plugin's log.
+    /// </summary>
+    public bool AllowsCoverLink(string id, Uri link)
+    {
+        var permission = PluginPermissions.Network(link.IdnHost);
+        if (IsGranted(id, permission)) return true;
+
+        _services.Log(id, $"A cover it pointed to was not fetched: {link.IdnHost} is not a server you allow it to reach.");
+        return false;
+    }
+
     /// <summary>Allows or denies one permission of a plugin, at once, also while it runs.</summary>
     /// <exception cref="ArgumentException"><paramref name="permission"/> is not a permission of this plugin API.</exception>
     public void SetPermission(string id, string permission, bool granted)
@@ -349,6 +406,7 @@ public sealed class PluginManager
             }
 
             if (entry.Record.DeveloperFolder is null) DeleteQuietly(FolderOf(entry.Record));
+            Sandbox.Forget(DataFolderOf(entry.Id));
             if (!deleteData) return;
 
             DeleteQuietly(DataFolderOf(entry.Id));
@@ -570,6 +628,7 @@ public sealed class PluginManager
     {
         if (entry.Loaded is not null) return;
 
+        entry.SandboxProblem = null;
         bool stuck;
         lock (_sync) stuck = _stuck.Contains(entry.Id);
         if (stuck)
@@ -600,17 +659,7 @@ public sealed class PluginManager
         File.WriteAllText(marker, "");
         try
         {
-            var id = entry.Id;
-            Directory.CreateDirectory(DataFolderOf(id));
-            var settings = entry.Settings = new PluginSettings(entry.Record, _sync, SaveState, RaiseChanged);
-            var gate = new PluginGate(permission => IsGranted(id, permission), host => IsPlainHttpAllowed(id, host));
-            var host = new PluginHostApi(id, DataFolderOf(id), _services, settings, gate,
-                (name, saved) => RememberSecret(entry.Record, name, saved));
-            Action<string> log = message => _services.Log(id, message);
-            IRunningPlugin running = InProcess
-                ? await LoadedPlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, host, log, CallTimeout).ConfigureAwait(false)
-                : await RemotePlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, host, () => Granted(id), RunnerPath,
-                    log, CallTimeout).ConfigureAwait(false);
+            var running = await RunAsync(entry, manifest).ConfigureAwait(false);
             entry.Loaded = running;
             entry.Status = PluginStatus.Running;
             _ = WatchAsync(entry, running);
@@ -624,11 +673,47 @@ public sealed class PluginManager
             }
 
             entry.Settings = null;
+            if (ex is PluginStartException { NoSandbox: true }) entry.SandboxProblem = ex.Message;
             Fail(entry, freed ? PluginStatus.Failed : PluginStatus.RestartRequired, ex.Message);
         }
         finally
         {
             File.Delete(marker);
+        }
+    }
+
+    // Starts the plugin as it is to run: sandboxed, or without only when that fails and the user allows it.
+    private async Task<IRunningPlugin> RunAsync(Entry entry, PluginManifest manifest)
+    {
+        var id = entry.Id;
+        Directory.CreateDirectory(DataFolderOf(id));
+        Action<string> log = message => _services.Log(id, message);
+
+        // Each attempt gets a host of its own: a failed one has stopped its host.
+        PluginHostApi NewHost()
+        {
+            var settings = entry.Settings = new PluginSettings(entry.Record, _sync, SaveState, RaiseChanged);
+            var gate = new PluginGate(permission => IsGranted(id, permission), host => IsPlainHttpAllowed(id, host));
+            return new PluginHostApi(id, DataFolderOf(id), _services, settings, gate,
+                (name, saved) => RememberSecret(entry.Record, name, saved));
+        }
+
+        async Task<IRunningPlugin> Remote(IPluginSandbox sandbox) => await RemotePlugin.StartAsync(manifest, FolderOf(entry.Record),
+            CacheFolder, NewHost(), () => Granted(id), RunnerPath, sandbox, log, CallTimeout).ConfigureAwait(false);
+
+        if (InProcess)
+            return await LoadedPlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, NewHost(), log, CallTimeout).ConfigureAwait(false);
+
+        try
+        {
+            return await Remote(Sandbox).ConfigureAwait(false);
+        }
+        catch (PluginStartException ex) when (ex.NoSandbox && entry.Record.AllowUnsandboxed)
+        {
+            log("It runs without a sandbox, as you allowed.");
+            var running = await Remote(PluginSandbox.None).ConfigureAwait(false);
+            entry.SandboxProblem = ex.Message;
+            return running;
         }
     }
 
@@ -662,6 +747,7 @@ public sealed class PluginManager
 
         entry.Loaded = null;
         entry.Settings = null;
+        entry.SandboxProblem = null;
         var freed = await loaded.StopAsync(CallTimeout).ConfigureAwait(false);
         loaded = null;
         if (freed)
@@ -787,7 +873,10 @@ public sealed class PluginManager
             new Dictionary<string, string>(entry.Record.Settings),
             [.. entry.Record.SecretNames],
             new Dictionary<string, string>(entry.Record.ServerHosts),
-            [.. entry.Record.PlainHttpHosts]);
+            [.. entry.Record.PlainHttpHosts],
+            entry.Loaded?.Isolation ?? PluginIsolation.None,
+            entry.SandboxProblem,
+            entry.Record.AllowUnsandboxed);
     }
 
     // A virus scanner can hold a file of a folder that was just written for a moment, and Windows then refuses the move.

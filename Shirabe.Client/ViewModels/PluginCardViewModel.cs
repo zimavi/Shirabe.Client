@@ -165,6 +165,42 @@ public sealed partial class PluginCardViewModel : ObservableObject
 
     public bool HasError => _info.Error is not null;
 
+    public string? IsolationText => _info.Isolation switch
+    {
+        PluginIsolation.Sandboxed => Loc.Get("Plugins_Isolated"),
+        PluginIsolation.Unsandboxed => Loc.Get("Plugins_NotIsolated"),
+        _ => null,
+    };
+
+    public bool IsIsolated => _info.Isolation == PluginIsolation.Sandboxed;
+
+    public bool IsNotIsolated => _info.Isolation == PluginIsolation.Unsandboxed;
+
+    /// <summary>Why the plugin runs without a sandbox; when it did not start for want of one, the error says it already.</summary>
+    public string? SandboxProblemText => IsNotIsolated ? _info.SandboxProblem : null;
+
+    public bool CanAllowUnsandboxed => _info is { Enabled: true, SandboxProblem: not null, AllowsUnsandboxed: false } && !_page.SafeMode;
+
+    public bool CanRequireSandbox => _info.AllowsUnsandboxed;
+
+    [ObservableProperty] public partial bool IsConfirmingUnsandboxed { get; set; }
+
+    [RelayCommand]
+    private void AskUnsandboxed() => IsConfirmingUnsandboxed = true;
+
+    [RelayCommand]
+    private void CancelUnsandboxed() => IsConfirmingUnsandboxed = false;
+
+    [RelayCommand]
+    private Task ConfirmUnsandboxedAsync()
+    {
+        IsConfirmingUnsandboxed = false;
+        return _page.RunAsync(() => _page.Manager.AllowUnsandboxedAsync(Id, true));
+    }
+
+    [RelayCommand]
+    private Task RequireSandboxAsync() => _page.RunAsync(() => _page.Manager.AllowUnsandboxedAsync(Id, false));
+
     public ObservableCollection<PermissionRowViewModel> Permissions { get; } = [];
 
     public ObservableCollection<SettingFieldViewModel> Fields { get; } = [];

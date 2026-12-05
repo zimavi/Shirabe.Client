@@ -13,7 +13,8 @@ namespace TestPluginFixture;
 /// unloaded), <c>lyrics-throw</c>, <c>lyrics-hang</c>, <c>cover:url</c> and <c>cover:url sha256</c> (what its cover
 /// provider answers, which it otherwise does not), <c>metadata-throw</c>, <c>metadata-hang</c>; its two metadata providers offer what
 /// <c>candidates.json</c> and <c>more.json</c> in the data folder list; <c>start-crash</c> and <c>lyrics-crash</c> end the
-/// process with exit code 42, <c>lyrics-host</c> answers with what the host's members gave, <c>lyrics-fetch</c> posts to the
+/// process with exit code 42, <c>lyrics-host</c> answers with what the host's members gave, <c>lyrics-escape</c> tries what a sandbox must stop
+/// (see <c>Escape</c>), <c>lyrics-fetch</c> posts to the
 /// server of the settings and answers <c>status|length|sha256</c> of what came back, <c>lyrics-flood</c> writes to
 /// the console; anything else, or no file, is a plugin that works. <c>pid.txt</c> says which process it runs in.
 /// </summary>
@@ -113,6 +114,7 @@ public sealed class TestPlugin : IShirabePlugin
             if (behavior == "lyrics-throw") throw new InvalidOperationException("No lyrics today.");
             if (behavior == "lyrics-hang") await Task.Delay(Timeout.Infinite).ConfigureAwait(false);
             if (behavior == "lyrics-crash") Environment.Exit(42);
+            if (behavior == "lyrics-escape") return new LyricsText(await Escape.TryAsync(host.DataFolder).ConfigureAwait(false));
             if (behavior == "lyrics-fetch") return new LyricsText(await Fetch(cancellationToken).ConfigureAwait(false));
             if (behavior == "lyrics-host") return new LyricsText(await UseHost(cancellationToken).ConfigureAwait(false));
             if (behavior == "lyrics-flood") Console.WriteLine("written to the console " + new string('x', 5000));

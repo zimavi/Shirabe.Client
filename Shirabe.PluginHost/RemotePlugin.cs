@@ -1,10 +1,9 @@
 using System.ComponentModel;
-using System.Diagnostics;
-using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
 
 using Shirabe.PluginHost.Ipc;
+using Shirabe.PluginHost.Sandbox;
 using Shirabe.Plugins;
 using Shirabe.Plugins.Packaging;
 
@@ -13,7 +12,7 @@ namespace Shirabe.PluginHost;
 /// <summary>
 /// A plugin in a runner process of its own. The runner is treated as hostile: it enforces nothing, every call it makes goes
 /// through the plugin's <see cref="PluginHostApi"/> (and so through the permission checks), and anything that breaks the
-/// protocol ends it. The operating system does not restrict the process yet.
+/// protocol ends it. What it can do without asking is up to the <see cref="IPluginSandbox"/> that started it.
 /// </summary>
 internal sealed class RemotePlugin : IRunningPlugin
 {
@@ -28,10 +27,6 @@ internal sealed class RemotePlugin : IRunningPlugin
 
     private const int MaxTextLength = 16 * 1024;
 
-    // The runners' pipe ends are inheritable while a runner starts. Two starting at once would hand each other theirs,
-    // and one plugin could then read and write another's channel.
-    private static readonly Lock Spawning = new();
-
     private const int MaxProviders = 32;
 
     private readonly Action<string> _log;
@@ -40,7 +35,7 @@ internal sealed class RemotePlugin : IRunningPlugin
     private readonly TaskCompletionSource<string> _died = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Lock _sync = new();
     private Task<string>? _endReason;
-    private Process? _process;
+    private RunnerProcess? _runner;
     private RpcChannel? _channel;
     private string? _shadowFolder;
     private int _providers;
@@ -62,6 +57,8 @@ internal sealed class RemotePlugin : IRunningPlugin
 
     public PluginHostApi Host { get; }
 
+    public PluginIsolation Isolation { get; private set; }
+
     public Task<string> Died => _died.Task;
 
     /// <summary>
@@ -71,12 +68,15 @@ internal sealed class RemotePlugin : IRunningPlugin
     /// <param name="granted">The permissions the user allows right now.</param>
     /// <exception cref="PluginStartException">The plugin could not be started.</exception>
     public static async Task<RemotePlugin> StartAsync(PluginManifest manifest, string sourceFolder, string shadowRoot,
-        PluginHostApi host, Func<string[]> granted, string runnerPath, Action<string> log, TimeSpan timeout)
+        PluginHostApi host, Func<string[]> granted, string runnerPath, IPluginSandbox sandbox, Action<string> log, TimeSpan timeout)
     {
-        var plugin = new RemotePlugin(manifest, host, log);
+        var plugin = new RemotePlugin(manifest, host, log)
+        {
+            Isolation = sandbox.Restricts ? PluginIsolation.Sandboxed : PluginIsolation.Unsandboxed,
+        };
         try
         {
-            await Task.Run(() => plugin.Launch(sourceFolder, shadowRoot, runnerPath)).ConfigureAwait(false);
+            await Task.Run(() => plugin.Launch(sourceFolder, shadowRoot, runnerPath, sandbox)).ConfigureAwait(false);
             await plugin.GreetAsync().ConfigureAwait(false);
             await plugin.StartPluginAsync(granted, timeout).ConfigureAwait(false);
             return plugin;
@@ -89,12 +89,16 @@ internal sealed class RemotePlugin : IRunningPlugin
                 ChannelClosedException => await plugin.EndReasonAsync().ConfigureAwait(false),
                 _ => ex.Message,
             };
+            // A restricted runner that never said hello: the sandbox is what failed, before any of the plugin ran.
+            var noSandbox = ex is SandboxUnavailableException ||
+                            (sandbox.Restricts && plugin._runner is not null && !plugin._hello.Task.IsCompleted);
+            if (noSandbox && ex is not SandboxUnavailableException) reason = $"It could not be started in the sandbox. {reason}";
             log($"Starting failed: {reason}");
             plugin._stopping = true;
             plugin._channel?.Dispose();
             plugin.Kill(); // a plugin that did not start is not asked to stop: it may never answer
             await plugin.StopAsync(timeout).ConfigureAwait(false);
-            throw new PluginStartException(reason, freed: true);
+            throw new PluginStartException(reason, freed: true) { NoSandbox = noSandbox };
         }
     }
 
@@ -122,20 +126,22 @@ internal sealed class RemotePlugin : IRunningPlugin
         Host.Stop();
         _web.Dispose();
         _channel?.Dispose();
-        if (_process is { } process)
+        if (_runner is { } runner)
         {
-            if (!await ExitsAsync(process, ExitTimeout).ConfigureAwait(false))
+            if (!await ExitsAsync(runner, ExitTimeout).ConfigureAwait(false))
             {
                 Kill();
-                await ExitsAsync(process, ExitTimeout).ConfigureAwait(false);
+                await ExitsAsync(runner, ExitTimeout).ConfigureAwait(false);
             }
+
+            runner.Dispose();
         }
 
         if (_shadowFolder is not null) PluginFolders.DeleteQuietly(_shadowFolder);
         return true;
     }
 
-    private void Launch(string sourceFolder, string shadowRoot, string runnerPath)
+    private void Launch(string sourceFolder, string shadowRoot, string runnerPath, IPluginSandbox sandbox)
     {
         if (!File.Exists(runnerPath))
             throw new FileNotFoundException($"The plugin runner is missing ({Path.GetFileName(runnerPath)}); install Shirabe again.");
@@ -143,44 +149,22 @@ internal sealed class RemotePlugin : IRunningPlugin
         var shadow = _shadowFolder = PluginFolders.NewShadow(shadowRoot, Manifest.Id);
         PluginFolders.Copy(sourceFolder, shadow);
 
-        lock (Spawning)
+        RunnerProcess runner;
+        try
         {
-            var toRunner = new AnonymousPipeServerStream(PipeDirection.Out, HandleInheritability.Inheritable);
-            var fromRunner = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable);
-            try
-            {
-                var info = new ProcessStartInfo(runnerPath)
-                {
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    StandardOutputEncoding = Encoding.UTF8,
-                    StandardErrorEncoding = Encoding.UTF8,
-                    WorkingDirectory = Host.DataFolder,
-                };
-                info.ArgumentList.Add(toRunner.GetClientHandleAsString());
-                info.ArgumentList.Add(fromRunner.GetClientHandleAsString());
-                _process = Process.Start(info) ?? throw new InvalidOperationException("The plugin runner did not start.");
-                toRunner.DisposeLocalCopyOfClientHandle();
-                fromRunner.DisposeLocalCopyOfClientHandle();
-            }
-            catch (Exception ex)
-            {
-                toRunner.Dispose();
-                fromRunner.Dispose();
-                if (ex is Win32Exception) throw new InvalidOperationException($"The plugin runner could not be started: {ex.Message}");
-                throw;
-            }
-
-            _channel = new RpcChannel(fromRunner, toRunner, RpcLimits.Host);
+            runner = _runner = sandbox.Start(new SandboxRequest(runnerPath, Host.DataFolder, shadow));
+        }
+        catch (Win32Exception ex)
+        {
+            throw new InvalidOperationException($"The plugin runner could not be started: {ex.Message}");
         }
 
+        _channel = new RpcChannel(runner.FromRunner, runner.ToRunner, RpcLimits.Host);
+
         // What native code or a crash writes goes to the plugin's log.
-        _ = Task.Run(() => LogOutputAsync(_process.StandardOutput));
-        _ = Task.Run(() => LogOutputAsync(_process.StandardError));
+        foreach (var output in runner.Output) _ = Task.Run(() => LogOutputAsync(output));
         _channel.Start(AnswerAsync, OnEvent);
-        _ = WatchExitAsync(_process, _channel);
+        _ = WatchExitAsync(runner, _channel);
         _ = WatchChannelAsync(_channel);
     }
 
@@ -376,11 +360,11 @@ internal sealed class RemotePlugin : IRunningPlugin
     }
 
     // The runner can end while another process it was started beside holds its pipes open, and no end of stream comes.
-    private static async Task WatchExitAsync(Process process, RpcChannel channel)
+    private static async Task WatchExitAsync(RunnerProcess runner, RpcChannel channel)
     {
         try
         {
-            await process.WaitForExitAsync().ConfigureAwait(false);
+            await runner.WaitForExitAsync().ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {
@@ -409,23 +393,23 @@ internal sealed class RemotePlugin : IRunningPlugin
     private async Task<string> FindEndReasonAsync()
     {
         var violation = _channel is { Closed.IsCompleted: true } channel ? await channel.Closed.ConfigureAwait(false) : null;
-        var exited = violation is null && _process is { } running && await ExitsAsync(running, DeathTimeout).ConfigureAwait(false);
+        var exited = violation is null && _runner is { } running && await ExitsAsync(running, DeathTimeout).ConfigureAwait(false);
         if (!exited)
         {
             Kill();
-            if (_process is { } process) await ExitsAsync(process, ExitTimeout).ConfigureAwait(false);
+            if (_runner is { } runner) await ExitsAsync(runner, ExitTimeout).ConfigureAwait(false);
         }
 
         if (violation is not null) return $"It was stopped because it broke the protocol: {violation.Message}";
 
-        return exited ? $"Its process ended unexpectedly (exit code {_process!.ExitCode})." : "It closed its connection to Shirabe, so it was stopped.";
+        return exited ? $"Its process ended unexpectedly (exit code {_runner!.ExitCode})." : "It closed its connection to Shirabe, so it was stopped.";
     }
 
     private void Kill()
     {
         try
         {
-            _process?.Kill(entireProcessTree: true);
+            _runner?.Kill();
         }
         catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException or AggregateException)
         {
@@ -433,12 +417,12 @@ internal sealed class RemotePlugin : IRunningPlugin
         }
     }
 
-    private static async Task<bool> ExitsAsync(Process process, TimeSpan timeout)
+    private static async Task<bool> ExitsAsync(RunnerProcess runner, TimeSpan timeout)
     {
         using var cancel = new CancellationTokenSource(timeout);
         try
         {
-            await process.WaitForExitAsync(cancel.Token).ConfigureAwait(false);
+            await runner.WaitForExitAsync(cancel.Token).ConfigureAwait(false);
             return true;
         }
         catch (OperationCanceledException)
