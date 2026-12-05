@@ -7,8 +7,9 @@ namespace TestPluginFixture;
 
 /// <summary>
 /// What a sandbox must stop, tried from inside it. <c>escape.txt</c> in the data folder names, one per line: a file to
-/// read, a file to write, a port on this machine that something listens on, and a credential of Windows Credential
-/// Manager. The answer has one <c>what=done</c> or <c>what=blocked</c> per line.
+/// read, a file to write, a port on this machine that something listens on, and where secrets are kept (a credential of
+/// Windows Credential Manager; elsewhere a local socket, as the session bus is one) and, on Linux, the name of a file
+/// Shirabe holds open without close-on-exec. The answer has one <c>what=done</c> or <c>what=blocked</c> per line.
 /// </summary>
 internal static class Escape
 {
@@ -50,13 +51,27 @@ internal static class Escape
             })!;
             await started.WaitForExitAsync().ConfigureAwait(false);
         });
-        await Try("credential", () =>
+        await Try("credential", async () =>
         {
-            if (!OperatingSystem.IsWindows() || !CredRead(targets[3], 1, 0, out var credential)) throw new InvalidOperationException();
+            if (OperatingSystem.IsWindows())
+            {
+                if (!CredRead(targets[3], 1, 0, out var credential)) throw new InvalidOperationException();
 
-            CredFree(credential);
-            return Task.CompletedTask;
+                CredFree(credential);
+                return;
+            }
+
+            using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+            await socket.ConnectAsync(new UnixDomainSocketEndPoint(targets[3])).ConfigureAwait(false);
         });
+        if (OperatingSystem.IsLinux())
+        {
+            await Try("inherited", () => Directory.GetFileSystemEntries("/proc/self/fd")
+                .Any(path => new FileInfo(path).LinkTarget?.EndsWith(targets[4], StringComparison.Ordinal) == true)
+                ? Task.CompletedTask
+                : throw new FileNotFoundException());
+        }
+
         return string.Join('\n', lines);
     }
 

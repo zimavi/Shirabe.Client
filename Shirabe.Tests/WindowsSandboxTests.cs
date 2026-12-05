@@ -107,10 +107,11 @@ public sealed class WindowsSandboxTests : PluginHostTestBase
         if (!OperatingSystem.IsWindows()) return;
 
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        Assert.True(WindowsSandbox.IsSharedFolder(@"C:\"));
-        Assert.True(WindowsSandbox.IsSharedFolder(profile + @"\"));
-        Assert.True(WindowsSandbox.IsSharedFolder(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)));
-        Assert.True(WindowsSandbox.IsSharedFolder(Path.Combine(profile, "Downloads")));
-        Assert.False(WindowsSandbox.IsSharedFolder(Path.Combine(profile, "Downloads", "Shirabe")));
+        Assert.True(PluginSandbox.IsSharedFolder(@"C:\"));
+        Assert.True(PluginSandbox.IsSharedFolder(profile + @"\"));
+        Assert.True(PluginSandbox.IsSharedFolder(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)));
+        Assert.True(PluginSandbox.IsSharedFolder(Path.Combine(profile, "Downloads")));
+        Assert.True(PluginSandbox.IsSharedFolder(Path.GetDirectoryName(profile)!)); // above the user's folder
+        Assert.False(PluginSandbox.IsSharedFolder(Path.Combine(profile, "Downloads", "Shirabe")));
     }
 }

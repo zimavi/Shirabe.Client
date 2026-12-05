@@ -35,7 +35,7 @@ internal sealed class WindowsSandbox : IPluginSandbox
 
     public RunnerProcess Start(SandboxRequest request)
     {
-        RefuseLink(request.DataFolder);
+        PluginSandbox.RefuseLink(request.DataFolder);
         try
         {
             var runnerFolder = Path.GetDirectoryName(Path.GetFullPath(request.RunnerPath))!;
@@ -56,14 +56,6 @@ internal sealed class WindowsSandbox : IPluginSandbox
 
     public void Forget(string dataFolder) => DeleteAppContainerProfile(ProfileName(dataFolder));
 
-    // A plugin can write its data folder. Were the folder turned into a link, giving the plugin rights on it would give
-    // them on whatever the link points to.
-    private static void RefuseLink(string dataFolder)
-    {
-        if (new DirectoryInfo(dataFolder).Attributes.HasFlag(FileAttributes.ReparsePoint))
-            throw new InvalidOperationException("The plugin's data folder is a link to another folder, so the plugin is not started.");
-    }
-
     private static SafeSid Profile(string name)
     {
         var result = CreateAppContainerProfile(name, name, "A Shirabe plugin", IntPtr.Zero, 0, out var sid);
@@ -80,26 +72,10 @@ internal sealed class WindowsSandbox : IPluginSandbox
             return;
 
         // The rights pass to everything inside, so never to a folder that holds more than a program.
-        if (IsSharedFolder(folder))
+        if (PluginSandbox.IsSharedFolder(folder))
             throw new InvalidOperationException($"Shirabe lies directly in \"{folder}\". Move it into a folder of its own.");
 
         Add(folder, AllApplicationPackages, FileSystemRights.ReadAndExecute);
-    }
-
-    internal static bool IsSharedFolder(string folder)
-    {
-        folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string[] shared =
-        [
-            profile, Path.Combine(profile, "Downloads"),
-            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        ];
-        return folder.Length <= Path.GetPathRoot(folder)!.Length ||
-               shared.Any(s => s.Length > 0 && string.Equals(folder, Path.TrimEndingDirectorySeparator(s), StringComparison.OrdinalIgnoreCase));
     }
 
     // Only when it is missing: setting it walks everything inside, which the plugin has had its hands on.

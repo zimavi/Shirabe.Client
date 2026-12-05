@@ -31,10 +31,45 @@ internal interface IPluginSandbox
 
 internal static class PluginSandbox
 {
-    public static IPluginSandbox ForThisSystem() => OperatingSystem.IsWindows() ? new WindowsSandbox() : new MissingSandbox();
+    public static IPluginSandbox ForThisSystem()
+    {
+        if (OperatingSystem.IsWindows()) return new WindowsSandbox();
+        if (OperatingSystem.IsLinux()) return File.Exists("/.flatpak-info") ? new FlatpakSandbox() : new BubblewrapSandbox();
+        return new MissingSandbox();
+    }
 
     /// <summary>No restrictions at all: what the user may choose for a plugin when there is no sandbox.</summary>
     public static IPluginSandbox None { get; } = new Unrestricted();
+
+    // A plugin can write its data folder. Were the folder turned into a link, giving the plugin the folder would give it
+    // whatever the link points to.
+    internal static void RefuseLink(string dataFolder)
+    {
+        if (new DirectoryInfo(dataFolder).Attributes.HasFlag(FileAttributes.ReparsePoint))
+            throw new InvalidOperationException("The plugin's data folder is a link to another folder, so the plugin is not started.");
+    }
+
+    /// <summary>
+    /// Whether the folder holds more than a program would: a root, the user's folder or one above it, or one of the places
+    /// things collect in. A sandbox lets a plugin read the whole folder Shirabe is in, so it must be none of these.
+    /// </summary>
+    internal static bool IsSharedFolder(string folder)
+    {
+        folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        var profile = Path.TrimEndingDirectorySeparator(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        string[] shared =
+        [
+            profile, Path.Combine(profile, "Downloads"),
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        ];
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        return folder.Length <= Path.GetPathRoot(folder)!.Length ||
+               profile.StartsWith(folder + Path.DirectorySeparatorChar, comparison) ||
+               shared.Any(s => s.Length > 0 && string.Equals(folder, Path.TrimEndingDirectorySeparator(s), comparison));
+    }
 
     private sealed class Unrestricted : IPluginSandbox
     {
@@ -95,7 +130,11 @@ internal sealed class PlainRunnerProcess : RunnerProcess
 
     public override void Kill() => _process.Kill(entireProcessTree: true);
 
-    public static RunnerProcess Start(SandboxRequest request)
+    public static RunnerProcess Start(SandboxRequest request) =>
+        Start(request.DataFolder, (read, write) => new ProcessStartInfo(request.RunnerPath, [read, write]));
+
+    /// <summary>Starts a command that hands its two arguments, the pipes' handles, to a runner.</summary>
+    public static RunnerProcess Start(string workingDirectory, Func<string, string, ProcessStartInfo> command)
     {
         lock (Spawning)
         {
@@ -103,18 +142,14 @@ internal sealed class PlainRunnerProcess : RunnerProcess
             var fromRunner = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable);
             try
             {
-                var info = new ProcessStartInfo(request.RunnerPath)
-                {
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    StandardOutputEncoding = Encoding.UTF8,
-                    StandardErrorEncoding = Encoding.UTF8,
-                    WorkingDirectory = request.DataFolder,
-                };
-                info.ArgumentList.Add(toRunner.GetClientHandleAsString());
-                info.ArgumentList.Add(fromRunner.GetClientHandleAsString());
+                var info = command(toRunner.GetClientHandleAsString(), fromRunner.GetClientHandleAsString());
+                info.UseShellExecute = false;
+                info.CreateNoWindow = true;
+                info.RedirectStandardOutput = true;
+                info.RedirectStandardError = true;
+                info.StandardOutputEncoding = Encoding.UTF8;
+                info.StandardErrorEncoding = Encoding.UTF8;
+                info.WorkingDirectory = workingDirectory;
                 var process = Process.Start(info) ?? throw new InvalidOperationException("The plugin runner did not start.");
                 toRunner.DisposeLocalCopyOfClientHandle();
                 fromRunner.DisposeLocalCopyOfClientHandle();
