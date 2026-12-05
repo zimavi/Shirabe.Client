@@ -26,6 +26,9 @@ public sealed class PluginRecord
 
     /// <summary>Hosts the user accepted to reach over plain http, after a warning.</summary>
     public List<string> PlainHttpHosts { get; set; } = [];
+
+    /// <summary>The user accepted, after a warning, that the plugin runs without restrictions when there is no sandbox.</summary>
+    public bool AllowUnsandboxed { get; set; }
 }
 
 /// <summary><c>plugins.json</c>: the plugins in the order the user keeps them, and the answers to the permission prompts.</summary>

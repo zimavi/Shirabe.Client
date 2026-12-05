@@ -10,6 +10,8 @@ internal interface IRunningPlugin
     /// <summary>What the plugin was given; its providers are registered here.</summary>
     PluginHostApi Host { get; }
 
+    PluginIsolation Isolation { get; }
+
     /// <summary>Completes with the reason if the plugin ends without being stopped.</summary>
     Task<string> Died { get; }
 

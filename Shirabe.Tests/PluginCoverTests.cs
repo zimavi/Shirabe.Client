@@ -88,6 +88,20 @@ public sealed class PluginCoverTests : PluginHostTestBase
     }
 
     [Fact]
+    public async Task A_picture_on_a_server_the_plugin_may_not_reach_is_not_offered_and_the_log_says_why()
+    {
+        var manager = await InstalledAndRunning();
+        Behave("cover:https://elsewhere.example.net/front.png?song=Song");
+
+        Assert.Empty(await Offers(manager, Song()));
+        Assert.Contains(_services.Logs, line => line.Contains("elsewhere.example.net"));
+
+        Behave("cover:" + Url);
+        manager.SetPermission(Id, PluginPermissions.Network("example.com"), false);
+        Assert.Empty(await Offers(manager, Song()));
+    }
+
+    [Fact]
     public async Task A_good_answer_is_offered_with_the_plugins_id_and_only_while_it_is_allowed()
     {
         var manager = await InstalledAndRunning();

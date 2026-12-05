@@ -11,6 +11,9 @@ namespace Shirabe.PluginHost;
 internal sealed class PluginStartException(string message, bool freed) : Exception(message)
 {
     public bool Freed { get; } = freed;
+
+    /// <summary>It failed for want of a sandbox, before any of the plugin ran.</summary>
+    public bool NoSandbox { get; init; }
 }
 
 /// <summary>
@@ -62,6 +65,8 @@ internal sealed class LoadedPlugin : IRunningPlugin
     public PluginManifest Manifest { get; }
 
     public PluginHostApi Host { get; }
+
+    public PluginIsolation Isolation => PluginIsolation.InProcess;
 
     /// <summary>Never: when this plugin's code takes the process down, Shirabe goes with it.</summary>
     public Task<string> Died { get; } = new TaskCompletionSource<string>().Task;

@@ -103,6 +103,12 @@ jobs:
           dotnet test --project Shirabe.Tests/Shirabe.Tests.csproj -c Release --no-build
           --filter-class "*BassAudioPlayerTests" --fail-skips on
 
+      - name: Test the plugin sandbox (no skips)
+        if: runner.os == 'Windows' # the only system with a sandbox so far
+        run: >-
+          dotnet test --project Shirabe.Tests/Shirabe.Tests.csproj -c Release --no-build
+          --filter-class "*WindowsSandboxTests" --fail-skips on
+
       - name: Publish (self-contained)
         run: |
           dotnet publish Shirabe.Client.Desktop/Shirabe.Client.Desktop.csproj -c Release -r ${{ matrix.rid }} \

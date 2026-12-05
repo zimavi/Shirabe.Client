@@ -1,4 +1,5 @@
 using Shirabe.PluginHost;
+using Shirabe.PluginHost.Sandbox;
 using Shirabe.Plugins;
 using Shirabe.Plugins.Packaging;
 
@@ -27,7 +28,12 @@ public abstract class PluginHostTestBase : IAsyncLifetime
 
     public async ValueTask DisposeAsync()
     {
-        foreach (var manager in _managers) await manager.StopAllAsync();
+        foreach (var manager in _managers)
+        {
+            await manager.StopAllAsync();
+            // What the system keeps for a plugin that was run; the folders are new with every test.
+            foreach (var plugin in manager.Plugins) manager.Sandbox.Forget(Path.Combine(_root, "plugin-data", plugin.Id));
+        }
 
         try
         {
@@ -39,13 +45,16 @@ public abstract class PluginHostTestBase : IAsyncLifetime
         }
     }
 
-    protected PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false, bool inProcess = false)
+    private protected PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false, bool inProcess = false,
+        IPluginSandbox? sandbox = null)
     {
         var manager = new PluginManager(_root, _services)
         {
             CallTimeout = timeout ?? TimeSpan.FromSeconds(10),
             SafeMode = safeMode,
             InProcess = inProcess,
+            // Where Shirabe has no sandbox yet, the tests run their plugins without one.
+            Sandbox = sandbox ?? (OperatingSystem.IsWindows() ? PluginSandbox.ForThisSystem() : PluginSandbox.None),
         };
         _managers.Add(manager);
         return manager;
