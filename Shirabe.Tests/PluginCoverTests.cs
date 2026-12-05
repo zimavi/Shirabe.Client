@@ -61,11 +61,7 @@ public sealed class PluginCoverTests : PluginHostTestBase
         Assert.True(done());
     }
 
-    private int TimesAsked()
-    {
-        var events = Path.Combine(_root, "plugin-data", Id, "events.txt");
-        return File.Exists(events) ? File.ReadAllLines(events).Count(line => line.StartsWith("cover:")) : 0;
-    }
+    private int TimesAsked() => EventLines().Count(line => line.StartsWith("cover:"));
 
     private static async Task<List<CoverOffer>> Offers(PluginManager manager, TrackSummary track)
     {
