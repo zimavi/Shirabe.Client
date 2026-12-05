@@ -26,7 +26,7 @@
   <data name="Nav_Artists" xml:space="preserve"><value>Виконавці</value>
         <comment>Sidebar entry for the page that will list artists (singers, bands, musicians). Shown greyed out for now.</comment></data>
   <data name="Nav_Playlists" xml:space="preserve"><value>Плейлисти</value>
-        <comment>Sidebar entry for the page that will list the user's own playlists. Shown greyed out for now.</comment></data>
+        <comment>Sidebar entry and heading of the page that lists the user's own playlists.</comment></data>
   <data name="Nav_Studio" xml:space="preserve"><value>Студія</value>
         <comment>Sidebar entry for the editor where music metadata (credits, covers, custom fields) is created. "Studio" means a creative workspace; a feature name, so a commonly used loanword is fine.</comment></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Налаштування</value>
@@ -307,16 +307,12 @@
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_CoverLookup" xml:space="preserve"><value>Шукати обкладинки альбому в мережі</value>
         <comment>Name of an on/off switch. A cover is the album artwork.</comment></data>
-  <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Відправляє виконавця та назву альбому до iTunes Search від Apple, щоб знайти обкладинку для картки Discord. Нічого більше не залишає ваш комп'ютер.</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it.</comment></data>
   <data name="Connections_CoverLookupName" xml:space="preserve"><value>Пошук обкладинки</value>
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_SectionArtwork" xml:space="preserve"><value>ОБКЛАДИНКИ</value>
         <comment>Small heading above the setting about downloading cover images. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Connections_DownloadArtwork" xml:space="preserve"><value>Завантажувати пов'язані обкладинки</value>
-        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to its cover image. Also its accessible name.</comment></data>
-  <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>Коли метадані пісні посилаються на обкладинку, вона завантажується, як пісня показується і зберігається на цьому комп'ютері. Вебсайт, з якого він надходить, може бачити вашу IP-адресу і що ви грали в цю пісню.</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address.</comment></data>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
   <!-- Settings: Connections, Last.fm -->
   <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
         <comment>Small heading above the Last.fm settings. "Last.fm" is a product name: do not translate it.</comment></data>

@@ -26,7 +26,7 @@
   <data name="Nav_Artists" xml:space="preserve"><value>Artistas</value>
         <comment>Sidebar entry for the page that will list artists (singers, bands, musicians). Shown greyed out for now.</comment></data>
   <data name="Nav_Playlists" xml:space="preserve"><value>Playlists</value>
-        <comment>Sidebar entry for the page that will list the user's own playlists. Shown greyed out for now.</comment></data>
+        <comment>Sidebar entry and heading of the page that lists the user's own playlists.</comment></data>
   <data name="Nav_Studio" xml:space="preserve"><value>Estúdio</value>
         <comment>Sidebar entry for the editor where music metadata (credits, covers, custom fields) is created. "Studio" means a creative workspace; a feature name, so a commonly used loanword is fine.</comment></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Configurações</value>
@@ -307,16 +307,12 @@
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_CoverLookup" xml:space="preserve"><value>Buscar capas de álbuns on-line</value>
         <comment>Name of an on/off switch. A cover is the album artwork.</comment></data>
-  <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Envia o nome do artista e do álbum ao iTunes Search da Apple para encontrar uma capa para o cartão do Discord. Nenhum outro dado sai do seu computador.</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it.</comment></data>
   <data name="Connections_CoverLookupName" xml:space="preserve"><value>Busca de capas</value>
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_SectionArtwork" xml:space="preserve"><value>CAPAS</value>
         <comment>Small heading above the setting about downloading cover images. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Connections_DownloadArtwork" xml:space="preserve"><value>Baixar capas vinculadas</value>
-        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to its cover image. Also its accessible name.</comment></data>
-  <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>Quando os metadados de uma música contêm um link para uma capa, ela é baixada quando a música é exibida e fica armazenada neste computador. O site de origem pode ver seu endereço IP e saber que você reproduziu essa música.</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address.</comment></data>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
   <!-- Settings: Connections, Last.fm -->
   <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
         <comment>Small heading above the Last.fm settings. "Last.fm" is a product name: do not translate it.</comment></data>
