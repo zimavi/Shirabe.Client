@@ -29,6 +29,9 @@ public sealed class PluginRecord
 
     /// <summary>The user accepted, after a warning, that the plugin runs without restrictions when there is no sandbox.</summary>
     public bool AllowUnsandboxed { get; set; }
+
+    /// <summary>The user accepted, after a warning, that the plugin runs inside Shirabe, as its manifest asks.</summary>
+    public bool AllowFullAccess { get; set; }
 }
 
 /// <summary><c>plugins.json</c>: the plugins in the order the user keeps them, and the answers to the permission prompts.</summary>

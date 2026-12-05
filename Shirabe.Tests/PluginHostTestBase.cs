@@ -45,14 +45,12 @@ public abstract class PluginHostTestBase : IAsyncLifetime
         }
     }
 
-    private protected PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false, bool inProcess = false,
-        IPluginSandbox? sandbox = null)
+    private protected PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false, IPluginSandbox? sandbox = null)
     {
         var manager = new PluginManager(_root, _services)
         {
             CallTimeout = timeout ?? TimeSpan.FromSeconds(10),
             SafeMode = safeMode,
-            InProcess = inProcess,
             // Where Shirabe has no sandbox yet, the tests run their plugins without one.
             Sandbox = sandbox ?? (OperatingSystem.IsMacOS() ? PluginSandbox.None : PluginSandbox.ForThisSystem()),
         };
@@ -76,7 +74,7 @@ public abstract class PluginHostTestBase : IAsyncLifetime
     }
 
     protected static PluginManifest Copy(PluginManifest m, string? version = null, string? api = null, IReadOnlyList<string>? permissions = null,
-        IReadOnlyList<string>? network = null) => new()
+        IReadOnlyList<string>? network = null, string? isolation = null) => new()
         {
             Id = m.Id,
             Name = m.Name,
@@ -88,6 +86,7 @@ public abstract class PluginHostTestBase : IAsyncLifetime
             License = m.License,
             Permissions = permissions ?? m.Permissions,
             Network = network ?? m.Network,
+            Isolation = isolation ?? m.Isolation,
         };
 
     protected static void CopyFolder(string from, string to)
@@ -120,11 +119,15 @@ public abstract class PluginHostTestBase : IAsyncLifetime
     protected static Dictionary<string, bool> AllAllowed(PluginInfo info) =>
         info.Manifest!.Permissions.Concat(info.Manifest.Network.Select(PluginPermissions.Network)).ToDictionary(p => p, _ => true);
 
+    /// <summary>The fixture as a plugin that asks to run inside the app.</summary>
+    protected string PackInProcess() => Pack(m => Copy(m, isolation: PluginManifest.InProcessIsolation));
+
     protected async Task<PluginManager> InstalledAndRunning(bool inProcess = false)
     {
-        var manager = NewManager(inProcess: inProcess);
-        var info = await manager.InstallAsync(Pack());
+        var manager = NewManager();
+        var info = await manager.InstallAsync(inProcess ? PackInProcess() : Pack());
         await manager.EnableAsync(Id, AllAllowed(info));
+        if (inProcess) await manager.AllowFullAccessAsync(Id, true);
         return manager;
     }
 

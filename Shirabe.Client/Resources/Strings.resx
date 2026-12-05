@@ -834,7 +834,7 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Shown on the Plugins page when the plugin system could not be started.</comment></data>
     <data name="Plugins_IsolationTitle" xml:space="preserve"><value>How plugins are kept apart</value>
         <comment>Heading of an explanation at the top of the Plugins page.</comment></data>
-    <data name="Plugins_Isolation" xml:space="preserve"><value>Each plugin runs in a sandbox: your files and the network are closed to it, apart from its own folder and what you allow below. Where there is no sandbox, Shirabe does not start a plugin unless you allow it to run without one. No sandbox is perfect: install only plugins from people you trust.</value>
+    <data name="Plugins_Isolation" xml:space="preserve"><value>Each plugin runs in a sandbox: your files and the network are closed to it, apart from its own folder and what you allow below. Where there is no sandbox, Shirabe does not start a plugin unless you allow it to run without one. A plugin may also ask to run inside Shirabe with full access, and starts only if you allow that. No sandbox is perfect: install only plugins from people you trust.</value>
         <comment>Explanation at the top of the Plugins page. A "sandbox" is a restricted environment the operating system locks a program into.</comment></data>
     <data name="Plugins_Isolated" xml:space="preserve"><value>Runs in a sandbox.</value>
         <comment>Shown on a running plugin that the operating system keeps locked into a restricted environment ("sandbox").</comment></data>
@@ -882,6 +882,20 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Introduces a list of permissions a plugin asks for, shown before installing.</comment></data>
     <data name="Plugins_Unsigned" xml:space="preserve"><value>This plugin is not signed, so Shirabe cannot tell who made it. Install only plugins from people you trust.</value>
         <comment>Warning in the confirmation before installing a plugin.</comment></data>
+    <data name="Plugins_PreviewFullAccess" xml:space="preserve"><value>This plugin asks to run inside Shirabe with full access to your files and account. It starts only if you allow that after installing it.</value>
+        <comment>Warning in the confirmation before installing such a plugin.</comment></data>
+    <data name="Plugins_NeedsFullAccess" xml:space="preserve"><value>It asks to run inside Shirabe, with full access. It starts when you allow that.</value>
+        <comment>Shown on a plugin that is switched on but does not start until the user accepts what it asks for.</comment></data>
+    <data name="Plugins_RunsInShirabe" xml:space="preserve"><value>Runs inside Shirabe with full access: the permissions below cannot stop it.</value>
+        <comment>Warning on a running plugin that is part of the app's own process.</comment></data>
+    <data name="Plugins_AllowFullAccess" xml:space="preserve"><value>Allow full access...</value>
+        <comment>Button on a plugin that asks to run inside Shirabe. It asks for confirmation first.</comment></data>
+    <data name="Plugins_AllowFullAccessWarning" xml:space="preserve"><value>Inside Shirabe this plugin can read and change your files, use the network and read the sign-ins Shirabe saved, whatever the permissions say, and it can crash Shirabe. Allow this only if you trust the people who made it.</value>
+        <comment>Warning in the question before a plugin may run inside Shirabe. "Sign-ins" are the saved sessions and passwords of services such as Last.fm.</comment></data>
+    <data name="Plugins_AllowFullAccessConfirm" xml:space="preserve"><value>Allow full access</value>
+        <comment>Button that confirms a plugin may run inside Shirabe with full access.</comment></data>
+    <data name="Plugins_WithdrawFullAccess" xml:space="preserve"><value>Withdraw full access</value>
+        <comment>Button that takes back the permission to run inside Shirabe; the plugin then stops.</comment></data>
     <data name="Plugins_Checksum" xml:space="preserve"><value>SHA-256 checksum of the file</value>
         <comment>Label of a checksum the user can compare with the one the plugin author published.</comment></data>
     <data name="Plugins_Cancel" xml:space="preserve"><value>Cancel</value>
