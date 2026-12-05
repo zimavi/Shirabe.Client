@@ -31,13 +31,14 @@ public sealed class PluginCoverSource(PluginManager plugins)
     }
 
     // Checked like anything from outside: the hash names a file in the cache, and Discord is handed the address as it is.
-    private static CoverOffer? Check(string pluginId, CoverLink link)
+    private CoverOffer? Check(string pluginId, CoverLink link)
     {
         if (!Uri.TryCreate(link.Url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
             uri.UserInfo.Length > 0) return null;
 
         var sha = link.Sha256?.ToLowerInvariant();
         if (sha is not null && (sha.Length != 64 || !sha.All(char.IsAsciiHexDigitLower))) return null;
+        if (!plugins.AllowsCoverLink(pluginId, uri)) return null;
 
         return new CoverOffer(pluginId, uri.AbsoluteUri, sha);
     }

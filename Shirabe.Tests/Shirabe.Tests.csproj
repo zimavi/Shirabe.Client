@@ -20,6 +20,8 @@
         <ProjectReference Include="..\Shirabe.Library\Shirabe.Library.csproj"/>
         <ProjectReference Include="..\Shirabe.Client\Shirabe.Client.csproj"/>
         <ProjectReference Include="..\Shirabe.PluginHost\Shirabe.PluginHost.csproj"/>
+        <!-- Beside the tests, as beside the app: plugins run in it. -->
+        <ProjectReference Include="..\Shirabe.PluginRunner\Shirabe.PluginRunner.csproj"/>
         <!-- Built beside the tests (its output is copied below), not referenced. -->
         <ProjectReference Include="..\Shirabe.Tests.Plugins\TestPlugin\TestPlugin.csproj" ReferenceOutputAssembly="false"/>
     </ItemGroup>

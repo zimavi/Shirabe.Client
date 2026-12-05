@@ -1,4 +1,5 @@
 using Shirabe.PluginHost;
+using Shirabe.PluginHost.Sandbox;
 using Shirabe.Plugins;
 using Shirabe.Plugins.Packaging;
 
@@ -27,7 +28,12 @@ public abstract class PluginHostTestBase : IAsyncLifetime
 
     public async ValueTask DisposeAsync()
     {
-        foreach (var manager in _managers) await manager.StopAllAsync();
+        foreach (var manager in _managers)
+        {
+            await manager.StopAllAsync();
+            // What the system keeps for a plugin that was run; the folders are new with every test.
+            foreach (var plugin in manager.Plugins) manager.Sandbox.Forget(Path.Combine(_root, "plugin-data", plugin.Id));
+        }
 
         try
         {
@@ -39,9 +45,15 @@ public abstract class PluginHostTestBase : IAsyncLifetime
         }
     }
 
-    protected PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false)
+    private protected PluginManager NewManager(TimeSpan? timeout = null, bool safeMode = false, IPluginSandbox? sandbox = null)
     {
-        var manager = new PluginManager(_root, _services) { CallTimeout = timeout ?? TimeSpan.FromSeconds(10), SafeMode = safeMode };
+        var manager = new PluginManager(_root, _services)
+        {
+            CallTimeout = timeout ?? TimeSpan.FromSeconds(10),
+            SafeMode = safeMode,
+            // Where Shirabe has no sandbox yet, the tests run their plugins without one.
+            Sandbox = sandbox ?? (OperatingSystem.IsMacOS() ? PluginSandbox.None : PluginSandbox.ForThisSystem()),
+        };
         _managers.Add(manager);
         return manager;
     }
@@ -62,7 +74,7 @@ public abstract class PluginHostTestBase : IAsyncLifetime
     }
 
     protected static PluginManifest Copy(PluginManifest m, string? version = null, string? api = null, IReadOnlyList<string>? permissions = null,
-        IReadOnlyList<string>? network = null) => new()
+        IReadOnlyList<string>? network = null, string? isolation = null) => new()
         {
             Id = m.Id,
             Name = m.Name,
@@ -74,6 +86,7 @@ public abstract class PluginHostTestBase : IAsyncLifetime
             License = m.License,
             Permissions = permissions ?? m.Permissions,
             Network = network ?? m.Network,
+            Isolation = isolation ?? m.Isolation,
         };
 
     protected static void CopyFolder(string from, string to)
@@ -86,6 +99,16 @@ public abstract class PluginHostTestBase : IAsyncLifetime
         }
     }
 
+    /// <summary>What the plugin noted it was told, read in a way that lets it go on writing, also on Windows.</summary>
+    protected string[] EventLines()
+    {
+        var path = Path.Combine(_root, "plugin-data", Id, "events.txt");
+        if (!File.Exists(path)) return [];
+
+        using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+        return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+    }
+
     protected void Behave(string behavior)
     {
         var folder = Path.Combine(_root, "plugin-data", Id);
@@ -96,11 +119,15 @@ public abstract class PluginHostTestBase : IAsyncLifetime
     protected static Dictionary<string, bool> AllAllowed(PluginInfo info) =>
         info.Manifest!.Permissions.Concat(info.Manifest.Network.Select(PluginPermissions.Network)).ToDictionary(p => p, _ => true);
 
-    protected async Task<PluginManager> InstalledAndRunning()
+    /// <summary>The fixture as a plugin that asks to run inside the app.</summary>
+    protected string PackInProcess() => Pack(m => Copy(m, isolation: PluginManifest.InProcessIsolation));
+
+    protected async Task<PluginManager> InstalledAndRunning(bool inProcess = false)
     {
         var manager = NewManager();
-        var info = await manager.InstallAsync(Pack());
+        var info = await manager.InstallAsync(inProcess ? PackInProcess() : Pack());
         await manager.EnableAsync(Id, AllAllowed(info));
+        if (inProcess) await manager.AllowFullAccessAsync(Id, true);
         return manager;
     }
 

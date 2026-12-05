@@ -250,6 +250,7 @@ public sealed partial class InstallPreviewViewModel
         ConfirmText = Loc.Get(installedVersion is null ? "Plugins_InstallButton" : "Plugins_UpdateButton");
         By = Loc.Get("Plugins_By", string.Join(", ", manifest.Authors));
         Description = manifest.Description;
+        AsksFullAccess = manifest.Isolation == PluginManifest.InProcessIsolation;
         Checksum = info.Sha256;
         Permissions = [.. manifest.Permissions.Concat(manifest.Network.Select(PluginPermissions.Network))
             .Select(id => PluginPermissionText.Title(id))];
@@ -266,6 +267,9 @@ public sealed partial class InstallPreviewViewModel
     public string? Description { get; }
 
     public string Checksum { get; }
+
+    /// <summary>The package asks to run inside Shirabe; accepting that comes later, on its card.</summary>
+    public bool AsksFullAccess { get; }
 
     public IReadOnlyList<string> Permissions { get; }
 

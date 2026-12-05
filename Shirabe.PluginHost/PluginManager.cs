@@ -1,3 +1,4 @@
+using Shirabe.PluginHost.Sandbox;
 using Shirabe.Plugins;
 using Shirabe.Plugins.Packaging;
 
@@ -16,6 +17,22 @@ public enum PluginStatus
     RestartRequired,
 }
 
+/// <summary>What stands between a running plugin and the rest of the user's account.</summary>
+public enum PluginIsolation
+{
+    /// <summary>It is not running.</summary>
+    None,
+
+    /// <summary>A process the operating system keeps to its own folder, without network.</summary>
+    Sandboxed,
+
+    /// <summary>A process of its own with no restrictions.</summary>
+    Unsandboxed,
+
+    /// <summary>Inside Shirabe's process.</summary>
+    InProcess,
+}
+
 /// <summary>One plugin as the settings page shows it.</summary>
 /// <param name="Manifest">Null when <c>plugin.json</c> is missing or breaks a rule (see <paramref name="Error"/>).</param>
 /// <param name="Answers">What the user answered, by permission id.</param>
@@ -27,6 +44,10 @@ public enum PluginStatus
 /// <param name="SecretNames">The secrets kept for the plugin; a secret setting with its key in this list has a value.</param>
 /// <param name="ServerHosts">Server-address setting key → host of its value.</param>
 /// <param name="PlainHttpHosts">Hosts the user accepted plain http for.</param>
+/// <param name="Isolation">How the running plugin is kept apart.</param>
+/// <param name="SandboxProblem">Why there was no sandbox at the last start: the plugin did not start, or runs without because the user allows it.</param>
+/// <param name="AllowsUnsandboxed">The user lets it run without restrictions when there is no sandbox.</param>
+/// <param name="AllowsFullAccess">The user lets it run inside Shirabe, as it asks.</param>
 public sealed record PluginInfo(
     string Id,
     string Name,
@@ -44,7 +65,15 @@ public sealed record PluginInfo(
     IReadOnlyDictionary<string, string> Values,
     IReadOnlyList<string> SecretNames,
     IReadOnlyDictionary<string, string> ServerHosts,
-    IReadOnlyList<string> PlainHttpHosts);
+    IReadOnlyList<string> PlainHttpHosts,
+    PluginIsolation Isolation,
+    string? SandboxProblem,
+    bool AllowsUnsandboxed,
+    bool AllowsFullAccess)
+{
+    /// <summary>It asks to run inside Shirabe and the user has not accepted that, so it does not start.</summary>
+    public bool NeedsFullAccess => Manifest?.Isolation == PluginManifest.InProcessIsolation && !AllowsFullAccess;
+}
 
 /// <summary>
 /// Installs, enables, runs, reloads and removes plugins, and remembers what the user answered. All plugin code is started
@@ -59,10 +88,11 @@ public sealed class PluginManager
         public PluginRecord Record { get; } = record;
         public PluginManifest? Manifest { get; set; }
         public string? Problem { get; set; }
-        public LoadedPlugin? Loaded { get; set; }
+        public IRunningPlugin? Loaded { get; set; }
         public PluginSettings? Settings { get; set; }
         public PluginStatus Status { get; set; }
         public string? Error { get; set; }
+        public string? SandboxProblem { get; set; }
         public SemaphoreSlim Lock { get; } = new(1, 1);
         public string Id => Record.Id;
     }
@@ -106,6 +136,12 @@ public sealed class PluginManager
 
     /// <summary>Safe mode (<c>--no-plugins</c>): nothing is loaded, and nothing can be enabled or reloaded.</summary>
     public bool SafeMode { get; init; }
+
+    /// <summary>The program each plugin runs in, a process of its own per plugin.</summary>
+    internal string RunnerPath { get; init; } = RemotePlugin.DefaultRunnerPath;
+
+    /// <summary>What keeps a runner apart from the rest of the user's account.</summary>
+    internal IPluginSandbox Sandbox { get; init; } = PluginSandbox.ForThisSystem();
 
     /// <summary>Raised from any thread when a plugin's state changed.</summary>
     public event EventHandler? Changed;
@@ -157,8 +193,8 @@ public sealed class PluginManager
 
     /// <summary>
     /// Installs a package, or updates the plugin if it is installed. A plugin that is running keeps running its old copy until
-    /// it is reloaded; the answers to earlier prompts stay. Check the package with <see cref="PluginPackage.Inspect"/> first to
-    /// show the user what they install.
+    /// it is reloaded; the answers to the permission prompts stay, but running without a sandbox or inside Shirabe has to be
+    /// allowed again. Check the package with <see cref="PluginPackage.Inspect"/> first to show the user what they install.
     /// </summary>
     /// <exception cref="InvalidPackageException">The package breaks a rule, or is built for another plugin API.</exception>
     /// <exception cref="InvalidOperationException">A developer plugin has this id.</exception>
@@ -187,6 +223,15 @@ public sealed class PluginManager
             await entry.Lock.WaitAsync().ConfigureAwait(false);
             try
             {
+                // What lets a plugin run unrestricted was allowed to the files then installed, and packages are unsigned: new ones
+                // are asked about again. Saved before the swap, so stopping half way never leaves the answers with the new files.
+                lock (_sync)
+                {
+                    entry.Record.AllowUnsandboxed = false;
+                    entry.Record.AllowFullAccess = false;
+                    _state.Save();
+                }
+
                 var target = FolderOf(entry.Record);
                 var old = temp + ".old";
                 if (Directory.Exists(target)) await MoveFolderAsync(target, old).ConfigureAwait(false);
@@ -311,6 +356,59 @@ public sealed class PluginManager
             if (entry.Record.Enabled) await LoadAsync(entry).ConfigureAwait(false);
         });
 
+    /// <summary>
+    /// Whether the plugin may run without restrictions when there is no sandbox for it (the user read a warning). Where
+    /// there is one, it is used all the same. Installing a package asks again. A plugin that is on is loaded again at once.
+    /// </summary>
+    public Task AllowUnsandboxedAsync(string id, bool allow) =>
+        WithEntryAsync(id, async entry =>
+        {
+            lock (_sync)
+            {
+                entry.Record.AllowUnsandboxed = allow;
+                _state.Save();
+            }
+
+            await UnloadAsync(entry).ConfigureAwait(false);
+            if (entry.Record.Enabled && !SafeMode) await LoadAsync(entry).ConfigureAwait(false);
+        });
+
+    /// <summary>
+    /// Whether a plugin that asks to run inside Shirabe may (the user read a warning): it can then do all Shirabe can.
+    /// Installing a package asks again; a developer folder keeps the answer while it goes on asking. A plugin that is on is
+    /// loaded again at once, or stopped.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The plugin does not ask for it.</exception>
+    public Task AllowFullAccessAsync(string id, bool allow) =>
+        WithEntryAsync(id, async entry =>
+        {
+            // Never ahead of the question: an answer kept for a plugin that does not ask would let a later update in.
+            if (allow && entry.Manifest?.Isolation != PluginManifest.InProcessIsolation)
+                throw new InvalidOperationException("This plugin does not ask to run inside Shirabe.");
+
+            lock (_sync)
+            {
+                entry.Record.AllowFullAccess = allow;
+                _state.Save();
+            }
+
+            await UnloadAsync(entry).ConfigureAwait(false);
+            if (entry.Record.Enabled && !SafeMode) await LoadAsync(entry).ConfigureAwait(false);
+        });
+
+    /// <summary>
+    /// Whether Shirabe may fetch a picture a plugin points to: only from a host the user lets it reach, or a sandboxed
+    /// plugin could send out what it likes inside such an address. A refusal goes to the plugin's log.
+    /// </summary>
+    public bool AllowsCoverLink(string id, Uri link)
+    {
+        var permission = PluginPermissions.Network(link.IdnHost);
+        if (IsGranted(id, permission)) return true;
+
+        _services.Log(id, $"A cover it pointed to was not fetched: {link.IdnHost} is not a server you allow it to reach.");
+        return false;
+    }
+
     /// <summary>Allows or denies one permission of a plugin, at once, also while it runs.</summary>
     /// <exception cref="ArgumentException"><paramref name="permission"/> is not a permission of this plugin API.</exception>
     public void SetPermission(string id, string permission, bool granted)
@@ -343,6 +441,7 @@ public sealed class PluginManager
             }
 
             if (entry.Record.DeveloperFolder is null) DeleteQuietly(FolderOf(entry.Record));
+            Sandbox.Forget(DataFolderOf(entry.Id));
             if (!deleteData) return;
 
             DeleteQuietly(DataFolderOf(entry.Id));
@@ -531,6 +630,11 @@ public sealed class PluginManager
         lock (_sync) _state.Save();
     }
 
+    private string[] Granted(string id)
+    {
+        lock (_sync) return _entries.TryGetValue(id, out var entry) ? entry.Record.Answers.Where(a => a.Value).Select(a => a.Key).ToArray() : [];
+    }
+
     private bool IsGranted(string id, string permission)
     {
         lock (_sync) return _entries.TryGetValue(id, out var entry) && entry.Record.Answers.TryGetValue(permission, out var granted) && granted;
@@ -559,6 +663,7 @@ public sealed class PluginManager
     {
         if (entry.Loaded is not null) return;
 
+        entry.SandboxProblem = null;
         bool stuck;
         lock (_sync) stuck = _stuck.Contains(entry.Id);
         if (stuck)
@@ -579,6 +684,12 @@ public sealed class PluginManager
             return;
         }
 
+        if (manifest.Isolation == PluginManifest.InProcessIsolation && !entry.Record.AllowFullAccess)
+        {
+            Fail(entry, PluginStatus.Failed, "It asks to run inside Shirabe, with full access. It starts when you allow that.");
+            return;
+        }
+
         entry.Status = PluginStatus.Starting;
         entry.Error = null;
         RaiseChanged();
@@ -589,15 +700,10 @@ public sealed class PluginManager
         File.WriteAllText(marker, "");
         try
         {
-            var id = entry.Id;
-            Directory.CreateDirectory(DataFolderOf(id));
-            var settings = entry.Settings = new PluginSettings(entry.Record, _sync, SaveState, RaiseChanged);
-            var gate = new PluginGate(permission => IsGranted(id, permission), host => IsPlainHttpAllowed(id, host));
-            var host = new PluginHostApi(id, DataFolderOf(id), _services, settings, gate,
-                (name, saved) => RememberSecret(entry.Record, name, saved));
-            entry.Loaded = await LoadedPlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, host,
-                message => _services.Log(id, message), CallTimeout).ConfigureAwait(false);
+            var running = await RunAsync(entry, manifest).ConfigureAwait(false);
+            entry.Loaded = running;
             entry.Status = PluginStatus.Running;
+            _ = WatchAsync(entry, running);
         }
         catch (Exception ex)
         {
@@ -608,12 +714,71 @@ public sealed class PluginManager
             }
 
             entry.Settings = null;
+            if (ex is PluginStartException { NoSandbox: true }) entry.SandboxProblem = ex.Message;
             Fail(entry, freed ? PluginStatus.Failed : PluginStatus.RestartRequired, ex.Message);
         }
         finally
         {
             File.Delete(marker);
         }
+    }
+
+    // Starts the plugin as it is to run: inside Shirabe if it asks (the caller saw that the user allows it), otherwise
+    // sandboxed, or without only when that fails and the user allows it.
+    private async Task<IRunningPlugin> RunAsync(Entry entry, PluginManifest manifest)
+    {
+        var id = entry.Id;
+        Directory.CreateDirectory(DataFolderOf(id));
+        Action<string> log = message => _services.Log(id, message);
+
+        // Each attempt gets a host of its own: a failed one has stopped its host.
+        PluginHostApi NewHost()
+        {
+            var settings = entry.Settings = new PluginSettings(entry.Record, _sync, SaveState, RaiseChanged);
+            var gate = new PluginGate(permission => IsGranted(id, permission), host => IsPlainHttpAllowed(id, host));
+            return new PluginHostApi(id, DataFolderOf(id), _services, settings, gate,
+                (name, saved) => RememberSecret(entry.Record, name, saved));
+        }
+
+        async Task<IRunningPlugin> Remote(IPluginSandbox sandbox) => await RemotePlugin.StartAsync(manifest, FolderOf(entry.Record),
+            CacheFolder, NewHost(), () => Granted(id), RunnerPath, sandbox, log, CallTimeout).ConfigureAwait(false);
+
+        if (manifest.Isolation == PluginManifest.InProcessIsolation)
+            return await LoadedPlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, NewHost(), log, CallTimeout).ConfigureAwait(false);
+
+        try
+        {
+            return await Remote(Sandbox).ConfigureAwait(false);
+        }
+        catch (PluginStartException ex) when (ex.NoSandbox && entry.Record.AllowUnsandboxed)
+        {
+            log("It runs without a sandbox, as you allowed.");
+            var running = await Remote(PluginSandbox.None).ConfigureAwait(false);
+            entry.SandboxProblem = ex.Message;
+            return running;
+        }
+    }
+
+    // A plugin whose process ends on its own stays failed until the user reloads it.
+    private async Task WatchAsync(Entry entry, IRunningPlugin plugin)
+    {
+        var reason = await plugin.Died.ConfigureAwait(false);
+        await entry.Lock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (entry.Loaded != plugin) return; // stopped meanwhile
+
+            entry.Loaded = null;
+            entry.Settings = null;
+            await plugin.StopAsync(CallTimeout).ConfigureAwait(false);
+            Fail(entry, PluginStatus.Failed, reason);
+        }
+        finally
+        {
+            entry.Lock.Release();
+        }
+
+        RaiseChanged();
     }
 
     // The caller holds the entry's lock.
@@ -624,6 +789,7 @@ public sealed class PluginManager
 
         entry.Loaded = null;
         entry.Settings = null;
+        entry.SandboxProblem = null;
         var freed = await loaded.StopAsync(CallTimeout).ConfigureAwait(false);
         loaded = null;
         if (freed)
@@ -710,8 +876,23 @@ public sealed class PluginManager
             if (manifest.Id != entry.Record.Id) problems.Add($"id: \"{manifest.Id}\" is not the id this plugin was installed as (\"{entry.Record.Id}\").");
             if (!File.Exists(Path.Combine(folder, manifest.Entry))) problems.Add($"entry: {manifest.Entry} is not in the plugin's folder.");
 
-            if (problems.Count == 0) entry.Manifest = manifest;
-            else entry.Problem = string.Join(" ", problems);
+            if (problems.Count > 0)
+            {
+                entry.Problem = string.Join(" ", problems);
+                return;
+            }
+
+            entry.Manifest = manifest;
+            // A developer folder changes without an install: one that stops asking for full access, and asks again later, is asked
+            // about again.
+            if (manifest.Isolation is null && entry.Record.AllowFullAccess)
+            {
+                lock (_sync)
+                {
+                    entry.Record.AllowFullAccess = false;
+                    _state.Save();
+                }
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -749,7 +930,11 @@ public sealed class PluginManager
             new Dictionary<string, string>(entry.Record.Settings),
             [.. entry.Record.SecretNames],
             new Dictionary<string, string>(entry.Record.ServerHosts),
-            [.. entry.Record.PlainHttpHosts]);
+            [.. entry.Record.PlainHttpHosts],
+            entry.Loaded?.Isolation ?? PluginIsolation.None,
+            entry.SandboxProblem,
+            entry.Record.AllowUnsandboxed,
+            entry.Record.AllowFullAccess);
     }
 
     // A virus scanner can hold a file of a folder that was just written for a moment, and Windows then refuses the move.

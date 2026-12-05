@@ -11,6 +11,9 @@ namespace Shirabe.PluginHost;
 internal sealed class PluginStartException(string message, bool freed) : Exception(message)
 {
     public bool Freed { get; } = freed;
+
+    /// <summary>It failed for want of a sandbox, before any of the plugin ran.</summary>
+    public bool NoSandbox { get; init; }
 }
 
 /// <summary>
@@ -41,8 +44,11 @@ internal sealed class PluginLoadContext(string name, string entryPath) : Assembl
     }
 }
 
-/// <summary>A plugin that is loaded and running: its context, its instance and the host object it was given.</summary>
-internal sealed class LoadedPlugin
+/// <summary>
+/// A plugin loaded into Shirabe's own process: its context, its instance and the host object it was given. It has the
+/// same access as Shirabe and can take it down.
+/// </summary>
+internal sealed class LoadedPlugin : IRunningPlugin
 {
     private PluginLoadContext? _context;
     private IShirabePlugin? _plugin;
@@ -59,6 +65,11 @@ internal sealed class LoadedPlugin
     public PluginManifest Manifest { get; }
 
     public PluginHostApi Host { get; }
+
+    public PluginIsolation Isolation => PluginIsolation.InProcess;
+
+    /// <summary>Never: when this plugin's code takes the process down, Shirabe goes with it.</summary>
+    public Task<string> Died { get; } = new TaskCompletionSource<string>().Task;
 
     private Action<string> Log { get; }
 
@@ -85,8 +96,8 @@ internal sealed class LoadedPlugin
         {
             await Task.Run(async () =>
             {
-                var shadow = _shadowFolder = Path.Combine(shadowRoot, $"{Manifest.Id}-{Guid.NewGuid().ToString("N")[..8]}");
-                CopyFolder(sourceFolder, shadow);
+                var shadow = _shadowFolder = PluginFolders.NewShadow(shadowRoot, Manifest.Id);
+                PluginFolders.Copy(sourceFolder, shadow);
 
                 var entryPath = Path.Combine(shadow, Manifest.Entry);
                 var context = _context = new PluginLoadContext(Manifest.Id, entryPath);
@@ -125,7 +136,7 @@ internal sealed class LoadedPlugin
 
         if (gone.IsAlive) return false;
 
-        if (shadow is not null) DeleteQuietly(shadow);
+        if (shadow is not null) PluginFolders.DeleteQuietly(shadow);
         return true;
     }
 
@@ -158,7 +169,7 @@ internal sealed class LoadedPlugin
         return gone;
     }
 
-    private static Type FindEntryType(Assembly assembly)
+    internal static Type FindEntryType(Assembly assembly)
     {
         var types = assembly.GetExportedTypes()
             .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IShirabePlugin).IsAssignableFrom(t) &&
@@ -171,8 +182,14 @@ internal sealed class LoadedPlugin
                 ? $"{assembly.GetName().Name}.dll has no public class that implements IShirabePlugin with a public parameterless constructor."
                 : $"{assembly.GetName().Name}.dll has {types.Count} classes that implement IShirabePlugin; it must have one.");
     }
+}
 
-    private static void CopyFolder(string from, string to)
+/// <summary>The copy a plugin is loaded from, so that the installed files stay free to be replaced while it runs.</summary>
+internal static class PluginFolders
+{
+    public static string NewShadow(string root, string id) => Path.Combine(root, $"{id}-{Guid.NewGuid().ToString("N")[..8]}");
+
+    public static void Copy(string from, string to)
     {
         Directory.CreateDirectory(to);
         foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
@@ -183,7 +200,7 @@ internal sealed class LoadedPlugin
         }
     }
 
-    private static void DeleteQuietly(string folder)
+    public static void DeleteQuietly(string folder)
     {
         try
         {

@@ -10,13 +10,11 @@ namespace Shirabe.Tests;
 /// <summary>The settings a plugin declares, the secrets, server addresses, plain http and the order of plugins.</summary>
 public sealed class PluginSettingsTests : PluginHostTestBase
 {
-    private string EventsFile => Path.Combine(_root, "plugin-data", Id, "events.txt");
-
     private async Task WaitForEventAsync(string line)
     {
         for (var i = 0; i < 100; i++)
         {
-            if (File.Exists(EventsFile) && File.ReadAllLines(EventsFile).Contains(line)) return;
+            if (EventLines().Contains(line)) return;
 
             await Task.Delay(50, TestContext.Current.CancellationToken);
         }

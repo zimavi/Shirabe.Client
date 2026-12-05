@@ -61,11 +61,7 @@ public sealed class PluginCoverTests : PluginHostTestBase
         Assert.True(done());
     }
 
-    private int TimesAsked()
-    {
-        var events = Path.Combine(_root, "plugin-data", Id, "events.txt");
-        return File.Exists(events) ? File.ReadAllLines(events).Count(line => line.StartsWith("cover:")) : 0;
-    }
+    private int TimesAsked() => EventLines().Count(line => line.StartsWith("cover:"));
 
     private static async Task<List<CoverOffer>> Offers(PluginManager manager, TrackSummary track)
     {
@@ -88,6 +84,20 @@ public sealed class PluginCoverTests : PluginHostTestBase
         var manager = await InstalledAndRunning();
         Behave(behavior);
 
+        Assert.Empty(await Offers(manager, Song()));
+    }
+
+    [Fact]
+    public async Task A_picture_on_a_server_the_plugin_may_not_reach_is_not_offered_and_the_log_says_why()
+    {
+        var manager = await InstalledAndRunning();
+        Behave("cover:https://elsewhere.example.net/front.png?song=Song");
+
+        Assert.Empty(await Offers(manager, Song()));
+        Assert.Contains(_services.Logs, line => line.Contains("elsewhere.example.net"));
+
+        Behave("cover:" + Url);
+        manager.SetPermission(Id, PluginPermissions.Network("example.com"), false);
         Assert.Empty(await Offers(manager, Song()));
     }
 
