@@ -71,6 +71,34 @@
         <comment>Tooltip and accessible name of the button that opens the panel with the words of the song (song lyrics, not poetry). Also the heading of that panel.</comment></data>
   <data name="Player_Queue" xml:space="preserve"><value>Fila de reprodução</value>
         <comment>Tooltip and accessible name of the button that opens the list of songs that will play next (the play queue). Also the heading of that list.</comment></data>
+  <data name="Player_Immersive" xml:space="preserve"><value>Modo imersivo</value>
+        <comment>Tooltip and accessible name of the button that fills the window with the song that is playing: a large cover and the playback controls. Also the name of its keyboard shortcut.</comment></data>
+  <data name="Immersive_Exit" xml:space="preserve"><value>Sair do modo imersivo</value>
+        <comment>Tooltip and accessible name of the button that goes from the large "now playing" view back to the normal window.</comment></data>
+  <data name="Immersive_FullScreen" xml:space="preserve"><value>Tela cheia</value>
+        <comment>Tooltip of the button in immersive mode that makes the window cover the whole screen. Also the name of its keyboard shortcut.</comment></data>
+  <data name="Immersive_ExitFullScreen" xml:space="preserve"><value>Sair da tela cheia</value>
+        <comment>Tooltip of the same button while the window covers the whole screen: it goes back to a window.</comment></data>
+  <data name="Details_Heading" xml:space="preserve"><value>Detalhes da música</value>
+        <comment>Heading of the panel in immersive mode with what is known about the song that is playing. Also tooltip and accessible name of its button.</comment></data>
+  <data name="Details_Title" xml:space="preserve"><value>Título</value>
+        <comment>Label in the song details: the name of the song.</comment></data>
+  <data name="Details_Artists" xml:space="preserve"><value>Artistas</value>
+        <comment>Label in the song details, followed by one or more names.</comment></data>
+  <data name="Details_Featured" xml:space="preserve"><value>Participações</value>
+        <comment>Label in the song details, followed by the names of guest artists.</comment></data>
+  <data name="Details_Album" xml:space="preserve"><value>Álbum</value>
+        <comment>Label in the song details.</comment></data>
+  <data name="Details_Length" xml:space="preserve"><value>Duração</value>
+        <comment>Label in the song details: how long the song lasts.</comment></data>
+  <data name="Details_YourFields" xml:space="preserve"><value>SEUS CAMPOS</value>
+        <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Details_Yes" xml:space="preserve"><value>Sim</value>
+        <comment>Value of a yes/no field in the song details.</comment></data>
+  <data name="Details_No" xml:space="preserve"><value>Não</value>
+        <comment>Value of a yes/no field in the song details.</comment></data>
+  <data name="Details_LoadFailed" xml:space="preserve"><value>Não foi possível carregar seus campos: {0}</value>
+        <comment>Error in the song details. {0} is the technical reason, often in English.</comment></data>
   <data name="Player_Mute" xml:space="preserve"><value>Silenciar</value>
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
   <data name="Player_Volume" xml:space="preserve"><value>Volume</value>
@@ -208,6 +236,10 @@
         <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
   <data name="General_KeepInTrayDescription" xml:space="preserve"><value>Fechar a janela apenas a oculta, e a música continua tocando. Use o ícone na bandeja do sistema para reabri-la. Desativado: fechar a janela encerra o Shirabe. Alguns ambientes de área de trabalho não têm bandeja do sistema; nesse caso, desative a opção.</value>
         <comment>Explanation under the "Keep running in the tray" switch. "Off" means the switch is turned off. "Tray" is the system tray (notification area).</comment></data>
+  <data name="General_KeepAwake" xml:space="preserve"><value>Manter a tela ligada no modo imersivo</value>
+        <comment>Name of an on/off switch. Also its accessible name. "Immersive mode" is the large "now playing" view.</comment></data>
+  <data name="General_KeepAwakeDescription" xml:space="preserve"><value>Enquanto o modo imersivo exibe uma música em reprodução, a tela não escurece, bloqueia nem entra em suspensão por inatividade. Alguns ambientes de desktop ignoram essa opção.</value>
+        <comment>Explanation under the "Keep the screen on in immersive mode" switch.</comment></data>
   <data name="General_SectionLanguage" xml:space="preserve"><value>IDIOMA</value>
         <comment>Small heading above the language setting. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_Language" xml:space="preserve"><value>Idioma</value>
@@ -255,6 +287,32 @@
         <comment>Name of an on/off switch that turns animations off (an accessibility option, like the one in the operating system). Also its accessible name.</comment></data>
   <data name="Appearance_ReduceMotionDescription" xml:space="preserve"><value>Desativa as animações de transição gradual e deslizamento.</value>
         <comment>Explanation under the "Reduce motion" switch.</comment></data>
+  <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>SAZONAL</value>
+        <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Appearance_Christmas" xml:space="preserve"><value>Modo de Natal</value>
+        <comment>Name of the setting that chooses when the app looks festive. Also the accessible name of the drop-down list.</comment></data>
+  <data name="Appearance_ChristmasDescription" xml:space="preserve"><value>Um visual festivo. O modo automático o ativa de 1º de dezembro a 7 de janeiro, ao iniciar o aplicativo.</value>
+        <comment>Explanation under the "Christmas mode" drop-down. "Automatic" is the text of Appearance_ChristmasAuto.</comment></data>
+  <data name="Appearance_ChristmasAuto" xml:space="preserve"><value>Automático</value>
+        <comment>Choice of the "Christmas mode" drop-down: the mode follows the calendar.</comment></data>
+  <data name="Appearance_ChristmasOn" xml:space="preserve"><value>Sempre ativado</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+  <data name="Appearance_ChristmasOff" xml:space="preserve"><value>Desativado</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+  <data name="Appearance_ChristmasColors" xml:space="preserve"><value>Cores festivas</value>
+        <comment>Name of an on/off switch for the colours of Christmas mode. Also its accessible name. The source uses British spelling.</comment></data>
+  <data name="Appearance_ChristmasColorsDescription" xml:space="preserve"><value>Verde e vermelho substituem seu tema, que permanece salvo.</value>
+        <comment>Explanation under the "Festive colours" switch.</comment></data>
+  <data name="Appearance_ChristmasSnow" xml:space="preserve"><value>Neve</value>
+        <comment>Name of an on/off switch for the falling snow of Christmas mode. Also its accessible name.</comment></data>
+  <data name="Appearance_ChristmasSnowDescription" xml:space="preserve"><value>A neve cai sobre a janela e se acumula em algumas partes. Não é exibida quando “Reduzir animações” está ativado.</value>
+        <comment>Explanation under the "Snow" switch. "Reduce motion" is the text of Appearance_ReduceMotion.</comment></data>
+  <data name="Appearance_ChristmasSounds" xml:space="preserve"><value>Sons</value>
+        <comment>Name of an on/off switch for the interface sounds of Christmas mode. Also its accessible name.</comment></data>
+  <data name="Appearance_ChristmasSoundsDescription" xml:space="preserve"><value>Sinos suaves ao navegar pelo aplicativo. Silencioso durante a reprodução de música.</value>
+        <comment>Explanation under the "Sounds" switch. "Chimes" are short bell sounds.</comment></data>
+  <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>As cores festivas estão sendo exibidas no lugar deste tema.</value>
+        <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
   <!-- Settings: Lyrics -->
   <data name="Lyrics_Title" xml:space="preserve"><value>Letras</value>
         <comment>Name of a settings page, in the list of pages. "Lyrics" means the words of a song.</comment></data>
@@ -280,6 +338,36 @@
         <comment>Name of an on/off switch. The markers are three dots shown in the lyrics while the song has no singing. Also its accessible name.</comment></data>
   <data name="Lyrics_BreakMarkersDescription" xml:space="preserve"><value>Exibe os três pontos que se preenchem durante um trecho instrumental.</value>
         <comment>Explanation under the "Break markers" switch. An instrumental break is a part of the song without singing.</comment></data>
+  <data name="Lyrics_SectionFollowing" xml:space="preserve"><value>ACOMPANHAMENTO DA MÚSICA</value>
+        <comment>Small heading above the settings about how timed lyrics look and scroll while a song plays. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Lyrics_Blur" xml:space="preserve"><value>Desfocar linhas cantadas</value>
+        <comment>Name of a setting (a slider) for how blurred the lines of lyrics already sung look.</comment></data>
+  <data name="Lyrics_BlurDescription" xml:space="preserve"><value>Desfoca as linhas que já foram cantadas.</value>
+        <comment>Explanation under the "Blur sung lines" setting.</comment></data>
+  <data name="Lyrics_BlurName" xml:space="preserve"><value>Intensidade do desfoque da letra</value>
+        <comment>Accessible name of the "Blur sung lines" slider of the lyrics panel.</comment></data>
+  <data name="Lyrics_BlurOff" xml:space="preserve"><value>Desativado</value>
+        <comment>Value shown next to a blur strength slider at zero: nothing is blurred.</comment></data>
+  <data name="Lyrics_SectionImmersive" xml:space="preserve"><value>MODO IMERSIVO</value>
+        <comment>Small heading above the lyrics settings of the large "now playing" view. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Lyrics_ImmersiveSizeDescription" xml:space="preserve"><value>Tamanho da letra no modo imersivo em relação ao tamanho ajustado à janela.</value>
+        <comment>Explanation under the "Text size" setting of immersive mode; 100% fits the window.</comment></data>
+  <data name="Lyrics_ImmersiveSizeName" xml:space="preserve"><value>Tamanho do texto da letra no modo imersivo</value>
+        <comment>Accessible name of the slider.</comment></data>
+  <data name="Lyrics_ImmersiveBlurDescription" xml:space="preserve"><value>Desfoca as linhas já cantadas no modo imersivo.</value>
+        <comment>Explanation under the "Blur sung lines" setting of immersive mode.</comment></data>
+  <data name="Lyrics_ImmersiveBlurName" xml:space="preserve"><value>Intensidade do desfoque da letra no modo imersivo</value>
+        <comment>Accessible name of the slider.</comment></data>
+  <data name="Lyrics_Enlarge" xml:space="preserve"><value>Destacar a linha atual</value>
+        <comment>Name of an on/off switch that shows the line of lyrics being sung larger than the others. Also its accessible name.</comment></data>
+  <data name="Lyrics_EnlargeDescription" xml:space="preserve"><value>Exibe a linha que está sendo cantada um pouco maior.</value>
+        <comment>Explanation under the "Emphasize the current line" switch.</comment></data>
+  <data name="Lyrics_Position" xml:space="preserve"><value>Posição da linha atual</value>
+        <comment>Name of the setting (a slider) for how high in the lyrics panel the line being sung is kept.</comment></data>
+  <data name="Lyrics_PositionDescription" xml:space="preserve"><value>Define a posição vertical da linha cantada no painel da letra. Valores menores ficam mais próximos do topo.</value>
+        <comment>Explanation under the "Current line position" slider. "Lower numbers" are smaller percentages.</comment></data>
+  <data name="Lyrics_PositionName" xml:space="preserve"><value>Posição da linha atual da letra</value>
+        <comment>Accessible name of the slider.</comment></data>
   <data name="Lyrics_SectionTiming" xml:space="preserve"><value>SINCRONIZAÇÃO</value>
         <comment>Small heading above the setting that fine-tunes when lyrics light up. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Lyrics_Delay" xml:space="preserve"><value>Atraso do destaque</value>
@@ -307,12 +395,16 @@
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_CoverLookup" xml:space="preserve"><value>Buscar capas de álbuns on-line</value>
         <comment>Name of an on/off switch. A cover is the album artwork.</comment></data>
+  <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Envia o nome do artista e do álbum ao iTunes Search da Apple para encontrar uma capa para o cartão do Discord. Nenhum outro dado sai do seu computador.</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it. "Plugins" are add-ons made by other people.</comment></data>
   <data name="Connections_CoverLookupName" xml:space="preserve"><value>Busca de capas</value>
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_SectionArtwork" xml:space="preserve"><value>CAPAS</value>
         <comment>Small heading above the setting about downloading cover images. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Connections_DownloadArtwork" xml:space="preserve"><value>Baixar capas vinculadas</value>
         <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
+  <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>Quando os metadados de uma música contêm um link para uma capa, ela é baixada quando a música é exibida e fica armazenada neste computador. O site de origem pode ver seu endereço IP e saber que você reproduziu essa música.</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Plugins" are add-ons made by other people.</comment></data>
   <!-- Settings: Connections, Last.fm -->
   <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
         <comment>Small heading above the Last.fm settings. "Last.fm" is a product name: do not translate it.</comment></data>
@@ -487,6 +579,12 @@
         <comment>Hint under "Nothing is playing".</comment></data>
   <data name="LyricsPanel_AddHint" xml:space="preserve"><value>Coloque um arquivo .lrc ou .ttml com o mesmo nome na mesma pasta da música ou adicione a letra às tags do arquivo.</value>
         <comment>Hint under "No lyrics for this song". ".lrc" and ".ttml" are file extensions: keep them. "Tags" are the information stored inside the audio file (title, artist, lyrics...).</comment></data>
+  <data name="LyricsPanel_Translation" xml:space="preserve"><value>Tradução</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides the translation of each line.</comment></data>
+  <data name="LyricsPanel_Romanization" xml:space="preserve"><value>Romanização</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides each line written in Latin letters (for example Japanese written as "machikado").</comment></data>
+  <data name="LyricsPanel_ResumeScroll" xml:space="preserve"><value>Retomar rolagem automática</value>
+        <comment>Button over the lyrics, shown after the person scrolls them by hand. Pressing it makes the lyrics scroll along with the song again. Keep it short.</comment></data>
   <!-- Home page -->
   <data name="Home_DropTitle" xml:space="preserve"><value>Solte um arquivo de áudio aqui</value>
         <comment>Large text on the start page's drop area. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
@@ -542,6 +640,359 @@ Consulte native/README.md.</value>
         <comment>Body of the update notification when downloading or installing the new version failed.</comment></data>
   <data name="Update_TryAgain" xml:space="preserve"><value>Tentar novamente</value>
         <comment>Button of the update notification after a failed download: starts the download again. Short.</comment></data>
+  <data name="NewYear_Title" xml:space="preserve"><value>Feliz Ano Novo!</value>
+        <comment>Title of a notification shown at midnight on 1 January to people who have the app open.</comment></data>
+  <data name="NewYear_Message" xml:space="preserve"><value>Obrigado por fazer parte da jornada do Shirabe. Desejo sinceramente a você felicidade, saúde e inúmeros momentos maravilhosos em {0}.
+Que seu ano seja repleto de ótimas músicas e lembranças ainda melhores.</value>
+        <comment>Body of the new year notification, a personal wish from the developer, so written in the first person. {0} is the year that has just begun. Keep the line break and keep "Shirabe" as it is.</comment></data>
+  <data name="NewYear_Signature" xml:space="preserve"><value>zimavi, desenvolvedor do Shirabe</value>
+        <comment>Signature under the new year message, shown in italics after "— ". Keep the names "zimavi" and "Shirabe" as they are.</comment></data>
   <data name="Notification_Dismiss" xml:space="preserve"><value>Dispensar</value>
         <comment>Tooltip and accessible name of the close (X) button of a notification: it removes the notification.</comment></data>
+  <data name="Common_Back" xml:space="preserve"><value>Voltar</value>
+        <comment>Button that returns to where the person was before following a link.</comment></data>
+  <data name="Songs_GoToArtist" xml:space="preserve"><value>Ir para o artista</value>
+        <comment>Menu entry of a song; opens a submenu with the names of its artists.</comment></data>
+  <data name="Artists_Summary" xml:space="preserve"><value>Na biblioteca: {0}</value>
+        <comment>Under the Artists page heading. {0} is the number of artists.</comment></data>
+  <data name="Artists_Search" xml:space="preserve"><value>Buscar artistas</value>
+        <comment>Placeholder and accessible name of the search box on the Artists page.</comment></data>
+  <data name="Artists_EmptyTitle" xml:space="preserve"><value>Nenhum artista ainda</value>
+        <comment>Heading shown on the Artists page when the library has no artists.</comment></data>
+  <data name="Artists_EmptyHint" xml:space="preserve"><value>Adicione uma pasta de músicas na página Músicas.</value>
+        <comment>Shown under the heading of the empty Artists page. "Songs" is the name of the page.</comment></data>
+  <data name="Artists_NoMatches" xml:space="preserve"><value>Nenhum artista corresponde à sua busca.</value>
+        <comment>Shown on the Artists page when the search finds nothing.</comment></data>
+  <data name="Artists_LoadFailed" xml:space="preserve"><value>Não foi possível carregar os artistas: {0}</value>
+        <comment>Error on the Artists page. {0} is the technical reason.</comment></data>
+  <data name="Artists_Back" xml:space="preserve"><value>Voltar aos artistas</value>
+        <comment>Button on an open artist that returns to the list of all artists.</comment></data>
+  <data name="Artists_AlbumCount" xml:space="preserve"><value>Álbuns: {0}</value>
+        <comment>On an open artist: the number of their albums.</comment></data>
+  <data name="Artists_OtherSongs" xml:space="preserve"><value>Outras músicas</value>
+        <comment>Heading on an open artist over the songs that are not on their albums.</comment></data>
+  <data name="Albums_Summary" xml:space="preserve"><value>Na biblioteca: {0}</value>
+        <comment>Under the Albums page heading. {0} is the number of albums.</comment></data>
+  <data name="Albums_Search" xml:space="preserve"><value>Buscar álbuns e músicas</value>
+        <comment>Placeholder and accessible name of the search box on the Albums page.</comment></data>
+  <data name="Albums_SortBy" xml:space="preserve"><value>Ordenar por</value>
+        <comment>Accessible name and tooltip of the drop-down that orders the albums.</comment></data>
+  <data name="Albums_SortTitle" xml:space="preserve"><value>Título</value>
+        <comment>Choice of the album sort drop-down: order by album title.</comment></data>
+  <data name="Albums_SortArtist" xml:space="preserve"><value>Artista</value>
+        <comment>Choice of the album sort drop-down: order by album artist.</comment></data>
+  <data name="Albums_SortYear" xml:space="preserve"><value>Ano</value>
+        <comment>Choice of the album sort drop-down: order by release year, newest first.</comment></data>
+  <data name="Albums_EmptyTitle" xml:space="preserve"><value>Nenhum álbum ainda</value>
+        <comment>Heading shown on the Albums page when the library has no albums.</comment></data>
+  <data name="Albums_EmptyHint" xml:space="preserve"><value>Adicione uma pasta de músicas na página Músicas. Músicas sem álbum aparecem apenas lá.</value>
+        <comment>Shown under the heading of the empty Albums page. "Songs" is the name of the page.</comment></data>
+  <data name="Albums_NoMatches" xml:space="preserve"><value>Nenhum álbum corresponde à sua busca.</value>
+        <comment>Shown on the Albums page when the search finds nothing.</comment></data>
+  <data name="Albums_LoadFailed" xml:space="preserve"><value>Não foi possível carregar os álbuns: {0}</value>
+        <comment>Error on the Albums page. {0} is the technical reason.</comment></data>
+  <data name="Albums_Back" xml:space="preserve"><value>Voltar aos álbuns</value>
+        <comment>Button on an open album that returns to the list of all albums.</comment></data>
+  <data name="Albums_Shuffle" xml:space="preserve"><value>Reprodução aleatória</value>
+        <comment>Button on an open album: plays its songs in random order. A verb.</comment></data>
+  <data name="Albums_Disc" xml:space="preserve"><value>Disco {0}</value>
+        <comment>Heading above the songs of one disc of an album with several discs. {0} is the disc number.</comment></data>
+  <data name="Albums_SongCount" xml:space="preserve"><value>Músicas: {0}</value>
+        <comment>Under the title of an open album, next to the year and the total length. {0} is the number of songs.</comment></data>
+  <data name="Albums_NowPlaying" xml:space="preserve"><value>Reproduzindo agora</value>
+        <comment>Accessible name of the icon that marks the song being played in an open album.</comment></data>
+  <data name="Playlists_Search" xml:space="preserve"><value>Buscar playlists</value>
+        <comment>Placeholder and accessible name of the search box on the Playlists page.</comment></data>
+  <data name="Playlists_New" xml:space="preserve"><value>Nova playlist</value>
+        <comment>Button that creates a playlist, and the title of the dialog it opens.</comment></data>
+  <data name="Playlists_EditTitle" xml:space="preserve"><value>Editar playlist</value>
+        <comment>Title of the dialog that changes the name, description and picture of a playlist.</comment></data>
+  <data name="Playlists_Name" xml:space="preserve"><value>Nome</value>
+        <comment>Placeholder and accessible name of the box for the name of a playlist.</comment></data>
+  <data name="Playlists_Create" xml:space="preserve"><value>Criar</value>
+        <comment>Button of the dialog that creates a playlist. A verb.</comment></data>
+  <data name="Playlists_Save" xml:space="preserve"><value>Salvar</value>
+        <comment>Button of the dialog that edits a playlist: stores the changes. A verb.</comment></data>
+  <data name="Playlists_Cancel" xml:space="preserve"><value>Cancelar</value>
+        <comment>Button that closes a playlist dialog or question without changing anything.</comment></data>
+  <data name="Playlists_EmptyTitle" xml:space="preserve"><value>Nenhuma playlist ainda</value>
+        <comment>Heading shown on the Playlists page when there are none.</comment></data>
+  <data name="Playlists_EmptyHint" xml:space="preserve"><value>Reúna músicas na ordem que preferir com “Nova playlist”.</value>
+        <comment>Shown under the heading of the empty Playlists page. “New playlist” is the button of that name.</comment></data>
+  <data name="Playlists_NoMatches" xml:space="preserve"><value>Nenhuma playlist corresponde à sua busca.</value>
+        <comment>Shown on the Playlists page when the search finds nothing.</comment></data>
+  <data name="Playlists_LoadFailed" xml:space="preserve"><value>Não foi possível carregar as playlists: {0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+  <data name="Playlists_ChangeFailed" xml:space="preserve"><value>Não foi possível alterar a playlist: {0}</value>
+        <comment>Error when creating, renaming, deleting or editing a playlist fails. {0} is the technical reason.</comment></data>
+  <data name="Playlists_Back" xml:space="preserve"><value>Voltar às playlists</value>
+        <comment>Button on an open playlist that returns to the list of all playlists.</comment></data>
+  <data name="Playlists_Shuffle" xml:space="preserve"><value>Reprodução aleatória</value>
+        <comment>Button on an open playlist: plays its songs in random order. A verb.</comment></data>
+  <data name="Playlists_Edit" xml:space="preserve"><value>Editar</value>
+        <comment>Button on an open playlist that changes its name, description and picture. A verb.</comment></data>
+  <data name="Playlists_Delete" xml:space="preserve"><value>Excluir</value>
+        <comment>Button that deletes the open playlist. A verb.</comment></data>
+  <data name="Playlists_DeleteQuestion" xml:space="preserve"><value>Excluir a playlist “{0}”?</value>
+        <comment>Question shown before a playlist is deleted. {0} is its name.</comment></data>
+  <data name="Playlists_DeleteHint" xml:space="preserve"><value>As músicas permanecem na sua biblioteca. Essa ação não pode ser desfeita.</value>
+        <comment>Shown under the question that precedes deleting a playlist.</comment></data>
+  <data name="Playlists_NoSongs" xml:space="preserve"><value>Não há músicas nesta playlist.</value>
+        <comment>Shown on an open playlist that is empty.</comment></data>
+  <data name="Playlists_RemoveSong" xml:space="preserve"><value>Remover da playlist</value>
+        <comment>Menu entry that takes a song out of the open playlist.</comment></data>
+  <data name="Playlists_Unavailable" xml:space="preserve"><value>Arquivo não encontrado</value>
+        <comment>Under the title of a song in a playlist whose file is missing, moved or renamed.</comment></data>
+  <data name="Playlists_UnavailableCount" xml:space="preserve"><value>Indisponíveis: {0}</value>
+        <comment>Under the name of an open playlist. {0} is the number of its songs whose files are missing.</comment></data>
+  <data name="Playlists_AddTo" xml:space="preserve"><value>Adicionar à playlist</value>
+        <comment>Menu entry on a song or an album; opens a submenu listing the playlists.</comment></data>
+  <data name="Playlists_NewForSongs" xml:space="preserve"><value>Nova playlist…</value>
+        <comment>First entry of the “Add to playlist” submenu: creates a playlist holding the chosen songs.</comment></data>
+  <data name="Playlists_AlreadyThere" xml:space="preserve"><value>Músicas já presentes nesta playlist: {0}</value>
+        <comment>Notification under the name of a playlist, when songs being added are in it already. {0} is their number.</comment></data>
+  <data name="Playlists_AddAnyway" xml:space="preserve"><value>Adicionar mesmo assim</value>
+        <comment>Button of that notification: adds the songs a second time.</comment></data>
+  <data name="Playlists_MoveUp" xml:space="preserve"><value>Mover para cima</value>
+        <comment>Menu entry that moves a song one place earlier in the open playlist.</comment></data>
+  <data name="Playlists_MoveDown" xml:space="preserve"><value>Mover para baixo</value>
+        <comment>Menu entry that moves a song one place later in the open playlist.</comment></data>
+  <data name="Playlists_MoveToTop" xml:space="preserve"><value>Mover para o início</value>
+        <comment>Menu entry that makes a song the first of the open playlist.</comment></data>
+  <data name="Playlists_MoveToBottom" xml:space="preserve"><value>Mover para o fim</value>
+        <comment>Menu entry that makes a song the last of the open playlist.</comment></data>
+  <data name="Playlists_Description" xml:space="preserve"><value>Descrição (opcional)</value>
+        <comment>Placeholder and accessible name of the box for the description of a playlist.</comment></data>
+  <data name="Playlists_ChoosePicture" xml:space="preserve"><value>Escolher imagem</value>
+        <comment>Button that picks a cover picture for a playlist, and the title of the file dialog it opens.</comment></data>
+  <data name="Playlists_RemovePicture" xml:space="preserve"><value>Remover imagem</value>
+        <comment>Button that removes the cover picture chosen for a playlist.</comment></data>
+  <data name="Playlists_Pictures" xml:space="preserve"><value>Imagens</value>
+        <comment>Name of the file type in the file dialog that picks a playlist cover.</comment></data>
+  <data name="Playlists_PictureUnusable" xml:space="preserve"><value>Este arquivo não pode ser usado. Escolha uma imagem JPEG, PNG, GIF, BMP ou WebP de até 10 MB.</value>
+        <comment>Error in the playlist dialog when the chosen cover is not a usable picture.</comment></data>
+  <data name="Playlists_Import" xml:space="preserve"><value>Importar playlist</value>
+        <comment>Button on the Playlists page that reads an M3U playlist file, and the title of the file dialog it opens.</comment></data>
+  <data name="Playlists_Export" xml:space="preserve"><value>Exportar</value>
+        <comment>Button on an open playlist that writes it to an M3U file. A verb.</comment></data>
+  <data name="Playlists_ExportTitle" xml:space="preserve"><value>Exportar playlist</value>
+        <comment>Title of the file dialog that asks where to write a playlist file.</comment></data>
+  <data name="Playlists_FileType" xml:space="preserve"><value>Playlists M3U</value>
+        <comment>Name of the file type in the file dialogs that read and write playlist files.</comment></data>
+  <data name="Playlists_Imported" xml:space="preserve"><value>Músicas importadas: {0}</value>
+        <comment>Notification after a playlist file was read. {0} is the number of songs now in the new playlist.</comment></data>
+  <data name="Playlists_ImportedNothing" xml:space="preserve"><value>Nenhuma playlist foi criada: nenhuma música deste arquivo está na sua biblioteca.</value>
+        <comment>Notification when a playlist file lists nothing the library has.</comment></data>
+  <data name="Playlists_ImportSkipped" xml:space="preserve"><value>Ignoradas, fora da sua biblioteca: {0}</value>
+        <comment>Notification after reading a playlist file. {0} is the number of lines left out; some of them are listed below.</comment></data>
+  <data name="Playlists_ImportFailed" xml:space="preserve"><value>Não foi possível importar a playlist: {0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+  <data name="Playlists_Exported" xml:space="preserve"><value>Músicas exportadas: {0}</value>
+        <comment>Notification after a playlist was written to a file. {0} is the number of songs written.</comment></data>
+  <data name="Playlists_ExportSkipped" xml:space="preserve"><value>Omitidas, sem arquivo neste computador: {0}</value>
+        <comment>Notification after writing a playlist file. {0} is the number of songs left out; some of their titles are listed below.</comment></data>
+  <data name="Playlists_ExportFailed" xml:space="preserve"><value>Não foi possível exportar a playlist: {0}</value>
+        <comment>Error on an open playlist. {0} is the technical reason.</comment></data>
+  <data name="Playlists_ImportCoverUnusable" xml:space="preserve"><value>A imagem do arquivo não pode ser usada.</value>
+        <comment>Line of the notification after reading a playlist file whose cover picture is damaged, too large or of an unknown kind.</comment></data>
+  <data name="Playlists_ImportCoverOff" xml:space="preserve"><value>A imagem vinculada não foi baixada porque o download de capas vinculadas está desativado nas Configurações.</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link. “Linked artwork” is the name of the setting.</comment></data>
+  <data name="Playlists_ImportCoverFailed" xml:space="preserve"><value>Não foi possível baixar a imagem vinculada no arquivo.</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link that gave no picture.</comment></data>
+  <data name="Playlists_ExportCoverLeftOut" xml:space="preserve"><value>Não foi possível ler a capa, portanto o arquivo não contém nenhuma.</value>
+        <comment>Line of the notification after writing a playlist file without its cover.</comment></data>
+  <data name="Plugins_Description" xml:space="preserve"><value>Extensões de terceiros</value>
+        <comment>One line under the name of the Plugins page in the list of settings pages.</comment></data>
+  <data name="Plugins_NotAvailable" xml:space="preserve"><value>Os plugins não estão disponíveis nesta sessão do Shirabe.</value>
+        <comment>Shown on the Plugins page when the plugin system could not be started.</comment></data>
+  <data name="Plugins_IsolationTitle" xml:space="preserve"><value>Como os plugins são isolados</value>
+        <comment>Heading of an explanation at the top of the Plugins page.</comment></data>
+  <data name="Plugins_Isolation" xml:space="preserve"><value>Cada plugin é executado em uma sandbox: não tem acesso aos seus arquivos nem à rede, exceto à própria pasta e ao que você permitir abaixo. Quando não há sandbox, o Shirabe só inicia um plugin se você permitir sua execução sem ela. Um plugin também pode solicitar execução dentro do Shirabe com acesso total e só inicia se você permitir. Nenhuma sandbox é perfeita: instale apenas plugins de pessoas em quem confia.</value>
+        <comment>Explanation at the top of the Plugins page. A "sandbox" is a restricted environment the operating system locks a program into.</comment></data>
+  <data name="Plugins_Isolated" xml:space="preserve"><value>Executado em uma sandbox.</value>
+        <comment>Shown on a running plugin that the operating system keeps locked into a restricted environment ("sandbox").</comment></data>
+  <data name="Plugins_NotIsolated" xml:space="preserve"><value>Executado sem sandbox: as restrições de acesso aos arquivos e à rede não são aplicadas.</value>
+        <comment>Warning on a running plugin that nothing restricts.</comment></data>
+  <data name="Plugins_AllowUnsandboxed" xml:space="preserve"><value>Executar sem sandbox...</value>
+        <comment>Button shown when a plugin could not be started because there is no sandbox. It asks for confirmation first.</comment></data>
+  <data name="Plugins_AllowUnsandboxedWarning" xml:space="preserve"><value>Sem sandbox, este plugin pode ler e alterar seus arquivos e usar a rede livremente, independentemente das permissões. Permita isso apenas se confiar nos desenvolvedores.</value>
+        <comment>Warning in the question before a plugin may run without a sandbox.</comment></data>
+  <data name="Plugins_AllowUnsandboxedConfirm" xml:space="preserve"><value>Executar sem sandbox</value>
+        <comment>Button that confirms a plugin may run without a sandbox.</comment></data>
+  <data name="Plugins_RequireSandbox" xml:space="preserve"><value>Voltar a exigir sandbox</value>
+        <comment>Button that takes back the permission to run a plugin without a sandbox.</comment></data>
+  <data name="Plugins_SafeMode" xml:space="preserve"><value>O Shirabe foi iniciado sem plugins (--no-plugins). Nenhum é carregado e não é possível ativá-los até a próxima inicialização normal.</value>
+        <comment>Shown on the Plugins page when the app was started in safe mode. "--no-plugins" is a command-line option: do not translate it.</comment></data>
+  <data name="Plugins_SecretsInMemory" xml:space="preserve"><value>Este sistema não possui armazenamento seguro utilizável pelo Shirabe, portanto os segredos salvos pelos plugins são mantidos apenas até o Shirabe ser fechado.</value>
+        <comment>Shown on the Plugins page on systems where passwords and keys cannot be stored securely.</comment></data>
+  <data name="Plugins_Install" xml:space="preserve"><value>Instalar plugin...</value>
+        <comment>Button that lets the user choose a plugin file to install.</comment></data>
+  <data name="Plugins_AddFolder" xml:space="preserve"><value>Adicionar pasta de desenvolvimento...</value>
+        <comment>Button for plugin developers: loads a plugin straight from its build folder instead of a plugin file.</comment></data>
+  <data name="Plugins_PickPackageTitle" xml:space="preserve"><value>Escolher plugin</value>
+        <comment>Title of the dialog in which the user picks a plugin file.</comment></data>
+  <data name="Plugins_PackageFilter" xml:space="preserve"><value>Plugins do Shirabe</value>
+        <comment>Name of the file type in the open-file dialog, for files ending in .shplugin.</comment></data>
+  <data name="Plugins_InvalidPackage" xml:space="preserve"><value>Este não é um arquivo de plugin válido: {0}</value>
+        <comment>Shown when a chosen file cannot be used as a plugin. {0} is the technical reason, in English.</comment></data>
+  <data name="Plugins_InstallFailed" xml:space="preserve"><value>Não foi possível instalar o plugin: {0}</value>
+        <comment>Shown when installing a plugin failed. {0} is the technical reason, in English.</comment></data>
+  <data name="Plugins_Installed" xml:space="preserve"><value>{0} foi adicionado. Ative-o para usá-lo.</value>
+        <comment>Shown after a plugin was installed. {0} is the plugin name.</comment></data>
+  <data name="Plugins_Updated" xml:space="preserve"><value>{0} foi atualizado. Recarregue-o para usar a nova versão.</value>
+        <comment>Shown after a newer version of a plugin was installed. {0} is the plugin name. "Reload" is the name of a button on the same page.</comment></data>
+  <data name="Plugins_InstallTitle" xml:space="preserve"><value>Instalar {0} {1}?</value>
+        <comment>Question before installing a plugin. {0} is the plugin name, {1} its version.</comment></data>
+  <data name="Plugins_UpdateTitle" xml:space="preserve"><value>Atualizar {0} de {1} para {2}?</value>
+        <comment>Question before updating a plugin. {0} is the plugin name, {1} the installed version, {2} the new version.</comment></data>
+  <data name="Plugins_InstallButton" xml:space="preserve"><value>Instalar</value>
+        <comment>Button that installs the plugin the user picked.</comment></data>
+  <data name="Plugins_UpdateButton" xml:space="preserve"><value>Atualizar</value>
+        <comment>Button that updates the plugin the user picked.</comment></data>
+  <data name="Plugins_By" xml:space="preserve"><value>Por {0}</value>
+        <comment>Who made a plugin. {0} is one or more names.</comment></data>
+  <data name="Plugins_PreviewAsks" xml:space="preserve"><value>Ele solicita estas permissões. Você decide sobre cada uma ao ativar o plugin:</value>
+        <comment>Introduces a list of permissions a plugin asks for, shown before installing.</comment></data>
+  <data name="Plugins_Unsigned" xml:space="preserve"><value>Este plugin não está assinado, portanto o Shirabe não pode identificar seu autor. Instale apenas plugins de pessoas em quem confia.</value>
+        <comment>Warning in the confirmation before installing a plugin.</comment></data>
+  <data name="Plugins_PreviewFullAccess" xml:space="preserve"><value>Este plugin solicita execução dentro do Shirabe com acesso total aos seus arquivos e à sua conta. Só inicia se você permitir após a instalação.</value>
+        <comment>Warning in the confirmation before installing such a plugin.</comment></data>
+  <data name="Plugins_NeedsFullAccess" xml:space="preserve"><value>Solicita execução dentro do Shirabe com acesso total. Inicia quando você permitir.</value>
+        <comment>Shown on a plugin that is switched on but does not start until the user accepts what it asks for.</comment></data>
+  <data name="Plugins_RunsInShirabe" xml:space="preserve"><value>Executado dentro do Shirabe com acesso total: as permissões abaixo não podem restringi-lo.</value>
+        <comment>Warning on a running plugin that is part of the app's own process.</comment></data>
+  <data name="Plugins_AllowFullAccess" xml:space="preserve"><value>Permitir acesso total...</value>
+        <comment>Button on a plugin that asks to run inside Shirabe. It asks for confirmation first.</comment></data>
+  <data name="Plugins_AllowFullAccessWarning" xml:space="preserve"><value>Dentro do Shirabe, este plugin pode ler e alterar seus arquivos, usar a rede e ler as credenciais salvas pelo Shirabe, independentemente das permissões, e pode causar falhas no Shirabe. Permita isso apenas se confiar nos desenvolvedores.</value>
+        <comment>Warning in the question before a plugin may run inside Shirabe. "Sign-ins" are the saved sessions and passwords of services such as Last.fm.</comment></data>
+  <data name="Plugins_AllowFullAccessConfirm" xml:space="preserve"><value>Permitir acesso total</value>
+        <comment>Button that confirms a plugin may run inside Shirabe with full access.</comment></data>
+  <data name="Plugins_WithdrawFullAccess" xml:space="preserve"><value>Revogar acesso total</value>
+        <comment>Button that takes back the permission to run inside Shirabe; the plugin then stops.</comment></data>
+  <data name="Plugins_Checksum" xml:space="preserve"><value>Soma de verificação SHA-256 do arquivo</value>
+        <comment>Label of a checksum the user can compare with the one the plugin author published.</comment></data>
+  <data name="Plugins_Cancel" xml:space="preserve"><value>Cancelar</value>
+        <comment>Button that closes a question without doing anything.</comment></data>
+  <data name="Plugins_PromptTitle" xml:space="preserve"><value>O que {0} pode fazer?</value>
+        <comment>Heading of the permission question shown when a plugin is switched on. {0} is the plugin name.</comment></data>
+  <data name="Plugins_PromptHint" xml:space="preserve"><value>Tudo fica desativado até você ativar. Você pode alterar cada decisão depois.</value>
+        <comment>Explanation under the heading of the permission question.</comment></data>
+  <data name="Plugins_PromptEnable" xml:space="preserve"><value>Ativar</value>
+        <comment>Button that switches the plugin on with the chosen permissions.</comment></data>
+  <data name="Plugins_PromptSave" xml:space="preserve"><value>Salvar</value>
+        <comment>Button that saves the chosen permissions of a plugin that is already on.</comment></data>
+  <data name="Plugins_SectionInstalled" xml:space="preserve"><value>Plugins instalados</value>
+        <comment>Small heading above the list of installed plugins.</comment></data>
+  <data name="Plugins_Empty" xml:space="preserve"><value>Nenhum plugin instalado.</value>
+        <comment>Shown instead of the list when there are no plugins.</comment></data>
+  <data name="Plugins_Version" xml:space="preserve"><value>Versão {0}</value>
+        <comment>Version of a plugin. {0} is a number such as 1.2.0.</comment></data>
+  <data name="Plugins_DeveloperTag" xml:space="preserve"><value>Pasta de desenvolvimento</value>
+        <comment>Tag on a plugin that is loaded from a developer folder instead of a plugin file.</comment></data>
+  <data name="Plugins_UpdateInstalled" xml:space="preserve"><value>Uma atualização está instalada. Recarregue o plugin para usá-la.</value>
+        <comment>Shown on a running plugin when a newer version was installed. "Reload" is the name of a button on the same card.</comment></data>
+  <data name="Plugins_NewPermissions" xml:space="preserve"><value>Novas permissões para revisar</value>
+        <comment>Shown on a plugin that asks for permissions the user has not answered yet.</comment></data>
+  <data name="Plugins_Review" xml:space="preserve"><value>Revisar</value>
+        <comment>Button that opens the question about the new permissions.</comment></data>
+  <data name="Plugins_Reload" xml:space="preserve"><value>Recarregar</value>
+        <comment>Button that stops a plugin and starts it again, for example to use an updated version.</comment></data>
+  <data name="Plugins_MoveUp" xml:space="preserve"><value>Mover para cima</value>
+        <comment>Button that moves a plugin one place up in the list. Plugins higher in the list are asked first.</comment></data>
+  <data name="Plugins_MoveDown" xml:space="preserve"><value>Mover para baixo</value>
+        <comment>Button that moves a plugin one place down in the list.</comment></data>
+  <data name="Plugins_Remove" xml:space="preserve"><value>Remover</value>
+        <comment>Button that removes a plugin.</comment></data>
+  <data name="Plugins_RemoveHint" xml:space="preserve"><value>O plugin é removido do Shirabe. A pasta de desenvolvimento nunca é excluída.</value>
+        <comment>Explanation in the question before a plugin is removed.</comment></data>
+  <data name="Plugins_DeleteData" xml:space="preserve"><value>Excluir também os dados salvos pelo plugin (arquivos, segredos e capas encontradas)</value>
+        <comment>Option in the question before a plugin is removed.</comment></data>
+  <data name="Plugins_Permissions" xml:space="preserve"><value>Permissões</value>
+        <comment>Heading of the list of permissions of a plugin.</comment></data>
+  <data name="Plugins_NetworkNote" xml:space="preserve"><value>Uma permissão de rede permite ao plugin acessar um servidor por meio do Shirabe. Em uma sandbox, ele não tem outra forma de acessar a rede.</value>
+        <comment>Explanation above the list of permissions of a plugin.</comment></data>
+  <data name="Plugins_Settings" xml:space="preserve"><value>Configurações</value>
+        <comment>Heading of the settings a plugin offers.</comment></data>
+  <data name="Plugins_Activity" xml:space="preserve"><value>Atividade</value>
+        <comment>Heading of the log of what a plugin and Shirabe reported about it.</comment></data>
+  <data name="Plugins_Status_Disabled" xml:space="preserve"><value>Desativado</value>
+        <comment>State of a plugin that is switched off.</comment></data>
+  <data name="Plugins_Status_Starting" xml:space="preserve"><value>Iniciando...</value>
+        <comment>State of a plugin that is starting.</comment></data>
+  <data name="Plugins_Status_Running" xml:space="preserve"><value>Em execução</value>
+        <comment>State of a plugin that is on and working.</comment></data>
+  <data name="Plugins_Status_Failed" xml:space="preserve"><value>Não foi possível iniciar</value>
+        <comment>State of a plugin that failed to start. The reason is shown below it.</comment></data>
+  <data name="Plugins_Status_RestartRequired" xml:space="preserve"><value>Reinicie o Shirabe para concluir</value>
+        <comment>State of a plugin that was stopped but could not be removed from memory. It can only be started again after Shirabe restarts.</comment></data>
+  <data name="Plugins_Save" xml:space="preserve"><value>Salvar</value>
+        <comment>Button that saves the value of a plugin setting.</comment></data>
+  <data name="Plugins_Reset" xml:space="preserve"><value>Redefinir</value>
+        <comment>Button that puts a plugin setting back to its default (or deletes a saved secret).</comment></data>
+  <data name="Plugins_SecretSaved" xml:space="preserve"><value>Há um valor salvo. Digite outro para substituí-lo ou pressione Redefinir para excluí-lo.</value>
+        <comment>Shown under a plugin setting for a password or key that is already stored.</comment></data>
+  <data name="Plugins_PlainHttpTitle" xml:space="preserve"><value>Este endereço não é criptografado</value>
+        <comment>Heading of a warning about an address that starts with http:// instead of https://.</comment></data>
+  <data name="Plugins_PlainHttpText" xml:space="preserve"><value>Qualquer pessoa na rede entre você e {0} pode ler o que o plugin envia e recebe. Use isso apenas para um servidor na sua própria rede.</value>
+        <comment>Warning about an http:// address. {0} is the server name.</comment></data>
+  <data name="Plugins_PlainHttpAccept" xml:space="preserve"><value>Usar HTTP mesmo assim</value>
+        <comment>Button that accepts an unencrypted address.</comment></data>
+  <data name="Plugins_InvalidValue" xml:space="preserve"><value>Esse valor não é válido para esta configuração.</value>
+        <comment>Shown under a plugin setting when what the user typed is not accepted.</comment></data>
+  <data name="Plugins_SettingFailed" xml:space="preserve"><value>Não foi possível salvar a configuração.</value>
+        <comment>Shown under a plugin setting when saving failed.</comment></data>
+  <data name="Plugins_Perm_lyrics_provide" xml:space="preserve"><value>Fornecer letras</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_lyrics_provide_description" xml:space="preserve"><value>Permite ao plugin fornecer letras para músicas que não possuem letras próprias.</value>
+        <comment>Explains the permission "Provide lyrics".</comment></data>
+  <data name="Plugins_Perm_cover_provide" xml:space="preserve"><value>Fornecer capas</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_cover_provide_description" xml:space="preserve"><value>Permite ao plugin fornecer capas, por exemplo para o cartão do Discord e músicas sem capa.</value>
+        <comment>Explains the permission "Provide covers". "Discord" is a product name.</comment></data>
+  <data name="Plugins_Perm_metadata_provide" xml:space="preserve"><value>Fornecer metadados</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_metadata_provide_description" xml:space="preserve"><value>Permite ao plugin oferecer informações sobre músicas que você pode revisar e aplicar.</value>
+        <comment>Explains the permission "Provide metadata".</comment></data>
+  <data name="Plugins_Perm_playback_observe" xml:space="preserve"><value>Ver o que está tocando</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_playback_observe_description" xml:space="preserve"><value>Permite ao plugin ler a música atual e o estado da reprodução, e receber avisos de alterações.</value>
+        <comment>Explains the permission "See what is playing".</comment></data>
+  <data name="Plugins_Perm_playback_control" xml:space="preserve"><value>Controlar reprodução</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_playback_control_description" xml:space="preserve"><value>Permite ao plugin reproduzir, pausar, pular músicas, alterar a posição da reprodução e o volume.</value>
+        <comment>Explains the permission "Control playback".</comment></data>
+  <data name="Plugins_Perm_queue_read" xml:space="preserve"><value>Ver a fila de reprodução</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_queue_read_description" xml:space="preserve"><value>Permite ao plugin ler a fila de reprodução e receber avisos de alterações.</value>
+        <comment>Explains the permission "See the play queue".</comment></data>
+  <data name="Plugins_Perm_queue_edit" xml:space="preserve"><value>Alterar a fila de reprodução</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_queue_edit_description" xml:space="preserve"><value>Permite ao plugin ir para músicas da fila, removê-las, reordená-las e limpar as próximas músicas.</value>
+        <comment>Explains the permission "Change the play queue".</comment></data>
+  <data name="Plugins_Perm_secrets" xml:space="preserve"><value>Guardar segredos</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_secrets_description" xml:space="preserve"><value>Permite ao plugin armazenar senhas e chaves no armazenamento seguro do sistema.</value>
+        <comment>Explains the permission "Keep secrets".</comment></data>
+  <data name="Plugins_Perm_notifications" xml:space="preserve"><value>Exibir notificações</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_notifications_description" xml:space="preserve"><value>Permite ao plugin exibir mensagens dentro do Shirabe.</value>
+        <comment>Explains the permission "Show notifications".</comment></data>
+  <data name="Plugins_Perm_network" xml:space="preserve"><value>Conectar a {0}</value>
+        <comment>Name of a permission a plugin can ask for. {0} is a server name such as lyrics.example.com.</comment></data>
+  <data name="Plugins_Perm_network_description" xml:space="preserve"><value>Permite ao plugin enviar solicitações a este servidor e usar suas capas.</value>
+        <comment>Explains the permission to connect to one server.</comment></data>
+  <data name="Properties_FindMetadata" xml:space="preserve"><value>Buscar metadados...</value>
+        <comment>Button in the properties of a song. "Metadata" is information about the song, such as its title, artists and release.</comment></data>
+  <data name="Properties_FindMetadataHint" xml:space="preserve"><value>Consulta seus plugins de metadados. Eles recebem o título, artistas, álbum e duração da música. Nada muda até você aplicar um resultado.</value>
+        <comment>Explanation under the "Find metadata..." button: keep the privacy meaning exact. "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Properties_Searching" xml:space="preserve"><value>Consultando seus plugins...</value>
+        <comment>Shown while the search for metadata runs.</comment></data>
+  <data name="Properties_NothingFound" xml:space="preserve"><value>Nenhum plugin encontrou informações para esta música.</value>
+        <comment>Shown when the search for metadata has no results.</comment></data>
+  <data name="Properties_NoAnswer" xml:space="preserve"><value>Sem resposta de {0}. O registro do plugin em Configurações &gt; Plugins explica o motivo.</value>
+        <comment>Shown after a search for metadata when a plugin failed. {0} is the name of one or more plugins. "Settings &gt; Plugins" is the settings page.</comment></data>
+  <data name="Properties_Preview" xml:space="preserve"><value>Prévia...</value>
+        <comment>Button on a search result: shows what applying it would change, before anything is changed.</comment></data>
+  <data name="Properties_FoundBy" xml:space="preserve"><value>De {0}</value>
+        <comment>Line under a search result. {0} is the name of the plugin that found it.</comment></data>
 </root>
