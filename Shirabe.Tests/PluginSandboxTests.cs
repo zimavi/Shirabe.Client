@@ -56,6 +56,18 @@ public sealed class PluginSandboxTests : PluginHostTestBase
     }
 
     [Fact]
+    public void The_flatpak_sandbox_hands_over_the_pipes_and_two_folders_and_no_network()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Needs Linux.");
+        if (!OperatingSystem.IsLinux()) return; // for the analyzer
+
+        Assert.Equal(
+            ["--sandbox", "--no-network", "--watch-bus", "--forward-fd=7", "--forward-fd=9", "--sandbox-expose-path=/d",
+                "--sandbox-expose-path-ro=/s", "--env=DOTNET_EnableDiagnostics=0", "/app/runner", "7", "9"],
+            FlatpakSandbox.Arguments(new SandboxRequest("/app/runner", "/d", "/s"), "7", "9"));
+    }
+
+    [Fact]
     public async Task Removing_a_plugin_lets_go_of_what_the_system_keeps_for_it()
     {
         var sandbox = new Unavailable();

@@ -54,7 +54,7 @@ public abstract class PluginHostTestBase : IAsyncLifetime
             SafeMode = safeMode,
             InProcess = inProcess,
             // Where Shirabe has no sandbox yet, the tests run their plugins without one.
-            Sandbox = sandbox ?? (OperatingSystem.IsWindows() ? PluginSandbox.ForThisSystem() : PluginSandbox.None),
+            Sandbox = sandbox ?? (OperatingSystem.IsMacOS() ? PluginSandbox.None : PluginSandbox.ForThisSystem()),
         };
         _managers.Add(manager);
         return manager;

@@ -18,7 +18,40 @@ public sealed class PluginRunnerTests : PluginHostTestBase
 
     private string DataFile(string name) => Path.Combine(_root, "plugin-data", Id, name);
 
-    private int PluginProcess() => int.Parse(File.ReadAllText(DataFile("pid.txt")));
+    // What pid.txt says, empty while there is nothing; read so that the plugin can still be writing it.
+    private string PluginNumber()
+    {
+        if (!File.Exists(DataFile("pid.txt"))) return "";
+
+        using var reader = new StreamReader(new FileStream(DataFile("pid.txt"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+        return reader.ReadToEnd();
+    }
+
+    // In a bubblewrap sandbox the plugin sees process numbers of its own; this finds the one the system uses.
+    private int PluginProcess()
+    {
+        var seen = PluginNumber();
+        if (!OperatingSystem.IsLinux()) return int.Parse(seen);
+
+        var folder = Path.GetDirectoryName(DataFile("pid.txt"));
+        foreach (var process in Directory.EnumerateDirectories("/proc"))
+        {
+            if (!int.TryParse(Path.GetFileName(process), out var id)) continue;
+
+            try
+            {
+                if (new FileInfo(process + "/cwd").LinkTarget == folder &&
+                    File.ReadLines(process + "/status").First(line => line.StartsWith("NSpid:")).Split('\t')[^1] == seen)
+                    return id;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // another user's, or gone meanwhile
+            }
+        }
+
+        throw new InvalidOperationException("The plugin's process was not found.");
+    }
 
     private static bool IsRunning(int pid)
     {
@@ -209,10 +242,13 @@ public sealed class PluginRunnerTests : PluginHostTestBase
         var manager = NewManager(TimeSpan.FromSeconds(2));
         var info = await manager.InstallAsync(Pack());
 
-        await manager.EnableAsync(Id, AllAllowed(info));
+        var enabling = manager.EnableAsync(Id, AllAllowed(info));
+        await Eventually(() => PluginNumber().Length > 0, "never started");
+        var pid = PluginProcess(); // while it lives: a sandboxed one cannot be found afterwards
+        await enabling;
 
         Assert.Equal(PluginStatus.Failed, manager.Find(Id)!.Status);
-        Assert.False(IsRunning(PluginProcess()));
+        Assert.False(IsRunning(pid));
     }
 
     [Fact]
