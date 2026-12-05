@@ -35,6 +35,7 @@ internal sealed class RemotePlugin : IRunningPlugin
     private const int MaxProviders = 32;
 
     private readonly Action<string> _log;
+    private readonly HttpBroker _web;
     private readonly TaskCompletionSource<HelloBody> _hello = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource<string> _died = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Lock _sync = new();
@@ -51,6 +52,7 @@ internal sealed class RemotePlugin : IRunningPlugin
         Manifest = manifest;
         Host = host;
         _log = log;
+        _web = new HttpBroker(host.Http);
     }
 
     public static string DefaultRunnerPath { get; } =
@@ -118,6 +120,7 @@ internal sealed class RemotePlugin : IRunningPlugin
         }
 
         Host.Stop();
+        _web.Dispose();
         _channel?.Dispose();
         if (_process is { } process)
         {
@@ -259,6 +262,9 @@ internal sealed class RemotePlugin : IRunningPlugin
                 case "register":
                     Register(Wire.Read<RegisterBody>(body));
                     break;
+                case "http.close":
+                    _web.Close(Wire.Read<HttpIdBody>(body).Response);
+                    break;
                 default:
                     throw new ProtocolException($"An unknown event \"{method}\".");
             }
@@ -344,6 +350,10 @@ internal sealed class RemotePlugin : IRunningPlugin
             case "secrets.delete":
                 await Host.Secrets.DeleteAsync(Wire.Read<SecretBody>(body).Name, ct).ConfigureAwait(false);
                 return null;
+            case "http.send":
+                return await _web.SendAsync(Wire.Read<HttpSendBody>(body), ct).ConfigureAwait(false);
+            case "http.read":
+                return await _web.ReadAsync(Wire.Read<HttpIdBody>(body).Response, ct).ConfigureAwait(false);
             default:
                 throw new ProtocolException($"An unknown call \"{method}\".");
         }

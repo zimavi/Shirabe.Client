@@ -35,7 +35,7 @@ internal sealed class RemoteHost : IPluginHost
         _queue = new RemoteQueue(channel);
         _settings = new RemoteSettings(channel);
         Secrets = new RemoteSecrets(channel);
-        Http = new HttpClient(new NoNetwork());
+        Http = new HttpClient(new PipeHttpHandler(channel));
     }
 
     public string PluginId { get; }
@@ -124,12 +124,6 @@ internal sealed class RemoteHost : IPluginHost
             _providers.Add(provider);
             _channel.Send("register", new RegisterBody(kind, _providers.Count - 1));
         }
-    }
-
-    private sealed class NoNetwork : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            throw new HttpRequestException("This version of Shirabe does not offer web requests to plugins yet.");
     }
 
     private sealed class RemotePermissions(string[] granted) : IPermissions

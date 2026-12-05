@@ -1,4 +1,5 @@
 using System.Runtime.Loader;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 using Shirabe.Metadata;
@@ -12,7 +13,8 @@ namespace TestPluginFixture;
 /// unloaded), <c>lyrics-throw</c>, <c>lyrics-hang</c>, <c>cover:url</c> and <c>cover:url sha256</c> (what its cover
 /// provider answers, which it otherwise does not), <c>metadata-throw</c>, <c>metadata-hang</c>; its two metadata providers offer what
 /// <c>candidates.json</c> and <c>more.json</c> in the data folder list; <c>start-crash</c> and <c>lyrics-crash</c> end the
-/// process with exit code 42, <c>lyrics-host</c> answers with what the host's members gave, <c>lyrics-flood</c> writes to
+/// process with exit code 42, <c>lyrics-host</c> answers with what the host's members gave, <c>lyrics-fetch</c> posts to the
+/// server of the settings and answers <c>status|length|sha256</c> of what came back, <c>lyrics-flood</c> writes to
 /// the console; anything else, or no file, is a plugin that works. <c>pid.txt</c> says which process it runs in.
 /// </summary>
 public sealed class TestPlugin : IShirabePlugin
@@ -111,6 +113,7 @@ public sealed class TestPlugin : IShirabePlugin
             if (behavior == "lyrics-throw") throw new InvalidOperationException("No lyrics today.");
             if (behavior == "lyrics-hang") await Task.Delay(Timeout.Infinite).ConfigureAwait(false);
             if (behavior == "lyrics-crash") Environment.Exit(42);
+            if (behavior == "lyrics-fetch") return new LyricsText(await Fetch(cancellationToken).ConfigureAwait(false));
             if (behavior == "lyrics-host") return new LyricsText(await UseHost(cancellationToken).ConfigureAwait(false));
             if (behavior == "lyrics-flood") Console.WriteLine("written to the console " + new string('x', 5000));
 
@@ -120,6 +123,15 @@ public sealed class TestPlugin : IShirabePlugin
             var version = typeof(MetadataDocument).Assembly.GetName().Version;
             var greeting = await host.Settings.GetAsync("greeting", cancellationToken);
             return new LyricsText($"{track.Title}|{own}|{shared}|{version}|{greeting}");
+        }
+
+        // Posts to the server of the settings and says what came back.
+        private async Task<string> Fetch(CancellationToken cancellationToken)
+        {
+            var server = await host.Settings.GetAsync("server", cancellationToken).ConfigureAwait(false);
+            using var response = await host.Http.PostAsync(server, new StringContent("ping"), cancellationToken).ConfigureAwait(false);
+            var body = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+            return $"{(int)response.StatusCode}|{body.Length}|{Convert.ToHexString(SHA256.HashData(body))}";
         }
 
         // One line per member of the host, so that a test sees what arrives on the plugin's side.
@@ -165,7 +177,7 @@ public sealed class TestPlugin : IShirabePlugin
             await Try("forget", () => Done(host.Secrets.DeleteAsync("key", cancellationToken)));
             await Try("gone", async () => await host.Secrets.GetAsync("key", cancellationToken) ?? "null");
             await Try("unnamed", async () => await host.Secrets.GetAsync(" ", cancellationToken));
-            await Try("http", async () => (await host.Http.GetAsync("https://example.com/", cancellationToken)).StatusCode);
+            await Try("http", async () => (await host.Http.GetAsync("https://unlisted.invalid/", cancellationToken)).StatusCode);
             await Try("language", () => Task.FromResult<object?>(host.Language));
             await Try("granted", () => Task.FromResult<object?>(host.Permissions.IsGranted(PluginPermissions.QueueEdit)));
             host.Log("a line from the plugin");
