@@ -59,6 +59,32 @@ public sealed class PluginsSettingsViewModelTests : PluginHostTestBase
     }
 
     [Fact]
+    public async Task A_plugin_asking_for_full_access_is_announced_and_allowed_only_after_the_warning()
+    {
+        var page = Page();
+        _files.OpenResult = PackInProcess();
+        await page.InstallCommand.ExecuteAsync(null);
+        Assert.True(page.Preview!.AsksFullAccess);
+        await page.Preview.ConfirmCommand.ExecuteAsync(null);
+        var card = Assert.Single(page.Cards);
+        Assert.False(card.CanAllowFullAccess); // it is off: nothing to start yet
+
+        card.ToggleCommand.Execute(null);
+        await page.Prompt!.ConfirmCommand.ExecuteAsync(null);
+        Assert.True(card.CanAllowFullAccess);
+        card.AskFullAccessCommand.Execute(null);
+        card.CancelFullAccessCommand.Execute(null);
+        Assert.False(_manager.Find(Id)!.AllowsFullAccess);
+
+        card.AskFullAccessCommand.Execute(null);
+        await card.ConfirmFullAccessCommand.ExecuteAsync(null);
+        Assert.Equal((false, true, true), (card.CanAllowFullAccess, card.CanWithdrawFullAccess, card.IsNotIsolated));
+
+        await card.WithdrawFullAccessCommand.ExecuteAsync(null);
+        Assert.Equal((true, false, true), (card.CanAllowFullAccess, card.CanWithdrawFullAccess, card.HasError));
+    }
+
+    [Fact]
     public async Task Cancelling_the_install_preview_installs_nothing()
     {
         var page = Page();

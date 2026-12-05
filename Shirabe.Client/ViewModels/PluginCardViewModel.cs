@@ -161,7 +161,9 @@ public sealed partial class PluginCardViewModel : ObservableObject
         _ => Loc.Get("Plugins_Status_RestartRequired"),
     };
 
-    public string? ErrorText => _info.Error;
+    public string? ErrorText => _info is { Status: PluginStatus.Failed, NeedsFullAccess: true }
+        ? Loc.Get("Plugins_NeedsFullAccess")
+        : _info.Error;
 
     public bool HasError => _info.Error is not null;
 
@@ -169,12 +171,13 @@ public sealed partial class PluginCardViewModel : ObservableObject
     {
         PluginIsolation.Sandboxed => Loc.Get("Plugins_Isolated"),
         PluginIsolation.Unsandboxed => Loc.Get("Plugins_NotIsolated"),
+        PluginIsolation.InProcess => Loc.Get("Plugins_RunsInShirabe"),
         _ => null,
     };
 
     public bool IsIsolated => _info.Isolation == PluginIsolation.Sandboxed;
 
-    public bool IsNotIsolated => _info.Isolation == PluginIsolation.Unsandboxed;
+    public bool IsNotIsolated => _info.Isolation is PluginIsolation.Unsandboxed or PluginIsolation.InProcess;
 
     /// <summary>Why the plugin runs without a sandbox; when it did not start for want of one, the error says it already.</summary>
     public string? SandboxProblemText => IsNotIsolated ? _info.SandboxProblem : null;
@@ -200,6 +203,28 @@ public sealed partial class PluginCardViewModel : ObservableObject
 
     [RelayCommand]
     private Task RequireSandboxAsync() => _page.RunAsync(() => _page.Manager.AllowUnsandboxedAsync(Id, false));
+
+    public bool CanAllowFullAccess => _info is { Enabled: true, NeedsFullAccess: true } && !_page.SafeMode;
+
+    public bool CanWithdrawFullAccess => _info.AllowsFullAccess;
+
+    [ObservableProperty] public partial bool IsConfirmingFullAccess { get; set; }
+
+    [RelayCommand]
+    private void AskFullAccess() => IsConfirmingFullAccess = true;
+
+    [RelayCommand]
+    private void CancelFullAccess() => IsConfirmingFullAccess = false;
+
+    [RelayCommand]
+    private Task ConfirmFullAccessAsync()
+    {
+        IsConfirmingFullAccess = false;
+        return _page.RunAsync(() => _page.Manager.AllowFullAccessAsync(Id, true));
+    }
+
+    [RelayCommand]
+    private Task WithdrawFullAccessAsync() => _page.RunAsync(() => _page.Manager.AllowFullAccessAsync(Id, false));
 
     public ObservableCollection<PermissionRowViewModel> Permissions { get; } = [];
 

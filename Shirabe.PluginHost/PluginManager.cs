@@ -47,6 +47,7 @@ public enum PluginIsolation
 /// <param name="Isolation">How the running plugin is kept apart.</param>
 /// <param name="SandboxProblem">Why there was no sandbox at the last start: the plugin did not start, or runs without because the user allows it.</param>
 /// <param name="AllowsUnsandboxed">The user lets it run without restrictions when there is no sandbox.</param>
+/// <param name="AllowsFullAccess">The user lets it run inside Shirabe, as it asks.</param>
 public sealed record PluginInfo(
     string Id,
     string Name,
@@ -67,7 +68,12 @@ public sealed record PluginInfo(
     IReadOnlyList<string> PlainHttpHosts,
     PluginIsolation Isolation,
     string? SandboxProblem,
-    bool AllowsUnsandboxed);
+    bool AllowsUnsandboxed,
+    bool AllowsFullAccess)
+{
+    /// <summary>It asks to run inside Shirabe and the user has not accepted that, so it does not start.</summary>
+    public bool NeedsFullAccess => Manifest?.Isolation == PluginManifest.InProcessIsolation && !AllowsFullAccess;
+}
 
 /// <summary>
 /// Installs, enables, runs, reloads and removes plugins, and remembers what the user answered. All plugin code is started
@@ -133,9 +139,6 @@ public sealed class PluginManager
 
     /// <summary>The program each plugin runs in, a process of its own per plugin.</summary>
     internal string RunnerPath { get; init; } = RemotePlugin.DefaultRunnerPath;
-
-    /// <summary>Loads plugins into this process instead. Only tests do this until a plugin can ask for it.</summary>
-    internal bool InProcess { get; init; }
 
     /// <summary>What keeps a runner apart from the rest of the user's account.</summary>
     internal IPluginSandbox Sandbox { get; init; } = PluginSandbox.ForThisSystem();
@@ -354,6 +357,28 @@ public sealed class PluginManager
             lock (_sync)
             {
                 entry.Record.AllowUnsandboxed = allow;
+                _state.Save();
+            }
+
+            await UnloadAsync(entry).ConfigureAwait(false);
+            if (entry.Record.Enabled && !SafeMode) await LoadAsync(entry).ConfigureAwait(false);
+        });
+
+    /// <summary>
+    /// Whether a plugin that asks to run inside Shirabe may (the user read a warning): it can then do all Shirabe can. The
+    /// answer stays through updates that go on asking. A plugin that is on is loaded again at once, or stopped.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The plugin does not ask for it.</exception>
+    public Task AllowFullAccessAsync(string id, bool allow) =>
+        WithEntryAsync(id, async entry =>
+        {
+            // Never ahead of the question: an answer kept for a plugin that does not ask would let a later update in.
+            if (allow && entry.Manifest?.Isolation != PluginManifest.InProcessIsolation)
+                throw new InvalidOperationException("This plugin does not ask to run inside Shirabe.");
+
+            lock (_sync)
+            {
+                entry.Record.AllowFullAccess = allow;
                 _state.Save();
             }
 
@@ -649,6 +674,12 @@ public sealed class PluginManager
             return;
         }
 
+        if (manifest.Isolation == PluginManifest.InProcessIsolation && !entry.Record.AllowFullAccess)
+        {
+            Fail(entry, PluginStatus.Failed, "It asks to run inside Shirabe, with full access. It starts when you allow that.");
+            return;
+        }
+
         entry.Status = PluginStatus.Starting;
         entry.Error = null;
         RaiseChanged();
@@ -682,7 +713,8 @@ public sealed class PluginManager
         }
     }
 
-    // Starts the plugin as it is to run: sandboxed, or without only when that fails and the user allows it.
+    // Starts the plugin as it is to run: inside Shirabe if it asks (the caller saw that the user allows it), otherwise
+    // sandboxed, or without only when that fails and the user allows it.
     private async Task<IRunningPlugin> RunAsync(Entry entry, PluginManifest manifest)
     {
         var id = entry.Id;
@@ -701,7 +733,7 @@ public sealed class PluginManager
         async Task<IRunningPlugin> Remote(IPluginSandbox sandbox) => await RemotePlugin.StartAsync(manifest, FolderOf(entry.Record),
             CacheFolder, NewHost(), () => Granted(id), RunnerPath, sandbox, log, CallTimeout).ConfigureAwait(false);
 
-        if (InProcess)
+        if (manifest.Isolation == PluginManifest.InProcessIsolation)
             return await LoadedPlugin.StartAsync(manifest, FolderOf(entry.Record), CacheFolder, NewHost(), log, CallTimeout).ConfigureAwait(false);
 
         try
@@ -834,8 +866,22 @@ public sealed class PluginManager
             if (manifest.Id != entry.Record.Id) problems.Add($"id: \"{manifest.Id}\" is not the id this plugin was installed as (\"{entry.Record.Id}\").");
             if (!File.Exists(Path.Combine(folder, manifest.Entry))) problems.Add($"entry: {manifest.Entry} is not in the plugin's folder.");
 
-            if (problems.Count == 0) entry.Manifest = manifest;
-            else entry.Problem = string.Join(" ", problems);
+            if (problems.Count > 0)
+            {
+                entry.Problem = string.Join(" ", problems);
+                return;
+            }
+
+            entry.Manifest = manifest;
+            // Full access was allowed to a plugin that asked for it: one that stops, and asks again later, is asked about again.
+            if (manifest.Isolation is null && entry.Record.AllowFullAccess)
+            {
+                lock (_sync)
+                {
+                    entry.Record.AllowFullAccess = false;
+                    _state.Save();
+                }
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -876,7 +922,8 @@ public sealed class PluginManager
             [.. entry.Record.PlainHttpHosts],
             entry.Loaded?.Isolation ?? PluginIsolation.None,
             entry.SandboxProblem,
-            entry.Record.AllowUnsandboxed);
+            entry.Record.AllowUnsandboxed,
+            entry.Record.AllowFullAccess);
     }
 
     // A virus scanner can hold a file of a folder that was just written for a moment, and Windows then refuses the move.

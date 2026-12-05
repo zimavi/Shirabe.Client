@@ -120,6 +120,8 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <TextBlock Text="{loc:T Plugins_PreviewFullAccess}" IsVisible="{Binding AsksFullAccess}"
+                               TextWrapping="Wrap" Foreground="IndianRed" />
                     <TextBlock Text="{loc:T Plugins_Unsigned}" TextWrapping="Wrap" Foreground="IndianRed" />
                     <StackPanel Spacing="2">
                         <TextBlock Text="{loc:T Plugins_Checksum}" FontSize="12"
@@ -198,6 +200,23 @@
                                     <TextBlock Text="{Binding SandboxProblemText}" TextWrapping="Wrap" FontSize="12"
                                                Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </StackPanel>
+                                <Button Content="{loc:T Plugins_AllowFullAccess}" Command="{Binding AskFullAccessCommand}"
+                                        IsVisible="{Binding CanAllowFullAccess}" />
+                                <Button Classes="quiet" Content="{loc:T Plugins_WithdrawFullAccess}"
+                                        Command="{Binding WithdrawFullAccessCommand}" IsVisible="{Binding CanWithdrawFullAccess}" />
+                                <Border IsVisible="{Binding IsConfirmingFullAccess}" BorderBrush="{DynamicResource TextSecondaryBrush}"
+                                        BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{loc:T Plugins_AllowFullAccessWarning}" TextWrapping="Wrap"
+                                                   Foreground="IndianRed" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <Button Classes="quiet" Content="{loc:T Plugins_Cancel}"
+                                                    Command="{Binding CancelFullAccessCommand}" />
+                                            <Button Classes="accent" Content="{loc:T Plugins_AllowFullAccessConfirm}"
+                                                    Command="{Binding ConfirmFullAccessCommand}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
                                 <Button Content="{loc:T Plugins_AllowUnsandboxed}" Command="{Binding AskUnsandboxedCommand}"
                                         IsVisible="{Binding CanAllowUnsandboxed}" />
                                 <Button Classes="quiet" Content="{loc:T Plugins_RequireSandbox}"
