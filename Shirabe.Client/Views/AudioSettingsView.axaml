@@ -57,6 +57,9 @@
             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource RadiusMedium}"
                     Padding="16,12" IsEnabled="{Binding Settings.EqualizerEnabled}">
                 <StackPanel Spacing="8">
+                    <views:EqualizerCurve Height="140" Bands="{Binding Settings.ParametricBands}"
+                                          Stroke="{DynamicResource AccentBrush}"
+                                          GridBrush="{DynamicResource TextSecondaryBrush}" />
                     <Grid ColumnDefinitions="2*,*,*,32" ColumnSpacing="8">
                         <Grid.Styles>
                             <Style Selector="TextBlock">
