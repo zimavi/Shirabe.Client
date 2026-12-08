@@ -5,6 +5,7 @@ using Hibiki.Audio.Backends;
 
 using Shirabe.Audio;
 using Shirabe.Core.Media;
+using Shirabe.Core.Playback;
 
 using Xunit;
 
@@ -74,13 +75,15 @@ public class HibikiAudioPlayerTests : IDisposable
         player.KeepPitch = true;
         player.Speed = 1.5;
         player.Reverb = true;
-        player.Equalizer = [6, 0, 0, 0, 0, -6, 0, 0, 0, 6];
+        player.Equalizer = ParametricEq.FromGains([6, 0, 0, 0, 0, -6, 0, 0, 0, 6]);
         await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 0.5)), Token);
 
         player.Play();
         player.Reverb = false;
-        player.Equalizer = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        player.Equalizer = [new(EqualizerFilter.HighShelf, 4000, 3, 0.7)];
+        player.EqualizerPreamp = -3;
         player.Equalizer = [];
+        player.EqualizerPreamp = 0;
         player.Reverb = true;
         await ended.Task.WaitAsync(TimeSpan.FromSeconds(5), Token);
 

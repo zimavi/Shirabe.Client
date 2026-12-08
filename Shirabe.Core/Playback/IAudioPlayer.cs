@@ -53,8 +53,14 @@ public interface IAudioPlayer : IDisposable
     /// <summary>Adds a room reverb.</summary>
     bool Reverb { get; set; }
 
-    /// <summary>Gain in dB for each of <see cref="EqualizerBands.Frequencies"/>; empty or all zero is off.</summary>
-    IReadOnlyList<double> Equalizer { get; set; }
+    /// <summary>
+    /// The parametric equalizer; empty or all zero gain does nothing. Boosts lower the overall level by as much as the
+    /// bands together reach, so that they do not clip.
+    /// </summary>
+    IReadOnlyList<EqualizerBand> Equalizer { get; set; }
+
+    /// <summary>A level in dB on top of that, for the equalizer only. Above 0 it may clip.</summary>
+    double EqualizerPreamp { get; set; }
 
     /// <summary>A second factor on the samples, for loudness normalisation. Unlike <see cref="Volume"/> it may exceed 1.</summary>
     float Gain { get; set; }

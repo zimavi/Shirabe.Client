@@ -8,6 +8,7 @@ using Hibiki.Audio.Stretch;
 using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
 
+using EqualizerBand = Shirabe.Core.Playback.EqualizerBand;
 using HibikiBand = Hibiki.Audio.Processors.EqualizerBand;
 
 namespace Shirabe.Audio;
@@ -28,7 +29,8 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     private IAudioRegistration? _reverb;
     private IAudioRegistration? _equalizer;
     private ParametricEqualizer? _equalizerProcessor;
-    private double[] _bands = [];
+    private EqualizerBand[] _bands = [];
+    private double _preamp;
     private AudioEngine? _effects;
     private string _device = "";
     private PlaybackState _state = PlaybackState.Stopped;
@@ -110,34 +112,23 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         }
     }
 
-    public IReadOnlyList<double> Equalizer
+    public IReadOnlyList<EqualizerBand> Equalizer
     {
         get => _bands;
         set
         {
-            _bands = [.. value];
-            if (_disposed) return;
+            _bands = ParametricEq.Fit(value);
+            ApplyEqualizer();
+        }
+    }
 
-            if (_bands.All(gain => gain == 0))
-            {
-                _equalizer?.Dispose();
-                _equalizer = null;
-                _equalizerProcessor = null;
-                return;
-            }
-
-            // AutoPreamp, on by default, lowers the whole signal by the largest boost, as the BASS player does.
-            var bands = EqualizerBands.Frequencies.Zip(_bands, (frequency, gain) => new HibikiBand(
-                EqualizerFilterType.Peak, frequency,
-                Math.Clamp(gain, -EqualizerBands.MaxGain, EqualizerBands.MaxGain), Q: Math.Sqrt(2))).ToArray();
-            if (_equalizerProcessor is { } existing)
-            {
-                existing.Bands = bands;
-                return;
-            }
-
-            _equalizerProcessor = new ParametricEqualizer { Bands = bands };
-            _equalizer = _engine.Pipeline.Register(AudioPipelineStage.Character, _equalizerProcessor);
+    public double EqualizerPreamp
+    {
+        get => _preamp;
+        set
+        {
+            _preamp = Math.Clamp(value, -ParametricEq.MaxPreamp, ParametricEq.MaxPreamp);
+            ApplyEqualizer();
         }
     }
 
@@ -278,6 +269,39 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             if (_effects is not null) await _effects.DisposeAsync();
         });
         _state = PlaybackState.Stopped;
+    }
+
+    private void ApplyEqualizer()
+    {
+        if (_disposed) return;
+
+        if (_preamp == 0 && _bands.All(band => band.Gain == 0))
+        {
+            _equalizer?.Dispose();
+            _equalizer = null;
+            _equalizerProcessor = null;
+            return;
+        }
+
+        // AutoPreamp, on by default, lowers the whole signal by the highest point of the bands, as the BASS player does.
+        HibikiBand[] bands =
+        [
+            .. _bands.Select(band => new HibikiBand(band.Type switch
+            {
+                EqualizerFilter.LowShelf => EqualizerFilterType.LowShelf,
+                EqualizerFilter.HighShelf => EqualizerFilterType.HighShelf,
+                _ => EqualizerFilterType.Peak,
+            }, band.Frequency, band.Gain, band.Q))
+        ];
+        if (_equalizerProcessor is { } existing)
+        {
+            existing.Bands = bands;
+            existing.PreampDb = _preamp;
+            return;
+        }
+
+        _equalizerProcessor = new ParametricEqualizer { Bands = bands, PreampDb = _preamp };
+        _equalizer = _engine.Pipeline.Register(AudioPipelineStage.Character, _equalizerProcessor);
     }
 
     private bool HasMedia => !_disposed && _engine.SourceInfo is not null;

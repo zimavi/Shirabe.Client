@@ -4,6 +4,7 @@ using ManagedBass;
 
 using Shirabe.Audio;
 using Shirabe.Core.Media;
+using Shirabe.Core.Playback;
 
 using Xunit;
 
@@ -208,7 +209,7 @@ public class BassAudioPlayerTests : IDisposable
         player.KeepPitch = true;
         player.Speed = 1.5;
         player.Reverb = true;
-        player.Equalizer = [6, 0, 0, 0, 0, -6, 0, 0, 0, 6]; // 16 kHz is above this file's range: ignored
+        player.Equalizer = ParametricEq.FromGains([6, 0, 0, 0, 0, -6, 0, 0, 0, 6]); // 16 kHz is above this file's range
         await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 0.5)), TestContext.Current.CancellationToken);
 
         player.Play();
@@ -291,6 +292,66 @@ public class BassAudioPlayerTests : IDisposable
         }
 
         Assert.InRange(echo / burst, 0.2, 1);
+    }
+
+    // BASS_FX's own filters, measured on a tone and compared with the curve the app draws.
+    [Theory]
+    [InlineData(EqualizerFilter.Peak, 1.4, 1400)]
+    [InlineData(EqualizerFilter.LowShelf, 2.5, 700)]
+    [InlineData(EqualizerFilter.LowShelf, 0.4, 1500)]
+    [InlineData(EqualizerFilter.HighShelf, 2.5, 1400)]
+    public async Task The_equaliser_changes_a_tone_as_much_as_its_curve_says(EqualizerFilter type, double q, int tone)
+    {
+        using var player = CreateEffectsPlayer();
+        const double amplitude = 0.1;
+        var path = NewTempPath(".wav");
+        WriteTone(path, tone, amplitude);
+        EqualizerBand[] bands = [new(type, 1000, 12, q)];
+        player.Equalizer = bands;
+        player.EqualizerPreamp = -2;
+        await player.LoadAsync(new LocalFileSource(path), TestContext.Current.CancellationToken);
+        var handle = (int)typeof(BassAudioPlayer)
+            .GetField("_handle", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .GetValue(player)!;
+
+        player.Play();
+        var samples = new float[4096];
+        var level = 0f;
+        while (player.State == PlaybackState.Playing && player.Position.TotalSeconds < 0.8)
+        {
+            var settled = player.Position.TotalSeconds > 0.3; // past the filter's start
+            var bytes = Bass.ChannelGetData(handle, samples,
+                (int)DataFlags.Float | samples.Length * sizeof(float));
+            if (settled && bytes > 0) level = Math.Max(level, samples.Take(bytes / sizeof(float)).Max(Math.Abs));
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        var expected = ParametricEq.ResponseDb(bands, tone, 44100) - ParametricEq.PeakDb(bands, 44100) - 2;
+        Assert.Equal(expected, 20 * Math.Log10(level / amplitude), tolerance: 0.2);
+    }
+
+    private static void WriteTone(string path, int frequency, double amplitude)
+    {
+        const int rate = 44100, frames = rate * 2;
+        using var writer = new BinaryWriter(File.Create(path));
+        writer.Write("RIFF"u8);
+        writer.Write(36 + frames * 4);
+        writer.Write("WAVEfmt "u8);
+        writer.Write(16);
+        writer.Write((short)1); // PCM
+        writer.Write((short)2); // stereo
+        writer.Write(rate);
+        writer.Write(rate * 4);
+        writer.Write((short)4);
+        writer.Write((short)16);
+        writer.Write("data"u8);
+        writer.Write(frames * 4);
+        for (var frame = 0; frame < frames; frame++)
+        {
+            var sample = (short)Math.Round(amplitude * 32768 * Math.Sin(2 * Math.PI * frequency * frame / rate));
+            writer.Write(sample);
+            writer.Write(sample);
+        }
     }
 
     internal static void WriteNoiseBurst(string path)

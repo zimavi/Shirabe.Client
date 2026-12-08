@@ -23,7 +23,9 @@ internal sealed class FakeAudioPlayer : IAudioPlayer
 
     public bool Reverb { get; set; }
 
-    public IReadOnlyList<double> Equalizer { get; set; } = [];
+    public IReadOnlyList<EqualizerBand> Equalizer { get; set; } = [];
+
+    public double EqualizerPreamp { get; set; }
 
     public IMediaSource? Loaded { get; private set; }
 

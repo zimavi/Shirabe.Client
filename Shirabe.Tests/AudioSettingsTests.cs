@@ -104,7 +104,7 @@ public class AudioSettingsTests
 
         Assert.True(_engine.KeepPitch);
         Assert.False(_engine.Reverb);
-        Assert.Equal([3, -3, 0, 0, 0, 0, 0, 0, 0, 0], _engine.Equalizer);
+        Assert.Equal([3, -3, 0, 0, 0, 0, 0, 0, 0, 0], _engine.Equalizer.Select(band => band.Gain));
     }
 
     [Fact]
@@ -118,11 +118,11 @@ public class AudioSettingsTests
         Assert.Equal(10, page.Bands.Count);
         Assert.Equal(("1 kHz", "+4 dB"), (page.Bands[5].Label, page.Bands[5].GainText));
         Assert.Equal("31 Hz", page.Bands[0].Label);
-        Assert.Equal(4, _engine.Equalizer[5]);
+        Assert.Equal(4, _engine.Equalizer[5].Gain);
 
         page.ResetEqualizerCommand.Execute(null);
 
-        Assert.All(_engine.Equalizer, gain => Assert.Equal(0, gain));
+        Assert.All(_engine.Equalizer, band => Assert.Equal(0, band.Gain));
         Assert.Equal("0 dB", page.Bands[5].GainText);
     }
 

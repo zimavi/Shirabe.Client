@@ -441,7 +441,8 @@ public partial class PlayerViewModel : ViewModelBase
 
     private void ApplySpeed() => _player.Speed = EffectiveSpeed;
 
-    private void ApplyEqualizer() => _player.Equalizer = _settings.EqualizerEnabled ? _settings.EqualizerGains : [];
+    private void ApplyEqualizer() =>
+        _player.Equalizer = _settings.EqualizerEnabled ? ParametricEq.FromGains(_settings.EqualizerGains) : [];
 
     private void ApplyVolume() =>
         _player.Volume = (float)(_settings.ExponentialVolume ? Math.Pow(Volume, 3) : Volume);

@@ -26,6 +26,31 @@ public static class ParametricEq
     public const double MaxQ = 30;
     public const double MaxPreamp = 12;
 
+    /// <summary>
+    /// The bands made playable: values brought within the limits, what cannot be (not a number, an unknown type, a band
+    /// too many) left out. For whatever comes from a file.
+    /// </summary>
+    public static EqualizerBand[] Fit(IEnumerable<EqualizerBand?>? bands) =>
+    [
+        .. (bands ?? []).OfType<EqualizerBand>()
+            .Where(band => Enum.IsDefined(band.Type) && double.IsFinite(band.Frequency) && double.IsFinite(band.Gain)
+                           && double.IsFinite(band.Q))
+            .Select(band => band with
+            {
+                Frequency = Math.Clamp(band.Frequency, MinFrequency, MaxFrequency),
+                Gain = Math.Clamp(band.Gain, -MaxGain, MaxGain),
+                Q = Math.Clamp(band.Q, MinQ, MaxQ),
+            })
+            .Take(MaxBands)
+    ];
+
+    /// <summary>Ten peak bands an octave apart, each an octave wide, with these gains.</summary>
+    public static EqualizerBand[] FromGains(IReadOnlyList<double> gains) =>
+    [
+        .. EqualizerBands.Frequencies.Select((frequency, band) => new EqualizerBand(
+            EqualizerFilter.Peak, frequency, band < gains.Count ? gains[band] : 0, Math.Sqrt(2)))
+    ];
+
     /// <summary>The effect of all the bands at one frequency, in dB.</summary>
     public static double ResponseDb(IReadOnlyList<EqualizerBand> bands, double frequency, int sampleRate)
     {
