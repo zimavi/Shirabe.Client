@@ -275,7 +275,10 @@ public partial class App : Application
     {
         try
         {
-            player = new BassAudioPlayer();
+            // BASS unless asked otherwise: the Hibiki player is being tried out.
+            player = Environment.GetEnvironmentVariable("SHIRABE_AUDIO_ENGINE") == "hibiki"
+                ? new HibikiAudioPlayer()
+                : new BassAudioPlayer();
         }
         catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException
                                        or EntryPointNotFoundException or InvalidOperationException)

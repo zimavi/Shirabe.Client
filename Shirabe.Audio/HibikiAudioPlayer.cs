@@ -1,0 +1,332 @@
+using Hibiki.Audio;
+using Hibiki.Audio.Backends;
+using Hibiki.Audio.FFmpeg;
+using Hibiki.Audio.Miniaudio;
+using Hibiki.Audio.Pipeline;
+using Hibiki.Audio.Processors;
+using Hibiki.Audio.Stretch;
+using Shirabe.Core.Media;
+using Shirabe.Core.Playback;
+
+namespace Shirabe.Audio;
+
+/// <summary>
+/// The player on Hibiki.Audio (FFmpeg, miniaudio, Signalsmith Stretch), an alternative to <see cref="BassAudioPlayer"/>.
+/// </summary>
+/// <remarks>
+/// The engine's commands are asynchronous and resume on the caller's context, so the synchronous members here run them
+/// on the thread pool: blocking the UI thread on them directly would deadlock.
+/// </remarks>
+public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
+{
+    private readonly Func<IAudioOutputBackend>? _output;
+    private readonly AudioEngine _engine;
+    private readonly GainProcessor _gain = new();
+    private readonly object _effectGate = new();
+    private IAudioRegistration? _reverb;
+    private IAudioRegistration? _equalizer;
+    private ParametricEqualizer? _equalizerProcessor;
+    private double[] _bands = [];
+    private AudioEngine? _effects;
+    private string _device = "";
+    private PlaybackState _state = PlaybackState.Stopped;
+    private volatile bool _disposed;
+
+    /// <param name="output">Makes the output backend; the system's devices (miniaudio) by default.</param>
+    /// <exception cref="InvalidOperationException">No audio output could be opened.</exception>
+    public HibikiAudioPlayer(Func<IAudioOutputBackend>? output = null)
+    {
+        _output = output;
+        _engine = CreateEngine(stretch: true);
+        _engine.Pipeline.Register(AudioPipelineStage.PreProcessing, _gain);
+        _engine.StateChanged += (_, e) =>
+        {
+            // The one change nobody asked for: the output or the decoder gave up. Ending is reported by Ended.
+            // shortcut: the user sees playback stop without being told why, as IAudioPlayer has no error event.
+            if (e.Current == AudioEngineState.Faulted) Transition(PlaybackState.Stopped);
+        };
+        _engine.Ended += (_, _) =>
+        {
+            // The engine's own thread: handlers load the next song, so they must not hold it up.
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                if (_disposed || _engine.State != AudioEngineState.Ended) return;
+                Transition(PlaybackState.Stopped);
+                Ended?.Invoke(this, EventArgs.Empty);
+            });
+        };
+    }
+
+    public event EventHandler? StateChanged;
+
+    public event EventHandler? Ended;
+
+    public PlaybackState State => _state;
+
+    public TimeSpan Position => _disposed ? TimeSpan.Zero : _engine.Position;
+
+    public TimeSpan? Duration => _disposed ? null : _engine.Duration;
+
+    public float Volume
+    {
+        get => _engine.Volume;
+        set => _engine.Volume = Math.Clamp(value, 0f, 1f);
+    }
+
+    public double Speed
+    {
+        get => _engine.Speed;
+        set => _engine.Speed = Math.Clamp(value, 0.5, 2.0);
+    }
+
+    public bool SupportsEffects => _engine.SupportsPitch;
+
+    public bool KeepPitch
+    {
+        get => _engine.KeepPitch;
+        set => _engine.KeepPitch = value && SupportsEffects;
+    }
+
+    public bool Reverb
+    {
+        get => _reverb is not null;
+        set
+        {
+            if (value == Reverb || _disposed) return;
+            if (value)
+            {
+                // Close to BASS_FX's mix as the BASS player sets it: loud songs get quieter rather than clip.
+                // Hibiki scales Wet by 3, so a third here is BASS's 1.
+                _reverb = _engine.Pipeline.Register(AudioPipelineStage.Spatial,
+                    new ReverbProcessor { RoomSize = 0.8f, Damping = 0.45f, Wet = 1f / 3, Dry = 0.4f, Width = 1f });
+            }
+            else
+            {
+                _reverb!.Dispose();
+                _reverb = null;
+            }
+        }
+    }
+
+    public IReadOnlyList<double> Equalizer
+    {
+        get => _bands;
+        set
+        {
+            _bands = [.. value];
+            if (_disposed) return;
+
+            if (_bands.All(gain => gain == 0))
+            {
+                _equalizer?.Dispose();
+                _equalizer = null;
+                _equalizerProcessor = null;
+                return;
+            }
+
+            // AutoPreamp, on by default, lowers the whole signal by the largest boost, as the BASS player does.
+            var bands = EqualizerBands.Frequencies.Zip(_bands, (frequency, gain) => new EqualizerBand(
+                EqualizerFilterType.Peak, frequency,
+                Math.Clamp(gain, -EqualizerBands.MaxGain, EqualizerBands.MaxGain), Q: Math.Sqrt(2))).ToArray();
+            if (_equalizerProcessor is { } existing)
+            {
+                existing.Bands = bands;
+                return;
+            }
+
+            _equalizerProcessor = new ParametricEqualizer { Bands = bands };
+            _equalizer = _engine.Pipeline.Register(AudioPipelineStage.Character, _equalizerProcessor);
+        }
+    }
+
+    public float Gain
+    {
+        get => _gain.Gain;
+        set => _gain.Gain = Math.Max(0f, value);
+    }
+
+    public async Task LoadAsync(IMediaSource source, CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        Release();
+
+        var stream = await source.OpenReadAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            // The engine owns the stream from here: it disposes it when it closes the source or cannot open it.
+            await Task.Run(() => _engine.OpenAsync(AudioSource.FromStream(stream), cancellationToken), CancellationToken.None)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is AudioBackendException or IOException)
+        {
+            // What the BASS player throws for a file it cannot play.
+            throw new InvalidOperationException(ex.Message, ex);
+        }
+
+        Transition(PlaybackState.Paused);
+    }
+
+    public void Release()
+    {
+        if (_disposed) return;
+        Run(() => _engine.CloseAsync());
+        Transition(PlaybackState.Stopped);
+    }
+
+    public void Play()
+    {
+        if (!HasMedia) return;
+        // After Stop the engine is at the start already, and after the end it rewinds itself.
+        if (Try(() => _engine.PlayAsync())) Transition(PlaybackState.Playing);
+    }
+
+    public void Pause()
+    {
+        if (!HasMedia || _state != PlaybackState.Playing) return;
+        if (Try(() => _engine.PauseAsync())) Transition(PlaybackState.Paused);
+    }
+
+    public void Stop()
+    {
+        if (!HasMedia) return;
+        if (Try(() => _engine.StopAsync())) Transition(PlaybackState.Stopped);
+    }
+
+    public void Seek(TimeSpan position)
+    {
+        if (!HasMedia) return;
+        Try(() => _engine.SeekAsync(position < TimeSpan.Zero ? TimeSpan.Zero : position));
+    }
+
+    // Real devices only; Shirabe offers the system default itself, under the id "".
+    public IReadOnlyList<OutputDevice> GetDevices() =>
+        _disposed ? [] : [.. _engine.GetDevices().Select(d => new OutputDevice(d.Id, d.Name))];
+
+    public bool UseDevice(string id)
+    {
+        if (_disposed) return false;
+
+        // An id saved by the other engine, or of a device that is not there, falls back to the default.
+        var known = id.Length == 0 || _engine.GetDevices().Any(d => d.Id == id);
+        var usable = known && Try(() => _engine.SetDeviceAsync(id));
+        if (!usable) Try(() => _engine.SetDeviceAsync(null));
+
+        lock (_effectGate)
+        {
+            _device = usable ? id : "";
+            if (_effects is { } effects) Try(() => effects.SetDeviceAsync(_device));
+        }
+
+        return usable;
+    }
+
+    // shortcut: the rate and channels are the engine's, not the device's, which Hibiki does not expose yet.
+    public OutputInfo? GetOutput() =>
+        !_disposed && _engine.CurrentDevice is { } device
+            ? new OutputInfo(device.Name, _engine.Format.SampleRate, _engine.Format.Channels)
+            : null;
+
+    public SourceInfo? GetSource() =>
+        !_disposed && _engine.SourceInfo is { } info
+            ? new SourceInfo(FormatName(info.Codec), info.SampleRate, info.Channels, info.BitsPerSample,
+                info.BitRate is { } rate ? (int)Math.Round(rate / 1000.0) : null)
+            : null;
+
+    public void PlayEffect(byte[] wav)
+    {
+        lock (_effectGate)
+        {
+            if (_disposed) return;
+            try
+            {
+                // A second engine, so that the loaded song and its effects are left alone. Made when first needed.
+                if (_effects is null)
+                {
+                    _effects = CreateEngine(stretch: false);
+                    if (_device.Length > 0) Try(() => _effects.SetDeviceAsync(_device));
+                }
+
+                var effects = _effects;
+                effects.Volume = Volume;
+                Run(async () =>
+                {
+                    await effects.OpenAsync(AudioSource.FromStream(new MemoryStream(wav, writable: false)));
+                    await effects.PlayAsync();
+                });
+            }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or NotSupportedException
+                                           or AudioBackendException)
+            {
+                // A missing click is not worth an error.
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_effectGate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+        }
+
+        Run(async () =>
+        {
+            await _engine.DisposeAsync();
+            if (_effects is not null) await _effects.DisposeAsync();
+        });
+        _state = PlaybackState.Stopped;
+    }
+
+    private bool HasMedia => !_disposed && _engine.SourceInfo is not null;
+
+    private AudioEngine CreateEngine(bool stretch)
+    {
+        try
+        {
+            var builder = new AudioEngineBuilder();
+            if (_output is null) builder.UseMiniaudio();
+            else builder.UseOutput(_output(), deviceId: null);
+            builder.UseFFmpeg();
+            if (stretch) builder.UseStretch();
+            return builder.Build();
+        }
+        catch (AudioBackendException ex)
+        {
+            throw new InvalidOperationException(ex.Message, ex);
+        }
+    }
+
+    private static void Run(Func<Task> command) => Task.Run(command).GetAwaiter().GetResult();
+
+    // A device that cannot be started, or an engine that has faulted meanwhile: the command does nothing, as with BASS.
+    private static bool Try(Func<Task> command)
+    {
+        try
+        {
+            Run(command);
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or AudioBackendException)
+        {
+            return false;
+        }
+    }
+
+    private void Transition(PlaybackState state)
+    {
+        if (_state == state) return;
+        _state = state;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    // FFmpeg's codec names, as the BASS player calls them.
+    private static string FormatName(string codec) => codec switch
+    {
+        "vorbis" => "Ogg Vorbis",
+        _ when codec.StartsWith("pcm_s", StringComparison.Ordinal) && codec.EndsWith("be", StringComparison.Ordinal) => "AIFF",
+        _ when codec.StartsWith("pcm_", StringComparison.Ordinal) => "WAV",
+        "opus" => "Opus",
+        _ => codec.ToUpperInvariant(),
+    };
+}

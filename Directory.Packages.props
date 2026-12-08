@@ -19,6 +19,8 @@
     <!-- Audio. Bindings only: the native BASS libraries are not redistributed here, see native/README.md -->
     <PackageVersion Include="ManagedBass" Version="4.0.2" />
     <PackageVersion Include="ManagedBass.Fx" Version="4.0.2" />
+    <!-- The second audio engine, from https://github.com/zimavi/Hibiki.Audio. Brings its own native libraries. -->
+    <PackageVersion Include="Hibiki.Audio.Full" Version="0.1.0-alpha.4" />
     <PackageVersion Include="DiscordRichPresence" Version="1.6.1.70" />
     <!-- MPRIS on Linux. The reflection-based package: Avalonia's own Tmds.DBus.Protocol only offers a low-level API -->
     <PackageVersion Include="Tmds.DBus" Version="0.95.2" />

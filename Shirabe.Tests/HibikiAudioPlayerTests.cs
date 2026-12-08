@@ -1,0 +1,344 @@
+using System.Diagnostics;
+
+using Hibiki.Audio;
+using Hibiki.Audio.Backends;
+
+using Shirabe.Audio;
+using Shirabe.Core.Media;
+
+using Xunit;
+
+using PlaybackState = Shirabe.Core.Playback.PlaybackState;
+
+namespace Shirabe.Tests;
+
+/// <summary>
+/// The real Hibiki engine, FFmpeg and time stretcher on an output with no hardware, so nothing is audible. Mirrors
+/// <see cref="BassAudioPlayerTests"/>: the two players must behave alike.
+/// </summary>
+public class HibikiAudioPlayerTests : IDisposable
+{
+    private readonly List<string> _files = [];
+    private readonly List<SilentOutput> _outputs = [];
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public void Dispose()
+    {
+        foreach (var file in _files) File.Delete(file);
+    }
+
+    [Fact]
+    public async Task Load_waits_paused_at_the_start_and_Seek_moves_exactly()
+    {
+        using var player = CreatePlayer();
+
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), Token);
+
+        Assert.Equal(PlaybackState.Paused, player.State);
+        Assert.Equal(1.0, player.Duration!.Value.TotalSeconds, precision: 2);
+        Assert.Equal(TimeSpan.Zero, player.Position);
+        player.Seek(TimeSpan.FromSeconds(0.5));
+        Assert.Equal(0.5, player.Position.TotalSeconds, precision: 2);
+    }
+
+    [Fact]
+    public async Task Play_advances_Pause_holds_and_Stop_rewinds()
+    {
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 3)), Token);
+
+        player.Play();
+        await Task.Delay(500, Token);
+        var playing = player.Position.TotalSeconds;
+        player.Pause();
+        await Task.Delay(100, Token);
+        var paused = player.Position;
+        await Task.Delay(200, Token);
+
+        Assert.InRange(playing, 0.2, 0.8);
+        Assert.Equal(PlaybackState.Paused, player.State);
+        Assert.Equal(paused, player.Position);
+        player.Stop();
+        Assert.Equal(PlaybackState.Stopped, player.State);
+        Assert.Equal(TimeSpan.Zero, player.Position);
+    }
+
+    [Fact]
+    public async Task Ended_is_raised_with_every_effect_on_and_Play_then_starts_over()
+    {
+        using var player = CreatePlayer();
+        Assert.True(player.SupportsEffects);
+        var ended = new TaskCompletionSource();
+        player.Ended += (_, _) => ended.TrySetResult();
+        player.KeepPitch = true;
+        player.Speed = 1.5;
+        player.Reverb = true;
+        player.Equalizer = [6, 0, 0, 0, 0, -6, 0, 0, 0, 6];
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 0.5)), Token);
+
+        player.Play();
+        player.Reverb = false;
+        player.Equalizer = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        player.Equalizer = [];
+        player.Reverb = true;
+        await ended.Task.WaitAsync(TimeSpan.FromSeconds(5), Token);
+
+        Assert.Equal(PlaybackState.Stopped, player.State);
+        player.Play();
+        Assert.Equal(PlaybackState.Playing, player.State);
+        Assert.InRange(player.Position.TotalSeconds, 0, 0.2);
+    }
+
+    [Fact]
+    public async Task Speed_stays_for_the_next_source_and_time_stays_the_sources_own()
+    {
+        using var player = CreatePlayer();
+        player.Speed = 2;
+        player.KeepPitch = true;
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 4)), Token);
+
+        player.Play();
+        await Task.Delay(600, Token);
+
+        Assert.InRange(player.Position.TotalSeconds, 0.7, 1.7);
+        Assert.Equal(4.0, player.Duration!.Value.TotalSeconds, precision: 2);
+    }
+
+    [Fact]
+    public async Task Load_throws_for_data_that_is_not_audio()
+    {
+        using var player = CreatePlayer();
+        var path = NewTempPath(".mp3");
+        await File.WriteAllTextAsync(path, "this is not audio", Token);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => player.LoadAsync(new LocalFileSource(path), Token));
+
+        Assert.Equal(PlaybackState.Stopped, player.State);
+        using var exclusive = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+    }
+
+    [Fact]
+    public async Task Release_closes_the_file()
+    {
+        using var player = CreatePlayer();
+        var path = WriteWav(seconds: 2);
+        await player.LoadAsync(new LocalFileSource(path), Token);
+        player.Play();
+
+        player.Release();
+
+        Assert.Equal(PlaybackState.Stopped, player.State);
+        Assert.Null(player.Duration);
+        using var exclusive = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+    }
+
+    // The view model calls these on the UI thread, whose context cannot run anything while it is blocked in them.
+    [Fact]
+    public async Task The_synchronous_calls_do_not_deadlock_on_a_thread_with_a_synchronization_context()
+    {
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 2)), Token);
+        var done = new TaskCompletionSource();
+        new Thread(() =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new NeverRuns());
+            player.Play();
+            player.Seek(TimeSpan.FromSeconds(1));
+            player.Pause();
+            player.Stop();
+            player.Release();
+            done.SetResult();
+        }) { IsBackground = true }.Start();
+
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
+    }
+
+    [Fact]
+    public async Task The_source_and_output_can_be_described_and_an_unknown_device_falls_back_to_the_default()
+    {
+        using var player = CreatePlayer();
+        Assert.Null(player.GetSource());
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), Token);
+
+        var source = player.GetSource()!;
+        Assert.Equal("WAV", source.Format);
+        Assert.Equal((44100, 1, 16), (source.SampleRate, source.Channels, source.BitDepth));
+        Assert.False(player.UseDevice("no such device"));
+        Assert.True(player.UseDevice(""));
+        Assert.True(player.UseDevice("silent"));
+        Assert.NotNull(player.GetOutput());
+    }
+
+    [Fact]
+    public async Task A_sound_effect_leaves_the_loaded_media_alone()
+    {
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), Token);
+        var changes = 0;
+        player.StateChanged += (_, _) => changes++;
+        var effect = await File.ReadAllBytesAsync(WriteWav(seconds: 0.1), Token);
+
+        player.PlayEffect(effect);
+        await Task.Delay(200, Token);
+        player.PlayEffect(effect);
+        player.PlayEffect([1, 2, 3]);
+        player.PlayEffect([]);
+        await Task.Delay(200, Token);
+
+        Assert.True(_outputs[1].Peak(from: 0) > 0.1); // the second engine's output heard it
+        Assert.Equal(PlaybackState.Paused, player.State);
+        Assert.Equal(TimeSpan.Zero, player.Position);
+        Assert.Equal(0, changes);
+        player.Dispose();
+        player.PlayEffect(effect);
+    }
+
+    [Fact]
+    public async Task Reverb_leaves_an_echo_loud_enough_to_hear_after_the_sound_stops()
+    {
+        using var player = CreatePlayer();
+        var path = NewTempPath(".wav");
+        BassAudioPlayerTests.WriteNoiseBurst(path); // 0.2 s of noise, peaking at 0.49, after half a second of silence
+        player.Reverb = true;
+        await player.LoadAsync(new LocalFileSource(path), Token);
+
+        player.Play();
+        await Task.Delay(1600, Token);
+        player.Pause();
+
+        Assert.InRange(_outputs[0].Peak(from: 0.85) / 0.49, 0.2, 1);
+    }
+
+    // As in BassAudioPlayerTests: guessed from the first frame's bitrate the length comes out near 29 s.
+    [Fact]
+    public async Task A_variable_bitrate_mp3_has_its_real_length()
+    {
+        var path = NewTempPath(".mp3");
+        using (var file = File.Create(path))
+        {
+            foreach (var (bitrateByte, length) in new (byte, int)[] { (0x10, 104), (0xE0, 1044) })
+            {
+                var frame = new byte[length];
+                (frame[0], frame[1], frame[2]) = (0xFF, 0xFB, bitrateByte);
+                for (var i = 0; i < 100; i++) file.Write(frame);
+            }
+        }
+
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(path), Token);
+
+        Assert.Equal(200 * 1152 / 44100.0, player.Duration!.Value.TotalSeconds, precision: 1);
+    }
+
+    private HibikiAudioPlayer CreatePlayer() => new(() =>
+    {
+        var output = new SilentOutput();
+        _outputs.Add(output);
+        return output;
+    });
+
+    private string NewTempPath(string extension)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"shirabe-{Guid.NewGuid():N}{extension}");
+        _files.Add(path);
+        return path;
+    }
+
+    private string WriteWav(double seconds)
+    {
+        var path = NewTempPath(".wav");
+        TestAudio.WriteWav(path, seconds);
+        return path;
+    }
+
+    private sealed class NeverRuns : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+        }
+    }
+
+    // One device, which asks for audio at the rate a real one would and keeps what it is given.
+    private sealed class SilentOutput : IAudioOutputBackend
+    {
+        private readonly List<float> _heard = [];
+        private AudioFormat _format;
+
+        /// <summary>The loudest sample from <paramref name="from"/> seconds of what was played on.</summary>
+        public float Peak(double from)
+        {
+            lock (_heard)
+                return _heard.Skip((int)(from * _format.SampleRate) * _format.Channels).Select(Math.Abs).DefaultIfEmpty().Max();
+        }
+
+        public IReadOnlyList<AudioDeviceInfo> GetDevices() => [new("silent", "Silent", true)];
+
+        public IAudioOutputDevice Open(string? deviceId, AudioFormat format, int periodFrames, IAudioRenderer renderer)
+        {
+            _format = format;
+            return new Device(this, format, periodFrames, renderer);
+        }
+
+        public void Dispose()
+        {
+        }
+
+        private sealed class Device(SilentOutput owner, AudioFormat format, int periodFrames, IAudioRenderer renderer)
+            : IAudioOutputDevice
+        {
+            private Thread? _thread;
+            private volatile bool _stop;
+
+            public string AudioSystem => "None";
+            public string Name => "Silent";
+            public AudioFormat DeviceFormat => format;
+            public int PeriodFrames => periodFrames;
+            public int Periods => 1;
+            public int LatencyFrames => periodFrames;
+
+            public event EventHandler<AudioDeviceNotificationEventArgs>? Notified
+            {
+                add { }
+                remove { }
+            }
+
+            public AudioOutputStats GetStats() => default;
+
+            public void Start()
+            {
+                if (_thread is not null) return;
+                _stop = false;
+                _thread = new Thread(Run) { IsBackground = true };
+                _thread.Start();
+            }
+
+            public void Stop()
+            {
+                _stop = true;
+                _thread?.Join();
+                _thread = null;
+            }
+
+            public void Dispose() => Stop();
+
+            private void Run()
+            {
+                var block = new float[periodFrames * format.Channels];
+                var clock = Stopwatch.StartNew();
+                long rendered = 0;
+                while (!_stop)
+                {
+                    while (!_stop && rendered < clock.Elapsed.TotalSeconds * format.SampleRate)
+                    {
+                        renderer.Render(block);
+                        lock (owner._heard) owner._heard.AddRange(block);
+                        rendered += periodFrames;
+                    }
+
+                    Thread.Sleep(5);
+                }
+            }
+        }
+    }
+}

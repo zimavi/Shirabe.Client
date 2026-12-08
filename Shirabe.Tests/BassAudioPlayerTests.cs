@@ -293,7 +293,7 @@ public class BassAudioPlayerTests : IDisposable
         Assert.InRange(echo / burst, 0.2, 1);
     }
 
-    private static void WriteNoiseBurst(string path)
+    internal static void WriteNoiseBurst(string path)
     {
         const int rate = 44100, frames = rate * 2;
         var random = new Random(1);
