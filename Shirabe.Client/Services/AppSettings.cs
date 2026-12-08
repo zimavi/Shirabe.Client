@@ -188,20 +188,25 @@ public partial class AppSettings : ObservableObject
 
     [ObservableProperty] public partial bool EqualizerEnabled { get; set; }
 
-    /// <summary>Gain in dB of each of <see cref="EqualizerBands.Frequencies"/>. Always one value per band.</summary>
+    /// <summary>The bands of the parametric equalizer. Not saved yet: those of the sliders there used to be.</summary>
     [AllowNull] // a hand-edited file
-    public double[] EqualizerGains
+    public EqualizerBand[] ParametricBands
+    {
+        get => field ??= ParametricEq.Fit(ParametricEq.FromGains(EqualizerGains ?? []));
+        set => SetProperty(ref field, value is null ? null : ParametricEq.Fit(value));
+    }
+
+    /// <summary>Level of the equalized sound in dB.</summary>
+    public double EqualizerPreamp
     {
         get;
-        set => SetProperty(ref field, Bands(value));
-    } = Bands(null);
+        set => SetProperty(ref field,
+            Math.Round(Math.Clamp(value, -ParametricEq.MaxPreamp, ParametricEq.MaxPreamp), 1));
+    }
 
-    private static double[] Bands(double[]? gains) =>
-    [
-        .. Enumerable.Range(0, EqualizerBands.Frequencies.Count).Select(band => band < gains?.Length
-            ? Math.Round(Math.Clamp(gains[band], -EqualizerBands.MaxGain, EqualizerBands.MaxGain), 1)
-            : 0)
-    ];
+    /// <summary>The ten sliders of earlier versions. Read once, and kept in the file for those versions.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double[]? EqualizerGains { get; set; }
 
     /// <summary>Even out loudness with the ReplayGain tags of the files.</summary>
     [ObservableProperty]

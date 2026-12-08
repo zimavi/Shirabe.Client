@@ -395,7 +395,10 @@ public partial class PlayerViewModel : ViewModelBase
                 break;
             case nameof(AppSettings.KeepPitch): _player.KeepPitch = _settings.KeepPitch; break;
             case nameof(AppSettings.Reverb): _player.Reverb = _settings.Reverb; break;
-            case nameof(AppSettings.EqualizerEnabled) or nameof(AppSettings.EqualizerGains): ApplyEqualizer(); break;
+            case nameof(AppSettings.EqualizerEnabled) or nameof(AppSettings.ParametricBands)
+                or nameof(AppSettings.EqualizerPreamp):
+                ApplyEqualizer();
+                break;
             case nameof(AppSettings.ExponentialVolume): ApplyVolume(); break;
             case nameof(AppSettings.Normalization): ReapplyGain(); break;
         }
@@ -441,8 +444,12 @@ public partial class PlayerViewModel : ViewModelBase
 
     private void ApplySpeed() => _player.Speed = EffectiveSpeed;
 
-    private void ApplyEqualizer() =>
-        _player.Equalizer = _settings.EqualizerEnabled ? ParametricEq.FromGains(_settings.EqualizerGains) : [];
+    private void ApplyEqualizer()
+    {
+        var on = _settings.EqualizerEnabled;
+        _player.Equalizer = on ? _settings.ParametricBands : [];
+        _player.EqualizerPreamp = on ? _settings.EqualizerPreamp : 0;
+    }
 
     private void ApplyVolume() =>
         _player.Volume = (float)(_settings.ExponentialVolume ? Math.Pow(Volume, 3) : Volume);

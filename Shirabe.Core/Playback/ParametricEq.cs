@@ -26,6 +26,8 @@ public static class ParametricEq
     public const double MaxQ = 30;
     public const double MaxPreamp = 12;
 
+    private static readonly double[] OctaveFrequencies = [31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+
     /// <summary>
     /// The bands made playable: values brought within the limits, what cannot be (not a number, an unknown type, a band
     /// too many) left out. For whatever comes from a file.
@@ -47,7 +49,7 @@ public static class ParametricEq
     /// <summary>Ten peak bands an octave apart, each an octave wide, with these gains.</summary>
     public static EqualizerBand[] FromGains(IReadOnlyList<double> gains) =>
     [
-        .. EqualizerBands.Frequencies.Select((frequency, band) => new EqualizerBand(
+        .. OctaveFrequencies.Select((frequency, band) => new EqualizerBand(
             EqualizerFilter.Peak, frequency, band < gains.Count ? gains[band] : 0, Math.Sqrt(2)))
     ];
 
