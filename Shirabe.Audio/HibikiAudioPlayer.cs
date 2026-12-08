@@ -8,6 +8,8 @@ using Hibiki.Audio.Stretch;
 using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
 
+using HibikiBand = Hibiki.Audio.Processors.EqualizerBand;
+
 namespace Shirabe.Audio;
 
 /// <summary>
@@ -125,7 +127,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             }
 
             // AutoPreamp, on by default, lowers the whole signal by the largest boost, as the BASS player does.
-            var bands = EqualizerBands.Frequencies.Zip(_bands, (frequency, gain) => new EqualizerBand(
+            var bands = EqualizerBands.Frequencies.Zip(_bands, (frequency, gain) => new HibikiBand(
                 EqualizerFilterType.Peak, frequency,
                 Math.Clamp(gain, -EqualizerBands.MaxGain, EqualizerBands.MaxGain), Q: Math.Sqrt(2))).ToArray();
             if (_equalizerProcessor is { } existing)
