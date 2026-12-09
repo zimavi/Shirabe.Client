@@ -112,8 +112,13 @@
                     </ItemsControl>
                     <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8">
                         <Button Content="{loc:T Audio_BandAdd}" Command="{Binding AddBandCommand}" />
+                        <Button Content="{loc:T Audio_Import}" Command="{Binding ImportCommand}"
+                                IsVisible="{Binding CanImport}" ToolTip.Tip="{loc:T Audio_ImportHint}" />
                         <Button Content="{loc:T Audio_EqualizerReset}" Command="{Binding ResetEqualizerCommand}" />
                     </WrapPanel>
+                    <TextBlock Text="{Binding ImportMessage}" TextWrapping="Wrap" FontSize="12" TextAlignment="Right"
+                               IsVisible="{Binding ImportMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
                     <Grid ColumnDefinitions="Auto,*,56" ColumnSpacing="8" Margin="0,8,0,0">
                         <TextBlock Text="{loc:T Audio_Preamp}" VerticalAlignment="Center" />
                         <Slider Grid.Column="1" Theme="{StaticResource ShirabeSlider}" Minimum="-12" Maximum="12"

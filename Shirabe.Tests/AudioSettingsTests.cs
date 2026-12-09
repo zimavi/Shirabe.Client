@@ -136,6 +136,42 @@ public class AudioSettingsTests
     }
 
     [Fact]
+    public async Task Import_replaces_the_bands_and_a_file_without_any_changes_nothing()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".txt");
+        try
+        {
+            var picker = new FakeFilePicker { OpenResult = path };
+            var page = new AudioSettingsViewModel(_settings, player: Player(), files: picker);
+            _settings.EqualizerPreamp = 5;
+            File.WriteAllText(path, "Preamp: -4 dB\nFilter 1: ON PK Fc 300 Hz Gain 4 dB Q 2\nFilter 2: ON LP Fc 9 Hz");
+
+            await page.ImportCommand.ExecuteAsync(null);
+
+            Assert.Equal([new(EqualizerFilter.Peak, 300, 4, 2)], _settings.ParametricBands);
+            Assert.Equal(0, _settings.EqualizerPreamp);
+            Assert.Equal("Bands imported: 1. Filters left out: 1.", page.ImportMessage);
+
+            File.WriteAllText(path, "not an equalizer");
+            await page.ImportCommand.ExecuteAsync(null);
+            Assert.Equal("No usable filters in that file. Nothing was changed.", page.ImportMessage);
+
+            File.WriteAllText(path, new string(' ', EqualizerFile.MaxLength) + "\nFilter: ON PK Fc 9 Hz Gain 1 dB Q 1");
+            await page.ImportCommand.ExecuteAsync(null);
+            Assert.Single(_settings.ParametricBands);
+            Assert.Equal(300, _settings.ParametricBands[0].Frequency); // too long to be read
+
+            File.Delete(path);
+            await page.ImportCommand.ExecuteAsync(null);
+            Assert.Equal("That file could not be read.", page.ImportMessage);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void Bands_can_be_added_up_to_the_limit_and_removed_to_none()
     {
         var page = new AudioSettingsViewModel(_settings, player: Player());

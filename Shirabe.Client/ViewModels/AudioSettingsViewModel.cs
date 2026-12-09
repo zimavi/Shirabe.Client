@@ -16,14 +16,17 @@ namespace Shirabe.Client.ViewModels;
 public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
 {
     private readonly IAudioOutput? _output;
+    private readonly IFilePicker? _files;
     private bool _listChanging;
 
     /// <param name="output">Null: the player cannot say or change where the sound goes.</param>
-    public AudioSettingsViewModel(AppSettings settings, IAudioOutput? output = null, PlayerViewModel? player = null)
+    public AudioSettingsViewModel(AppSettings settings, IAudioOutput? output = null, PlayerViewModel? player = null,
+        IFilePicker? files = null)
         : base("Audio_Title", "Audio_Description", "Icon.Settings.Audio")
     {
         Settings = settings;
         _output = output;
+        _files = files;
         SupportsEffects = player?.SupportsEffects ?? false;
         Bands = Rows();
         Refresh();
@@ -47,6 +50,7 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
             foreach (var option in NormalizationOptions) option.Refresh();
             foreach (var band in Bands) band.Refresh();
             OnPropertyChanged(nameof(PreampText));
+            ImportMessage = null; // made in the previous language
         });
     }
 
@@ -74,6 +78,45 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
     {
         Settings.ParametricBands = ParametricEq.FromGains([]);
         Settings.EqualizerPreamp = 0;
+        ImportMessage = null;
+    }
+
+    public bool CanImport => _files is not null;
+
+    /// <summary>What came of the last import.</summary>
+    [ObservableProperty] public partial string? ImportMessage { get; set; }
+
+    /// <summary>Replaces the bands with those of an AutoEq (Equalizer APO) file.</summary>
+    [RelayCommand]
+    private async Task ImportAsync()
+    {
+        if (await _files!.PickOpenAsync(Loc.Get("Audio_ImportTitle"), Loc.Get("Audio_ImportFiles"), "*.txt")
+            is not { } path)
+            return;
+
+        string? text = null;
+        try
+        {
+            if (new FileInfo(path).Length <= EqualizerFile.MaxLength) text = await File.ReadAllTextAsync(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ImportMessage = Loc.Get("Audio_ImportFailed");
+            return;
+        }
+
+        var (bands, skipped) = EqualizerFile.Parse(text ?? "");
+        if (bands.Length == 0)
+        {
+            ImportMessage = Loc.Get("Audio_ImportNothing");
+            return;
+        }
+
+        Settings.ParametricBands = bands;
+        Settings.EqualizerPreamp = 0;
+        ImportMessage = skipped == 0
+            ? Loc.Get("Audio_Imported", bands.Length)
+            : Loc.Get("Audio_ImportedSome", bands.Length, skipped);
     }
 
     private IReadOnlyList<EqualizerBandViewModel> Rows() =>

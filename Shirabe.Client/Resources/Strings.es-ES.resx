@@ -191,6 +191,22 @@
         <comment>Name of a slider setting the level of the equalized sound.</comment></data>
   <data name="Audio_PreampDescription" xml:space="preserve"><value>Sube o baja el sonido ecualizado. Por encima de 0 dB puede distorsionar.</value>
         <comment>Explanation under the "Preamp" slider.</comment></data>
+  <data name="Audio_Import" xml:space="preserve"><value>Importar archivo…</value>
+        <comment>Button that loads equalizer bands from a file.</comment></data>
+  <data name="Audio_ImportHint" xml:space="preserve"><value>Carga una corrección para auriculares de AutoEq (ParametricEQ.txt). Sustituye las bandas.</value>
+        <comment>Tooltip of the import button. AutoEq and ParametricEQ.txt are names, do not translate them.</comment></data>
+  <data name="Audio_ImportTitle" xml:space="preserve"><value>Importar ecualizador</value>
+        <comment>Title of the file dialog.</comment></data>
+  <data name="Audio_ImportFiles" xml:space="preserve"><value>Archivos de ecualizador</value>
+        <comment>Name of the file kind in the file dialog.</comment></data>
+  <data name="Audio_Imported" xml:space="preserve"><value>Bandas importadas: {0}.</value>
+        <comment>Shown after an import. {0} is the number of bands.</comment></data>
+  <data name="Audio_ImportedSome" xml:space="preserve"><value>Bandas importadas: {0}. Filtros omitidos: {1}.</value>
+        <comment>Shown after an import. {0} is the number of bands, {1} of filters that could not be used.</comment></data>
+  <data name="Audio_ImportNothing" xml:space="preserve"><value>No hay filtros utilizables en ese archivo. No se ha cambiado nada.</value>
+        <comment>Shown when the chosen file holds no usable filter.</comment></data>
+  <data name="Audio_ImportFailed" xml:space="preserve"><value>No se pudo leer el archivo.</value>
+        <comment>Shown when the chosen file cannot be opened.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} dB</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>VOLUMEN</value>

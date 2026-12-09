@@ -295,7 +295,8 @@ public partial class App : Application
 
         // Made now, not when first shown: it moves the player to the saved output device.
         var settings = new SettingsViewModel(appSettings, themes, player as IAudioOutput, playerViewModel,
-            new LastFmViewModel(account, OpenInBrowser, appSettings), christmas, pluginsPage);
+            new LastFmViewModel(account, OpenInBrowser, appSettings), christmas, pluginsPage,
+            new FilePicker(GetMainWindow));
 
         var libraryPath = GetLibraryPath();
 
