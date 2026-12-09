@@ -1,5 +1,3 @@
-using ManagedBass;
-
 using Microsoft.Data.Sqlite;
 
 using Shirabe.Audio;
@@ -191,7 +189,6 @@ public sealed class FileOpenElsewhereTests : IDisposable
 }
 
 /// <summary>The real engine and the real library: the song that is playing can be written into, and plays on afterwards.</summary>
-[Collection("BASS")]
 public sealed class WriteIntoPlayingSongTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"shirabe-playing-{Guid.NewGuid():N}");
@@ -208,15 +205,6 @@ public sealed class WriteIntoPlayingSongTests : IDisposable
     public async Task A_document_is_written_into_the_file_that_is_playing_and_the_song_plays_on_from_the_same_place()
     {
         var ct = TestContext.Current.CancellationToken;
-        try
-        {
-            _ = Bass.Version;
-        }
-        catch (DllNotFoundException)
-        {
-            Assert.Skip("The BASS native library is missing, see native/README.md.");
-        }
-
         var audioPath = Path.Combine(_root, "music", "c1.mp3");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "c1.mp3"), audioPath);
         var library = LocalLibrary.Open(Path.Combine(_root, "db", "library.db"));
@@ -224,7 +212,7 @@ public sealed class WriteIntoPlayingSongTests : IDisposable
         var track = Assert.Single(await library.GetTracksAsync(ct));
 
         SynchronizationContext.SetSynchronizationContext(null);
-        using var engine = new BassAudioPlayer(device: 0);
+        using var engine = new HibikiAudioPlayer(() => new SilentOutput());
         var player = new PlayerViewModel(engine);
         await player.PlayAsync(track);
         engine.Seek(TimeSpan.FromSeconds(0.2));
