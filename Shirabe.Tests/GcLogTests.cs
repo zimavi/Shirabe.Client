@@ -44,9 +44,9 @@ public sealed class GcLogTests : IDisposable
         var path = Path.Combine(_folder, "gc.csv");
 
         using (new GcLog(path, new DiagnosedFake(), TimeSpan.FromMilliseconds(30)))
-            await WaitFor(() => File.Exists(path) && File.ReadAllLines(path).Length >= 4);
+            await WaitFor(() => Lines(path).Length >= 4);
 
-        var lines = File.ReadAllLines(path);
+        var lines = Lines(path);
         Assert.Equal(GcLog.Header, lines[0]);
         Assert.All(lines.Skip(1), line => Assert.Equal(Columns(GcLog.Header).Length, Columns(line).Length));
         Assert.DoesNotContain(lines.Skip(1), line => line == GcLog.Header);
@@ -59,14 +59,14 @@ public sealed class GcLogTests : IDisposable
         for (var run = 0; run < 2; run++)
         {
             using var log = new GcLog(path, new DiagnosedFake(), TimeSpan.FromMilliseconds(30));
-            await WaitFor(() => File.ReadAllLines(path).Length >= 2 * (run + 1));
+            await WaitFor(() => Lines(path).Length >= 2 * (run + 1));
         }
 
-        Assert.Single(File.ReadAllLines(path), line => line == GcLog.Header);
+        Assert.Single(Lines(path), line => line == GcLog.Header);
     }
 
     [Fact]
-    public async Task A_file_that_cannot_be_written_stops_the_log_quietly()
+    public async Task A_file_that_cannot_be_written_is_skipped_without_taking_the_app_down()
     {
         // The folder is not there, so every write fails; the timer's thread must not take the app down with it.
         using var log = new GcLog(Path.Combine(_folder, "missing", "gc.csv"), new DiagnosedFake(),
@@ -75,6 +75,29 @@ public sealed class GcLogTests : IDisposable
         await Task.Delay(300, TestContext.Current.CancellationToken);
 
         Assert.False(Directory.Exists(Path.Combine(_folder, "missing")));
+    }
+
+    [Fact]
+    public async Task A_file_held_open_by_someone_else_loses_rows_but_not_the_log()
+    {
+        var path = Path.Combine(_folder, "gc.csv");
+        File.WriteAllText(path, "");
+        using var log = new GcLog(path, new DiagnosedFake(), TimeSpan.FromMilliseconds(20));
+
+        await using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) // a spreadsheet open on it
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+        await WaitFor(() => Lines(path).Length >= 3);
+
+        var lines = Lines(path);
+        Assert.Equal(GcLog.Header, lines[0]);
+    }
+
+    // Reads without getting in the writer's way, which would turn a sample into a skipped row.
+    private static string[] Lines(string path)
+    {
+        if (!File.Exists(path)) return [];
+        using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+        return reader.ReadToEnd().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
     }
 
     private static async Task WaitFor(Func<bool> done)

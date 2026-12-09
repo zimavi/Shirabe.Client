@@ -66,19 +66,18 @@ public sealed class GcLog : IDisposable
         {
             var text = Row(DateTimeOffset.UtcNow, _player.State, (_player as IAudioDiagnostics)?.GetDiagnostics()) +
                        Environment.NewLine;
-            if (!_headerChecked)
-            {
-                _headerChecked = true;
-                if (!File.Exists(_path) || new FileInfo(_path).Length == 0) text = Header + Environment.NewLine + text;
-            }
-
-            File.AppendAllText(_path, text);
+            var header = !_headerChecked && (!File.Exists(_path) || new FileInfo(_path).Length == 0);
+            File.AppendAllText(_path, header ? Header + Environment.NewLine + text : text);
+            _headerChecked = true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException
-                                       or ArgumentException or ObjectDisposedException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // A measurement must never get in the way of the app: without a file there is no log.
-            Dispose();
+            // The file is most likely open in an editor or a spreadsheet, which blocks appending: skip this row, try
+            // again at the next one. A measurement must never get in the way of the app.
+        }
+        catch (Exception ex) when (ex is NotSupportedException or ArgumentException or ObjectDisposedException)
+        {
+            Dispose(); // not a usable path: there is nothing to retry
         }
     }
 }
