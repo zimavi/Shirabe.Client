@@ -61,6 +61,19 @@ public interface IAudioPlayer : IDisposable
     /// <summary>Raised when the loaded source plays to its end. May be raised on a non-UI thread.</summary>
     event EventHandler? Ended;
 
+    /// <summary>
+    /// Raised, with the reason, when playback stopped because the engine or the output failed (a damaged file, a lost
+    /// device). <see cref="State"/> is then <see cref="PlaybackState.Stopped"/>; loading a source again is the way on.
+    /// Players that cannot fail this way never raise it. May be raised on a non-UI thread.
+    /// </summary>
+    event EventHandler<string>? Failed;
+
+    /// <summary>
+    /// Raised, with the reason, when something failed that did not stop playback, such as an effect that was turned
+    /// off. May be raised on a non-UI thread.
+    /// </summary>
+    event EventHandler<string>? Degraded;
+
     /// <summary>Replaces the current source and leaves the player paused at the start.</summary>
     Task LoadAsync(IMediaSource source, CancellationToken cancellationToken = default);
 

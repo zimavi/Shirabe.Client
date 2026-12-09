@@ -58,6 +58,19 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
 
     public event EventHandler? Ended;
 
+    // Never raised: BASS reports nothing the player could pass on beyond what its methods throw.
+    public event EventHandler<string>? Failed
+    {
+        add { }
+        remove { }
+    }
+
+    public event EventHandler<string>? Degraded
+    {
+        add { }
+        remove { }
+    }
+
     public PlaybackState State
     {
         get

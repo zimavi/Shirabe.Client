@@ -11,6 +11,12 @@ internal sealed class SilentOutput : IAudioOutputBackend
     private readonly List<float> _heard = [];
     private AudioFormat _format;
 
+    /// <summary>The device stops asking for audio, as one that has been unplugged does.</summary>
+    public volatile bool Stalled;
+
+    /// <summary>Opening a device fails, so that a stalled one cannot be replaced.</summary>
+    public volatile bool FailOpen;
+
     /// <summary>The loudest sample from <paramref name="from"/> seconds of what was played on.</summary>
     public float Peak(double from)
     {
@@ -22,6 +28,7 @@ internal sealed class SilentOutput : IAudioOutputBackend
 
     public IAudioOutputDevice Open(string? deviceId, AudioFormat format, int periodFrames, IAudioRenderer renderer)
     {
+        if (FailOpen) throw new AudioBackendException("No device can be opened.");
         _format = format;
         return new Device(this, format, periodFrames, renderer);
     }
@@ -75,7 +82,7 @@ internal sealed class SilentOutput : IAudioOutputBackend
             long rendered = 0;
             while (!_stop)
             {
-                while (!_stop && rendered < clock.Elapsed.TotalSeconds * format.SampleRate)
+                while (!_stop && !owner.Stalled && rendered < clock.Elapsed.TotalSeconds * format.SampleRate)
                 {
                     renderer.Render(block);
                     lock (owner._heard) owner._heard.AddRange(block);

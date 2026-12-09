@@ -190,6 +190,33 @@ public class HibikiAudioPlayerTests : IDisposable
         Assert.Equal(0, _outputs[0].Peak(from: 0.4));
     }
 
+    // The engine replaces a device that goes silent, five times over, and then gives up.
+    [Fact]
+    public async Task A_device_that_cannot_be_replaced_stops_playback_and_says_why_and_loading_again_goes_on()
+    {
+        using var player = CreatePlayer();
+        var failed = new TaskCompletionSource<string>();
+        var degraded = 0;
+        player.Failed += (_, reason) => failed.TrySetResult(reason);
+        player.Degraded += (_, _) => degraded++;
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 30)), Token);
+        player.Play();
+
+        _outputs[0].FailOpen = true;
+        _outputs[0].Stalled = true;
+        var reason = await failed.Task.WaitAsync(TimeSpan.FromSeconds(30), Token);
+
+        Assert.False(string.IsNullOrWhiteSpace(reason));
+        Assert.Equal(PlaybackState.Stopped, player.State);
+        Assert.Equal(0, degraded);
+
+        _outputs[0].FailOpen = false;
+        _outputs[0].Stalled = false;
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 2)), Token);
+        player.Play();
+        Assert.Equal(PlaybackState.Playing, player.State);
+    }
+
     // The view model calls these on the UI thread, whose context cannot run anything while it is blocked in them.
     [Fact]
     public async Task The_synchronous_calls_do_not_deadlock_on_a_thread_with_a_synchronization_context()

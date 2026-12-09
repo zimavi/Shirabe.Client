@@ -46,6 +46,10 @@ internal class FakeAudioPlayer : IAudioPlayer
 
     public event EventHandler? Ended;
 
+    public event EventHandler<string>? Failed;
+
+    public event EventHandler<string>? Degraded;
+
     public Task LoadAsync(IMediaSource source, CancellationToken cancellationToken = default)
     {
         if (LoadException is not null) throw LoadException;
@@ -90,6 +94,15 @@ internal class FakeAudioPlayer : IAudioPlayer
         SetState(PlaybackState.Stopped);
         Ended?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>A failure that stops playback, as a faulted engine does.</summary>
+    public void RaiseFailed(string reason)
+    {
+        SetState(PlaybackState.Stopped);
+        Failed?.Invoke(this, reason);
+    }
+
+    public void RaiseDegraded(string reason) => Degraded?.Invoke(this, reason);
 
     public void Dispose()
     {

@@ -39,6 +39,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     private string _device = "";
     private PlaybackState _state = PlaybackState.Stopped;
     private volatile bool _disposed;
+    private volatile bool _faulted;
 
     /// <param name="output">Makes the output backend; the system's devices (miniaudio) by default.</param>
     /// <exception cref="InvalidOperationException">No audio output could be opened.</exception>
@@ -57,8 +58,18 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         _engine.StateChanged += (_, e) =>
         {
             // The one change nobody asked for: the output or the decoder gave up. Ending is reported by Ended.
-            // shortcut: the user sees playback stop without being told why, as IAudioPlayer has no error event.
-            if (e.Current == AudioEngineState.Faulted) Transition(PlaybackState.Stopped);
+            if (e.Current != AudioEngineState.Faulted) return;
+            _faulted = true;
+            Transition(PlaybackState.Stopped);
+        };
+        // The engine queues Error right after the StateChanged to Faulted that it belongs to, so the flag tells the two
+        // kinds apart: an error after a fault stopped playback, any other did not.
+        _engine.Error += (_, e) =>
+        {
+            var failed = _faulted;
+            _faulted = false;
+            if (_disposed) return;
+            (failed ? Failed : Degraded)?.Invoke(this, e.Exception.Message);
         };
         _engine.Ended += (_, _) =>
         {
@@ -75,6 +86,10 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     public event EventHandler? StateChanged;
 
     public event EventHandler? Ended;
+
+    public event EventHandler<string>? Failed;
+
+    public event EventHandler<string>? Degraded;
 
     public event EventHandler<IMediaSource>? Advanced;
 
