@@ -157,6 +157,10 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>Додає відлуння кімнати до будь-якої пісні що грає.</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Gapless" xml:space="preserve"><value>Безперервне відтворення</value>
+      <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+  <data name="Audio_GaplessDescription" xml:space="preserve"><value>Наступна пісня починається одразу, щойно закінчується попередня, без паузи. Кросфейд, якщо його ввімкнено, робить те саме.</value>
+      <comment>Explanation under the "Gapless playback" switch.</comment></data>
   <data name="Audio_Crossfade" xml:space="preserve"><value>Кросфейд</value>
         <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
   <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>Плавно переводить кожну пісню в наступну. Пісні, що йдуть в альбомі одна за одною, натомість з’єднуються без паузи.</value>

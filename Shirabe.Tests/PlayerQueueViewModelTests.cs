@@ -49,7 +49,7 @@ public class PlayerQueueViewModelTests
     public async Task Crossfade_tells_the_player_what_follows_and_the_queue_moves_when_it_gets_there()
     {
         var audio = new PreloadingFake();
-        var settings = new AppSettings { CrossfadeSeconds = 5 };
+        var settings = new AppSettings { CrossfadeSeconds = 5, Gapless = false };
         var player = new PlayerViewModel(audio, settings);
         var loaded = 0;
         player.TrackLoaded += (_, _) => loaded++;
@@ -68,6 +68,24 @@ public class PlayerQueueViewModelTests
 
         settings.CrossfadeSeconds = 0;
         Assert.Null(audio.Next);
+    }
+
+    [Fact]
+    public async Task Gapless_lines_the_next_song_up_without_a_fade_and_the_setting_takes_it_back_and_puts_it_there_again()
+    {
+        var audio = new PreloadingFake();
+        var settings = new AppSettings(); // gapless is on by default, crossfade off
+        var player = new PlayerViewModel(audio, settings);
+
+        await player.PlayTracksAsync(Tracks("A", "B", "C"), 0);
+        Assert.NotNull(audio.Next);
+        Assert.Equal(TimeSpan.Zero, audio.Crossfade);
+
+        settings.Gapless = false;
+        Assert.Null(audio.Next);
+
+        settings.Gapless = true;
+        Assert.NotNull(audio.Next);
     }
 
     [Fact]

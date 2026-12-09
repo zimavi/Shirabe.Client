@@ -46,6 +46,10 @@
                               IsEnabled="{Binding SupportsEffects}">
                 <ToggleSwitch IsChecked="{Binding Settings.Reverb}" AutomationProperties.Name="{loc:T Audio_Reverb}" />
             </views:SettingRow>
+            <views:SettingRow Title="{loc:T Audio_Gapless}" Description="{loc:T Audio_GaplessDescription}"
+                              IsVisible="{Binding SupportsCrossfade}">
+                <ToggleSwitch IsChecked="{Binding Settings.Gapless}" AutomationProperties.Name="{loc:T Audio_Gapless}" />
+            </views:SettingRow>
             <views:SettingRow Title="{loc:T Audio_Crossfade}" Description="{loc:T Audio_CrossfadeDescription}"
                               IsVisible="{Binding SupportsCrossfade}">
                 <StackPanel Orientation="Horizontal" Spacing="8">

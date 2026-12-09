@@ -192,6 +192,10 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
     <data name="Audio_ReverbDescription" xml:space="preserve"><value>Adds the echo of a room to whatever is playing.</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+    <data name="Audio_Gapless" xml:space="preserve"><value>Gapless playback</value>
+        <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+    <data name="Audio_GaplessDescription" xml:space="preserve"><value>Starts the next song the moment this one ends, with no pause. Crossfade, when on, does this as well.</value>
+        <comment>Explanation under the "Gapless playback" switch.</comment></data>
     <data name="Audio_Crossfade" xml:space="preserve"><value>Crossfade</value>
         <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
     <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>Fades each song into the next. Songs that follow each other on an album are joined without a gap instead.</value>

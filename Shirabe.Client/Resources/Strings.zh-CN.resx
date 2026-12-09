@@ -157,6 +157,10 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>为当前播放的音频添加室内混响效果。</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Gapless" xml:space="preserve"><value>无间隙播放</value>
+      <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+  <data name="Audio_GaplessDescription" xml:space="preserve"><value>当前歌曲一结束就立即开始下一首，中间没有停顿。开启交叉淡化时同样如此。</value>
+      <comment>Explanation under the "Gapless playback" switch.</comment></data>
   <data name="Audio_Crossfade" xml:space="preserve"><value>交叉淡化</value>
         <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
   <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>让每首歌淡入下一首。专辑中相邻的曲目则无缝衔接。</value>

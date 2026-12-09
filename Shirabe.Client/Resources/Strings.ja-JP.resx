@@ -157,6 +157,10 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>再生中の音に部屋のような残響を加えます。</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Gapless" xml:space="preserve"><value>ギャップレス再生</value>
+      <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+  <data name="Audio_GaplessDescription" xml:space="preserve"><value>曲が終わった瞬間に次の曲を始め、間を空けません。クロスフェードがオンのときも同様です。</value>
+      <comment>Explanation under the "Gapless playback" switch.</comment></data>
   <data name="Audio_Crossfade" xml:space="preserve"><value>クロスフェード</value>
         <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
   <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>曲を次の曲へ重ねてつなぎます。アルバムで続けて収録されている曲は、重ねずに切れ目なく再生します。</value>

@@ -160,6 +160,25 @@ public class HibikiAudioPlayerTests : IDisposable
     }
 
     [Fact]
+    public async Task The_next_source_follows_on_without_a_fade_or_an_end_when_the_crossfade_is_zero()
+    {
+        using var player = CreatePlayer();
+        var advanced = new TaskCompletionSource<IMediaSource>();
+        var ended = 0;
+        player.Advanced += (_, source) => advanced.TrySetResult(source);
+        player.Ended += (_, _) => ended++;
+        var next = new LocalFileSource(WriteWav(seconds: 1));
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), Token);
+
+        await player.SetNextAsync(next, cancellationToken: Token);
+        player.Play();
+
+        Assert.Same(next, await advanced.Task.WaitAsync(TimeSpan.FromSeconds(10), Token));
+        Assert.Equal(0, ended);
+        Assert.Equal(PlaybackState.Playing, player.State);
+    }
+
+    [Fact]
     public async Task A_gain_set_before_loading_applies_from_the_first_sample()
     {
         using var player = CreatePlayer();

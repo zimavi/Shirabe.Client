@@ -443,7 +443,7 @@ public partial class PlayerViewModel : ViewModelBase
                 ReapplyGain();
                 _ = PreloadNextAsync();
                 break;
-            case nameof(AppSettings.CrossfadeSeconds): _ = PreloadNextAsync(); break;
+            case nameof(AppSettings.CrossfadeSeconds) or nameof(AppSettings.Gapless): _ = PreloadNextAsync(); break;
         }
     }
 
@@ -607,14 +607,15 @@ public partial class PlayerViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// With crossfade on, tells the player what comes after the current song. Called after anything that can change that;
+    /// With gapless or crossfade on, tells the player what comes after the current song. Called after anything that can change that;
     /// does nothing when it has not changed.
     /// </summary>
     private async Task PreloadNextAsync()
     {
         if (_preloader is null) return;
 
-        var next = _settings.CrossfadeSeconds > 0 && _queue.Current?.Track == CurrentTrack ? _queue.PeekNext() : null;
+        var joined = _settings.Gapless || _settings.CrossfadeSeconds > 0;
+        var next = joined && _queue.Current?.Track == CurrentTrack ? _queue.PeekNext() : null;
         if (next is not null && next.Track.RecordingId == _beingWritten) next = null;
         (QueueItem Item, int Seconds, NormalizationMode Normalization)? plan =
             next is null ? null : (next, _settings.CrossfadeSeconds, _settings.Normalization);

@@ -186,6 +186,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool Reverb { get; set; }
 
+    /// <summary>Start the next song the moment the current one ends, with no pause. Crossfade does so as well.</summary>
+    [ObservableProperty]
+    public partial bool Gapless { get; set; } = true;
+
     /// <summary>How long a song fades into the next one, in seconds; 0 is off.</summary>
     public int CrossfadeSeconds
     {

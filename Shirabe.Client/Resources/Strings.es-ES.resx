@@ -157,6 +157,10 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>Añade la reverberación de una sala al audio que se está reproduciendo.</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Gapless" xml:space="preserve"><value>Reproducción sin pausas</value>
+      <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+  <data name="Audio_GaplessDescription" xml:space="preserve"><value>Inicia la siguiente canción en el instante en que termina la actual, sin pausa. El fundido cruzado, si está activado, también lo hace.</value>
+      <comment>Explanation under the "Gapless playback" switch.</comment></data>
   <data name="Audio_Crossfade" xml:space="preserve"><value>Fundido cruzado</value>
         <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
   <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>Funde cada canción con la siguiente. Las canciones consecutivas de un álbum se enlazan sin pausa.</value>
