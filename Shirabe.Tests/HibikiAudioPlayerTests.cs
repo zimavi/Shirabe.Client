@@ -165,17 +165,34 @@ public class HibikiAudioPlayerTests : IDisposable
     }
 
     [Fact]
-    public async Task A_gain_set_after_loading_applies_from_the_first_sample()
+    public async Task A_gain_set_before_loading_applies_from_the_first_sample()
     {
         using var player = CreatePlayer();
-        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), Token);
         player.Gain = 0;
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), Token);
 
         player.Play();
         await Task.Delay(300, Token);
         player.Pause();
 
         Assert.Equal(0, _outputs[0].Peak(from: 0));
+    }
+
+    // The engine ramps a change from the gain it last applied, over what it decodes next, and a seek does not reset that:
+    // once the ring is full the song starts at the old level and takes about 150 ms to reach the new one.
+    [Fact]
+    public async Task A_gain_set_after_loading_is_reached_within_a_fraction_of_a_second()
+    {
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 2)), Token);
+        await Task.Delay(200, Token); // the engine decodes ahead and fills its ring
+        player.Gain = 0;
+
+        player.Play();
+        await Task.Delay(700, Token);
+        player.Pause();
+
+        Assert.Equal(0, _outputs[0].Peak(from: 0.4));
     }
 
     // The view model calls these on the UI thread, whose context cannot run anything while it is blocked in them.

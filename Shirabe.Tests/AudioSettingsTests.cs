@@ -274,6 +274,7 @@ public class AudioSettingsTests
         Assert.Equal(1f, _engine.Gain);
         await player.PlayAsync(Song("loud"));
         Assert.Equal(0.25f, _engine.Gain, 3);
+        Assert.Equal(0.25f, _engine.GainsAtLoad[^1], 3); // already in force when the song was loaded
 
         _settings.Normalization = NormalizationMode.Off;
         Assert.Equal(1f, _engine.Gain);

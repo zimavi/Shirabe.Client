@@ -700,6 +700,9 @@ public partial class PlayerViewModel : ViewModelBase
         try
         {
             gain = await GainOfAsync(track);
+            // Before loading: a player that changes the gain after it has started decoding ramps to it from the
+            // previous song's, so the start of the song would be at the wrong level for a moment.
+            _player.Gain = gain;
             await _player.LoadAsync(MediaSources.FromUri(track.MediaUri));
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
@@ -714,7 +717,6 @@ public partial class PlayerViewModel : ViewModelBase
             return false;
         }
 
-        _player.Gain = gain;
         Show(track);
         if (play) _player.Play();
         TrackLoaded?.Invoke(this, EventArgs.Empty);

@@ -37,6 +37,9 @@ internal class FakeAudioPlayer : IAudioPlayer
     /// <summary>Every source that was loaded successfully, in order.</summary>
     public List<IMediaSource> Loads { get; } = [];
 
+    /// <summary>The <see cref="Gain"/> in force as each source was loaded.</summary>
+    public List<float> GainsAtLoad { get; } = [];
+
     public List<TimeSpan> Seeks { get; } = [];
 
     public event EventHandler? StateChanged;
@@ -50,6 +53,7 @@ internal class FakeAudioPlayer : IAudioPlayer
 
         Loaded = source;
         Loads.Add(source);
+        GainsAtLoad.Add(Gain);
         Position = TimeSpan.Zero;
         SetState(PlaybackState.Paused);
         return Task.CompletedTask;
