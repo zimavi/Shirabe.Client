@@ -35,6 +35,7 @@ public partial class PlayerViewModel : ViewModelBase
     private (QueueItem Item, int Seconds, NormalizationMode Normalization)? _planned; // what the player was told follows
     private Guid? _beingWritten;
     private bool _updatingPosition;
+    private bool _failed; // the player stopped on its own because of a failure: only loading again gets it going
     private double _lastAudibleVolume = 1;
 
     /// <param name="settings">The sound settings to follow. Null (tests): the defaults.</param>
@@ -52,6 +53,12 @@ public partial class PlayerViewModel : ViewModelBase
         _settings.PropertyChanged += OnSettingsChanged;
         _player.StateChanged += (_, _) => OnUiThread(() => IsPlaying = _player.State == PlaybackState.Playing);
         _player.Ended += (_, _) => OnUiThread(OnEnded);
+        _player.Failed += (_, reason) => OnUiThread(() =>
+        {
+            _failed = true;
+            ErrorMessage = Loc.Get("Player_EngineFailed", reason);
+        });
+        _player.Degraded += (_, reason) => OnUiThread(() => ErrorMessage = Loc.Get("Player_EngineProblem", reason));
         _preloader = player as IPreloadingPlayer;
         if (_preloader is not null) _preloader.Advanced += (_, source) => OnUiThread(() => OnAdvanced(source));
         _queue.Changed += (_, _) =>
@@ -512,6 +519,13 @@ public partial class PlayerViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(HasMedia))]
     private void TogglePlayPause()
     {
+        if (_failed)
+        {
+            // A failed engine refuses Play, so load the song again (from its start); a failure shows its own message.
+            _ = PlayCurrentAsync(skipFailures: false);
+            return;
+        }
+
         if (_player.State == PlaybackState.Playing) _player.Pause();
         else _player.Play();
     }
@@ -666,6 +680,7 @@ public partial class PlayerViewModel : ViewModelBase
     private void Show(TrackSummary track)
     {
         ErrorMessage = null;
+        _failed = false;
         Title = track.Title;
         Subtitle = track.Artist ?? Loc.Get("Common_UnknownArtist");
         Album = track.Album;
