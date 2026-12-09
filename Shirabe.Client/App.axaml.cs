@@ -267,7 +267,7 @@ public partial class App : Application
         window.Activate();
     }
 
-    // The app still opens without a working audio engine so the reason can be shown, e.g. a missing bass.dll.
+    // The app still opens without a working audio engine so the reason can be shown, e.g. a missing native library.
     private static MainViewModel CreateMainViewModel(
         ThemeCatalog themes, Func<LocalLibrary?, IDocumentStore?, StudioViewModel> studio,
         AppSettings appSettings, ChristmasState christmas, PluginsSettingsViewModel pluginsPage,
@@ -275,10 +275,10 @@ public partial class App : Application
     {
         try
         {
-            // BASS unless asked otherwise: the Hibiki player is being tried out.
-            player = Environment.GetEnvironmentVariable("SHIRABE_AUDIO_ENGINE") == "hibiki"
-                ? new HibikiAudioPlayer()
-                : new BassAudioPlayer();
+            // Hibiki unless asked otherwise: BASS stays selectable until it is removed.
+            player = Environment.GetEnvironmentVariable("SHIRABE_AUDIO_ENGINE") == "bass"
+                ? new BassAudioPlayer()
+                : new HibikiAudioPlayer();
         }
         catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException
                                        or EntryPointNotFoundException or InvalidOperationException)
