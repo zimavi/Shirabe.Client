@@ -58,6 +58,13 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
 
     public event EventHandler? Ended;
 
+    // Never raised: BASS gives the player nothing to tell a moved device by.
+    public event EventHandler? OutputChanged
+    {
+        add { }
+        remove { }
+    }
+
     // Never raised: BASS reports nothing the player could pass on beyond what its methods throw.
     public event EventHandler<string>? Failed
     {

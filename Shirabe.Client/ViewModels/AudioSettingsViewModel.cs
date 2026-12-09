@@ -34,6 +34,7 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
 
         // shortcut: never unsubscribed, fine while the settings pages live as long as the app
         if (player is not null) player.TrackLoaded += (_, _) => RefreshInfo();
+        if (output is not null) output.OutputChanged += (_, _) => OnUiThread(RefreshInfo);
         settings.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppSettings.EqualizerPreamp)) OnPropertyChanged(nameof(PreampText));

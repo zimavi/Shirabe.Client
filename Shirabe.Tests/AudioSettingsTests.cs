@@ -345,6 +345,18 @@ public class AudioSettingsTests
     }
 
     [Fact]
+    public void The_page_follows_the_output_when_the_system_moves_it()
+    {
+        var output = new FakeOutput();
+        var page = new AudioSettingsViewModel(_settings, output);
+
+        output.Output = new("Headphones", 44100, 2);
+        output.RaiseOutputChanged();
+
+        Assert.Equal("Headphones · 44.1 kHz · channels: 2", page.OutputText);
+    }
+
+    [Fact]
     public void Audio_settings_are_saved_and_odd_values_in_the_file_are_made_usable()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
@@ -405,7 +417,13 @@ public class AudioSettingsTests
             return id.Length == 0 || Devices.Any(device => device.Id == id);
         }
 
-        public OutputInfo? GetOutput() => new("Speakers", 48000, 2);
+        public OutputInfo? Output { get; set; } = new("Speakers", 48000, 2);
+
+        public OutputInfo? GetOutput() => Output;
+
+        public event EventHandler? OutputChanged;
+
+        public void RaiseOutputChanged() => OutputChanged?.Invoke(this, EventArgs.Empty);
 
         public SourceInfo? GetSource() => Source;
     }

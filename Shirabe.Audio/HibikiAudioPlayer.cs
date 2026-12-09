@@ -71,6 +71,10 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             if (_disposed) return;
             (failed ? Failed : Degraded)?.Invoke(this, e.Exception.Message);
         };
+        _engine.DeviceChanged += (_, _) =>
+        {
+            if (!_disposed) OutputChanged?.Invoke(this, EventArgs.Empty);
+        };
         _engine.Ended += (_, _) =>
         {
             // The engine's own thread: handlers load the next song, so they must not hold it up.
@@ -86,6 +90,8 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     public event EventHandler? StateChanged;
 
     public event EventHandler? Ended;
+
+    public event EventHandler? OutputChanged;
 
     public event EventHandler<string>? Failed;
 

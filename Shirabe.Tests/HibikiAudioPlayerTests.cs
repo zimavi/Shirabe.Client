@@ -259,6 +259,19 @@ public class HibikiAudioPlayerTests : IDisposable
     }
 
     [Fact]
+    public async Task A_change_of_device_is_reported_and_the_new_output_can_be_read()
+    {
+        using var player = CreatePlayer();
+        var changed = new TaskCompletionSource();
+        player.OutputChanged += (_, _) => changed.TrySetResult();
+
+        Assert.True(player.UseDevice("silent"));
+
+        await changed.Task.WaitAsync(TimeSpan.FromSeconds(5), Token);
+        Assert.Equal("Silent", player.GetOutput()!.DeviceName);
+    }
+
+    [Fact]
     public void The_output_is_described_by_the_devices_own_format_not_the_engines()
     {
         using var player = new HibikiAudioPlayer(() => new SilentOutput { DeviceFormat = new(96000, 6) });

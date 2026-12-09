@@ -21,6 +21,13 @@ public interface IAudioOutput
 
     OutputInfo? GetOutput();
 
+    /// <summary>
+    /// Raised when playback moved to another device, or the same one opened again, without being asked to: it was
+    /// unplugged or the system moved the stream. <see cref="GetOutput"/> then says where it is. May be raised more than
+    /// once for one change, and on a non-UI thread.
+    /// </summary>
+    event EventHandler? OutputChanged;
+
     /// <summary>Null when nothing is loaded.</summary>
     SourceInfo? GetSource();
 }
