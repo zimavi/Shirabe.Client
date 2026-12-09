@@ -184,6 +184,7 @@ public class HibikiAudioPlayerTests : IDisposable
     {
         using var player = CreatePlayer();
         await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 2)), Token);
+        var effect = await File.ReadAllBytesAsync(WriteWav(seconds: 0.1), Token);
         var done = new TaskCompletionSource();
         new Thread(() =>
         {
@@ -191,8 +192,11 @@ public class HibikiAudioPlayerTests : IDisposable
             player.Play();
             player.Seek(TimeSpan.FromSeconds(1));
             player.Pause();
+            player.PlayEffect(effect);
+            player.UseDevice("");
             player.Stop();
             player.Release();
+            player.Dispose();
             done.SetResult();
         }) { IsBackground = true }.Start();
 

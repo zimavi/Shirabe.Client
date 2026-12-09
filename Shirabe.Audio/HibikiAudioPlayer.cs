@@ -19,8 +19,8 @@ namespace Shirabe.Audio;
 /// The player on Hibiki.Audio (FFmpeg, miniaudio, Signalsmith Stretch), an alternative to <see cref="BassAudioPlayer"/>.
 /// </summary>
 /// <remarks>
-/// The engine's commands are asynchronous and resume on the caller's context, so the synchronous members here run them
-/// on the thread pool: blocking the UI thread on them directly would deadlock.
+/// The engine's commands are asynchronous but never resume on the caller's context, so the synchronous members here
+/// can block the UI thread on them. Any <c>await</c> of ours inside one of those must use <c>ConfigureAwait(false)</c>.
 /// </remarks>
 public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects, IPreloadingPlayer
 {
@@ -170,8 +170,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         try
         {
             // The engine owns the stream from here: it disposes it when it closes the source or cannot open it.
-            await Task.Run(() => _engine.OpenAsync(opening, cancellationToken), CancellationToken.None)
-                .ConfigureAwait(false);
+            await _engine.OpenAsync(opening, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is AudioBackendException or IOException)
         {
@@ -291,8 +290,9 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
                 effects.Volume = Volume;
                 Run(async () =>
                 {
-                    await effects.OpenAsync(AudioSource.FromStream(new MemoryStream(wav, writable: false)));
-                    await effects.PlayAsync();
+                    await effects.OpenAsync(AudioSource.FromStream(new MemoryStream(wav, writable: false)))
+                        .ConfigureAwait(false);
+                    await effects.PlayAsync().ConfigureAwait(false);
                 });
             }
             catch (Exception ex) when (ex is IOException or InvalidOperationException or NotSupportedException
@@ -313,8 +313,8 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
 
         Run(async () =>
         {
-            await _engine.DisposeAsync();
-            if (_effects is not null) await _effects.DisposeAsync();
+            await _engine.DisposeAsync().ConfigureAwait(false);
+            if (_effects is not null) await _effects.DisposeAsync().ConfigureAwait(false);
         });
         _state = PlaybackState.Stopped;
     }
@@ -371,7 +371,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         }
     }
 
-    private static void Run(Func<Task> command) => Task.Run(command).GetAwaiter().GetResult();
+    private static void Run(Func<Task> command) => command().GetAwaiter().GetResult();
 
     // A device that cannot be started, or an engine that has faulted meanwhile: the command does nothing, as with BASS.
     private static bool Try(Func<Task> command)
