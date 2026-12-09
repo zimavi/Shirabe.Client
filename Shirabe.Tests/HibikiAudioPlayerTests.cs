@@ -291,6 +291,22 @@ public class HibikiAudioPlayerTests : IDisposable
     }
 
     [Fact]
+    public async Task Playback_diagnostics_are_there_while_the_player_is_and_clean_for_silence()
+    {
+        var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), Token);
+        player.Play();
+        await Task.Delay(300, Token);
+
+        var seen = player.GetDiagnostics()!;
+
+        Assert.Equal((0, 0), (seen.Underruns, seen.LateCallbacks));
+        Assert.True(seen.Buffered > TimeSpan.Zero);
+        player.Dispose();
+        Assert.Null(player.GetDiagnostics());
+    }
+
+    [Fact]
     public void The_output_is_described_by_the_devices_own_format_not_the_engines()
     {
         using var player = new HibikiAudioPlayer(() => new SilentOutput { DeviceFormat = new(96000, 6) });

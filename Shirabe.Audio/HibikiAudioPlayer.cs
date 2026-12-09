@@ -22,7 +22,7 @@ namespace Shirabe.Audio;
 /// The engine's commands are asynchronous but never resume on the caller's context, so the synchronous members here
 /// can block the UI thread on them. Any <c>await</c> of ours inside one of those must use <c>ConfigureAwait(false)</c>.
 /// </remarks>
-public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects, IPreloadingPlayer
+public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects, IPreloadingPlayer, IAudioDiagnostics
 {
     private readonly Func<IAudioOutputBackend>? _output;
     private readonly AudioEngine _engine;
@@ -292,6 +292,14 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             ? new SourceInfo(FormatName(info.Codec), info.SampleRate, info.Channels, info.BitsPerSample,
                 info.BitRate is { } rate ? (int)Math.Round(rate / 1000.0) : null)
             : null;
+
+    public PlaybackDiagnostics? GetDiagnostics()
+    {
+        if (_disposed) return null;
+        var seen = _engine.GetDiagnostics();
+        return new PlaybackDiagnostics(seen.Underruns, seen.LateCallbacks, seen.LongestCallbackGap,
+            seen.LongestCallback, seen.Buffered);
+    }
 
     public void PlayEffect(byte[] wav)
     {
