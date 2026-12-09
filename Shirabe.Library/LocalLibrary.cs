@@ -109,8 +109,10 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
             CreditedArtist[] artists = [.. row.Credits.Select(c => new CreditedArtist(c.Name, c.Role))];
             return row.Track with
             {
-                Artist = Resolution.Join(artists), Artists = artists,
-                DiscNumber = row.Place?.DiscNumber, TrackNumber = row.Place?.TrackNumber,
+                Artist = Resolution.Join(artists),
+                Artists = artists,
+                DiscNumber = row.Place?.DiscNumber,
+                TrackNumber = row.Place?.TrackNumber,
             };
         }).ToList();
 

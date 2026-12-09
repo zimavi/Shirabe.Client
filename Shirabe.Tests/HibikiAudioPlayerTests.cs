@@ -256,7 +256,8 @@ public class HibikiAudioPlayerTests : IDisposable
             player.Release();
             player.Dispose();
             done.SetResult();
-        }) { IsBackground = true }.Start();
+        })
+        { IsBackground = true }.Start();
 
         await done.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
     }
