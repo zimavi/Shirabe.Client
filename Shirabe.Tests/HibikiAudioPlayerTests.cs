@@ -259,6 +259,17 @@ public class HibikiAudioPlayerTests : IDisposable
     }
 
     [Fact]
+    public void The_output_is_described_by_the_devices_own_format_not_the_engines()
+    {
+        using var player = new HibikiAudioPlayer(() => new SilentOutput { DeviceFormat = new(96000, 6) });
+
+        var output = player.GetOutput()!;
+
+        Assert.Equal("Silent", output.DeviceName);
+        Assert.Equal((96000, 6), (output.SampleRate, output.Channels));
+    }
+
+    [Fact]
     public async Task A_sound_effect_leaves_the_loaded_media_alone()
     {
         using var player = CreatePlayer();

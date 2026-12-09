@@ -11,6 +11,9 @@ internal sealed class SilentOutput : IAudioOutputBackend
     private readonly List<float> _heard = [];
     private AudioFormat _format;
 
+    /// <summary>What the device runs at when that is not what the engine renders; the audio system would convert.</summary>
+    public AudioFormat? DeviceFormat;
+
     /// <summary>The device stops asking for audio, as one that has been unplugged does.</summary>
     public volatile bool Stalled;
 
@@ -45,7 +48,7 @@ internal sealed class SilentOutput : IAudioOutputBackend
 
         public string AudioSystem => "None";
         public string Name => "Silent";
-        public AudioFormat DeviceFormat => format;
+        public AudioFormat DeviceFormat => owner.DeviceFormat ?? format;
         public int PeriodFrames => periodFrames;
         public int Periods => 1;
         public int LatencyFrames => periodFrames;

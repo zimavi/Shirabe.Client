@@ -275,10 +275,10 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         return usable;
     }
 
-    // shortcut: the rate and channels are the engine's, not the device's, which Hibiki does not expose yet.
+    // The device's own format: the audio system converts the engine's to it.
     public OutputInfo? GetOutput() =>
-        !_disposed && _engine.CurrentDevice is { } device
-            ? new OutputInfo(device.Name, _engine.Format.SampleRate, _engine.Format.Channels)
+        !_disposed && _engine.CurrentDevice is { } device && _engine.DeviceFormat is { } format
+            ? new OutputInfo(device.Name, format.SampleRate, format.Channels)
             : null;
 
     public SourceInfo? GetSource() =>
