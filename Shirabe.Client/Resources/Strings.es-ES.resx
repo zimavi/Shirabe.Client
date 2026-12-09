@@ -157,6 +157,14 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>Añade la reverberación de una sala al audio que se está reproduciendo.</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Crossfade" xml:space="preserve"><value>Fundido cruzado</value>
+        <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
+  <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>Funde cada canción con la siguiente. Las canciones consecutivas de un álbum se enlazan sin pausa.</value>
+        <comment>Explanation under the "Crossfade" slider.</comment></data>
+  <data name="Audio_CrossfadeOff" xml:space="preserve"><value>Desactivado</value>
+        <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
+  <data name="Audio_Seconds" xml:space="preserve"><value>{0} s</value>
+        <comment>A length of time in seconds, beside a slider. {0} is a whole number.</comment></data>
   <data name="Audio_NeedsEffects" xml:space="preserve"><value>Mantener el tono, la reverberación y el ecualizador requieren la biblioteca BASS_FX, que no se pudo cargar.</value>
         <comment>Warning above settings that are greyed out. "BASS_FX" is the name of a library: do not translate it.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>ECUALIZADOR</value>

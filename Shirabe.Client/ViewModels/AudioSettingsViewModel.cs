@@ -28,6 +28,7 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
         _output = output;
         _files = files;
         SupportsEffects = player?.SupportsEffects ?? false;
+        SupportsCrossfade = player?.SupportsCrossfade ?? false;
         Bands = Rows();
         Refresh();
 
@@ -36,6 +37,7 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
         settings.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppSettings.EqualizerPreamp)) OnPropertyChanged(nameof(PreampText));
+            if (e.PropertyName == nameof(AppSettings.CrossfadeSeconds)) OnPropertyChanged(nameof(CrossfadeText));
             if (e.PropertyName != nameof(AppSettings.ParametricBands)) return;
 
             // New rows only when their number changes, so that a field being edited keeps the focus.
@@ -50,6 +52,7 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
             foreach (var option in NormalizationOptions) option.Refresh();
             foreach (var band in Bands) band.Refresh();
             OnPropertyChanged(nameof(PreampText));
+            OnPropertyChanged(nameof(CrossfadeText));
             ImportMessage = null; // made in the previous language
         });
     }
@@ -60,6 +63,13 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
 
     /// <summary>False when the effects add-on is missing: keep pitch, reverb and the equaliser are greyed out.</summary>
     public bool SupportsEffects { get; }
+
+    /// <summary>False with a player that cannot be told the next song: the setting is hidden.</summary>
+    public bool SupportsCrossfade { get; }
+
+    public string CrossfadeText => Settings.CrossfadeSeconds == 0
+        ? Loc.Get("Audio_CrossfadeOff")
+        : Loc.Get("Audio_Seconds", Settings.CrossfadeSeconds);
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddBandCommand))]

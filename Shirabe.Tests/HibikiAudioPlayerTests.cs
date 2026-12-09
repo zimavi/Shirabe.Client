@@ -136,6 +136,48 @@ public class HibikiAudioPlayerTests : IDisposable
         using var exclusive = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
     }
 
+    [Fact]
+    public async Task The_next_source_is_faded_into_and_can_be_taken_back_which_closes_its_file()
+    {
+        using var player = CreatePlayer();
+        var advanced = new TaskCompletionSource<IMediaSource>();
+        var ended = 0;
+        player.Advanced += (_, source) => advanced.TrySetResult(source);
+        player.Ended += (_, _) => ended++;
+        var path = WriteWav(seconds: 2);
+        var next = new LocalFileSource(path);
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 2)), Token);
+
+        await player.SetNextAsync(next, TimeSpan.FromSeconds(0.5), cancellationToken: Token);
+        await player.SetNextAsync(null, cancellationToken: Token);
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+        }
+
+        await player.SetNextAsync(next, TimeSpan.FromSeconds(0.5), 0.5f, Token);
+        player.Play();
+
+        Assert.Same(next, await advanced.Task.WaitAsync(TimeSpan.FromSeconds(10), Token));
+        Assert.InRange(player.Position.TotalSeconds, 0, 0.4); // the new song's time, from the start of the fade
+        Assert.Equal(PlaybackState.Playing, player.State);
+        Assert.Equal(0.5f, player.Gain);
+        Assert.Equal(0, ended);
+    }
+
+    [Fact]
+    public async Task A_gain_set_after_loading_applies_from_the_first_sample()
+    {
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 1)), Token);
+        player.Gain = 0;
+
+        player.Play();
+        await Task.Delay(300, Token);
+        player.Pause();
+
+        Assert.Equal(0, _outputs[0].Peak(from: 0));
+    }
+
     // The view model calls these on the UI thread, whose context cannot run anything while it is blocked in them.
     [Fact]
     public async Task The_synchronous_calls_do_not_deadlock_on_a_thread_with_a_synchronization_context()

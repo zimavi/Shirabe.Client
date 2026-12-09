@@ -78,3 +78,23 @@ public interface IAudioPlayer : IDisposable
 
     void Seek(TimeSpan position);
 }
+
+/// <summary>
+/// An <see cref="IAudioPlayer"/> that can be told what follows the loaded source, to join it on without a gap or fade it
+/// in. Not every player can.
+/// </summary>
+public interface IPreloadingPlayer
+{
+    /// <summary>
+    /// Playback has moved on to a source given to <see cref="SetNextAsync"/>, as its fade begins. <see cref="IAudioPlayer.Ended"/>
+    /// is not raised for the one before. May be raised on a non-UI thread.
+    /// </summary>
+    event EventHandler<IMediaSource>? Advanced;
+
+    /// <summary>
+    /// Replaces what follows; null for nothing. Loading or releasing drops it. <paramref name="gain"/> is its
+    /// <see cref="IAudioPlayer.Gain"/>.
+    /// </summary>
+    Task SetNextAsync(IMediaSource? source, TimeSpan crossfade = default, float gain = 1,
+        CancellationToken cancellationToken = default);
+}

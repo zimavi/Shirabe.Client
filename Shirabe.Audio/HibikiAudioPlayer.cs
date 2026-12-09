@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 using Hibiki.Audio;
 using Hibiki.Audio.Backends;
 using Hibiki.Audio.FFmpeg;
@@ -20,11 +22,13 @@ namespace Shirabe.Audio;
 /// The engine's commands are asynchronous and resume on the caller's context, so the synchronous members here run them
 /// on the thread pool: blocking the UI thread on them directly would deadlock.
 /// </remarks>
-public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
+public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects, IPreloadingPlayer
 {
     private readonly Func<IAudioOutputBackend>? _output;
     private readonly AudioEngine _engine;
-    private readonly GainProcessor _gain = new();
+    private readonly ConditionalWeakTable<AudioSource, IMediaSource> _following = [];
+    private AudioSource? _current;
+    private float _gain = 1;
     private readonly object _effectGate = new();
     private IAudioRegistration? _reverb;
     private IAudioRegistration? _equalizer;
@@ -42,7 +46,14 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     {
         _output = output;
         _engine = CreateEngine(stretch: true);
-        _engine.Pipeline.Register(AudioPipelineStage.PreProcessing, _gain);
+        _engine.Advanced += (_, e) =>
+        {
+            if (!_following.TryGetValue(e.Source, out var media)) return;
+            _current = e.Source;
+            _gain = e.Source.Gain;
+            // Off the engine's thread, as for Ended below.
+            ThreadPool.QueueUserWorkItem(_ => Advanced?.Invoke(this, media));
+        };
         _engine.StateChanged += (_, e) =>
         {
             // The one change nobody asked for: the output or the decoder gave up. Ending is reported by Ended.
@@ -64,6 +75,8 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     public event EventHandler? StateChanged;
 
     public event EventHandler? Ended;
+
+    public event EventHandler<IMediaSource>? Advanced;
 
     public PlaybackState State => _state;
 
@@ -132,10 +145,18 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         }
     }
 
+    // Each source has its own, applied as it is decoded, so that a cross-fade keeps both songs at their own level.
     public float Gain
     {
-        get => _gain.Gain;
-        set => _gain.Gain = Math.Max(0f, value);
+        get => _gain;
+        set
+        {
+            _gain = Math.Max(0f, value);
+            if (_current is not { } source || source.Gain == _gain) return;
+            source.Gain = _gain;
+            // What is buffered has the old gain: before playback starts, decode it again.
+            if (HasMedia && _state != PlaybackState.Playing) Try(() => _engine.SeekAsync(_engine.Position));
+        }
     }
 
     public async Task LoadAsync(IMediaSource source, CancellationToken cancellationToken = default)
@@ -144,10 +165,12 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         Release();
 
         var stream = await source.OpenReadAsync(cancellationToken).ConfigureAwait(false);
+        var opening = AudioSource.FromStream(stream);
+        opening.Gain = _gain;
         try
         {
             // The engine owns the stream from here: it disposes it when it closes the source or cannot open it.
-            await Task.Run(() => _engine.OpenAsync(AudioSource.FromStream(stream), cancellationToken), CancellationToken.None)
+            await Task.Run(() => _engine.OpenAsync(opening, cancellationToken), CancellationToken.None)
                 .ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is AudioBackendException or IOException)
@@ -156,7 +179,32 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             throw new InvalidOperationException(ex.Message, ex);
         }
 
+        _current = opening;
         Transition(PlaybackState.Paused);
+    }
+
+    public async Task SetNextAsync(IMediaSource? source, TimeSpan crossfade = default, float gain = 1,
+        CancellationToken cancellationToken = default)
+    {
+        if (!HasMedia) return;
+
+        AudioSource? next = null;
+        if (source is not null)
+        {
+            next = AudioSource.FromStream(await source.OpenReadAsync(cancellationToken).ConfigureAwait(false));
+            next.Gain = Math.Max(0f, gain);
+            _following.Add(next, source);
+        }
+
+        try
+        {
+            await _engine.SetNextAsync(next, crossfade, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is AudioBackendException or InvalidOperationException)
+        {
+            // Taking back never fails: an engine that has faulted or closed meanwhile has nothing lined up.
+            if (source is not null) throw new InvalidOperationException(ex.Message, ex);
+        }
     }
 
     public void Release()

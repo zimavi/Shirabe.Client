@@ -70,6 +70,7 @@ public class LocalLibraryTests : IDisposable
 
         var track = Assert.Single(await library.GetTracksAsync(TestContext.Current.CancellationToken));
         Assert.Equal(("Sunrise", "Artist C", "Album Y"), (track.Title, track.Artist, track.Album));
+        Assert.Equal((1, 3), (track.DiscNumber, track.TrackNumber));
 
         await using var db = OpenDb();
         var releaseTrack = await db.ReleaseTracks.Include(t => t.Release)

@@ -98,6 +98,7 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
                     r.Duration,
                     r.Sources.OrderBy(s => s.IsMissing).ThenBy(s => s.Uri).Select(s => s.Uri).First(),
                     r.ArtworkFile == null ? null : Path.Combine(_artwork.Directory, r.ArtworkFile)),
+                Place = r.ReleaseTracks.Select(t => new { t.DiscNumber, t.TrackNumber }).FirstOrDefault(),
                 Credits = r.Credits.Where(c => c.Role == CreditRoles.Artist || c.Role == CreditRoles.Featured)
                     .OrderBy(c => c.SortOrder).Select(c => new { c.Artist.Name, c.Role }).ToList(),
             })
@@ -106,7 +107,11 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
         var tracks = rows.Select(row =>
         {
             CreditedArtist[] artists = [.. row.Credits.Select(c => new CreditedArtist(c.Name, c.Role))];
-            return row.Track with { Artist = Resolution.Join(artists), Artists = artists };
+            return row.Track with
+            {
+                Artist = Resolution.Join(artists), Artists = artists,
+                DiscNumber = row.Place?.DiscNumber, TrackNumber = row.Place?.TrackNumber,
+            };
         }).ToList();
 
         var covered = await WithPluginCoversAsync(db, WithDocuments(tracks, documents), cancellationToken);

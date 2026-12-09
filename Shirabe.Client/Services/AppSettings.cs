@@ -186,6 +186,13 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool Reverb { get; set; }
 
+    /// <summary>How long a song fades into the next one, in seconds; 0 is off.</summary>
+    public int CrossfadeSeconds
+    {
+        get;
+        set => SetProperty(ref field, Math.Clamp(value, 0, 12));
+    }
+
     [ObservableProperty] public partial bool EqualizerEnabled { get; set; }
 
     /// <summary>The bands of the parametric equalizer. Not saved yet: those of the sliders there used to be.</summary>

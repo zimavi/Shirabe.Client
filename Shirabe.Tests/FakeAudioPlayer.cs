@@ -3,7 +3,7 @@ using Shirabe.Core.Playback;
 
 namespace Shirabe.Tests;
 
-internal sealed class FakeAudioPlayer : IAudioPlayer
+internal class FakeAudioPlayer : IAudioPlayer
 {
     public PlaybackState State { get; private set; }
 

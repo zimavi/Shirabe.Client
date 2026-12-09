@@ -77,6 +77,11 @@ public sealed record TrackSummary(
 {
     private readonly ArtistList _artists = new([]);
 
+    /// <summary>The place on <see cref="Album"/>, if known.</summary>
+    public int? DiscNumber { get; init; }
+
+    public int? TrackNumber { get; init; }
+
     /// <summary>The artists <see cref="Artist"/> joins, main and featured, one by one; empty for a song outside the library.</summary>
     public IReadOnlyList<CreditedArtist> Artists
     {
