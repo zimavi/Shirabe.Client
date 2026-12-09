@@ -167,10 +167,12 @@ public partial class App : Application
             SyncPresence();
             var session = new SessionStore(Path.Combine(dataFolder, "session.json"), settings);
             var gcLog = player is null ? null : GcLog.FromEnvironment(player); // only with SHIRABE_GC_LOG set
+            var gcMode = player is null ? null : new PlaybackGcMode(player);
             desktop.Exit += (_, _) =>
             {
                 session.Flush(); // before the player goes away: it reads the position
                 gcLog?.Dispose();
+                gcMode?.Dispose();
                 presence?.Dispose();
                 plugins.StopAllAsync().Wait(TimeSpan.FromSeconds(5)); // the plugins' own stop calls are cut off after ten seconds each
                 player?.Dispose();
