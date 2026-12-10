@@ -585,6 +585,40 @@ public sealed class PluginManager
     /// <summary>The metadata providers the user allows, in the user's order.</summary>
     public IReadOnlyList<GuardedProvider<IMetadataProvider>> MetadataProviders => Providers<IMetadataProvider>(PluginPermissions.MetadataProvide);
 
+    /// <summary>The sound effects the user allows, in the user's plugin order. Only a plugin running inside Shirabe can offer one.</summary>
+    public IReadOnlyList<PluginDspFactory> DspFactories
+    {
+        get
+        {
+            var found = new List<(string Id, string Name, IDspProcessorFactory Factory)>();
+            lock (_sync)
+            {
+                foreach (var record in _state.Plugins)
+                {
+                    var entry = _entries[record.Id];
+                    if (entry.Status != PluginStatus.Running || entry.Loaded is not { Isolation: PluginIsolation.InProcess } loaded) continue;
+
+                    found.AddRange(loaded.Host.Providers<IDspProcessorFactory>().Select(f => (record.Id, loaded.Manifest.Name, f)));
+                }
+            }
+
+            var result = new List<PluginDspFactory>();
+            foreach (var (id, name, factory) in found.Where(f => IsGranted(f.Id, PluginPermissions.AudioDsp)))
+            {
+                try
+                {
+                    result.Add(new PluginDspFactory(id, name, factory, message => _services.Log(id, message)));
+                }
+                catch (Exception ex)
+                {
+                    _services.Log(id, "A sound effect was left out: " + ex.Message);
+                }
+            }
+
+            return result;
+        }
+    }
+
     private List<GuardedProvider<T>> Providers<T>(string permission) where T : class
     {
         var result = new List<GuardedProvider<T>>();
@@ -790,6 +824,7 @@ public sealed class PluginManager
         entry.Loaded = null;
         entry.Settings = null;
         entry.SandboxProblem = null;
+        RaiseChanged(); // its sound effects must leave the audio chain first, or the plugin cannot be freed
         var freed = await loaded.StopAsync(CallTimeout).ConfigureAwait(false);
         loaded = null;
         if (freed)

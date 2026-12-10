@@ -1088,6 +1088,10 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Name of a permission a plugin can ask for.</comment></data>
     <data name="Plugins_Perm_notifications_description" xml:space="preserve"><value>Lets the plugin show messages inside Shirabe.</value>
         <comment>Explains the permission "Show notifications".</comment></data>
+    <data name="Plugins_Perm_audio_dsp" xml:space="preserve"><value>Change the sound</value>
+        <comment>Name of a permission a plugin can ask for. The plugin adds a sound effect, such as a filter or reverb, to everything that plays.</comment></data>
+    <data name="Plugins_Perm_audio_dsp_description" xml:space="preserve"><value>Lets the plugin process all the audio you play, as it plays, and run inside Shirabe to do so. A faulty plugin can crash the app or make the sound stutter.</value>
+        <comment>Explains the permission "Change the sound". "Plugins" are add-ons made by other people.</comment></data>
     <data name="Plugins_Perm_network" xml:space="preserve"><value>Connect to {0}</value>
         <comment>Name of a permission a plugin can ask for. {0} is a server name such as lyrics.example.com.</comment></data>
     <data name="Plugins_Perm_network_description" xml:space="preserve"><value>Lets the plugin send requests to this server, and use cover pictures from it.</value>
