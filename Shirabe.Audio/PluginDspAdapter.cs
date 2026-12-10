@@ -33,6 +33,9 @@ internal sealed class PluginDspAdapter(IDspProcessor inner) : IAudioProcessor
         inner.Reset();
     }
 
+    // Read by the engine after Prepare, which is where a plugin works it out.
+    public int LatencyFrames => inner.LatencyFrames;
+
     public void Process(Span<float> samples, in AudioProcessingContext context) => inner.Process(samples);
 
     public void Reset() => inner.Reset();

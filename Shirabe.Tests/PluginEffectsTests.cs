@@ -20,6 +20,8 @@ public sealed class PluginEffectsTests : IDisposable
         public int Prepared, Blocks, Resets, Disposed;
         public int BlocksAtLastReset;
 
+        public int LatencyFrames { get; init; }
+
         public void Prepare(DspFormat format, int maxFrames)
         {
             if (failToPrepare) throw new InvalidOperationException("no");
@@ -124,6 +126,31 @@ public sealed class PluginEffectsTests : IDisposable
         Assert.Equal(1, broken.Disposed);
         Assert.Equal(1, fine.Prepared);
         Assert.Empty(player.SetPluginEffects([Effect("broken", broken), Effect("fine", fine)]));
+    }
+
+    [Fact]
+    public async Task An_effect_that_delays_the_sound_is_taken_off_the_position()
+    {
+        using var player = new HibikiAudioPlayer(() => new SilentOutput());
+        TestAudio.WriteWav(_wav, 3);
+        await player.LoadAsync(new LocalFileSource(_wav), Token);
+        player.Play();
+        await Until(() => player.Position > TimeSpan.FromMilliseconds(500));
+        player.Pause();
+        var settled = TimeSpan.MinValue;
+        await Until(() =>
+        {
+            var seen = settled;
+            settled = player.Position;
+            Thread.Sleep(30);
+            return seen == settled;
+        });
+        var before = player.Position;
+
+        // About a tenth of a second at 44.1 or 48 kHz.
+        player.SetPluginEffects([Effect("late", new Counting { LatencyFrames = 4800 })]);
+
+        Assert.InRange((before - player.Position).TotalMilliseconds, 85, 115);
     }
 
     [Fact]
