@@ -94,6 +94,9 @@
                                             <ComboBoxItem Content="{loc:T Audio_BandPeak}" />
                                             <ComboBoxItem Content="{loc:T Audio_BandLowShelf}" />
                                             <ComboBoxItem Content="{loc:T Audio_BandHighShelf}" />
+                                            <ComboBoxItem Content="{loc:T Audio_BandLowPass}" />
+                                            <ComboBoxItem Content="{loc:T Audio_BandHighPass}" />
+                                            <ComboBoxItem Content="{loc:T Audio_BandNotch}" />
                                         </ComboBox>
                                         <NumericUpDown Grid.Column="1" Value="{Binding Frequency}" Minimum="20"
                                                        Maximum="20000" Increment="10" FormatString="0.##"
@@ -108,14 +111,21 @@
                                             <PathIcon Data="{DynamicResource Icon.Close}" Width="14" Height="14" />
                                         </Button>
                                     </Grid>
-                                    <Grid ColumnDefinitions="*,56" ColumnSpacing="8">
-                                        <Slider Theme="{StaticResource ShirabeSlider}" Minimum="-24" Maximum="24"
-                                                SmallChange="0.5" LargeChange="3" TickFrequency="0.1"
+                                    <Grid ColumnDefinitions="Auto,*,56" ColumnSpacing="8">
+                                        <CheckBox IsChecked="{Binding Enabled}" Content="{loc:T Audio_BandEnabled}"
+                                                  AutomationProperties.Name="{Binding EnabledName}" />
+                                        <Slider Grid.Column="1" Theme="{StaticResource ShirabeSlider}" Minimum="-24"
+                                                Maximum="24" SmallChange="0.5" LargeChange="3" TickFrequency="0.1"
                                                 IsSnapToTickEnabled="True" Value="{Binding Gain, Mode=TwoWay}"
+                                                IsVisible="{Binding HasGain}"
                                                 AutomationProperties.Name="{Binding GainName}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding GainText}" TextAlignment="Right"
-                                                   VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="2" Text="{Binding GainText}" TextAlignment="Right"
+                                                   VerticalAlignment="Center" IsVisible="{Binding HasGain}"
                                                    Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <ComboBox Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding SlopeOptions}" SelectedIndex="{Binding SlopeIndex}"
+                                                  IsVisible="{Binding IsPassBand}"
+                                                  AutomationProperties.Name="{Binding SlopeName}" />
                                     </Grid>
                                 </StackPanel>
                             </DataTemplate>
