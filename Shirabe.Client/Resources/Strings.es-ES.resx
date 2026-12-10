@@ -233,6 +233,28 @@
         <comment>Shown when the chosen file holds no usable filter.</comment></data>
   <data name="Audio_ImportFailed" xml:space="preserve"><value>No se pudo leer el archivo.</value>
         <comment>Shown when the chosen file cannot be opened.</comment></data>
+  <data name="Audio_Presets" xml:space="preserve"><value>Preajustes</value>
+      <comment>Title of the setting that lists the saved equalizer presets.</comment></data>
+  <data name="Audio_PresetsDescription" xml:space="preserve"><value>Al elegir uno se aplican las bandas y el preamplificador, y se activa el ecualizador.</value>
+      <comment>Explanation under the equalizer presets title.</comment></data>
+  <data name="Audio_PresetSaveAs" xml:space="preserve"><value>Guardar el ecualizador actual como</value>
+      <comment>Title of the row where the current equalizer is saved as a preset.</comment></data>
+  <data name="Audio_PresetName" xml:space="preserve"><value>Nombre del preajuste</value>
+      <comment>Placeholder of the box for the name of a new equalizer preset.</comment></data>
+  <data name="Audio_PresetSave" xml:space="preserve"><value>Guardar</value>
+      <comment>Button that saves the current equalizer as a preset.</comment></data>
+  <data name="Audio_PresetReplace" xml:space="preserve"><value>Reemplazar</value>
+      <comment>Button that saves the equalizer over an existing preset of the same name.</comment></data>
+  <data name="Audio_PresetDelete" xml:space="preserve"><value>Eliminar</value>
+      <comment>Button that deletes the chosen equalizer preset.</comment></data>
+  <data name="Audio_PresetSaveFailed" xml:space="preserve"><value>No se pudo guardar el preajuste: {0}</value>
+      <comment>Shown when a preset cannot be written. {0} is the reason.</comment></data>
+  <data name="Preset_NeedsName" xml:space="preserve"><value>necesita un "name"</value>
+      <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NeedsBands" xml:space="preserve"><value>necesita una lista "bands"</value>
+      <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NameTaken" xml:space="preserve"><value>ya existe un preajuste llamado "{0}"</value>
+      <comment>Problem listed under the presets. It follows the file name and a colon. {0} is the preset's name.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} dB</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>VOLUMEN</value>

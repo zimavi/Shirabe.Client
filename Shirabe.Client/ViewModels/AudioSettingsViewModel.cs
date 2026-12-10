@@ -17,19 +17,25 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
 {
     private readonly IAudioOutput? _output;
     private readonly IFilePicker? _files;
+    private readonly EqualizerPresetStore? _presets;
     private bool _listChanging;
+    private bool _applyingPreset;
+    private EqualizerPreset? _selectedPreset;
 
     /// <param name="output">Null: the player cannot say or change where the sound goes.</param>
+    /// <param name="presets">Null: no folder to keep presets in, so the preset controls are hidden.</param>
     public AudioSettingsViewModel(AppSettings settings, IAudioOutput? output = null, PlayerViewModel? player = null,
-        IFilePicker? files = null)
+        IFilePicker? files = null, EqualizerPresetStore? presets = null)
         : base("Audio_Title", "Audio_Description", "Icon.Settings.Audio")
     {
         Settings = settings;
         _output = output;
         _files = files;
+        _presets = presets;
         SupportsCrossfade = player?.SupportsCrossfade ?? false;
         Bands = Rows();
         Refresh();
+        ReloadPresets();
 
         // shortcut: never unsubscribed, fine while the settings pages live as long as the app
         if (player is not null) player.TrackLoaded += (_, _) => RefreshInfo();
@@ -38,6 +44,10 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
         {
             if (e.PropertyName == nameof(AppSettings.EqualizerPreamp)) OnPropertyChanged(nameof(PreampText));
             if (e.PropertyName == nameof(AppSettings.CrossfadeSeconds)) OnPropertyChanged(nameof(CrossfadeText));
+            // Once the sound no longer is what the preset says, the list must not claim it is.
+            if (e.PropertyName is nameof(AppSettings.ParametricBands) or nameof(AppSettings.EqualizerPreamp)
+                && !_applyingPreset)
+                ShowSelected(null);
             if (e.PropertyName != nameof(AppSettings.ParametricBands)) return;
 
             // New rows only when their number changes, so that a field being edited keeps the focus.
@@ -54,14 +64,15 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
             OnPropertyChanged(nameof(PreampText));
             OnPropertyChanged(nameof(CrossfadeText));
             ImportMessage = null; // made in the previous language
+            _presets?.Reload(); // so are the reasons given for the files that cannot be used
+            ShowPresets();
+            OnPropertyChanged(nameof(PresetSaveText));
         });
     }
 
     public AppSettings Settings { get; }
 
     public bool HasOutput => _output is not null;
-
-    /// <summary>False when the effects add-on is missing: keep pitch, reverb and the equaliser are greyed out.</summary>
 
     /// <summary>False with a player that cannot be told the next song: the setting is hidden.</summary>
     public bool SupportsCrossfade { get; }
@@ -126,6 +137,117 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
         ImportMessage = skipped == 0
             ? Loc.Get("Audio_Imported", bands.Length)
             : Loc.Get("Audio_ImportedSome", bands.Length, skipped);
+    }
+
+    public bool CanUsePresets => _presets is not null;
+
+    [ObservableProperty] public partial IReadOnlyList<EqualizerPreset> Presets { get; set; } = [];
+
+    /// <summary>The preset the equaliser currently is; null once it has been changed by hand.</summary>
+    public EqualizerPreset? SelectedPreset
+    {
+        get => _selectedPreset;
+        set
+        {
+            // A combo box writes null back while its list is being replaced; that is not the user choosing.
+            if (value is null || value == _selectedPreset) return;
+            ShowSelected(value);
+            Apply(value);
+        }
+    }
+
+    /// <summary>What the Save button saves under; the one picked from the list, until it is changed.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PresetSaveText))]
+    [NotifyCanExecuteChangedFor(nameof(SavePresetCommand))]
+    public partial string PresetName { get; set; } = "";
+
+    /// <summary>"Replace" when saving would overwrite a preset, so that it is not done by accident.</summary>
+    public string PresetSaveText => Loc.Get(_presets?.Exists(PresetName) == true ? "Audio_PresetReplace" : "Audio_PresetSave");
+
+    /// <summary>Why a preset could not be saved or deleted, or which files in the folder cannot be used.</summary>
+    [ObservableProperty] public partial string? PresetMessage { get; set; }
+
+    [RelayCommand(CanExecute = nameof(CanSavePreset))]
+    private void SavePreset()
+    {
+        var preset = new EqualizerPreset(PresetName.Trim(), Settings.EqualizerPreamp, Settings.ParametricBands);
+        try
+        {
+            _presets!.Save(preset);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            PresetMessage = Loc.Get("Audio_PresetSaveFailed", ex.Message);
+            return;
+        }
+
+        ShowPresets(preset.Name);
+    }
+
+    private bool CanSavePreset() => _presets is not null && !string.IsNullOrWhiteSpace(PresetName);
+
+    [RelayCommand(CanExecute = nameof(CanDeletePreset))]
+    private void DeletePreset()
+    {
+        try
+        {
+            _presets!.Delete(_selectedPreset!.Name);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            PresetMessage = ex.Message;
+            return;
+        }
+
+        ShowPresets();
+    }
+
+    private bool CanDeletePreset() => _selectedPreset is not null;
+
+    private void ReloadPresets()
+    {
+        _presets?.Reload();
+        ShowPresets();
+    }
+
+    /// <summary>Lists what the store holds, keeping the pick (by name) if it is still there.</summary>
+    private void ShowPresets(string? select = null)
+    {
+        if (_presets is null) return;
+
+        select ??= _selectedPreset?.Name;
+        Presets = _presets.Presets;
+        ShowSelected(Presets.FirstOrDefault(preset => string.Equals(preset.Name, select, StringComparison.OrdinalIgnoreCase)));
+        PresetMessage = _presets.Problems.Count == 0 ? null : string.Join(Environment.NewLine, _presets.Problems);
+        OnPropertyChanged(nameof(PresetSaveText));
+    }
+
+    private void ShowSelected(EqualizerPreset? preset)
+    {
+        if (preset == _selectedPreset) return;
+
+        _selectedPreset = preset;
+        OnPropertyChanged(nameof(SelectedPreset));
+        DeletePresetCommand.NotifyCanExecuteChanged();
+        if (preset is not null) PresetName = preset.Name;
+    }
+
+    private void Apply(EqualizerPreset preset)
+    {
+        _applyingPreset = true;
+        try
+        {
+            Settings.ParametricBands = preset.Bands;
+            Settings.EqualizerPreamp = preset.Preamp;
+            Settings.EqualizerEnabled = true; // picking a preset to hear it is the point
+        }
+        finally
+        {
+            _applyingPreset = false;
+        }
+
+        ImportMessage = null;
     }
 
     private IReadOnlyList<EqualizerBandViewModel> Rows() =>
