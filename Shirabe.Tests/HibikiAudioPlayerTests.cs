@@ -344,6 +344,33 @@ public class HibikiAudioPlayerTests : IDisposable
         player.PlayEffect(effect);
     }
 
+    // The filters measured on a tone and compared with the curve the app draws: what the editor shows is what is heard.
+    [Theory]
+    [InlineData(EqualizerFilter.Peak, 1.4, 1400)]
+    [InlineData(EqualizerFilter.LowShelf, 2.5, 700)]
+    [InlineData(EqualizerFilter.LowShelf, 0.4, 1500)]
+    [InlineData(EqualizerFilter.HighShelf, 2.5, 1400)]
+    public async Task The_equaliser_changes_a_tone_as_much_as_its_curve_says(EqualizerFilter type, double q, int tone)
+    {
+        using var player = CreatePlayer();
+        const double amplitude = 0.1;
+        var path = NewTempPath(".wav");
+        TestAudio.WriteTone(path, tone, amplitude);
+        EqualizerBand[] bands = [new(type, 1000, 12, q)];
+        player.Equalizer = bands;
+        player.EqualizerPreamp = -2;
+        await player.LoadAsync(new LocalFileSource(path), Token);
+
+        player.Play();
+        await Task.Delay(1200, Token);
+        player.Pause();
+
+        var rate = player.GetOutput()!.SampleRate;
+        var expected = ParametricEq.ResponseDb(bands, tone, rate) - ParametricEq.PeakDb(bands, rate) - 2;
+        var level = _outputs[0].Peak(from: 0.3); // past the filter's start
+        Assert.Equal(expected, 20 * Math.Log10(level / amplitude), tolerance: 0.2);
+    }
+
     [Fact]
     public async Task Reverb_leaves_an_echo_loud_enough_to_hear_after_the_sound_stops()
     {

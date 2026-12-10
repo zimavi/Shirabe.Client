@@ -24,4 +24,29 @@ internal static class TestAudio
         for (var i = 0; i < samples; i++)
             writer.Write((short)(Math.Sin(2 * Math.PI * 440 * i / rate) * 8000));
     }
+
+    /// <summary>Writes two seconds of a stereo 16-bit 44.1 kHz sine wave.</summary>
+    public static void WriteTone(string path, int frequency, double amplitude)
+    {
+        const int rate = 44100, frames = rate * 2;
+        using var writer = new BinaryWriter(File.Create(path));
+        writer.Write("RIFF"u8);
+        writer.Write(36 + frames * 4);
+        writer.Write("WAVEfmt "u8);
+        writer.Write(16);
+        writer.Write((short)1); // PCM
+        writer.Write((short)2); // stereo
+        writer.Write(rate);
+        writer.Write(rate * 4);
+        writer.Write((short)4);
+        writer.Write((short)16);
+        writer.Write("data"u8);
+        writer.Write(frames * 4);
+        for (var frame = 0; frame < frames; frame++)
+        {
+            var sample = (short)Math.Round(amplitude * 32768 * Math.Sin(2 * Math.PI * frequency * frame / rate));
+            writer.Write(sample);
+            writer.Write(sample);
+        }
+    }
 }
