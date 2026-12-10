@@ -216,6 +216,8 @@
         <comment>Explanation under the "Equalizer" switch.</comment></data>
     <data name="Audio_EqualizerReset" xml:space="preserve"><value>Reset equalizer</value>
         <comment>Button that puts every equalizer slider back to zero.</comment></data>
+    <data name="Audio_BandValues" xml:space="preserve"><value>Band values</value>
+        <comment>Heading of a fold-out list of the equalizer bands, to edit them by numbers instead of on the graph.</comment></data>
     <data name="Audio_BandType" xml:space="preserve"><value>Type</value>
         <comment>Column heading and part of a control name: the kind of equalizer filter.</comment></data>
     <data name="Audio_BandFrequency" xml:space="preserve"><value>Frequency (Hz)</value>

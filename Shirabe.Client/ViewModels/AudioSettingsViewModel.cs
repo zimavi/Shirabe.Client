@@ -51,7 +51,11 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
             if (e.PropertyName != nameof(AppSettings.ParametricBands)) return;
 
             // New rows only when their number changes, so that a field being edited keeps the focus.
-            if (Bands.Count != settings.ParametricBands.Length) Bands = Rows();
+            if (Bands.Count != settings.ParametricBands.Length)
+            {
+                SelectedBand = -1; // the numbers of the bands have shifted; the graph picks the one it added
+                Bands = Rows();
+            }
             else
                 foreach (var band in Bands)
                     band.Refresh();
@@ -84,6 +88,14 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddBandCommand))]
     public partial IReadOnlyList<EqualizerBandViewModel> Bands { get; set; }
+
+    /// <summary>The band whose circle is picked on the graph, or -1; its row is marked.</summary>
+    [ObservableProperty] public partial int SelectedBand { get; set; } = -1;
+
+    partial void OnSelectedBandChanged(int value)
+    {
+        foreach (var (band, index) in Bands.Select((band, index) => (band, index))) band.IsSelected = index == value;
+    }
 
     public string PreampText => Decibels(Settings.EqualizerPreamp);
 
@@ -251,7 +263,8 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
     }
 
     private IReadOnlyList<EqualizerBandViewModel> Rows() =>
-        [.. Enumerable.Range(0, Settings.ParametricBands.Length).Select(band => new EqualizerBandViewModel(Settings, band))];
+        [.. Enumerable.Range(0, Settings.ParametricBands.Length)
+            .Select(band => new EqualizerBandViewModel(Settings, band) { IsSelected = band == SelectedBand })];
 
     internal static string Decibels(double value) =>
         Loc.Get("Audio_Decibels", value.ToString("+0.#;-0.#;0", CultureInfo.InvariantCulture));
@@ -352,6 +365,9 @@ public sealed partial class EqualizerBandViewModel(AppSettings settings, int ind
 {
     private EqualizerBand Band => settings.ParametricBands[index];
 
+    /// <summary>Its circle is the one picked on the graph.</summary>
+    [ObservableProperty] public partial bool IsSelected { get; set; }
+
     /// <summary>The position in the list of <see cref="EqualizerFilter"/>; -1 while a combo box is being set up.</summary>
     public int TypeIndex
     {
@@ -368,7 +384,7 @@ public sealed partial class EqualizerBandViewModel(AppSettings settings, int ind
     }
 
     /// <summary>Peaks and shelves have a gain; the other filters do not.</summary>
-    public bool HasGain => Band.Type is EqualizerFilter.Peak or EqualizerFilter.LowShelf or EqualizerFilter.HighShelf;
+    public bool HasGain => ParametricEq.HasGain(Band.Type);
 
     public bool IsPassBand => Band.Type is EqualizerFilter.LowPass or EqualizerFilter.HighPass;
 

@@ -26,7 +26,7 @@ public sealed record EqualizerBand(
 {
     /// <summary>Whether the band changes nothing, so that an equalizer made of such bands can stay out of the way.</summary>
     public bool DoesNothing() =>
-        !Enabled || (Type is EqualizerFilter.Peak or EqualizerFilter.LowShelf or EqualizerFilter.HighShelf && Gain == 0);
+        !Enabled || (ParametricEq.HasGain(Type) && Gain == 0);
 }
 
 /// <summary>The limits of the equalizer and what its bands do, by the biquads of the Audio EQ Cookbook.</summary>
@@ -39,6 +39,10 @@ public static class ParametricEq
     public const double MinQ = 0.1;
     public const double MaxQ = 30;
     public const double MaxPreamp = 12;
+
+    /// <summary>Peaks and shelves have a gain; the other filters do not.</summary>
+    public static bool HasGain(EqualizerFilter type) =>
+        type is EqualizerFilter.Peak or EqualizerFilter.LowShelf or EqualizerFilter.HighShelf;
 
     /// <summary>The Q at which a pass filter has no resonance (Butterworth).</summary>
     public const double FlatQ = 0.70710678118654757;
