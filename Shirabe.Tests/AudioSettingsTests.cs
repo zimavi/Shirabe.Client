@@ -92,11 +92,13 @@ public class AudioSettingsTests
     public void The_player_follows_keep_pitch_reverb_and_the_equaliser()
     {
         _settings.Reverb = true;
-        _settings.EqualizerGains = [3, -3];
+        _settings.ParametricBands = ParametricEq.FromGains([3, -3]);
+        _settings.EqualizerPreamp = -4;
         Player();
         Assert.True(_engine.Reverb);
         Assert.False(_engine.KeepPitch);
         Assert.Empty(_engine.Equalizer); // switched off: the saved bands wait
+        Assert.Equal(0, _engine.EqualizerPreamp);
 
         _settings.KeepPitch = true;
         _settings.Reverb = false;
@@ -104,43 +106,126 @@ public class AudioSettingsTests
 
         Assert.True(_engine.KeepPitch);
         Assert.False(_engine.Reverb);
-        Assert.Equal([3, -3, 0, 0, 0, 0, 0, 0, 0, 0], _engine.Equalizer);
+        Assert.Equal([3, -3, 0, 0, 0, 0, 0, 0, 0, 0], _engine.Equalizer.Select(band => band.Gain));
+        Assert.Equal(-4, _engine.EqualizerPreamp);
     }
 
     [Fact]
-    public void An_equaliser_slider_changes_its_band_and_reset_flattens_all()
+    public void An_equaliser_row_changes_its_band_and_reset_brings_back_ten_flat_ones()
+    {
+        var page = new AudioSettingsViewModel(_settings, player: Player());
+        _settings.EqualizerEnabled = true;
+        var rows = page.Bands;
+
+        page.Bands[5].Gain = 4;
+        page.Bands[5].TypeIndex = (int)EqualizerFilter.HighShelf;
+        page.Bands[5].TypeIndex = -1; // what a combo box says while it has no selection
+        page.Bands[5].Frequency = 1500;
+        page.Bands[5].Frequency = null; // an emptied box
+        page.Bands[5].Q = 99;
+
+        Assert.Same(rows, page.Bands); // the same rows, so that the one being typed in keeps the focus
+        Assert.Equal(new EqualizerBand(EqualizerFilter.HighShelf, 1500, 4, 30), _engine.Equalizer[5]);
+        Assert.Equal(("+4 dB", "Band 6: Gain"), (page.Bands[5].GainText, page.Bands[5].GainName));
+
+        _settings.EqualizerPreamp = -3;
+        page.ResetEqualizerCommand.Execute(null);
+
+        Assert.Equal(ParametricEq.FromGains([]), _engine.Equalizer);
+        Assert.Equal((0, "0 dB"), (_engine.EqualizerPreamp, page.PreampText));
+    }
+
+    [Fact]
+    public async Task Import_replaces_the_bands_and_a_file_without_any_changes_nothing()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".txt");
+        try
+        {
+            var picker = new FakeFilePicker { OpenResult = path };
+            var page = new AudioSettingsViewModel(_settings, player: Player(), files: picker);
+            _settings.EqualizerPreamp = 5;
+            File.WriteAllText(path, "Preamp: -4 dB\nFilter 1: ON PK Fc 300 Hz Gain 4 dB Q 2\nFilter 2: ON LP Fc 9 Hz");
+
+            await page.ImportCommand.ExecuteAsync(null);
+
+            Assert.Equal([new(EqualizerFilter.Peak, 300, 4, 2)], _settings.ParametricBands);
+            Assert.Equal(0, _settings.EqualizerPreamp);
+            Assert.Equal("Bands imported: 1. Filters left out: 1.", page.ImportMessage);
+
+            File.WriteAllText(path, "not an equalizer");
+            await page.ImportCommand.ExecuteAsync(null);
+            Assert.Equal("No usable filters in that file. Nothing was changed.", page.ImportMessage);
+
+            File.WriteAllText(path, new string(' ', EqualizerFile.MaxLength) + "\nFilter: ON PK Fc 9 Hz Gain 1 dB Q 1");
+            await page.ImportCommand.ExecuteAsync(null);
+            Assert.Single(_settings.ParametricBands);
+            Assert.Equal(300, _settings.ParametricBands[0].Frequency); // too long to be read
+
+            File.Delete(path);
+            await page.ImportCommand.ExecuteAsync(null);
+            Assert.Equal("That file could not be read.", page.ImportMessage);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Bands_can_be_added_up_to_the_limit_and_removed_to_none()
     {
         var page = new AudioSettingsViewModel(_settings, player: Player());
         _settings.EqualizerEnabled = true;
 
-        page.Bands[5].Gain = 4;
+        while (page.AddBandCommand.CanExecute(null)) page.AddBandCommand.Execute(null);
 
-        Assert.Equal(10, page.Bands.Count);
-        Assert.Equal(("1 kHz", "+4 dB"), (page.Bands[5].Label, page.Bands[5].GainText));
-        Assert.Equal("31 Hz", page.Bands[0].Label);
-        Assert.Equal(4, _engine.Equalizer[5]);
+        Assert.Equal(ParametricEq.MaxBands, page.Bands.Count);
 
-        page.ResetEqualizerCommand.Execute(null);
+        page.Bands[0].RemoveCommand.Execute(null);
 
-        Assert.All(_engine.Equalizer, gain => Assert.Equal(0, gain));
-        Assert.Equal("0 dB", page.Bands[5].GainText);
+        Assert.Equal(62.5, _engine.Equalizer[0].Frequency);
+        while (page.Bands.Count > 0) page.Bands[^1].RemoveCommand.Execute(null);
+        Assert.Empty(_engine.Equalizer);
+    }
+
+    [Fact]
+    public void The_old_sliders_become_bands_and_stay_in_the_file_while_an_emptied_list_stays_empty()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
+        {
+            File.WriteAllText(path, """{ "EqualizerGains": [3, -3] }""");
+            var settings = AppSettings.Load(path);
+
+            Assert.Equal(ParametricEq.FromGains([3, -3]), settings.ParametricBands);
+
+            settings.ParametricBands = [];
+            var saved = AppSettings.Load(path);
+
+            Assert.Empty(saved.ParametricBands);
+            Assert.Equal([3, -3], saved.EqualizerGains!);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Theory]
-    [InlineData("""{ "EqualizerGains": null }""", 0, 0)]
-    [InlineData("""{ "EqualizerGains": [99, -99, 1.25, 0, 0, 0, 0, 0, 0, 0, 7, 7] }""", 12, -12)]
-    [InlineData("""{ "EqualizerGains": [5] }""", 5, 0)]
-    public void Equaliser_values_from_the_file_are_made_to_fit(string json, double first, double second)
+    [InlineData("""{ "ParametricBands": null, "EqualizerGains": null }""", 10, 31.25, 0)]
+    [InlineData("""{ "EqualizerGains": [99] }""", 10, 31.25, 24)]
+    [InlineData("""{ "ParametricBands": [null, { "Type": 7 }, { "Frequency": 1, "Gain": -99 }] }""", 1, 20, -24)]
+    public void Equaliser_values_from_the_file_are_made_to_fit(string json, int count, double frequency, double gain)
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
         try
         {
             File.WriteAllText(path, json);
 
-            var gains = AppSettings.Load(path).EqualizerGains;
+            var bands = AppSettings.Load(path).ParametricBands;
 
-            Assert.Equal(10, gains.Length);
-            Assert.Equal((first, second), (gains[0], gains[1]));
+            Assert.Equal(count, bands.Length);
+            Assert.Equal((frequency, gain), (bands[0].Frequency, bands[0].Gain));
         }
         finally
         {
@@ -189,6 +274,7 @@ public class AudioSettingsTests
         Assert.Equal(1f, _engine.Gain);
         await player.PlayAsync(Song("loud"));
         Assert.Equal(0.25f, _engine.Gain, 3);
+        Assert.Equal(0.25f, _engine.GainsAtLoad[^1], 3); // already in force when the song was loaded
 
         _settings.Normalization = NormalizationMode.Off;
         Assert.Equal(1f, _engine.Gain);
@@ -259,6 +345,18 @@ public class AudioSettingsTests
     }
 
     [Fact]
+    public void The_page_follows_the_output_when_the_system_moves_it()
+    {
+        var output = new FakeOutput();
+        var page = new AudioSettingsViewModel(_settings, output);
+
+        output.Output = new("Headphones", 44100, 2);
+        output.RaiseOutputChanged();
+
+        Assert.Equal("Headphones · 44.1 kHz · channels: 2", page.OutputText);
+    }
+
+    [Fact]
     public void Audio_settings_are_saved_and_odd_values_in_the_file_are_made_usable()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
@@ -319,7 +417,13 @@ public class AudioSettingsTests
             return id.Length == 0 || Devices.Any(device => device.Id == id);
         }
 
-        public OutputInfo? GetOutput() => new("Speakers", 48000, 2);
+        public OutputInfo? Output { get; set; } = new("Speakers", 48000, 2);
+
+        public OutputInfo? GetOutput() => Output;
+
+        public event EventHandler? OutputChanged;
+
+        public void RaiseOutputChanged() => OutputChanged?.Invoke(this, EventArgs.Empty);
 
         public SourceInfo? GetSource() => Source;
     }

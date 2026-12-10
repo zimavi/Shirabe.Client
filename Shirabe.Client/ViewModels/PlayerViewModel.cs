@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,7 +30,12 @@ public partial class PlayerViewModel : ViewModelBase
     private readonly AppSettings _settings;
     private readonly IReplayGainSource? _replayGain;
     private readonly PlaybackQueue _queue = new();
+    private readonly IPreloadingPlayer? _preloader;
+    private readonly ConditionalWeakTable<IMediaSource, QueueItem> _preloaded = [];
+    private (QueueItem Item, int Seconds, NormalizationMode Normalization)? _planned; // what the player was told follows
+    private Guid? _beingWritten;
     private bool _updatingPosition;
+    private bool _failed; // the player stopped on its own because of a failure: only loading again gets it going
     private double _lastAudibleVolume = 1;
 
     /// <param name="settings">The sound settings to follow. Null (tests): the defaults.</param>
@@ -47,7 +53,19 @@ public partial class PlayerViewModel : ViewModelBase
         _settings.PropertyChanged += OnSettingsChanged;
         _player.StateChanged += (_, _) => OnUiThread(() => IsPlaying = _player.State == PlaybackState.Playing);
         _player.Ended += (_, _) => OnUiThread(OnEnded);
-        _queue.Changed += (_, _) => QueueItems = [.. _queue.Items];
+        _player.Failed += (_, reason) => OnUiThread(() =>
+        {
+            _failed = true;
+            ErrorMessage = Loc.Get("Player_EngineFailed", reason);
+        });
+        _player.Degraded += (_, reason) => OnUiThread(() => ErrorMessage = Loc.Get("Player_EngineProblem", reason));
+        _preloader = player as IPreloadingPlayer;
+        if (_preloader is not null) _preloader.Advanced += (_, source) => OnUiThread(() => OnAdvanced(source));
+        _queue.Changed += (_, _) =>
+        {
+            QueueItems = [.. _queue.Items];
+            _ = PreloadNextAsync();
+        };
         RefreshOnLanguageChange(nameof(PlayPauseText), nameof(RepeatText));
     }
 
@@ -298,7 +316,23 @@ public partial class PlayerViewModel : ViewModelBase
     /// playing, nothing else can write to it (Windows refuses). Afterwards the song is loaded again at the same position,
     /// and plays on if it was playing.
     /// </summary>
+    // shortcut: a song that is still fading out stays open, so writing to it in those seconds fails with an error
     public async Task<T> WithFileReleasedAsync<T>(Guid recordingId, Func<Task<T>> action)
+    {
+        _beingWritten = recordingId;
+        try
+        {
+            await PreloadNextAsync(); // lets go of the file if it is the one lined up
+            return await WithSongReleasedAsync(recordingId, action);
+        }
+        finally
+        {
+            _beingWritten = null;
+            await PreloadNextAsync();
+        }
+    }
+
+    private async Task<T> WithSongReleasedAsync<T>(Guid recordingId, Func<Task<T>> action)
     {
         if (CurrentTrack is not { } track || track.RecordingId != recordingId || !HasMedia) return await action();
 
@@ -314,6 +348,7 @@ public partial class PlayerViewModel : ViewModelBase
             try
             {
                 await _player.LoadAsync(MediaSources.FromUri(track.MediaUri));
+                _planned = null; // releasing dropped it
                 _player.Seek(position);
                 SetPosition(position.TotalSeconds);
                 if (wasPlaying) _player.Play();
@@ -359,7 +394,11 @@ public partial class PlayerViewModel : ViewModelBase
         Seeked?.Invoke(this, EventArgs.Empty);
     }
 
-    public void SetRepeat(RepeatMode mode) => Repeat = _queue.Repeat = mode;
+    public void SetRepeat(RepeatMode mode)
+    {
+        Repeat = _queue.Repeat = mode;
+        _ = PreloadNextAsync();
+    }
 
     /// <summary>Copies the player's position to <see cref="PositionSeconds"/> without seeking.</summary>
     public void RefreshPosition() => SetPosition(_player.Position.TotalSeconds);
@@ -395,9 +434,16 @@ public partial class PlayerViewModel : ViewModelBase
                 break;
             case nameof(AppSettings.KeepPitch): _player.KeepPitch = _settings.KeepPitch; break;
             case nameof(AppSettings.Reverb): _player.Reverb = _settings.Reverb; break;
-            case nameof(AppSettings.EqualizerEnabled) or nameof(AppSettings.EqualizerGains): ApplyEqualizer(); break;
+            case nameof(AppSettings.EqualizerEnabled) or nameof(AppSettings.ParametricBands)
+                or nameof(AppSettings.EqualizerPreamp):
+                ApplyEqualizer();
+                break;
             case nameof(AppSettings.ExponentialVolume): ApplyVolume(); break;
-            case nameof(AppSettings.Normalization): ReapplyGain(); break;
+            case nameof(AppSettings.Normalization):
+                ReapplyGain();
+                _ = PreloadNextAsync();
+                break;
+            case nameof(AppSettings.CrossfadeSeconds) or nameof(AppSettings.Gapless): _ = PreloadNextAsync(); break;
         }
     }
 
@@ -406,6 +452,8 @@ public partial class PlayerViewModel : ViewModelBase
 
     /// <summary>The sound settings, for the speed menu to edit.</summary>
     public AppSettings Settings => _settings;
+
+    public bool SupportsCrossfade => _preloader is not null;
 
     /// <summary>False when the audio engine runs without its effects add-on.</summary>
     public bool SupportsEffects => _player.SupportsEffects;
@@ -441,7 +489,12 @@ public partial class PlayerViewModel : ViewModelBase
 
     private void ApplySpeed() => _player.Speed = EffectiveSpeed;
 
-    private void ApplyEqualizer() => _player.Equalizer = _settings.EqualizerEnabled ? _settings.EqualizerGains : [];
+    private void ApplyEqualizer()
+    {
+        var on = _settings.EqualizerEnabled;
+        _player.Equalizer = on ? _settings.ParametricBands : [];
+        _player.EqualizerPreamp = on ? _settings.EqualizerPreamp : 0;
+    }
 
     private void ApplyVolume() =>
         _player.Volume = (float)(_settings.ExponentialVolume ? Math.Pow(Volume, 3) : Volume);
@@ -466,6 +519,13 @@ public partial class PlayerViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(HasMedia))]
     private void TogglePlayPause()
     {
+        if (_failed)
+        {
+            // A failed engine refuses Play, so load the song again (from its start); a failure shows its own message.
+            _ = PlayCurrentAsync(skipFailures: false);
+            return;
+        }
+
         if (_player.State == PlaybackState.Playing) _player.Pause();
         else _player.Play();
     }
@@ -546,6 +606,92 @@ public partial class PlayerViewModel : ViewModelBase
         RefreshPosition();
     }
 
+    /// <summary>
+    /// With gapless or crossfade on, tells the player what comes after the current song. Called after anything that can change that;
+    /// does nothing when it has not changed.
+    /// </summary>
+    private async Task PreloadNextAsync()
+    {
+        if (_preloader is null) return;
+
+        var joined = _settings.Gapless || _settings.CrossfadeSeconds > 0;
+        var next = joined && _queue.Current?.Track == CurrentTrack ? _queue.PeekNext() : null;
+        if (next is not null && next.Track.RecordingId == _beingWritten) next = null;
+        (QueueItem Item, int Seconds, NormalizationMode Normalization)? plan =
+            next is null ? null : (next, _settings.CrossfadeSeconds, _settings.Normalization);
+        if (plan == _planned) return;
+        _planned = plan;
+
+        try
+        {
+            if (next is null)
+            {
+                await _preloader.SetNextAsync(null);
+                return;
+            }
+
+            var gain = await GainOfAsync(next.Track);
+            if (_planned != plan || CurrentTrack is not { } current) return; // overtaken
+
+            var source = MediaSources.FromUri(next.Track.MediaUri);
+            _preloaded.Add(source, next);
+            var seconds = FollowsOnAlbum(current, next.Track) ? 0 : _settings.CrossfadeSeconds;
+            await _preloader.SetNextAsync(source, TimeSpan.FromSeconds(seconds), gain);
+        }
+        catch (OperationCanceledException)
+        {
+            // A later call or a load took its place.
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
+                                       or UriFormatException or NotSupportedException)
+        {
+            // Nothing is said now: the song gets its turn when this one ends, and that says what is wrong with it.
+            await _preloader.SetNextAsync(null);
+        }
+    }
+
+    // Songs that run on into each other on the album are joined as recorded, not faded.
+    private static bool FollowsOnAlbum(TrackSummary current, TrackSummary next)
+    {
+        if (current.Album is null || current.Album != next.Album || current.TrackNumber is not { } number) return false;
+
+        var (disc, nextDisc) = (current.DiscNumber ?? 1, next.DiscNumber ?? 1);
+        return nextDisc == disc
+            ? next.TrackNumber == number + 1
+            : nextDisc == disc + 1 && next.TrackNumber == 1;
+    }
+
+    // The player has moved on by itself to what it was told follows.
+    private void OnAdvanced(IMediaSource source)
+    {
+        if (!_preloaded.TryGetValue(source, out var item)) return; // from before a load
+        _preloaded.Remove(source);
+        _planned = null;
+        if (!_queue.JumpTo(item))
+        {
+            OnEnded(); // taken out of the queue too late to stop it: go to what follows now
+            return;
+        }
+
+        Show(item.Track);
+        TrackLoaded?.Invoke(this, EventArgs.Empty);
+        _ = PreloadNextAsync();
+    }
+
+    private void Show(TrackSummary track)
+    {
+        ErrorMessage = null;
+        _failed = false;
+        Title = track.Title;
+        Subtitle = track.Artist ?? Loc.Get("Common_UnknownArtist");
+        Album = track.Album;
+        ArtworkPath = track.ArtworkPath;
+        CurrentTrack = track;
+        HasMedia = true;
+        SetPosition(0); // before the duration changes, so the slider cannot coerce an old position into a seek
+        DurationSeconds = _player.Duration?.TotalSeconds ?? 0;
+    }
+
     /// <param name="skipFailures">Move on to the next song when this one cannot be loaded, at most once around the queue.</param>
     private async Task<bool> PlayCurrentAsync(bool skipFailures)
     {
@@ -561,10 +707,18 @@ public partial class PlayerViewModel : ViewModelBase
 
     private async Task<bool> TryLoadAsync(TrackSummary track, bool play)
     {
+        // Take back what was to follow the old song, so that it cannot start while this one loads.
+        _preloaded.Clear();
+        _planned = null;
+        if (_preloader is not null) await _preloader.SetNextAsync(null);
+
         float gain;
         try
         {
             gain = await GainOfAsync(track);
+            // Before loading: a player that changes the gain after it has started decoding ramps to it from the
+            // previous song's, so the start of the song would be at the wrong level for a moment.
+            _player.Gain = gain;
             await _player.LoadAsync(MediaSources.FromUri(track.MediaUri));
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
@@ -579,18 +733,10 @@ public partial class PlayerViewModel : ViewModelBase
             return false;
         }
 
-        _player.Gain = gain;
-        ErrorMessage = null;
-        Title = track.Title;
-        Subtitle = track.Artist ?? Loc.Get("Common_UnknownArtist");
-        Album = track.Album;
-        ArtworkPath = track.ArtworkPath;
-        CurrentTrack = track;
-        HasMedia = true;
-        SetPosition(0); // before the duration changes, so the slider cannot coerce an old position into a seek
-        DurationSeconds = _player.Duration?.TotalSeconds ?? 0;
+        Show(track);
         if (play) _player.Play();
         TrackLoaded?.Invoke(this, EventArgs.Empty);
+        _ = PreloadNextAsync();
         return true;
     }
 

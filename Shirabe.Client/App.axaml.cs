@@ -166,9 +166,13 @@ public partial class App : Application
             };
             SyncPresence();
             var session = new SessionStore(Path.Combine(dataFolder, "session.json"), settings);
+            var gcLog = player is null ? null : GcLog.FromEnvironment(player); // only with SHIRABE_GC_LOG set
+            var gcMode = player is null ? null : new PlaybackGcMode(player);
             desktop.Exit += (_, _) =>
             {
                 session.Flush(); // before the player goes away: it reads the position
+                gcLog?.Dispose();
+                gcMode?.Dispose();
                 presence?.Dispose();
                 plugins.StopAllAsync().Wait(TimeSpan.FromSeconds(5)); // the plugins' own stop calls are cut off after ten seconds each
                 player?.Dispose();
@@ -267,7 +271,7 @@ public partial class App : Application
         window.Activate();
     }
 
-    // The app still opens without a working audio engine so the reason can be shown, e.g. a missing bass.dll.
+    // The app still opens without a working audio engine so the reason can be shown, e.g. a missing native library.
     private static MainViewModel CreateMainViewModel(
         ThemeCatalog themes, Func<LocalLibrary?, IDocumentStore?, StudioViewModel> studio,
         AppSettings appSettings, ChristmasState christmas, PluginsSettingsViewModel pluginsPage,
@@ -275,7 +279,10 @@ public partial class App : Application
     {
         try
         {
-            player = new BassAudioPlayer();
+            // Hibiki unless asked otherwise: BASS stays selectable until it is removed.
+            player = Environment.GetEnvironmentVariable("SHIRABE_AUDIO_ENGINE") == "bass"
+                ? new BassAudioPlayer()
+                : new HibikiAudioPlayer();
         }
         catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException
                                        or EntryPointNotFoundException or InvalidOperationException)
@@ -292,7 +299,8 @@ public partial class App : Application
 
         // Made now, not when first shown: it moves the player to the saved output device.
         var settings = new SettingsViewModel(appSettings, themes, player as IAudioOutput, playerViewModel,
-            new LastFmViewModel(account, OpenInBrowser, appSettings), christmas, pluginsPage);
+            new LastFmViewModel(account, OpenInBrowser, appSettings), christmas, pluginsPage,
+            new FilePicker(GetMainWindow));
 
         var libraryPath = GetLibraryPath();
 

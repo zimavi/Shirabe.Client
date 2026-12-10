@@ -101,3 +101,31 @@ Copyright (c) Tom Deseyn; Alp Toker
 https://github.com/tmds/Tmds.DBus
 
 Licensed under the MIT License, whose text is given above for ManagedBass.
+
+-------------------------------------------------------------------------------
+
+5. Hibiki Audio
+Copyright (c) zimavi
+https://github.com/zimavi/Hibiki.Audio
+
+Licensed under the Apache License 2.0 (see LICENSE.txt). Its native libraries
+contain the components below.
+
+6. FFmpeg 9.0.3 (libavcodec, libavformat, libavutil, libswresample)
+https://ffmpeg.org/
+
+This software uses libraries from the FFmpeg project under the LGPLv2.1 or
+later (licenses/FFmpeg-LGPL-2.1.txt). FFmpeg is unmodified and is shipped as
+separate shared libraries, which may be replaced. The exact source and the
+build instructions are with the Hibiki Audio release of the native packages:
+https://github.com/zimavi/Hibiki.Audio/releases/tag/v0.1.0-alpha.1
+
+7. miniaudio
+Copyright (c) David Reid
+https://miniaud.io/ - MIT No Attribution (MIT-0)
+
+8. Signalsmith Stretch and Signalsmith Linear
+Copyright (c) Geraint Luff / Signalsmith Audio Ltd.
+https://github.com/Signalsmith-Audio/signalsmith-stretch
+
+Licensed under the MIT License, whose text is given above for ManagedBass.

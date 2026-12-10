@@ -27,10 +27,12 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
     private bool _disposed;
     private bool _tempoStage; // the loaded stream goes through BASS_FX's tempo processing, needed to keep the pitch
     private int _reverbEffect;
-    private int _equalizerEffect;
+    private readonly List<int> _equalizerEffects = []; // one filter per band that does something
+    private double _equalizerLevel = 1; // the preamp and the headroom, as a factor
     private bool _keepPitch;
     private bool _reverb;
-    private double[] _equalizer = [];
+    private EqualizerBand[] _equalizer = [];
+    private double _preamp;
     private double _speed = 1;
     private float _gain = 1f;
     private readonly SyncProcedure _onEnd;
@@ -55,6 +57,26 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
     public event EventHandler? StateChanged;
 
     public event EventHandler? Ended;
+
+    // Never raised: BASS gives the player nothing to tell a moved device by.
+    public event EventHandler? OutputChanged
+    {
+        add { }
+        remove { }
+    }
+
+    // Never raised: BASS reports nothing the player could pass on beyond what its methods throw.
+    public event EventHandler<string>? Failed
+    {
+        add { }
+        remove { }
+    }
+
+    public event EventHandler<string>? Degraded
+    {
+        add { }
+        remove { }
+    }
 
     public PlaybackState State
     {
@@ -150,14 +172,29 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
         }
     }
 
-    public IReadOnlyList<double> Equalizer
+    public IReadOnlyList<EqualizerBand> Equalizer
     {
         get => _equalizer;
         set
         {
             lock (_gate)
             {
-                _equalizer = [.. value.Take(EqualizerBands.Frequencies.Count)];
+                _equalizer = ParametricEq.Fit(value);
+                if (_handle == 0) return;
+                ApplyEqualizer(_handle);
+                ApplyGain(_handle);
+            }
+        }
+    }
+
+    public double EqualizerPreamp
+    {
+        get => _preamp;
+        set
+        {
+            lock (_gate)
+            {
+                _preamp = Math.Clamp(value, -ParametricEq.MaxPreamp, ParametricEq.MaxPreamp);
                 if (_handle == 0) return;
                 ApplyEqualizer(_handle);
                 ApplyGain(_handle);
@@ -334,11 +371,8 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
 
     // Boosting a band turns everything down by the largest boost, so that the equaliser does not clip.
     // shortcut: neighbouring boosted bands add up to a little more than the largest one, a limiter if that is ever heard
-    private void ApplyGain(int handle)
-    {
-        var headroom = SupportsEffects ? Math.Pow(10, -Math.Max(0, _equalizer.DefaultIfEmpty().Max()) / 20) : 1;
-        Bass.ChannelSetAttribute(handle, SampleGain, (float)(_gain * headroom));
-    }
+    private void ApplyGain(int handle) =>
+        Bass.ChannelSetAttribute(handle, SampleGain, (float)(_gain * _equalizerLevel));
 
     // Caller holds _gate.
     private void ApplyReverb(int handle)
@@ -372,26 +406,45 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
     {
         if (!SupportsEffects) return;
 
-        if (_equalizer.All(gain => gain == 0))
+        // A band at or above half the sample rate is left out: BASS_FX refuses its values.
+        var rate = Bass.ChannelGetInfo(handle).Frequency;
+        EqualizerBand[] bands = [.. _equalizer.Where(band => band.Gain != 0 && band.Frequency < rate / 2.0)];
+
+        while (_equalizerEffects.Count > bands.Length)
         {
-            if (_equalizerEffect != 0) Bass.ChannelRemoveFX(handle, _equalizerEffect);
-            _equalizerEffect = 0;
-            return;
+            Bass.ChannelRemoveFX(handle, _equalizerEffects[^1]);
+            _equalizerEffects.RemoveAt(_equalizerEffects.Count - 1);
         }
 
-        if (_equalizerEffect == 0) _equalizerEffect = Bass.ChannelSetFX(handle, EffectType.PeakEQ, 0);
-        for (var band = 0; band < _equalizer.Length; band++)
+        while (_equalizerEffects.Count < bands.Length)
+            _equalizerEffects.Add(Bass.ChannelSetFX(handle, EffectType.BQF, 0));
+
+        for (var i = 0; i < bands.Length; i++) Bass.FXSetParameters(_equalizerEffects[i], Filter(bands[i]));
+
+        _equalizerLevel = Math.Pow(10, (_preamp - ParametricEq.PeakDb(bands, rate)) / 20);
+    }
+
+    private static BQFParameters Filter(EqualizerBand band)
+    {
+        var peak = band.Type == EqualizerFilter.Peak;
+        // BASS_FX shapes a shelf by a slope S instead of Q; this S gives the same filter.
+        var a = Math.Pow(10, band.Gain / 40);
+        var slope = 1 / (1 + (1 / (band.Q * band.Q) - 2) / (a + 1 / a));
+        return new BQFParameters
         {
-            // Fails, harmlessly, for a band above what the file's sample rate can hold.
-            Bass.FXSetParameters(_equalizerEffect, new PeakEQParameters
+            lFilter = band.Type switch
             {
-                lBand = band,
-                fCenter = (float)EqualizerBands.Frequencies[band],
-                fBandwidth = 1,
-                fGain = (float)Math.Clamp(_equalizer[band], -EqualizerBands.MaxGain, EqualizerBands.MaxGain),
-                lChannel = FXChannelFlags.All,
-            });
-        }
+                EqualizerFilter.LowShelf => BQFType.LowShelf,
+                EqualizerFilter.HighShelf => BQFType.HighShelf,
+                _ => BQFType.PeakingEQ,
+            },
+            fCenter = (float)band.Frequency,
+            fGain = (float)band.Gain,
+            fBandwidth = 0, // so that Q counts
+            fQ = peak ? (float)band.Q : 0,
+            fS = peak ? 0 : (float)slope,
+            lChannel = FXChannelFlags.All,
+        };
     }
 
     // A new BASS stream over the source, not yet playing. 0 when BASS cannot read it.
@@ -415,7 +468,8 @@ public sealed class BassAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects
     {
         _source = source;
         _tempoStage = tempoStage;
-        _reverbEffect = _equalizerEffect = 0;
+        _reverbEffect = 0;
+        _equalizerEffects.Clear();
         _handle = handle;
         if (Bass.ChannelGetDevice(handle) != _device) Bass.ChannelSetDevice(handle, _device); // changed meanwhile
 

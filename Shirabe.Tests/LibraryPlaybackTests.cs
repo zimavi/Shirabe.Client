@@ -1,5 +1,3 @@
-using ManagedBass;
-
 using Microsoft.Data.Sqlite;
 
 using Shirabe.Audio;
@@ -14,9 +12,8 @@ namespace Shirabe.Tests;
 
 /// <summary>
 /// The whole path a user takes: scan a folder, pick a song from the library, hear it. Real scanner, real
-/// database, real BASS on its "no sound" device. Skipped when the BASS native library is missing.
+/// database, the real Hibiki engine on an output with no hardware.
 /// </summary>
-[Collection("BASS")]
 public class LibraryPlaybackTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"shirabe-e2e-{Guid.NewGuid():N}");
@@ -30,7 +27,6 @@ public class LibraryPlaybackTests : IDisposable
     [Fact]
     public async Task A_scanned_song_can_be_played_from_its_stored_address()
     {
-        Assert.SkipUnless(IsBassAvailable(), "The BASS native library is missing, see native/README.md.");
         var music = Path.Combine(_root, "Müsik Ünï"); // spaces and non-ASCII must survive the file:// round trip
         Directory.CreateDirectory(music);
         TestAudio.WriteWav(Path.Combine(music, "Test Tone.wav"), seconds: 1);
@@ -38,7 +34,7 @@ public class LibraryPlaybackTests : IDisposable
         await library.ScanFolderAsync(music, cancellationToken: TestContext.Current.CancellationToken);
         var track = Assert.Single(await library.GetTracksAsync(TestContext.Current.CancellationToken));
 
-        using var audio = new BassAudioPlayer(device: 0);
+        using var audio = new HibikiAudioPlayer(() => new SilentOutput());
         var player = new PlayerViewModel(audio);
         await player.PlayAsync(track);
 
@@ -46,18 +42,5 @@ public class LibraryPlaybackTests : IDisposable
         Assert.Equal("Test Tone", player.Title);
         Assert.Equal(PlaybackState.Playing, audio.State);
         Assert.Equal(1.0, audio.Duration!.Value.TotalSeconds, precision: 1);
-    }
-
-    private static bool IsBassAvailable()
-    {
-        try
-        {
-            _ = Bass.Version;
-            return true;
-        }
-        catch (DllNotFoundException)
-        {
-            return false;
-        }
     }
 }

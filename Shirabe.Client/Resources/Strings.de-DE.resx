@@ -157,6 +157,18 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>Fügt der Wiedergabe einen Raumhall hinzu.</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Gapless" xml:space="preserve"><value>Lückenlose Wiedergabe</value>
+      <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+  <data name="Audio_GaplessDescription" xml:space="preserve"><value>Startet den nächsten Titel in dem Moment, in dem der aktuelle endet, ohne Pause. Überblenden tut das ebenfalls, wenn es aktiviert ist.</value>
+      <comment>Explanation under the "Gapless playback" switch.</comment></data>
+  <data name="Audio_Crossfade" xml:space="preserve"><value>Überblenden</value>
+        <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
+  <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>Blendet jeden Titel in den nächsten über. Titel, die auf einem Album aufeinanderfolgen, werden stattdessen lückenlos verbunden.</value>
+        <comment>Explanation under the "Crossfade" slider.</comment></data>
+  <data name="Audio_CrossfadeOff" xml:space="preserve"><value>Aus</value>
+        <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
+  <data name="Audio_Seconds" xml:space="preserve"><value>{0} s</value>
+        <comment>A length of time in seconds, beside a slider. {0} is a whole number.</comment></data>
   <data name="Audio_NeedsEffects" xml:space="preserve"><value>Für die Tonhöhenkorrektur, den Hall und den Equalizer wird die Bibliothek BASS_FX benötigt, die nicht geladen werden konnte.</value>
         <comment>Warning above settings that are greyed out. "BASS_FX" is the name of a library: do not translate it.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>EQUALIZER</value>
@@ -167,8 +179,46 @@
         <comment>Explanation under the "Equalizer" switch.</comment></data>
   <data name="Audio_EqualizerReset" xml:space="preserve"><value>Equalizer zurücksetzen</value>
         <comment>Button that puts every equalizer slider back to zero.</comment></data>
-  <data name="Audio_Hz" xml:space="preserve"><value>{0} Hz</value>
-        <comment>A sound frequency, the name of an equalizer slider. {0} is a number.</comment></data>
+  <data name="Audio_BandType" xml:space="preserve"><value>Typ</value>
+        <comment>Column heading and part of a control name: the kind of equalizer filter.</comment></data>
+  <data name="Audio_BandFrequency" xml:space="preserve"><value>Frequenz (Hz)</value>
+        <comment>Column heading and part of a control name. Hz is the unit.</comment></data>
+  <data name="Audio_BandGain" xml:space="preserve"><value>Pegel</value>
+        <comment>Column heading and part of a control name: how much a band boosts or cuts.</comment></data>
+  <data name="Audio_BandQ" xml:space="preserve"><value>Q</value>
+        <comment>Column heading and part of a control name: the Q factor, the width of an equalizer band.</comment></data>
+  <data name="Audio_BandPeak" xml:space="preserve"><value>Glocke</value>
+        <comment>Kind of equalizer filter: boosts or cuts around one frequency.</comment></data>
+  <data name="Audio_BandLowShelf" xml:space="preserve"><value>Tiefen-Shelf</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything below a frequency.</comment></data>
+  <data name="Audio_BandHighShelf" xml:space="preserve"><value>Höhen-Shelf</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything above a frequency.</comment></data>
+  <data name="Audio_BandName" xml:space="preserve"><value>Band {0}: {1}</value>
+        <comment>Name of a control for screen readers. {0} is the band number, {1} what the control sets.</comment></data>
+  <data name="Audio_BandAdd" xml:space="preserve"><value>Band hinzufügen</value>
+        <comment>Button that adds an equalizer band.</comment></data>
+  <data name="Audio_BandRemove" xml:space="preserve"><value>Band {0} entfernen</value>
+        <comment>Button that removes an equalizer band. {0} is the band number.</comment></data>
+  <data name="Audio_Preamp" xml:space="preserve"><value>Vorverstärkung</value>
+        <comment>Name of a slider setting the level of the equalized sound.</comment></data>
+  <data name="Audio_PreampDescription" xml:space="preserve"><value>Hebt oder senkt den bearbeiteten Klang. Über 0 dB kann er verzerren.</value>
+        <comment>Explanation under the "Preamp" slider.</comment></data>
+  <data name="Audio_Import" xml:space="preserve"><value>Datei importieren…</value>
+        <comment>Button that loads equalizer bands from a file.</comment></data>
+  <data name="Audio_ImportHint" xml:space="preserve"><value>Lädt eine Kopfhörerkorrektur von AutoEq (ParametricEQ.txt). Sie ersetzt die Bänder.</value>
+        <comment>Tooltip of the import button. AutoEq and ParametricEQ.txt are names, do not translate them.</comment></data>
+  <data name="Audio_ImportTitle" xml:space="preserve"><value>Equalizer importieren</value>
+        <comment>Title of the file dialog.</comment></data>
+  <data name="Audio_ImportFiles" xml:space="preserve"><value>Equalizer-Dateien</value>
+        <comment>Name of the file kind in the file dialog.</comment></data>
+  <data name="Audio_Imported" xml:space="preserve"><value>Importierte Bänder: {0}.</value>
+        <comment>Shown after an import. {0} is the number of bands.</comment></data>
+  <data name="Audio_ImportedSome" xml:space="preserve"><value>Importierte Bänder: {0}. Ausgelassene Filter: {1}.</value>
+        <comment>Shown after an import. {0} is the number of bands, {1} of filters that could not be used.</comment></data>
+  <data name="Audio_ImportNothing" xml:space="preserve"><value>Keine verwendbaren Filter in dieser Datei. Nichts wurde geändert.</value>
+        <comment>Shown when the chosen file holds no usable filter.</comment></data>
+  <data name="Audio_ImportFailed" xml:space="preserve"><value>Die Datei konnte nicht gelesen werden.</value>
+        <comment>Shown when the chosen file cannot be opened.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} dB</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>LAUTSTÄRKE</value>
@@ -499,6 +549,10 @@
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Keine Wiedergabe</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
+  <data name="Player_EngineFailed" xml:space="preserve"><value>Wiedergabe angehalten: {0}</value>
+      <comment>Error in the player bar when playback stopped because the audio engine or the output failed (a damaged file, a lost device). {0} is the technical reason, often in English.</comment></data>
+  <data name="Player_EngineProblem" xml:space="preserve"><value>Die Audio-Engine hat ein Problem gemeldet: {0}</value>
+      <comment>Error in the player bar when something in the audio engine failed but playback went on (for example an effect was turned off). {0} is the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlay" xml:space="preserve"><value>{0} kann nicht abgespielt werden: {1}</value>
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>{0} kann nicht erneut abgespielt werden: {1}</value>

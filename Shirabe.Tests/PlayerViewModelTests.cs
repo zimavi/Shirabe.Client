@@ -262,6 +262,40 @@ public class PlayerViewModelTests
     }
 
     [Fact]
+    public async Task A_failure_that_stops_playback_shows_why_and_Play_loads_the_song_again()
+    {
+        await _viewModel.PlayAsync(Song("A"));
+        var loads = _player.Loads.Count;
+
+        _player.RaiseFailed("the device is gone");
+
+        Assert.Contains("the device is gone", _viewModel.ErrorMessage);
+        Assert.False(_viewModel.IsPlaying);
+        Assert.True(_viewModel.HasMedia); // still on that song
+
+        // A failed engine refuses to play on; only loading gets it going.
+        _viewModel.TogglePlayPauseCommand.Execute(null);
+
+        Assert.True(SpinWait.SpinUntil(() => _player.Loads.Count == loads + 1, TimeSpan.FromSeconds(2)));
+        Assert.Null(_viewModel.ErrorMessage);
+        Assert.Equal(PlaybackState.Playing, _player.State);
+    }
+
+    [Fact]
+    public async Task A_problem_that_does_not_stop_playback_is_shown_and_Play_still_just_pauses()
+    {
+        await _viewModel.PlayAsync(Song("A"));
+        var loads = _player.Loads.Count;
+
+        _player.RaiseDegraded("an effect failed");
+        _viewModel.TogglePlayPauseCommand.Execute(null);
+
+        Assert.Contains("an effect failed", _viewModel.ErrorMessage);
+        Assert.Equal(PlaybackState.Paused, _player.State);
+        Assert.Equal(loads, _player.Loads.Count);
+    }
+
+    [Fact]
     public async Task A_track_from_an_unsupported_kind_of_address_shows_an_error_and_plays_nothing()
     {
         var track = new TrackSummary(Guid.NewGuid(), "Remote Song", "A", null, null, "https://example.test/song.mp3");

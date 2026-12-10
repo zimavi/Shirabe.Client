@@ -122,6 +122,18 @@ public sealed class PlaybackQueue(Random? random = null)
         return Current;
     }
 
+    /// <summary>
+    /// What <see cref="MoveNext"/> would give when the current song ends by itself, without moving. Null also where a new
+    /// shuffled round starts, as its order is not drawn yet.
+    /// </summary>
+    public QueueItem? PeekNext()
+    {
+        if (Current is null) return null;
+        if (Repeat == RepeatMode.One) return Current;
+        if (_position + 1 < _playOrder.Count) return _playOrder[_position + 1];
+        return Repeat == RepeatMode.All && !(_shuffle && _playOrder.Count > 1) ? _playOrder[0] : null;
+    }
+
     /// <summary>The song to play for "previous": the one before, wrapping with <see cref="RepeatMode.All"/>;
     /// at the very start the current song (to restart it).</summary>
     public QueueItem? MovePrevious()

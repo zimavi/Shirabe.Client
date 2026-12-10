@@ -1,3 +1,4 @@
+using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Media;
@@ -42,6 +43,101 @@ public class PlayerQueueViewModelTests
         _audio.RaiseEnded();
         Assert.Equal(PlaybackState.Stopped, _audio.State);
         Assert.Equal(0, _player.PositionSeconds); // rewound, ready to play again
+    }
+
+    [Fact]
+    public async Task Crossfade_tells_the_player_what_follows_and_the_queue_moves_when_it_gets_there()
+    {
+        var audio = new PreloadingFake();
+        var settings = new AppSettings { CrossfadeSeconds = 5, Gapless = false };
+        var player = new PlayerViewModel(audio, settings);
+        var loaded = 0;
+        player.TrackLoaded += (_, _) => loaded++;
+
+        await player.PlayTracksAsync(Tracks("A", "B", "C"), 0);
+        Assert.Equal(TimeSpan.FromSeconds(5), audio.Crossfade);
+        var b = audio.Next!;
+
+        audio.Advance();
+        Assert.Equal(("B", 2, 1), (player.Title, loaded, audio.Loads.Count)); // moved on without loading
+        Assert.NotSame(b, audio.Next); // C is lined up
+
+        player.SetRepeat(RepeatMode.One);
+        audio.Advance();
+        Assert.Equal("B", player.Title);
+
+        settings.CrossfadeSeconds = 0;
+        Assert.Null(audio.Next);
+    }
+
+    [Fact]
+    public async Task Gapless_lines_the_next_song_up_without_a_fade_and_the_setting_takes_it_back_and_puts_it_there_again()
+    {
+        var audio = new PreloadingFake();
+        var settings = new AppSettings(); // gapless is on by default, crossfade off
+        var player = new PlayerViewModel(audio, settings);
+
+        await player.PlayTracksAsync(Tracks("A", "B", "C"), 0);
+        Assert.NotNull(audio.Next);
+        Assert.Equal(TimeSpan.Zero, audio.Crossfade);
+
+        settings.Gapless = false;
+        Assert.Null(audio.Next);
+
+        settings.Gapless = true;
+        Assert.NotNull(audio.Next);
+    }
+
+    [Fact]
+    public async Task Songs_in_album_order_are_joined_without_a_fade()
+    {
+        var audio = new PreloadingFake();
+        var player = new PlayerViewModel(audio, new AppSettings { CrossfadeSeconds = 5 });
+        var tracks = Tracks("A", "B", "C")
+            .Select((track, i) => track with { Album = "X", TrackNumber = i == 2 ? 7 : i + 1 }).ToList();
+
+        await player.PlayTracksAsync(tracks, 0);
+        Assert.Equal(TimeSpan.Zero, audio.Crossfade);
+
+        audio.Advance(); // to B, which C does not follow on the album
+        Assert.Equal(TimeSpan.FromSeconds(5), audio.Crossfade);
+    }
+
+    [Fact]
+    public async Task A_song_that_is_lined_up_is_let_go_while_its_file_is_written()
+    {
+        var audio = new PreloadingFake();
+        var player = new PlayerViewModel(audio, new AppSettings { CrossfadeSeconds = 5 });
+        var tracks = Tracks("A", "B");
+        await player.PlayTracksAsync(tracks, 0);
+
+        Assert.True(await player.WithFileReleasedAsync(tracks[1].RecordingId, () => Task.FromResult(audio.Next is null)));
+
+        Assert.NotNull(audio.Next);
+        Assert.Equal(0, audio.Releases); // the song that plays is left alone
+    }
+
+    private sealed class PreloadingFake : FakeAudioPlayer, IPreloadingPlayer
+    {
+        public IMediaSource? Next { get; private set; }
+
+        public TimeSpan Crossfade { get; private set; }
+
+        public event EventHandler<IMediaSource>? Advanced;
+
+        public Task SetNextAsync(IMediaSource? source, TimeSpan crossfade = default, float gain = 1,
+            CancellationToken cancellationToken = default)
+        {
+            (Next, Crossfade) = (source, crossfade);
+            return Task.CompletedTask;
+        }
+
+        public void Advance()
+        {
+            var next = Next!;
+            Next = null;
+            Advanced?.Invoke(this, next);
+        }
     }
 
     [Fact]

@@ -105,11 +105,12 @@ jobs:
       - name: Test
         run: dotnet test --project Shirabe.Tests/Shirabe.Tests.csproj -c Release --no-build
 
-      # The audio tests skip themselves when BASS cannot be loaded, which would pass without testing the engine.
-      - name: Test the audio engine (no skips)
+      # The BASS tests skip themselves when BASS cannot be loaded, which would pass without testing the engine. The
+      # Hibiki ones do not skip today; this keeps it that way.
+      - name: Test the audio engines (no skips)
         run: >-
           dotnet test --project Shirabe.Tests/Shirabe.Tests.csproj -c Release --no-build
-          --filter-class "*BassAudioPlayerTests" --fail-skips on
+          --filter-class "*BassAudioPlayerTests" --filter-class "*HibikiAudioPlayerTests" --fail-skips on
 
       - name: Test the plugin sandbox (no skips)
         if: matrix.sandbox # macOS has no sandbox yet

@@ -9,16 +9,6 @@ public enum PlaybackState
     Paused,
 }
 
-/// <summary>The bands of <see cref="IAudioPlayer.Equalizer"/>: ten, an octave apart.</summary>
-public static class EqualizerBands
-{
-    public static IReadOnlyList<double> Frequencies { get; } =
-        [31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
-
-    /// <summary>The furthest a band goes either way, in dB.</summary>
-    public const double MaxGain = 12;
-}
-
 /// <summary>
 /// Plays one source at a time. Independent of any UI framework and of the engine behind it.
 /// </summary>
@@ -53,8 +43,14 @@ public interface IAudioPlayer : IDisposable
     /// <summary>Adds a room reverb.</summary>
     bool Reverb { get; set; }
 
-    /// <summary>Gain in dB for each of <see cref="EqualizerBands.Frequencies"/>; empty or all zero is off.</summary>
-    IReadOnlyList<double> Equalizer { get; set; }
+    /// <summary>
+    /// The parametric equalizer; empty or all zero gain does nothing. Boosts lower the overall level by as much as the
+    /// bands together reach, so that they do not clip.
+    /// </summary>
+    IReadOnlyList<EqualizerBand> Equalizer { get; set; }
+
+    /// <summary>A level in dB on top of that, for the equalizer only. Above 0 it may clip.</summary>
+    double EqualizerPreamp { get; set; }
 
     /// <summary>A second factor on the samples, for loudness normalisation. Unlike <see cref="Volume"/> it may exceed 1.</summary>
     float Gain { get; set; }
@@ -64,6 +60,19 @@ public interface IAudioPlayer : IDisposable
 
     /// <summary>Raised when the loaded source plays to its end. May be raised on a non-UI thread.</summary>
     event EventHandler? Ended;
+
+    /// <summary>
+    /// Raised, with the reason, when playback stopped because the engine or the output failed (a damaged file, a lost
+    /// device). <see cref="State"/> is then <see cref="PlaybackState.Stopped"/>; loading a source again is the way on.
+    /// Players that cannot fail this way never raise it. May be raised on a non-UI thread.
+    /// </summary>
+    event EventHandler<string>? Failed;
+
+    /// <summary>
+    /// Raised, with the reason, when something failed that did not stop playback, such as an effect that was turned
+    /// off. May be raised on a non-UI thread.
+    /// </summary>
+    event EventHandler<string>? Degraded;
 
     /// <summary>Replaces the current source and leaves the player paused at the start.</summary>
     Task LoadAsync(IMediaSource source, CancellationToken cancellationToken = default);
@@ -81,4 +90,24 @@ public interface IAudioPlayer : IDisposable
     void Stop();
 
     void Seek(TimeSpan position);
+}
+
+/// <summary>
+/// An <see cref="IAudioPlayer"/> that can be told what follows the loaded source, to join it on without a gap or fade it
+/// in. Not every player can.
+/// </summary>
+public interface IPreloadingPlayer
+{
+    /// <summary>
+    /// Playback has moved on to a source given to <see cref="SetNextAsync"/>, as its fade begins. <see cref="IAudioPlayer.Ended"/>
+    /// is not raised for the one before. May be raised on a non-UI thread.
+    /// </summary>
+    event EventHandler<IMediaSource>? Advanced;
+
+    /// <summary>
+    /// Replaces what follows; null for nothing. Loading or releasing drops it. <paramref name="gain"/> is its
+    /// <see cref="IAudioPlayer.Gain"/>.
+    /// </summary>
+    Task SetNextAsync(IMediaSource? source, TimeSpan crossfade = default, float gain = 1,
+        CancellationToken cancellationToken = default);
 }
