@@ -81,6 +81,7 @@ public partial class App : Application
         _ = new Appearance(this, settings, themes, christmas,
             mainViewModel.Player); // subscribes itself; applies the theme before any window exists
         if (mainViewModel.Player is { } playerForPlugins) pluginServices.UsePlayer(playerForPlugins);
+        if (player is HibikiAudioPlayer hibiki) _ = new PluginEffects(plugins, hibiki, pluginServices.Log);
         if (player is ISoundEffects effects)
         {
             var engine = player;
