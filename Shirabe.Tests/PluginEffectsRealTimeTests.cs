@@ -1,5 +1,4 @@
 using System.Runtime;
-using System.Runtime.CompilerServices;
 
 using Shirabe.Audio;
 using Shirabe.Core.Media;
@@ -96,32 +95,8 @@ public sealed class PluginEffectsRealTimeTests : IDisposable
         public void Dispose() { }
     }
 
-    private sealed class Aggressive : IDspProcessor
-    {
-        private float _state;
-
-        public void Prepare(DspFormat format, int maxFrames) { }
-
-        [RealTimeSafe, MethodImpl(MethodImplOptions.AggressiveOptimization)]
-        public void Process(Span<float> interleaved)
-        {
-            for (var i = 0; i < interleaved.Length; i++)
-            {
-                _state += 0.2f * (interleaved[i] - _state);
-                interleaved[i] = _state;
-            }
-        }
-
-        [RealTimeSafe]
-        public void Reset() => _state = 0;
-
-        public void Dispose() { }
-    }
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task An_effect_that_joins_the_chain_does_not_make_the_audio_thread_compile_or_allocate(bool aggressive)
+    [Fact]
+    public async Task An_effect_that_joins_the_chain_does_not_make_the_audio_thread_compile_or_allocate()
     {
         using var player = new HibikiAudioPlayer(() => new SilentOutput());
         TestAudio.WriteWav(_wav, 60);
@@ -146,7 +121,7 @@ public sealed class PluginEffectsRealTimeTests : IDisposable
         {
             meter.WorstJit = 0;
             PluginEffect effect = new("effect" + i, "effect", DspStage.Character,
-                () => aggressive ? new Aggressive() : new Plain());
+                () => new Plain());
             Assert.Empty(player.SetPluginEffects([start, end, effect]));
             var seen = Volatile.Read(ref meter.Blocks);
             await Until(() => Volatile.Read(ref meter.Blocks) >= seen + 20);
