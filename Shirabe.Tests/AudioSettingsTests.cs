@@ -197,6 +197,31 @@ public class AudioSettingsTests
     }
 
     [Fact]
+    public void A_pass_filter_row_starts_flat_takes_a_slope_and_shows_no_gain_and_a_band_can_be_switched_off()
+    {
+        var page = new AudioSettingsViewModel(_settings, player: Player());
+        _settings.EqualizerEnabled = true;
+        var row = page.Bands[2];
+        Assert.True(row.HasGain);
+        Assert.Equal(new[] { "12 dB/oct", "24 dB/oct", "36 dB/oct", "48 dB/oct" }, row.SlopeOptions);
+
+        row.TypeIndex = (int)EqualizerFilter.HighPass;
+        row.SlopeIndex = 2; // 36 dB per octave
+        row.Enabled = false;
+
+        Assert.Equal(new EqualizerBand(EqualizerFilter.HighPass, 125, 0, ParametricEq.FlatQ, 36, Enabled: false),
+            _engine.Equalizer[2]);
+        Assert.Equal((false, true, 2, false), (row.HasGain, row.IsPassBand, row.SlopeIndex, row.Enabled));
+
+        // Between two pass filters the Q is the user's; from a pass filter to a peak it stays too.
+        row.Q = 3;
+        row.TypeIndex = (int)EqualizerFilter.LowPass;
+        row.TypeIndex = (int)EqualizerFilter.Peak;
+        Assert.Equal(3, _engine.Equalizer[2].Q);
+        Assert.True(row.HasGain);
+    }
+
+    [Fact]
     public async Task Import_replaces_the_bands_and_a_file_without_any_changes_nothing()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".txt");

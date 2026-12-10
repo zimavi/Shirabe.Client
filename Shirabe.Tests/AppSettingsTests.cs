@@ -1,5 +1,6 @@
 using Shirabe.Client.Christmas;
 using Shirabe.Client.Services;
+using Shirabe.Core.Playback;
 
 using Xunit;
 
@@ -13,6 +14,21 @@ public sealed class AppSettingsTests : IDisposable
     public void Dispose()
     {
         if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+    }
+
+    [Fact]
+    public void Equalizer_bands_saved_before_slopes_and_switches_existed_load_as_before()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(SettingsFile,
+            """{"ParametricBands":[{"Type":1,"Frequency":120,"Gain":3,"Q":0.7},{"Type":0,"Frequency":1000,"Gain":-2,"Q":1.4}]}""");
+
+        var bands = AppSettings.Load(SettingsFile).ParametricBands;
+
+        Assert.Equal(
+            [new EqualizerBand(EqualizerFilter.LowShelf, 120, 3, 0.7), new EqualizerBand(EqualizerFilter.Peak, 1000, -2, 1.4)],
+            bands);
+        Assert.All(bands, band => Assert.Equal((12, true), (band.Slope, band.Enabled)));
     }
 
     [Fact]

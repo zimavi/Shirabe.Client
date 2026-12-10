@@ -236,9 +236,38 @@ public sealed partial class EqualizerBandViewModel(AppSettings settings, int ind
         get => (int)Band.Type;
         set
         {
-            if (value >= 0) Change(Band with { Type = (EqualizerFilter)value });
+            if (value < 0) return;
+
+            // A pass filter starts flat: the Q of a peak would make it ring at the cut-off.
+            var type = (EqualizerFilter)value;
+            var pass = type is EqualizerFilter.LowPass or EqualizerFilter.HighPass;
+            Change(Band with { Type = type, Q = pass && !IsPassBand ? ParametricEq.FlatQ : Band.Q });
         }
     }
+
+    /// <summary>Peaks and shelves have a gain; the other filters do not.</summary>
+    public bool HasGain => Band.Type is EqualizerFilter.Peak or EqualizerFilter.LowShelf or EqualizerFilter.HighShelf;
+
+    public bool IsPassBand => Band.Type is EqualizerFilter.LowPass or EqualizerFilter.HighPass;
+
+    public bool Enabled
+    {
+        get => Band.Enabled;
+        set => Change(Band with { Enabled = value });
+    }
+
+    /// <summary>The position in <see cref="SlopeOptions"/>: 12, 24, 36 and 48 dB per octave.</summary>
+    public int SlopeIndex
+    {
+        get => Band.Slope / 12 - 1;
+        set
+        {
+            if (value >= 0) Change(Band with { Slope = (value + 1) * 12 });
+        }
+    }
+
+    public IReadOnlyList<string> SlopeOptions { get; } =
+        [.. new[] { 12, 24, 36, 48 }.Select(slope => Loc.Get("Audio_BandSlopeValue", slope))];
 
     // decimal? is what the number box speaks; empty while the user is typing is not a value.
     public decimal? Frequency
@@ -274,6 +303,10 @@ public sealed partial class EqualizerBandViewModel(AppSettings settings, int ind
     public string GainName => Name("Audio_BandGain");
 
     public string QName => Name("Audio_BandQ");
+
+    public string EnabledName => Name("Audio_BandEnabled");
+
+    public string SlopeName => Name("Audio_BandSlope");
 
     public string RemoveName => Loc.Get("Audio_BandRemove", index + 1);
 

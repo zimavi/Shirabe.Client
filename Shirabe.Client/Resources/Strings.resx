@@ -230,6 +230,18 @@
         <comment>Kind of equalizer filter: boosts or cuts everything below a frequency.</comment></data>
     <data name="Audio_BandHighShelf" xml:space="preserve"><value>High shelf</value>
         <comment>Kind of equalizer filter: boosts or cuts everything above a frequency.</comment></data>
+    <data name="Audio_BandLowPass" xml:space="preserve"><value>Low-pass</value>
+        <comment>Kind of equalizer filter: lets low frequencies through and cuts everything above a frequency. Short: in a narrow drop-down.</comment></data>
+    <data name="Audio_BandHighPass" xml:space="preserve"><value>High-pass</value>
+        <comment>Kind of equalizer filter: lets high frequencies through and cuts everything below a frequency. Short: in a narrow drop-down.</comment></data>
+    <data name="Audio_BandNotch" xml:space="preserve"><value>Notch</value>
+        <comment>Kind of equalizer filter: cuts a narrow range around a frequency and leaves the rest. Short: in a narrow drop-down.</comment></data>
+    <data name="Audio_BandSlope" xml:space="preserve"><value>Slope</value>
+        <comment>Name of the drop-down that sets how steeply a low-pass or high-pass filter cuts. Used in its accessible name.</comment></data>
+    <data name="Audio_BandSlopeValue" xml:space="preserve"><value>{0} dB/oct</value>
+        <comment>One choice of that drop-down. {0} is 12, 24, 36 or 48; the unit is decibels per octave. Short.</comment></data>
+    <data name="Audio_BandEnabled" xml:space="preserve"><value>On</value>
+        <comment>Label of a check box that switches one equalizer band on or off. One short word. Used in its accessible name.</comment></data>
     <data name="Audio_BandName" xml:space="preserve"><value>Band {0}: {1}</value>
         <comment>Name of a control for screen readers. {0} is the band number, {1} what the control sets.</comment></data>
     <data name="Audio_BandAdd" xml:space="preserve"><value>Add band</value>
