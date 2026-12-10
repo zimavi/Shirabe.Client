@@ -27,7 +27,6 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
         Settings = settings;
         _output = output;
         _files = files;
-        SupportsEffects = player?.SupportsEffects ?? false;
         SupportsCrossfade = player?.SupportsCrossfade ?? false;
         Bands = Rows();
         Refresh();
@@ -63,7 +62,6 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
     public bool HasOutput => _output is not null;
 
     /// <summary>False when the effects add-on is missing: keep pitch, reverb and the equaliser are greyed out.</summary>
-    public bool SupportsEffects { get; }
 
     /// <summary>False with a player that cannot be told the next song: the setting is hidden.</summary>
     public bool SupportsCrossfade { get; }

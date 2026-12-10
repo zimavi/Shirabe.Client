@@ -169,8 +169,6 @@
         <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
   <data name="Audio_Seconds" xml:space="preserve"><value>{0}秒</value>
         <comment>A length of time in seconds, beside a slider. {0} is a whole number.</comment></data>
-  <data name="Audio_NeedsEffects" xml:space="preserve"><value>音程の維持、リバーブ、イコライザーにはBASS_FXライブラリが必要ですが、読み込めませんでした。</value>
-        <comment>Warning above settings that are greyed out. "BASS_FX" is the name of a library: do not translate it.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>イコライザー</value>
         <comment>Small heading above the equalizer settings. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Equalizer" xml:space="preserve"><value>イコライザー</value>
@@ -452,14 +450,6 @@
         <comment>Small heading above the list of people. Keep it uppercase if the language has letter case.</comment></data>
   <data name="About_Author" xml:space="preserve"><value>開発者・メンテナー</value>
         <comment>Role of the person named in the row's description. The name itself is not translated.</comment></data>
-  <data name="About_SectionAudio" xml:space="preserve"><value>オーディオエンジン</value>
-        <comment>Small heading above the notice about the audio library used to play music. Keep it uppercase if the language has letter case.</comment></data>
-  <data name="About_AudioNotice" xml:space="preserve"><value>音声の再生にはBASS（Copyright © 1999-2026 Un4seen Developments Ltd.）を使用しています。BASSはプロプライエタリソフトウェアです。シラベのライセンスの適用対象外であり、Un4seenが定める無償・非商用利用の条件に従って使用しています。</value>
-        <comment>Legal notice: keep the meaning exact. "BASS" and "Un4seen Developments Ltd." are names: do not translate them. "Proprietary" means not open source.</comment></data>
-  <data name="About_AudioWebsite" xml:space="preserve"><value>BASSのウェブサイト</value>
-        <comment>Name of a row with a button that opens the BASS audio library's website. "BASS" is a product name.</comment></data>
-  <data name="About_AudioWebsiteDescription" xml:space="preserve"><value>Un4seen Developments</value>
-        <comment>Hint under "BASS website": the company that makes BASS. A company name: do not translate it.</comment></data>
   <data name="About_SectionThirdParty" xml:space="preserve"><value>サードパーティコンポーネント</value>
         <comment>Small heading above the list of open-source libraries and resources the app is built with. Keep it uppercase if the language has letter case.</comment></data>
   <data name="About_ThirdPartyIntro" xml:space="preserve"><value>シラベは、以下のオープンソースコンポーネントを使用して開発されています。各コンポーネントは、それぞれのライセンスに従って使用されています。</value>
@@ -559,8 +549,8 @@
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>{0} を再生できません。ファイルが移動または削除されています。フォルダーを再度追加して、ライブラリを更新してください。</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
-  <data name="Startup_AudioEngine" xml:space="preserve"><value>オーディオエンジンを起動できませんでした：{0}&#10;&#10;native/README.md を参照してください。</value>
-        <comment>Error shown on the start page when the sound library (BASS) is missing. {0} is the technical reason, often in English. Keep the line breaks and "native/README.md" (a file name).</comment></data>
+  <data name="Startup_AudioEngine" xml:space="preserve"><value>オーディオエンジンを起動できませんでした：{0}</value>
+        <comment>Error shown on the start page when the audio engine cannot start, e.g. one of its libraries cannot be loaded. {0} is the technical reason, often in English.</comment></data>
   <data name="Startup_LibraryOpen" xml:space="preserve"><value>音楽ライブラリを開けませんでした（{0}）：{1}</value>
         <comment>Error shown on the start page. {0} is the path of the library's database file, {1} the technical reason, often in English.</comment></data>
   <!-- Notifications and updates -->

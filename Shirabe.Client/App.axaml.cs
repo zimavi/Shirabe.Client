@@ -279,10 +279,7 @@ public partial class App : Application
     {
         try
         {
-            // Hibiki unless asked otherwise: BASS stays selectable until it is removed.
-            player = Environment.GetEnvironmentVariable("SHIRABE_AUDIO_ENGINE") == "bass"
-                ? new BassAudioPlayer()
-                : new HibikiAudioPlayer();
+            player = new HibikiAudioPlayer();
         }
         catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException
                                        or EntryPointNotFoundException or InvalidOperationException)

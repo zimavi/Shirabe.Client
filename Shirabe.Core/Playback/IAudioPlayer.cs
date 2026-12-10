@@ -34,9 +34,6 @@ public interface IAudioPlayer : IDisposable
     /// </summary>
     double Speed { get; set; }
 
-    /// <summary>Whether <see cref="KeepPitch"/>, <see cref="Reverb"/> and <see cref="Equalizer"/> do anything.</summary>
-    bool SupportsEffects { get; }
-
     /// <summary>A change of <see cref="Speed"/> leaves the pitch alone.</summary>
     bool KeepPitch { get; set; }
 

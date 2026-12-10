@@ -9,8 +9,7 @@ using PlaybackState = Shirabe.Core.Playback.PlaybackState;
 namespace Shirabe.Tests;
 
 /// <summary>
-/// The real Hibiki engine, FFmpeg and time stretcher on an output with no hardware, so nothing is audible. Mirrors
-/// <see cref="BassAudioPlayerTests"/>: the two players must behave alike.
+/// The real Hibiki engine, FFmpeg and time stretcher on an output with no hardware, so nothing is audible.
 /// </summary>
 public class HibikiAudioPlayerTests : IDisposable
 {
@@ -64,7 +63,6 @@ public class HibikiAudioPlayerTests : IDisposable
     public async Task Ended_is_raised_with_every_effect_on_and_Play_then_starts_over()
     {
         using var player = CreatePlayer();
-        Assert.True(player.SupportsEffects);
         var ended = new TaskCompletionSource();
         player.Ended += (_, _) => ended.TrySetResult();
         player.KeepPitch = true;
@@ -345,11 +343,74 @@ public class HibikiAudioPlayerTests : IDisposable
     }
 
     [Fact]
+    public async Task A_paused_song_stays_paused_where_it_is_when_keep_pitch_changes()
+    {
+        using var player = CreatePlayer();
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 4)), Token);
+        player.Seek(TimeSpan.FromSeconds(1.5));
+
+        player.KeepPitch = true;
+
+        Assert.Equal(PlaybackState.Paused, player.State);
+        Assert.Equal(1.5, player.Position.TotalSeconds, precision: 1);
+    }
+
+    [Fact]
+    public async Task Keeping_the_pitch_can_be_switched_while_playing_without_losing_the_place()
+    {
+        using var player = CreatePlayer();
+        player.Speed = 2;
+        await player.LoadAsync(new LocalFileSource(WriteWav(seconds: 8)), Token);
+        player.Play();
+        player.Seek(TimeSpan.FromSeconds(2));
+
+        foreach (var keep in new[] { true, false, true })
+        {
+            var before = player.Position.TotalSeconds;
+            player.KeepPitch = keep;
+
+            Assert.Equal(PlaybackState.Playing, player.State);
+            Assert.InRange(player.Position.TotalSeconds, before - 0.1, before + 0.5);
+            await Task.Delay(400, Token);
+            Assert.InRange(player.Position.TotalSeconds - before, 0.4, 1.4); // twice as fast either way
+            Assert.Equal(8.0, player.Duration!.Value.TotalSeconds, precision: 1);
+            Assert.Equal("WAV", player.GetSource()!.Format); // the file, not the processing stage
+        }
+    }
+
+    // The filters measured on a tone and compared with the curve the app draws: what the editor shows is what is heard.
+    [Theory]
+    [InlineData(EqualizerFilter.Peak, 1.4, 1400)]
+    [InlineData(EqualizerFilter.LowShelf, 2.5, 700)]
+    [InlineData(EqualizerFilter.LowShelf, 0.4, 1500)]
+    [InlineData(EqualizerFilter.HighShelf, 2.5, 1400)]
+    public async Task The_equaliser_changes_a_tone_as_much_as_its_curve_says(EqualizerFilter type, double q, int tone)
+    {
+        using var player = CreatePlayer();
+        const double amplitude = 0.1;
+        var path = NewTempPath(".wav");
+        TestAudio.WriteTone(path, tone, amplitude);
+        EqualizerBand[] bands = [new(type, 1000, 12, q)];
+        player.Equalizer = bands;
+        player.EqualizerPreamp = -2;
+        await player.LoadAsync(new LocalFileSource(path), Token);
+
+        player.Play();
+        await Task.Delay(1200, Token);
+        player.Pause();
+
+        var rate = player.GetOutput()!.SampleRate;
+        var expected = ParametricEq.ResponseDb(bands, tone, rate) - ParametricEq.PeakDb(bands, rate) - 2;
+        var level = _outputs[0].Peak(from: 0.3); // past the filter's start
+        Assert.Equal(expected, 20 * Math.Log10(level / amplitude), tolerance: 0.2);
+    }
+
+    [Fact]
     public async Task Reverb_leaves_an_echo_loud_enough_to_hear_after_the_sound_stops()
     {
         using var player = CreatePlayer();
         var path = NewTempPath(".wav");
-        BassAudioPlayerTests.WriteNoiseBurst(path); // 0.2 s of noise, peaking at 0.49, after half a second of silence
+        TestAudio.WriteNoiseBurst(path); // 0.2 s of noise, peaking at 0.49, after half a second of silence
         player.Reverb = true;
         await player.LoadAsync(new LocalFileSource(path), Token);
 
@@ -360,7 +421,7 @@ public class HibikiAudioPlayerTests : IDisposable
         Assert.InRange(_outputs[0].Peak(from: 0.85) / 0.49, 0.2, 1);
     }
 
-    // As in BassAudioPlayerTests: guessed from the first frame's bitrate the length comes out near 29 s.
+    // Guessed from the first frame's bitrate the length comes out near 29 s.
     [Fact]
     public async Task A_variable_bitrate_mp3_has_its_real_length()
     {

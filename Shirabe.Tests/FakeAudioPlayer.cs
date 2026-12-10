@@ -17,7 +17,6 @@ internal class FakeAudioPlayer : IAudioPlayer
 
     public float Gain { get; set; } = 1f;
 
-    public bool SupportsEffects { get; set; } = true;
 
     public bool KeepPitch { get; set; }
 

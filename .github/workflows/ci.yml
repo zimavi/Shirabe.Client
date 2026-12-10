@@ -50,9 +50,9 @@ jobs:
       fail-fast: false # one platform failing must not hide the others
       matrix:
         include:
-          - { os: windows-latest, rid: win-x64, bass: bass.dll, bassfx: bass_fx.dll, sandbox: WindowsSandboxTests }
-          - { os: ubuntu-latest, rid: linux-x64, bass: libbass.so, bassfx: libbass_fx.so, sandbox: LinuxSandboxTests }
-          - { os: macos-latest, rid: osx-arm64, bass: libbass.dylib, bassfx: libbass_fx.dylib }
+          - { os: windows-latest, rid: win-x64, audio: "hibiki_miniaudio.dll hibiki_ffmpeg.dll hibiki_stretch.dll", sandbox: WindowsSandboxTests }
+          - { os: ubuntu-latest, rid: linux-x64, audio: "libhibiki_miniaudio.so libhibiki_ffmpeg.so libhibiki_stretch.so", sandbox: LinuxSandboxTests }
+          - { os: macos-latest, rid: osx-arm64, audio: "libhibiki_miniaudio.dylib libhibiki_ffmpeg.dylib libhibiki_stretch.dylib" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -81,16 +81,6 @@ jobs:
             Directory.Packages.props
             */*.csproj
 
-      # BASS downloads are "latest" files with unchanging names, so the month is in the key to pick up new versions.
-      - id: month
-        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
-
-      # Saved only when the job succeeds, so a failed download is never kept.
-      - uses: actions/cache@v6
-        with:
-          path: native/*/*bass*
-          key: bass-${{ matrix.rid }}-${{ steps.month.outputs.month }}-${{ hashFiles('build/BassNative.props', 'Shirabe.Audio/Shirabe.Audio.csproj') }}
-
       - name: Build
         run: dotnet build Shirabe.Client.slnx -c Release
 
@@ -105,12 +95,12 @@ jobs:
       - name: Test
         run: dotnet test --project Shirabe.Tests/Shirabe.Tests.csproj -c Release --no-build
 
-      # The BASS tests skip themselves when BASS cannot be loaded, which would pass without testing the engine. The
-      # Hibiki ones do not skip today; this keeps it that way.
-      - name: Test the audio engines (no skips)
+      # An engine that cannot be loaded would skip its tests and pass without testing anything; this keeps that from
+      # happening unnoticed.
+      - name: Test the audio engine (no skips)
         run: >-
           dotnet test --project Shirabe.Tests/Shirabe.Tests.csproj -c Release --no-build
-          --filter-class "*BassAudioPlayerTests" --filter-class "*HibikiAudioPlayerTests" --fail-skips on
+          --filter-class "*HibikiAudioPlayerTests" --fail-skips on
 
       - name: Test the plugin sandbox (no skips)
         if: matrix.sandbox # macOS has no sandbox yet
@@ -125,8 +115,8 @@ jobs:
           runner=publish/Shirabe.PluginRunner
           [[ "$RUNNER_OS" == Windows ]] && runner+=.exe
           test -f "$runner" || { echo "::error::The plugin runner is missing from the publish folder"; exit 1; }
-          # The build only warns when a BASS download fails.
-          for library in "${{ matrix.bass }}" "${{ matrix.bassfx }}"; do
+          # Hibiki's native libraries come with its NuGet packages; an app without them cannot play anything.
+          for library in ${{ matrix.audio }}; do
             test -f "publish/$library" || { echo "::error::$library is missing from the publish folder"; exit 1; }
           done
 

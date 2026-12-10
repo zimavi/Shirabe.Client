@@ -36,9 +36,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: windows-latest, rid: win-x64, platform: win, bass: bass.dll, bassfx: bass_fx.dll }
-          - { os: ubuntu-latest, rid: linux-x64, platform: linux, bass: libbass.so, bassfx: libbass_fx.so }
-          - { os: macos-latest, rid: osx-arm64, platform: osx, bass: libbass.dylib, bassfx: libbass_fx.dylib }
+          - { os: windows-latest, rid: win-x64, platform: win, audio: "hibiki_miniaudio.dll hibiki_ffmpeg.dll hibiki_stretch.dll" }
+          - { os: ubuntu-latest, rid: linux-x64, platform: linux, audio: "libhibiki_miniaudio.so libhibiki_ffmpeg.so libhibiki_stretch.so" }
+          - { os: macos-latest, rid: osx-arm64, platform: osx, audio: "libhibiki_miniaudio.dylib libhibiki_ffmpeg.dylib libhibiki_stretch.dylib" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20 # a few minutes is normal; without a limit a hung step holds the runner for six hours
     defaults:
@@ -74,8 +74,8 @@ jobs:
           runner=publish/Shirabe.PluginRunner
           [[ "$RUNNER_OS" == Windows ]] && runner+=.exe
           test -f "$runner" || { echo "::error::The plugin runner is missing from the publish folder"; exit 1; }
-          # The build only warns when a BASS download fails; do not ship an app without its audio libraries.
-          for library in "${{ matrix.bass }}" "${{ matrix.bassfx }}"; do
+          # Do not ship an app without its audio libraries.
+          for library in ${{ matrix.audio }}; do
             test -f "publish/$library" || { echo "::error::$library is missing from the publish folder"; exit 1; }
           done
 

@@ -31,19 +31,15 @@
 
         <StackPanel Spacing="6">
             <TextBlock Classes="section" Text="{loc:T Audio_SectionPlayback}" />
-            <TextBlock Text="{loc:T Audio_NeedsEffects}" IsVisible="{Binding !SupportsEffects}" TextWrapping="Wrap"
-                       FontSize="12" Foreground="IndianRed" />
             <views:SettingRow Title="{loc:T Audio_SpeedControl}" Description="{loc:T Audio_SpeedControlDescription}">
                 <ToggleSwitch IsChecked="{Binding Settings.PlaybackSpeedControl}"
                               AutomationProperties.Name="{loc:T Audio_SpeedControl}" />
             </views:SettingRow>
-            <views:SettingRow Title="{loc:T Audio_KeepPitch}" Description="{loc:T Audio_KeepPitchDescription}"
-                              IsEnabled="{Binding SupportsEffects}">
+            <views:SettingRow Title="{loc:T Audio_KeepPitch}" Description="{loc:T Audio_KeepPitchDescription}">
                 <ToggleSwitch IsChecked="{Binding Settings.KeepPitch}"
                               AutomationProperties.Name="{loc:T Audio_KeepPitch}" />
             </views:SettingRow>
-            <views:SettingRow Title="{loc:T Audio_Reverb}" Description="{loc:T Audio_ReverbDescription}"
-                              IsEnabled="{Binding SupportsEffects}">
+            <views:SettingRow Title="{loc:T Audio_Reverb}" Description="{loc:T Audio_ReverbDescription}">
                 <ToggleSwitch IsChecked="{Binding Settings.Reverb}" AutomationProperties.Name="{loc:T Audio_Reverb}" />
             </views:SettingRow>
             <views:SettingRow Title="{loc:T Audio_Gapless}" Description="{loc:T Audio_GaplessDescription}"
@@ -63,7 +59,7 @@
             </views:SettingRow>
         </StackPanel>
 
-        <StackPanel Spacing="6" IsEnabled="{Binding SupportsEffects}">
+        <StackPanel Spacing="6">
             <TextBlock Classes="section" Text="{loc:T Audio_SectionEqualizer}" />
             <views:SettingRow Title="{loc:T Audio_Equalizer}" Description="{loc:T Audio_EqualizerDescription}">
                 <ToggleSwitch IsChecked="{Binding Settings.EqualizerEnabled}"

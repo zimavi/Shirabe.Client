@@ -39,6 +39,4 @@
         <Copy SourceFiles="@(TestPluginFile)"
               DestinationFiles="@(TestPluginFile->'$(OutDir)PluginFixtures\TestPlugin\%(RecursiveDir)%(Filename)%(Extension)')"/>
     </Target>
-
-    <Import Project="..\build\BassNative.props"/>
 </Project>
