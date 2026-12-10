@@ -1,4 +1,5 @@
 using System.Runtime;
+using System.Runtime.CompilerServices;
 
 using Shirabe.Audio;
 using Shirabe.Core.Media;
@@ -57,14 +58,15 @@ public sealed class PluginEffectsRealTimeTests : IDisposable
         public void Dispose() { }
     }
 
-    // A one-pole filter that calls a helper, so that the callee has to be compiled too.
+    // A one-pole filter that calls a helper, so that the callee has to be compiled too. Its loop needs AggressiveOptimization:
+    // without it, a Release build compiles Process again on the audio thread once the loop has run about a thousand times (OSR).
     private sealed class Plain : IDspProcessor
     {
         private float _state;
 
         public void Prepare(DspFormat format, int maxFrames) { }
 
-        [RealTimeSafe]
+        [RealTimeSafe, MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public void Process(Span<float> interleaved)
         {
             for (var i = 0; i < interleaved.Length; i++) interleaved[i] = Step(interleaved[i], ref _state);
