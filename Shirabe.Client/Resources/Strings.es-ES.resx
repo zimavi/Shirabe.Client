@@ -169,8 +169,6 @@
         <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
   <data name="Audio_Seconds" xml:space="preserve"><value>{0} s</value>
         <comment>A length of time in seconds, beside a slider. {0} is a whole number.</comment></data>
-  <data name="Audio_NeedsEffects" xml:space="preserve"><value>Mantener el tono, la reverberación y el ecualizador requieren la biblioteca BASS_FX, que no se pudo cargar.</value>
-        <comment>Warning above settings that are greyed out. "BASS_FX" is the name of a library: do not translate it.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>ECUALIZADOR</value>
         <comment>Small heading above the equalizer settings. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Equalizer" xml:space="preserve"><value>Ecualizador</value>

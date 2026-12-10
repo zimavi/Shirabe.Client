@@ -32,7 +32,7 @@
                 TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Settings.PlaybackSpeed, Mode=TwoWay}"
                 AutomationProperties.Name="{loc:T Audio_Speed}" />
 
-        <StackPanel Spacing="4" IsEnabled="{Binding SupportsEffects}">
+        <StackPanel Spacing="4">
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="{loc:T Audio_KeepPitch}" VerticalAlignment="Center" />
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.KeepPitch}" MinWidth="0"

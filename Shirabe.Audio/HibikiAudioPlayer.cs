@@ -118,12 +118,10 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         set => _engine.Speed = Math.Clamp(value, 0.5, 2.0);
     }
 
-    public bool SupportsEffects => _engine.SupportsPitch;
-
     public bool KeepPitch
     {
         get => _engine.KeepPitch;
-        set => _engine.KeepPitch = value && SupportsEffects;
+        set => _engine.KeepPitch = value;
     }
 
     public bool Reverb

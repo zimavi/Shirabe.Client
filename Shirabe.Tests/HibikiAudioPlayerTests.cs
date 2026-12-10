@@ -63,7 +63,6 @@ public class HibikiAudioPlayerTests : IDisposable
     public async Task Ended_is_raised_with_every_effect_on_and_Play_then_starts_over()
     {
         using var player = CreatePlayer();
-        Assert.True(player.SupportsEffects);
         var ended = new TaskCompletionSource();
         player.Ended += (_, _) => ended.TrySetResult();
         player.KeepPitch = true;

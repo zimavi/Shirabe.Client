@@ -456,7 +456,6 @@ public partial class PlayerViewModel : ViewModelBase
     public bool SupportsCrossfade => _preloader is not null;
 
     /// <summary>False when the audio engine runs without its effects add-on.</summary>
-    public bool SupportsEffects => _player.SupportsEffects;
 
     /// <summary>The speed songs actually play at: normal unless the speed control is switched on.</summary>
     public double EffectiveSpeed => _settings.PlaybackSpeedControl ? _settings.PlaybackSpeed : 1;
