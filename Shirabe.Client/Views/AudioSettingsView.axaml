@@ -96,69 +96,10 @@
             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource RadiusMedium}"
                     Padding="16,12" IsEnabled="{Binding Settings.EqualizerEnabled}">
                 <StackPanel Spacing="8">
-                    <views:EqualizerCurve Height="140" Bands="{Binding Settings.ParametricBands}"
+                    <views:EqualizerCurve Height="220" Bands="{Binding Settings.ParametricBands, Mode=TwoWay}"
+                                          SelectedIndex="{Binding SelectedBand, Mode=TwoWay}"
                                           Stroke="{DynamicResource AccentBrush}"
                                           GridBrush="{DynamicResource TextSecondaryBrush}" />
-                    <Grid ColumnDefinitions="2*,*,*,32" ColumnSpacing="8">
-                        <Grid.Styles>
-                            <Style Selector="TextBlock">
-                                <Setter Property="FontSize" Value="12" />
-                                <Setter Property="TextWrapping" Value="Wrap" />
-                                <Setter Property="VerticalAlignment" Value="Bottom" />
-                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-                            </Style>
-                        </Grid.Styles>
-                        <TextBlock Text="{loc:T Audio_BandType}" />
-                        <TextBlock Grid.Column="1" Text="{loc:T Audio_BandFrequency}" />
-                        <TextBlock Grid.Column="2" Text="{loc:T Audio_BandQ}" />
-                    </Grid>
-                    <ItemsControl ItemsSource="{Binding Bands}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:EqualizerBandViewModel">
-                                <StackPanel Margin="0,4">
-                                    <Grid ColumnDefinitions="2*,*,*,32" ColumnSpacing="8">
-                                        <ComboBox SelectedIndex="{Binding TypeIndex}" HorizontalAlignment="Stretch"
-                                                  AutomationProperties.Name="{Binding TypeName}">
-                                            <ComboBoxItem Content="{loc:T Audio_BandPeak}" />
-                                            <ComboBoxItem Content="{loc:T Audio_BandLowShelf}" />
-                                            <ComboBoxItem Content="{loc:T Audio_BandHighShelf}" />
-                                            <ComboBoxItem Content="{loc:T Audio_BandLowPass}" />
-                                            <ComboBoxItem Content="{loc:T Audio_BandHighPass}" />
-                                            <ComboBoxItem Content="{loc:T Audio_BandNotch}" />
-                                        </ComboBox>
-                                        <NumericUpDown Grid.Column="1" Value="{Binding Frequency}" Minimum="20"
-                                                       Maximum="20000" Increment="10" FormatString="0.##"
-                                                       ShowButtonSpinner="False" MinWidth="0"
-                                                       AutomationProperties.Name="{Binding FrequencyName}" />
-                                        <NumericUpDown Grid.Column="2" Value="{Binding Q}" Minimum="0.1" Maximum="30"
-                                                       Increment="0.1" FormatString="0.##" ShowButtonSpinner="False"
-                                                       MinWidth="0" AutomationProperties.Name="{Binding QName}" />
-                                        <Button Grid.Column="3" Classes="icon" Command="{Binding RemoveCommand}"
-                                                ToolTip.Tip="{Binding RemoveName}"
-                                                AutomationProperties.Name="{Binding RemoveName}">
-                                            <PathIcon Data="{DynamicResource Icon.Close}" Width="14" Height="14" />
-                                        </Button>
-                                    </Grid>
-                                    <Grid ColumnDefinitions="Auto,*,56" ColumnSpacing="8">
-                                        <CheckBox IsChecked="{Binding Enabled}" Content="{loc:T Audio_BandEnabled}"
-                                                  AutomationProperties.Name="{Binding EnabledName}" />
-                                        <Slider Grid.Column="1" Theme="{StaticResource ShirabeSlider}" Minimum="-24"
-                                                Maximum="24" SmallChange="0.5" LargeChange="3" TickFrequency="0.1"
-                                                IsSnapToTickEnabled="True" Value="{Binding Gain, Mode=TwoWay}"
-                                                IsVisible="{Binding HasGain}"
-                                                AutomationProperties.Name="{Binding GainName}" />
-                                        <TextBlock Grid.Column="2" Text="{Binding GainText}" TextAlignment="Right"
-                                                   VerticalAlignment="Center" IsVisible="{Binding HasGain}"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                                        <ComboBox Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch"
-                                                  ItemsSource="{Binding SlopeOptions}" SelectedIndex="{Binding SlopeIndex}"
-                                                  IsVisible="{Binding IsPassBand}"
-                                                  AutomationProperties.Name="{Binding SlopeName}" />
-                                    </Grid>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
                     <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8">
                         <Button Content="{loc:T Audio_BandAdd}" Command="{Binding AddBandCommand}" />
                         <Button Content="{loc:T Audio_Import}" Command="{Binding ImportCommand}"
@@ -168,6 +109,89 @@
                     <TextBlock Text="{Binding ImportMessage}" TextWrapping="Wrap" FontSize="12" TextAlignment="Right"
                                IsVisible="{Binding ImportMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Expander Header="{loc:T Audio_BandValues}" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="2*,*,*,32" ColumnSpacing="8" Margin="6,0">
+                                <Grid.Styles>
+                                    <Style Selector="TextBlock">
+                                        <Setter Property="FontSize" Value="12" />
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                        <Setter Property="VerticalAlignment" Value="Bottom" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                    </Style>
+                                </Grid.Styles>
+                                <TextBlock Text="{loc:T Audio_BandType}" />
+                                <TextBlock Grid.Column="1" Text="{loc:T Audio_BandFrequency}" />
+                                <TextBlock Grid.Column="2" Text="{loc:T Audio_BandQ}" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Bands}">
+                                <ItemsControl.Styles>
+                                    <Style Selector="Border.selected">
+                                        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                                    </Style>
+                                </ItemsControl.Styles>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:EqualizerBandViewModel">
+                                        <Border Classes.selected="{Binding IsSelected}" Padding="6,4" Margin="0,2"
+                                                CornerRadius="{DynamicResource RadiusMedium}">
+                                            <StackPanel>
+                                                <Grid ColumnDefinitions="2*,*,*,32" ColumnSpacing="8">
+                                                    <ComboBox SelectedIndex="{Binding TypeIndex}"
+                                                              HorizontalAlignment="Stretch"
+                                                              AutomationProperties.Name="{Binding TypeName}">
+                                                        <ComboBoxItem Content="{loc:T Audio_BandPeak}" />
+                                                        <ComboBoxItem Content="{loc:T Audio_BandLowShelf}" />
+                                                        <ComboBoxItem Content="{loc:T Audio_BandHighShelf}" />
+                                                        <ComboBoxItem Content="{loc:T Audio_BandLowPass}" />
+                                                        <ComboBoxItem Content="{loc:T Audio_BandHighPass}" />
+                                                        <ComboBoxItem Content="{loc:T Audio_BandNotch}" />
+                                                    </ComboBox>
+                                                    <NumericUpDown Grid.Column="1" Value="{Binding Frequency}"
+                                                                   Minimum="20" Maximum="20000" Increment="10"
+                                                                   FormatString="0.##" ShowButtonSpinner="False"
+                                                                   MinWidth="0"
+                                                                   AutomationProperties.Name="{Binding FrequencyName}" />
+                                                    <NumericUpDown Grid.Column="2" Value="{Binding Q}" Minimum="0.1"
+                                                                   Maximum="30" Increment="0.1" FormatString="0.##"
+                                                                   ShowButtonSpinner="False" MinWidth="0"
+                                                                   AutomationProperties.Name="{Binding QName}" />
+                                                    <Button Grid.Column="3" Classes="icon"
+                                                            Command="{Binding RemoveCommand}"
+                                                            ToolTip.Tip="{Binding RemoveName}"
+                                                            AutomationProperties.Name="{Binding RemoveName}">
+                                                        <PathIcon Data="{DynamicResource Icon.Close}" Width="14"
+                                                                  Height="14" />
+                                                    </Button>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="Auto,*,56" ColumnSpacing="8">
+                                                    <CheckBox IsChecked="{Binding Enabled}"
+                                                              Content="{loc:T Audio_BandEnabled}"
+                                                              AutomationProperties.Name="{Binding EnabledName}" />
+                                                    <Slider Grid.Column="1" Theme="{StaticResource ShirabeSlider}"
+                                                            Minimum="-24" Maximum="24" SmallChange="0.5"
+                                                            LargeChange="3" TickFrequency="0.1"
+                                                            IsSnapToTickEnabled="True"
+                                                            Value="{Binding Gain, Mode=TwoWay}"
+                                                            IsVisible="{Binding HasGain}"
+                                                            AutomationProperties.Name="{Binding GainName}" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding GainText}"
+                                                               TextAlignment="Right" VerticalAlignment="Center"
+                                                               IsVisible="{Binding HasGain}"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <ComboBox Grid.Column="1" Grid.ColumnSpan="2"
+                                                              HorizontalAlignment="Stretch"
+                                                              ItemsSource="{Binding SlopeOptions}"
+                                                              SelectedIndex="{Binding SlopeIndex}"
+                                                              IsVisible="{Binding IsPassBand}"
+                                                              AutomationProperties.Name="{Binding SlopeName}" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Expander>
                     <Grid ColumnDefinitions="Auto,*,56" ColumnSpacing="8" Margin="0,8,0,0">
                         <TextBlock Text="{loc:T Audio_Preamp}" VerticalAlignment="Center" />
                         <Slider Grid.Column="1" Theme="{StaticResource ShirabeSlider}" Minimum="-12" Maximum="12"
