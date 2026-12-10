@@ -49,6 +49,7 @@ public partial class PlayerViewModel : ViewModelBase
         player.KeepPitch = _settings.KeepPitch;
         player.Reverb = _settings.Reverb;
         ApplySpeed();
+        ApplyPitch();
         ApplyEqualizer();
         _settings.PropertyChanged += OnSettingsChanged;
         _player.StateChanged += (_, _) => OnUiThread(() => IsPlaying = _player.State == PlaybackState.Playing);
@@ -425,11 +426,18 @@ public partial class PlayerViewModel : ViewModelBase
         {
             case nameof(AppSettings.PlaybackSpeed) or nameof(AppSettings.PlaybackSpeedControl):
                 ApplySpeed();
+                ApplyPitch();
                 foreach (var property in (string[])
                          [
                              nameof(SpeedText), nameof(IsSpeedChanged), nameof(IsSlowed), nameof(IsNormalSpeed),
-                             nameof(IsSpedUp)
+                             nameof(IsSpedUp), nameof(IsSpeedOrPitchChanged)
                          ])
+                    OnPropertyChanged(property);
+                break;
+            case nameof(AppSettings.PitchSemitones):
+                ApplyPitch();
+                foreach (var property in (string[])
+                         [nameof(PitchText), nameof(IsPitchChanged), nameof(IsSpeedOrPitchChanged)])
                     OnPropertyChanged(property);
                 break;
             case nameof(AppSettings.KeepPitch): _player.KeepPitch = _settings.KeepPitch; break;
@@ -455,8 +463,6 @@ public partial class PlayerViewModel : ViewModelBase
 
     public bool SupportsCrossfade => _preloader is not null;
 
-    /// <summary>False when the audio engine runs without its effects add-on.</summary>
-
     /// <summary>The speed songs actually play at: normal unless the speed control is switched on.</summary>
     public double EffectiveSpeed => _settings.PlaybackSpeedControl ? _settings.PlaybackSpeed : 1;
 
@@ -464,6 +470,17 @@ public partial class PlayerViewModel : ViewModelBase
 
     /// <summary>Not 1×: the player bar then shows the number instead of the icon.</summary>
     public bool IsSpeedChanged => _settings.PlaybackSpeed != 1;
+
+    /// <summary>The pitch songs actually play at: unmoved unless the speed control is switched on.</summary>
+    public double EffectivePitch => _settings.PlaybackSpeedControl ? _settings.PitchSemitones : 0;
+
+    /// <summary>The shift with its sign, e.g. "+3", "-2" or "0".</summary>
+    public string PitchText => string.Create(CultureInfo.InvariantCulture, $"{_settings.PitchSemitones:+0;-0;0}");
+
+    public bool IsPitchChanged => _settings.PitchSemitones != 0;
+
+    /// <summary>The speed button in the player bar is marked while either is away from normal.</summary>
+    public bool IsSpeedOrPitchChanged => IsSpeedChanged || IsPitchChanged;
 
     public bool IsSlowed => _settings.PlaybackSpeed == SlowedSpeed;
 
@@ -478,6 +495,9 @@ public partial class PlayerViewModel : ViewModelBase
     private void UseNormalSpeed() => _settings.PlaybackSpeed = 1;
 
     [RelayCommand]
+    private void ResetPitch() => _settings.PitchSemitones = 0;
+
+    [RelayCommand]
     private void UseSpedUpSpeed() => _settings.PlaybackSpeed = SpedUpSpeed;
 
     /// <summary>The shell opens Settings &gt; Audio.</summary>
@@ -487,6 +507,8 @@ public partial class PlayerViewModel : ViewModelBase
     private void OpenAudioSettings() => AudioSettingsRequested?.Invoke(this, EventArgs.Empty);
 
     private void ApplySpeed() => _player.Speed = EffectiveSpeed;
+
+    private void ApplyPitch() => _player.PitchShift = EffectivePitch;
 
     private void ApplyEqualizer()
     {

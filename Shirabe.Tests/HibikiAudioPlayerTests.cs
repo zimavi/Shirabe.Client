@@ -378,6 +378,38 @@ public class HibikiAudioPlayerTests : IDisposable
         }
     }
 
+    // 440 Hz crosses zero 880 times a second; an octave up, 1760.
+    [Theory]
+    [InlineData(0, 440)]
+    [InlineData(12, 880)]
+    [InlineData(-12, 220)]
+    public async Task The_pitch_shift_moves_a_tone_by_that_many_semitones(double semitones, double hertz)
+    {
+        using var player = CreatePlayer();
+        var path = NewTempPath(".wav");
+        TestAudio.WriteTone(path, 440, 0.3);
+        player.PitchShift = semitones;
+        await player.LoadAsync(new LocalFileSource(path), Token);
+
+        player.Play();
+        await Task.Delay(1500, Token);
+        player.Pause();
+
+        var crossings = _outputs[0].ZeroCrossings(from: 0.4, to: 1.0);
+        Assert.InRange(crossings / 0.6 / 2, hertz * 0.95, hertz * 1.05);
+    }
+
+    [Fact]
+    public void A_pitch_shift_beyond_an_octave_is_limited_to_it()
+    {
+        using var player = CreatePlayer();
+
+        player.PitchShift = 20;
+        Assert.Equal(12, player.PitchShift);
+        player.PitchShift = -20;
+        Assert.Equal(-12, player.PitchShift);
+    }
+
     // The filters measured on a tone and compared with the curve the app draws: what the editor shows is what is heard.
     [Theory]
     [InlineData(EqualizerFilter.Peak, 1.4, 1400)]

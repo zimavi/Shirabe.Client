@@ -37,6 +37,12 @@ public interface IAudioPlayer : IDisposable
     /// <summary>A change of <see cref="Speed"/> leaves the pitch alone.</summary>
     bool KeepPitch { get; set; }
 
+    /// <summary>
+    /// Raises or lowers the pitch in semitones, -12 to 12, without changing the speed. With <see cref="KeepPitch"/> off
+    /// it comes on top of what the speed does to the pitch. Values outside the range are limited to it.
+    /// </summary>
+    double PitchShift { get; set; }
+
     /// <summary>Adds a room reverb.</summary>
     bool Reverb { get; set; }
 

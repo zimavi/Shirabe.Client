@@ -77,6 +77,67 @@ public class AudioSettingsTests
     }
 
     [Fact]
+    public void The_pitch_shift_applies_only_while_the_speed_control_is_on_like_the_speed()
+    {
+        _settings.PitchSemitones = 3;
+        var player = Player();
+        Assert.Equal(0, _engine.PitchShift);
+
+        _settings.PlaybackSpeedControl = true;
+        Assert.Equal(3, _engine.PitchShift);
+        _settings.PitchSemitones = -5;
+        Assert.Equal(-5, _engine.PitchShift);
+        _settings.PlaybackSpeedControl = false;
+        Assert.Equal(0, _engine.PitchShift);
+        Assert.Equal(-5, _settings.PitchSemitones); // remembered for next time
+        Assert.Equal(0, player.EffectivePitch);
+    }
+
+    [Theory]
+    [InlineData(3, "+3", true)]
+    [InlineData(-2, "-2", true)]
+    [InlineData(0, "0", false)]
+    public void The_speed_menu_shows_the_shift_with_its_sign_and_marks_the_button(int semitones, string text, bool changed)
+    {
+        var player = Player();
+        var raised = new List<string?>();
+        player.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        _settings.PitchSemitones = semitones == 0 ? 1 : 0; // so that the next line is a change
+        _settings.PitchSemitones = semitones;
+
+        Assert.Equal((text, changed, changed), (player.PitchText, player.IsPitchChanged, player.IsSpeedOrPitchChanged));
+        Assert.Contains(nameof(player.PitchText), raised);
+        Assert.Contains(nameof(player.IsSpeedOrPitchChanged), raised);
+    }
+
+    [Fact]
+    public void The_speed_button_is_marked_when_only_the_speed_is_changed_too()
+    {
+        var player = Player();
+
+        _settings.PlaybackSpeed = 1.25;
+
+        Assert.True(player.IsSpeedOrPitchChanged);
+        Assert.False(player.IsPitchChanged);
+    }
+
+    [Fact]
+    public void Reset_sets_the_pitch_back_and_the_slider_cannot_leave_the_octave()
+    {
+        var player = Player();
+        _settings.PitchSemitones = 7;
+
+        player.ResetPitchCommand.Execute(null);
+        Assert.Equal(0, _settings.PitchSemitones);
+
+        _settings.PitchSemitones = 40;
+        Assert.Equal(12, _settings.PitchSemitones);
+        _settings.PitchSemitones = -40;
+        Assert.Equal(-12, _settings.PitchSemitones);
+    }
+
+    [Fact]
     public void The_gear_in_the_speed_menu_opens_the_audio_settings()
     {
         var player = Player();
