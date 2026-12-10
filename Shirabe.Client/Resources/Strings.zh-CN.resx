@@ -187,8 +187,6 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>为当前播放的音频添加室内混响效果。</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
-  <data name="Audio_NeedsEffects" xml:space="preserve"><value>保持音调、混响和均衡器需要 BASS_FX 库，但该库未能加载。</value>
-        <comment>Warning above settings that are greyed out. "BASS_FX" is the name of a library: do not translate it.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>均衡器</value>
         <comment>Small heading above the equalizer settings. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Equalizer" xml:space="preserve"><value>均衡器</value>
@@ -197,8 +195,6 @@
         <comment>Explanation under the "Equalizer" switch.</comment></data>
   <data name="Audio_EqualizerReset" xml:space="preserve"><value>重置均衡器</value>
         <comment>Button that puts every equalizer slider back to zero.</comment></data>
-  <data name="Audio_Hz" xml:space="preserve"><value>{0} Hz</value>
-        <comment>A sound frequency, the name of an equalizer slider. {0} is a number.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} dB</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>音量</value>
@@ -492,14 +488,6 @@
         <comment>Small heading above the list of people. Keep it uppercase if the language has letter case.</comment></data>
   <data name="About_Author" xml:space="preserve"><value>作者与维护者</value>
         <comment>Role of the person named in the row's description. The name itself is not translated.</comment></data>
-  <data name="About_SectionAudio" xml:space="preserve"><value>音频引擎</value>
-        <comment>Small heading above the notice about the audio library used to play music. Keep it uppercase if the language has letter case.</comment></data>
-  <data name="About_AudioNotice" xml:space="preserve"><value>音频播放使用 BASS，Copyright © 1999-2026 Un4seen Developments Ltd.。BASS 是专有软件，不受 Shirabe 许可证约束，依据 Un4seen 的条款免费用于非商业用途。</value>
-        <comment>Legal notice: keep the meaning exact. "BASS" and "Un4seen Developments Ltd." are names: do not translate them. "Proprietary" means not open source.</comment></data>
-  <data name="About_AudioWebsite" xml:space="preserve"><value>BASS 网站</value>
-        <comment>Name of a row with a button that opens the BASS audio library's website. "BASS" is a product name.</comment></data>
-  <data name="About_AudioWebsiteDescription" xml:space="preserve"><value>Un4seen Developments</value>
-        <comment>Hint under "BASS website": the company that makes BASS. A company name: do not translate it.</comment></data>
   <data name="About_SectionThirdParty" xml:space="preserve"><value>第三方组件</value>
         <comment>Small heading above the list of open-source libraries and resources the app is built with. Keep it uppercase if the language has letter case.</comment></data>
   <data name="About_ThirdPartyIntro" xml:space="preserve"><value>Shirabe 使用以下开源组件构建。各组件均依据其自身的许可证使用。</value>
@@ -601,10 +589,6 @@
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>无法播放 {0}：文件已移动或删除。请重新添加其所在文件夹以更新音乐库。</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
-  <data name="Startup_AudioEngine" xml:space="preserve"><value>无法启动音频引擎：{0}
-
-请参阅 native/README.md。</value>
-        <comment>Error shown on the start page when the sound library (BASS) is missing. {0} is the technical reason, often in English. Keep the line breaks and "native/README.md" (a file name).</comment></data>
   <data name="Startup_LibraryOpen" xml:space="preserve"><value>无法打开音乐库（{0}）：{1}</value>
         <comment>Error shown on the start page. {0} is the path of the library's database file, {1} the technical reason, often in English.</comment></data>
   <!-- Notifications and updates -->
