@@ -214,7 +214,8 @@ public class HibikiAudioPlayerTests : IDisposable
     public async Task A_device_that_cannot_be_replaced_stops_playback_and_says_why_and_loading_again_goes_on()
     {
         using var player = CreatePlayer();
-        var failed = new TaskCompletionSource<string>();
+        // The engine raises its events on its own thread: the rest of the test must not run there, or disposing the player waits for itself.
+        var failed = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         var degraded = 0;
         player.Failed += (_, reason) => failed.TrySetResult(reason);
         player.Degraded += (_, _) => degraded++;
@@ -282,7 +283,8 @@ public class HibikiAudioPlayerTests : IDisposable
     public async Task A_change_of_device_is_reported_and_the_new_output_can_be_read()
     {
         using var player = CreatePlayer();
-        var changed = new TaskCompletionSource();
+        // The engine raises its events on its own thread: the rest of the test must not run there, or disposing the player waits for itself.
+        var changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         player.OutputChanged += (_, _) => changed.TrySetResult();
 
         Assert.True(player.UseDevice("silent"));
