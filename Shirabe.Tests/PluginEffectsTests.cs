@@ -39,6 +39,24 @@ public sealed class PluginEffectsTests : IDisposable
         public void Dispose() => Interlocked.Increment(ref Disposed);
     }
 
+    private sealed class Breaking : IDspProcessor
+    {
+        public volatile bool Break;
+
+        public void Prepare(DspFormat format, int maxFrames) { }
+
+        [RealTimeSafe]
+        public void Process(Span<float> interleaved)
+        {
+            if (Break) throw new InvalidOperationException("went wrong");
+        }
+
+        [RealTimeSafe]
+        public void Reset() { }
+
+        public void Dispose() { }
+    }
+
     private static PluginEffect Effect(string key, Counting processor, DspStage stage = DspStage.Character) =>
         new(key, key, stage, () => processor);
 
@@ -106,5 +124,25 @@ public sealed class PluginEffectsTests : IDisposable
         Assert.Equal(1, broken.Disposed);
         Assert.Equal(1, fine.Prepared);
         Assert.Empty(player.SetPluginEffects([Effect("broken", broken), Effect("fine", fine)]));
+    }
+
+    [Fact]
+    public async Task An_effect_that_throws_while_playing_is_reported_with_what_it_threw()
+    {
+        using var player = new HibikiAudioPlayer(() => new SilentOutput());
+        TestAudio.WriteWav(_wav, 3);
+        await player.LoadAsync(new LocalFileSource(_wav), Token);
+        var breaking = new Breaking();
+        var failures = new List<PluginEffectFailure>();
+        player.PluginEffectFailed += (_, failure) => failures.Add(failure);
+        player.SetPluginEffects([new("b", "Breaker", DspStage.Character, () => breaking)]);
+
+        breaking.Break = true;
+        player.Play();
+        await Until(() => failures.Count > 0);
+
+        var failure = Assert.Single(failures);
+        Assert.Equal("Breaker", failure.Effect.Name);
+        Assert.Equal("went wrong", failure.Error.Message);
     }
 }

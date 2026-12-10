@@ -69,7 +69,8 @@ public sealed record PluginInfo(
     PluginIsolation Isolation,
     string? SandboxProblem,
     bool AllowsUnsandboxed,
-    bool AllowsFullAccess)
+    bool AllowsFullAccess,
+    string? EffectProblem)
 {
     /// <summary>It asks to run inside Shirabe and the user has not accepted that, so it does not start.</summary>
     public bool NeedsFullAccess => Manifest?.Isolation == PluginManifest.InProcessIsolation && !AllowsFullAccess;
@@ -88,6 +89,7 @@ public sealed class PluginManager
         public PluginRecord Record { get; } = record;
         public PluginManifest? Manifest { get; set; }
         public string? Problem { get; set; }
+        public string? EffectProblem { get; set; }
         public IRunningPlugin? Loaded { get; set; }
         public PluginSettings? Settings { get; set; }
         public PluginStatus Status { get; set; }
@@ -619,6 +621,19 @@ public sealed class PluginManager
         }
     }
 
+    /// <summary>Tells the plugin's card that one of its sound effects does not work (null: clears it). The plugin's unloading clears it too.</summary>
+    public void SetEffectProblem(string id, string? problem)
+    {
+        lock (_sync)
+        {
+            if (!_entries.TryGetValue(id, out var entry) || entry.Loaded is null) return;
+
+            entry.EffectProblem = problem;
+        }
+
+        RaiseChanged();
+    }
+
     private List<GuardedProvider<T>> Providers<T>(string permission) where T : class
     {
         var result = new List<GuardedProvider<T>>();
@@ -824,6 +839,7 @@ public sealed class PluginManager
         entry.Loaded = null;
         entry.Settings = null;
         entry.SandboxProblem = null;
+        entry.EffectProblem = null;
         RaiseChanged(); // its sound effects must leave the audio chain first, or the plugin cannot be freed
         var freed = await loaded.StopAsync(CallTimeout).ConfigureAwait(false);
         loaded = null;
@@ -969,7 +985,8 @@ public sealed class PluginManager
             entry.Loaded?.Isolation ?? PluginIsolation.None,
             entry.SandboxProblem,
             entry.Record.AllowUnsandboxed,
-            entry.Record.AllowFullAccess);
+            entry.Record.AllowFullAccess,
+            entry.EffectProblem);
     }
 
     // A virus scanner can hold a file of a folder that was just written for a moment, and Windows then refuses the move.

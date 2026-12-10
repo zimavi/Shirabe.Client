@@ -169,6 +169,11 @@ public sealed partial class PluginCardViewModel : ObservableObject
 
     public bool HasError => _info.Error is not null;
 
+    /// <summary>One of the plugin's sound effects threw and was switched off.</summary>
+    public string? EffectProblemText => _info.EffectProblem;
+
+    public bool HasEffectProblem => _info.EffectProblem is not null;
+
     public string? IsolationText => _info.Isolation switch
     {
         PluginIsolation.Sandboxed => Loc.Get("Plugins_Isolated"),

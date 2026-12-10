@@ -8,6 +8,9 @@ namespace Shirabe.Audio;
 /// <param name="Create">Makes a new processor, or null when there is none to make.</param>
 public sealed record PluginEffect(object Key, string Name, DspStage Stage, Func<IDspProcessor?> Create);
 
+/// <summary>An effect that threw and was switched off by the engine.</summary>
+public sealed record PluginEffectFailure(PluginEffect Effect, Exception Error);
+
 /// <summary>
 /// Keeps the engine's chain in line with the effects the plugins offer. The plugin's processor never meets a Hibiki type:
 /// <see cref="PluginDspAdapter"/> stands between them.
@@ -90,6 +93,12 @@ internal sealed class PluginEffectChain(IAudioPipeline pipeline)
         }
 
         return failures;
+    }
+
+    /// <returns>The effect in the chain that threw <paramref name="failure"/>, if there is one.</returns>
+    public PluginEffect? Find(Exception failure)
+    {
+        lock (_gate) return _active.Find(a => ReferenceEquals(a.Registration.Failure, failure))?.Effect;
     }
 
     private static AudioPipelineStage StageOf(DspStage stage) => stage switch

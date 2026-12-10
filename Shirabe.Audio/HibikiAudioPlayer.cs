@@ -72,6 +72,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             var failed = _faulted;
             _faulted = false;
             if (_disposed) return;
+            if (_pluginEffects.Find(e.Exception) is { } effect) PluginEffectFailed?.Invoke(this, new PluginEffectFailure(effect, e.Exception));
             (failed ? Failed : Degraded)?.Invoke(this, e.Exception.Message);
         };
         _engine.DeviceChanged += (_, _) =>
@@ -151,6 +152,9 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             }
         }
     }
+
+    /// <summary>A sound effect of a plugin threw, and the engine no longer calls it. Raised off the UI thread.</summary>
+    public event EventHandler<PluginEffectFailure>? PluginEffectFailed;
 
     /// <summary>Makes the sound effects of plugins the ones given, in the order given within each stage.</summary>
     /// <returns>The effects that could not be added.</returns>

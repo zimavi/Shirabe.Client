@@ -1,4 +1,5 @@
 using Shirabe.Audio;
+using Shirabe.Client.Localization;
 using Shirabe.PluginHost;
 
 namespace Shirabe.Client.Plugins;
@@ -14,7 +15,17 @@ internal sealed class PluginEffects
     {
         (_plugins, _player, _log) = (plugins, player, log);
         plugins.Changed += (_, _) => Sync();
+        player.PluginEffectFailed += (_, failure) => Report(failure.Effect, failure.Error, "Plugins_EffectStopped");
         Sync();
+    }
+
+    // To the plugin's log, and to its card.
+    private void Report(PluginEffect effect, Exception error, string textKey)
+    {
+        var id = ((PluginDspFactory)effect.Key).PluginId;
+        var text = Loc.Get(textKey, effect.Name, error.Message);
+        _log(id, text);
+        _plugins.SetEffectProblem(id, text);
     }
 
     private void Sync()
@@ -22,8 +33,7 @@ internal sealed class PluginEffects
         try
         {
             var wanted = _plugins.DspFactories.Select(f => new PluginEffect(f, f.Name, f.Stage, f.Create)).ToList();
-            foreach (var (effect, error) in _player.SetPluginEffects(wanted))
-                _log(((PluginDspFactory)effect.Key).PluginId, $"{effect.Name} could not be added to the sound: {error.Message}");
+            foreach (var (effect, error) in _player.SetPluginEffects(wanted)) Report(effect, error, "Plugins_EffectNotAdded");
         }
         catch (Exception ex)
         {

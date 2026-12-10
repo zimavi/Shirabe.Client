@@ -71,4 +71,18 @@ public sealed class PluginDspTests : PluginHostTestBase
         Assert.Equal(PluginStatus.Failed, manager.Find(Id)!.Status);
         Assert.Empty(manager.DspFactories);
     }
+
+    [Fact]
+    public async Task A_problem_with_an_effect_shows_on_the_plugin_until_it_is_unloaded()
+    {
+        var manager = await RunningWithEffect();
+
+        manager.SetEffectProblem(Id, "It failed.");
+        Assert.Equal("It failed.", manager.Find(Id)!.EffectProblem);
+
+        await manager.DisableAsync(Id);
+        Assert.Null(manager.Find(Id)!.EffectProblem);
+        manager.SetEffectProblem(Id, "Too late.");
+        Assert.Null(manager.Find(Id)!.EffectProblem);
+    }
 }
