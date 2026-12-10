@@ -20,6 +20,21 @@ internal sealed class SilentOutput : IAudioOutputBackend
     /// <summary>Opening a device fails, so that a stalled one cannot be replaced.</summary>
     public volatile bool FailOpen;
 
+    /// <summary>How often the first channel crosses zero between <paramref name="from"/> and <paramref name="to"/> seconds.</summary>
+    public int ZeroCrossings(double from, double to)
+    {
+        lock (_heard)
+        {
+            var channels = _format.Channels;
+            var start = (int)(from * _format.SampleRate) * channels;
+            var end = Math.Min((int)(to * _format.SampleRate) * channels, _heard.Count);
+            var crossings = 0;
+            for (var i = start + channels; i < end; i += channels)
+                if (_heard[i - channels] < 0 != _heard[i] < 0) crossings++;
+            return crossings;
+        }
+    }
+
     /// <summary>The loudest sample from <paramref name="from"/> seconds of what was played on.</summary>
     public float Peak(double from)
     {

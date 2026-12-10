@@ -184,6 +184,10 @@
         <comment>Button in the speed menu that plays songs faster (1.25x). Very short: three buttons share one narrow row.</comment></data>
     <data name="Audio_MoreSettings" xml:space="preserve"><value>Audio settings</value>
         <comment>Tooltip and accessible name of the gear button in the speed menu; it opens the settings page about audio.</comment></data>
+    <data name="Audio_Pitch" xml:space="preserve"><value>Pitch (semitones)</value>
+        <comment>Label above the pitch slider in the narrow speed menu, with the unit in brackets (a semitone is one piano key). Also its accessible name. Short.</comment></data>
+    <data name="Audio_PitchReset" xml:space="preserve"><value>Reset</value>
+        <comment>Button in the speed menu that sets the pitch back to normal. One short word.</comment></data>
     <data name="Audio_KeepPitch" xml:space="preserve"><value>Keep pitch</value>
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. Short.</comment></data>
     <data name="Audio_KeepPitchDescription" xml:space="preserve"><value>Changes the speed without changing the pitch. Off: faster also sounds higher, slower sounds lower.</value>

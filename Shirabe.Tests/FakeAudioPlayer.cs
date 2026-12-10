@@ -20,6 +20,8 @@ internal class FakeAudioPlayer : IAudioPlayer
 
     public bool KeepPitch { get; set; }
 
+    public double PitchShift { get; set; }
+
     public bool Reverb { get; set; }
 
     public IReadOnlyList<EqualizerBand> Equalizer { get; set; } = [];

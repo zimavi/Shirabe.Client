@@ -10,7 +10,7 @@
              x:DataType="vm:PlayerViewModel"
              IsVisible="{Binding Settings.PlaybackSpeedControl}">
     <!-- The speed button and its menu, there while the speed control is switched on. Used by the player bar and immersive mode. -->
-    <Button Classes="icon" Classes.active="{Binding IsSpeedChanged}"
+    <Button Classes="icon" Classes.active="{Binding IsSpeedOrPitchChanged}"
             ToolTip.Tip="{loc:T Audio_Speed}" AutomationProperties.Name="{loc:T Audio_Speed}">
         <Panel>
             <PathIcon Data="{DynamicResource Icon.Speed}" IsVisible="{Binding !IsSpeedChanged}" />

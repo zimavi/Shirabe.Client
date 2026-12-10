@@ -33,6 +33,16 @@
                 AutomationProperties.Name="{loc:T Audio_Speed}" />
 
         <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <TextBlock Text="{loc:T Audio_Pitch}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding PitchText}" Margin="8,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Button Grid.Column="3" Content="{loc:T Audio_PitchReset}" Command="{Binding ResetPitchCommand}"
+                        IsVisible="{Binding IsPitchChanged}" />
+            </Grid>
+            <Slider Theme="{StaticResource ShirabeSlider}" Minimum="-12" Maximum="12" SmallChange="1" LargeChange="3"
+                    TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.PitchSemitones, Mode=TwoWay}"
+                    AutomationProperties.Name="{loc:T Audio_Pitch}" />
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="{loc:T Audio_KeepPitch}" VerticalAlignment="Center" />
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.KeepPitch}" MinWidth="0"

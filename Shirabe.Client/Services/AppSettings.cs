@@ -182,6 +182,13 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool KeepPitch { get; set; }
 
+    /// <summary>How far the pitch is moved, in semitones from -12 to 12, while <see cref="PlaybackSpeedControl"/> is on.</summary>
+    public int PitchSemitones
+    {
+        get;
+        set => SetProperty(ref field, Math.Clamp(value, -12, 12));
+    }
+
     /// <summary>Add a room reverb to whatever is playing.</summary>
     [ObservableProperty]
     public partial bool Reverb { get; set; }

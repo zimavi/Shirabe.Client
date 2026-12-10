@@ -22,6 +22,7 @@ public sealed class AppSettingsTests : IDisposable
 
         Assert.True(settings.ResumeLastSession);
         Assert.True(settings.Gapless);
+        Assert.Equal(0, settings.PitchSemitones);
         Assert.False(settings.ReduceMotion);
         Assert.Equal(!OperatingSystem.IsLinux(), settings.KeepRunningInTray); // no tray to rely on by default on Linux
         Assert.True(settings.DiscordPresenceEnabled);
@@ -50,6 +51,7 @@ public sealed class AppSettingsTests : IDisposable
         settings.ChristmasSnow = false;
         settings.ChristmasSounds = true;
         settings.Gapless = false;
+        settings.PitchSemitones = -3;
         settings.KeepRunningInTray = !settings.KeepRunningInTray;
 
         var again = AppSettings.Load(SettingsFile);
@@ -60,6 +62,7 @@ public sealed class AppSettingsTests : IDisposable
             (again.Christmas, again.ChristmasTheme, again.ChristmasSnow));
         Assert.True(again.ChristmasSounds);
         Assert.False(again.Gapless);
+        Assert.Equal(-3, again.PitchSemitones);
         Assert.True(again.DiscordPresenceEnabled); // untouched
         Assert.False(File.Exists(SettingsFile + ".tmp"));
     }

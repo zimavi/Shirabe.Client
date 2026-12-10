@@ -124,6 +124,12 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         set => _engine.KeepPitch = value;
     }
 
+    public double PitchShift
+    {
+        get => _engine.PitchShift;
+        set => _engine.PitchShift = Math.Clamp(value, -12, 12);
+    }
+
     public bool Reverb
     {
         get => _reverb is not null;
