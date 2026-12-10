@@ -356,7 +356,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     {
         if (_disposed) return;
 
-        if (_preamp == 0 && _bands.All(band => band.Gain == 0))
+        if (_preamp == 0 && _bands.All(band => band.DoesNothing()))
         {
             _equalizer?.Dispose();
             _equalizer = null;
@@ -371,8 +371,11 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             {
                 EqualizerFilter.LowShelf => EqualizerFilterType.LowShelf,
                 EqualizerFilter.HighShelf => EqualizerFilterType.HighShelf,
+                EqualizerFilter.LowPass => EqualizerFilterType.LowPass,
+                EqualizerFilter.HighPass => EqualizerFilterType.HighPass,
+                EqualizerFilter.Notch => EqualizerFilterType.Notch,
                 _ => EqualizerFilterType.Peak,
-            }, band.Frequency, band.Gain, band.Q))
+            }, band.Frequency, band.Gain, band.Q, band.Slope, band.Enabled))
         ];
         if (_equalizerProcessor is { } existing)
         {

@@ -437,6 +437,53 @@ public class HibikiAudioPlayerTests : IDisposable
         Assert.Equal(expected, 20 * Math.Log10(level / amplitude), tolerance: 0.2);
     }
 
+    // Pass filters and notches played through the engine, at a tone where the cut is a few dB to a few tens of dB.
+    [Theory]
+    [InlineData(EqualizerFilter.LowPass, 12, ParametricEq.FlatQ, 1400)]
+    [InlineData(EqualizerFilter.LowPass, 24, ParametricEq.FlatQ, 1400)]
+    [InlineData(EqualizerFilter.LowPass, 48, ParametricEq.FlatQ, 1200)]
+    [InlineData(EqualizerFilter.LowPass, 24, 2.0, 1000)] // resonant: the preamp lowers the whole sound
+    [InlineData(EqualizerFilter.HighPass, 36, ParametricEq.FlatQ, 700)]
+    [InlineData(EqualizerFilter.HighPass, 12, 1.5, 900)]
+    [InlineData(EqualizerFilter.Notch, 12, 2.0, 1300)]
+    public async Task A_pass_filter_or_notch_changes_a_tone_as_much_as_its_curve_says(
+        EqualizerFilter type, int slope, double q, int tone)
+    {
+        using var player = CreatePlayer();
+        const double amplitude = 0.1;
+        var path = NewTempPath(".wav");
+        TestAudio.WriteTone(path, tone, amplitude);
+        EqualizerBand[] bands = [new(type, 1000, 0, q, slope)];
+        player.Equalizer = bands;
+        await player.LoadAsync(new LocalFileSource(path), Token);
+
+        player.Play();
+        await Task.Delay(1200, Token);
+        player.Pause();
+
+        var rate = player.GetOutput()!.SampleRate;
+        var expected = ParametricEq.ResponseDb(bands, tone, rate) - ParametricEq.PeakDb(bands, rate);
+        var level = _outputs[0].Peak(from: 0.3);
+        Assert.Equal(expected, 20 * Math.Log10(level / amplitude), tolerance: 0.3);
+    }
+
+    [Fact]
+    public async Task A_band_that_is_off_leaves_the_sound_alone()
+    {
+        using var player = CreatePlayer();
+        const double amplitude = 0.1;
+        var path = NewTempPath(".wav");
+        TestAudio.WriteTone(path, 300, amplitude);
+        player.Equalizer = [new(EqualizerFilter.HighPass, 1000, 0, ParametricEq.FlatQ, 48, Enabled: false)];
+        await player.LoadAsync(new LocalFileSource(path), Token);
+
+        player.Play();
+        await Task.Delay(800, Token);
+        player.Pause();
+
+        Assert.Equal(0, 20 * Math.Log10(_outputs[0].Peak(from: 0.3) / amplitude), tolerance: 0.3);
+    }
+
     [Fact]
     public async Task Reverb_leaves_an_echo_loud_enough_to_hear_after_the_sound_stops()
     {
