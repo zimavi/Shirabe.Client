@@ -74,7 +74,7 @@ public partial class App : Application
         };
 
         var mainViewModel = CreateMainViewModel(
-            themes,
+            themes, new EqualizerPresetStore(Path.Combine(dataFolder, "presets")),
             (library, store) => new StudioViewModel(new FilePicker(GetMainWindow), library, store), settings,
             christmas, new PluginsSettingsViewModel(plugins, pluginServices, new FilePicker(GetMainWindow),
                 new FolderPicker(GetMainWindow)), pluginServices, plugins, out var player);
@@ -273,7 +273,7 @@ public partial class App : Application
 
     // The app still opens without a working audio engine so the reason can be shown, e.g. a missing native library.
     private static MainViewModel CreateMainViewModel(
-        ThemeCatalog themes, Func<LocalLibrary?, IDocumentStore?, StudioViewModel> studio,
+        ThemeCatalog themes, EqualizerPresetStore presets, Func<LocalLibrary?, IDocumentStore?, StudioViewModel> studio,
         AppSettings appSettings, ChristmasState christmas, PluginsSettingsViewModel pluginsPage,
         PluginServices pluginServices, PluginManager plugins, out IAudioPlayer? player)
     {
@@ -297,7 +297,7 @@ public partial class App : Application
         // Made now, not when first shown: it moves the player to the saved output device.
         var settings = new SettingsViewModel(appSettings, themes, player as IAudioOutput, playerViewModel,
             new LastFmViewModel(account, OpenInBrowser, appSettings), christmas, pluginsPage,
-            new FilePicker(GetMainWindow));
+            new FilePicker(GetMainWindow), presets);
 
         var libraryPath = GetLibraryPath();
 

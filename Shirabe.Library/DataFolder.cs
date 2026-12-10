@@ -38,7 +38,7 @@ public static class DataFolder
 
             // The database goes last, after its journal and backups: until it has arrived, a start that follows an
             // interrupted move carries on with what is left.
-            var data = new[] { "artwork", "themes", "settings.json", "session.json", "plugins", "plugin-data", "plugins.json" }
+            var data = new[] { "artwork", "themes", "presets", "settings.json", "session.json", "plugins", "plugin-data", "plugins.json" }
                 .Select(name => Path.Combine(from, name))
                 .Where(Path.Exists)
                 .Concat(Directory.GetFiles(from, Database + "*").OrderBy(file => Path.GetFileName(file) == Database))

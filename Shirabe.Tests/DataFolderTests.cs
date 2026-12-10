@@ -26,7 +26,8 @@ public sealed class DataFolderTests : IDisposable
     private static readonly string[] Data =
     [
         "library.db", "library.db-wal", "library.db.bak-20261125000000", "settings.json", "session.json",
-        Path.Combine("artwork", "cover.jpg"), Path.Combine("themes", "mine.json"), "plugins.json",
+        Path.Combine("artwork", "cover.jpg"), Path.Combine("themes", "mine.json"),
+        Path.Combine("presets", "bass.json"),"plugins.json",
         Path.Combine("plugins", "example.com.lyrics", "plugin.json"), Path.Combine("plugin-data", "example.com.lyrics", "cache.bin"),
     ];
 
