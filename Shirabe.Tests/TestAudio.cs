@@ -49,4 +49,30 @@ internal static class TestAudio
             writer.Write(sample);
         }
     }
+
+    /// <summary>Two seconds of stereo silence with 0.2 s of noise (peaking near 0.49) after half a second.</summary>
+    public static void WriteNoiseBurst(string path)
+    {
+        const int rate = 44100, frames = rate * 2;
+        var random = new Random(1);
+        using var writer = new BinaryWriter(File.Create(path));
+        writer.Write("RIFF"u8);
+        writer.Write(36 + frames * 4);
+        writer.Write("WAVEfmt "u8);
+        writer.Write(16);
+        writer.Write((short)1); // PCM
+        writer.Write((short)2); // stereo
+        writer.Write(rate);
+        writer.Write(rate * 4);
+        writer.Write((short)4);
+        writer.Write((short)16);
+        writer.Write("data"u8);
+        writer.Write(frames * 4);
+        for (var frame = 0; frame < frames; frame++)
+        {
+            var sample = frame >= rate / 2 && frame < rate * 7 / 10 ? (short)random.Next(-16000, 16000) : (short)0;
+            writer.Write(sample);
+            writer.Write(sample);
+        }
+    }
 }

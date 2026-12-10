@@ -17,7 +17,7 @@ using HibikiBand = Hibiki.Audio.Processors.EqualizerBand;
 namespace Shirabe.Audio;
 
 /// <summary>
-/// The player on Hibiki.Audio (FFmpeg, miniaudio, Signalsmith Stretch), an alternative to <see cref="BassAudioPlayer"/>.
+/// The player on Hibiki.Audio (FFmpeg, miniaudio, Signalsmith Stretch).
 /// </summary>
 /// <remarks>
 /// The engine's commands are asynchronous but never resume on the caller's context, so the synchronous members here
@@ -134,8 +134,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             if (value == Reverb || _disposed) return;
             if (value)
             {
-                // Close to BASS_FX's mix as the BASS player sets it: loud songs get quieter rather than clip.
-                // Hibiki scales Wet by 3, so a third here is BASS's 1.
+                // Loud songs get quieter rather than clip. Hibiki scales Wet by 3, so a third here is a wet level of 1.
                 _reverb = _engine.Pipeline.Register(AudioPipelineStage.Spatial,
                     new ReverbProcessor { RoomSize = 0.8f, Damping = 0.45f, Wet = 1f / 3, Dry = 0.4f, Width = 1f });
             }
@@ -196,7 +195,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         }
         catch (Exception ex) when (ex is AudioBackendException or IOException)
         {
-            // What the BASS player throws for a file it cannot play.
+            // What callers expect for a file that cannot be played.
             throw new InvalidOperationException(ex.Message, ex);
         }
 
@@ -361,7 +360,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             return;
         }
 
-        // AutoPreamp, on by default, lowers the whole signal by the highest point of the bands, as the BASS player does.
+        // AutoPreamp, on by default, lowers the whole signal by the highest point of the bands, so boosting never clips.
         HibikiBand[] bands =
         [
             .. _bands.Select(band => new HibikiBand(band.Type switch
@@ -403,7 +402,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
 
     private static void Run(Func<Task> command) => command().GetAwaiter().GetResult();
 
-    // A device that cannot be started, or an engine that has faulted meanwhile: the command does nothing, as with BASS.
+    // A device that cannot be started, or an engine that has faulted meanwhile: the command does nothing.
     private static bool Try(Func<Task> command)
     {
         try
@@ -424,7 +423,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    // FFmpeg's codec names, as the BASS player calls them.
+    // FFmpeg's codec names, as shown to the user.
     private static string FormatName(string codec) => codec switch
     {
         "vorbis" => "Ogg Vorbis",
