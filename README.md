@@ -91,9 +91,6 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 dotnet run --project Shirabe.Client.Desktop
 ```
 
-The first build downloads the audio libraries (BASS and BASS_FX) for your platform from their website, so it needs a
-connection once. If that fails, see [native/README.md](native/README.md).
-
 Last.fm needs an API key and is left out of builds without one. To have it, copy `build/Secrets.local.props.example`
 to `build/Secrets.local.props` (git-ignored) and fill in your own
 [key and shared secret](https://www.last.fm/api/account/create).
@@ -140,7 +137,7 @@ You can tune the text size, background vocals, break markers and timing in **Set
 | `Shirabe.Client`         | The app's screens and view models (Avalonia)                                      |
 | `Shirabe.Client.Desktop` | The desktop program that starts it, and self-update                               |
 | `Shirabe.Core`           | The small interfaces everything else shares (playback, library, lyrics, metadata) |
-| `Shirabe.Audio`          | Playback, using BASS                                                              |
+| `Shirabe.Audio`          | Playback, using Hibiki.Audio                                                      |
 | `Shirabe.Library`        | The local library: SQLite, scanning, reading tags                                 |
 | `Shirabe.Tests`          | Tests                                                                             |
 | `packaging`              | Icons and installer files                                                         |
@@ -154,11 +151,9 @@ The metadata format (reading, checking and writing documents) is a package of it
 
 Shirabe is under the [Apache License 2.0](LICENSE.txt).
 
-The audio engine, [BASS](https://www.un4seen.com/), is **not** part of that licence and is not stored in this
-repository. It is free for non-commercial use and needs a licence from its authors otherwise — see
-[NOTICE.txt](NOTICE.txt) and [native/README.md](native/README.md). The BASS_FX add-on (by JOBnik!) contains SoundTouch
-(LGPL) and Freeverb.
+Playback uses [Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio), whose native libraries include FFmpeg
+(LGPL 2.1 or later), miniaudio, Signalsmith Stretch and Freeverb. Their notices are in [NOTICE.txt](NOTICE.txt).
 
-Built with [Avalonia](https://avaloniaui.net/), [ManagedBass](https://github.com/ManagedBass/ManagedBass),
+Built with [Avalonia](https://avaloniaui.net/), [Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio),
 [ATL](https://github.com/Zeugma440/atldotnet), [Entity Framework Core](https://learn.microsoft.com/ef/core/) and
 [Velopack](https://velopack.io/).

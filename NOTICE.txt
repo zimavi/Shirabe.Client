@@ -7,73 +7,9 @@ This product includes software developed by zimavi.
 THIRD-PARTY COMPONENTS (BUNDLED IN BINARY RELEASES)
 -------------------------------------------------------------------------------
 
-1. BASS Audio Library
-Copyright (c) 2003-2026 Un4seen Developments Ltd. All rights reserved.
-https://www.un4seen.com/
-
-Note: BASS binaries are not stored in this source repository and are
-downloaded at build time. In binary distributions of this software, BASS
-is included as proprietary software and is NOT licensed under the Apache
-License 2.0. Use and redistribution of BASS are governed by the Un4seen
-Developments BASS License (freeware use is permitted for non-commercial
-applications; commercial use requires a separate license from Un4seen
-Developments Ltd.).
-
-BASS License & Disclaimer (from Un4seen Developments):
-BASS is free for non-commercial use. If you are a non-commercial entity
-(eg. an individual) and you are not making any money from your product
-(through sales, advertising, etc), then you can use BASS in it for free.
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, BASS IS PROVIDED "AS IS",
-WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING BUT NOT
-LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY AND/OR FITNESS FOR A
-PARTICULAR PURPOSE. THE AUTHORS SHALL NOT BE HELD LIABLE FOR ANY DAMAGE THAT
-MAY RESULT FROM THE USE OF BASS. YOU USE BASS ENTIRELY AT YOUR OWN RISK.
-
--------------------------------------------------------------------------------
-
-2. BASS_FX Add-on
-Copyright (c) 2002-2018 JOBnik! [Arthur Aminov, ISRAEL]. All rights reserved.
-https://www.un4seen.com/
-
-Note: like BASS, the BASS_FX binaries are not stored in this source repository
-and are downloaded at build time. In binary distributions of this software,
-BASS_FX is included unmodified and is NOT licensed under the Apache License 2.0.
-
-BASS_FX Copyright & Disclaimer (from its readme):
-The BASS_FX library is free, so if anyone tries to charge you for it, kick 'em
-where it hurts.
-
-This software is provided "as is", without warranty of ANY KIND, either
-expressed or implied, including but not limited to the implied warranties of
-merchantability and/or fitness for a particular purpose. The author shall NOT
-be held liable for ANY damage to you, your computer, or to anyone or anything
-else, that may result from its use, or misuse. Basically, you use it at YOUR
-OWN RISK.
-
-Usage of BASS_FX indicates that you agree to the above conditions.
-
-You may freely distribute the BASS_FX package as long as NO FEE is charged and
-all the files remain INTACT AND UNMODIFIED.
-
-BASS_FX contains the following work of others (as credited in its readme):
-
- * SoundTouch (tempo, pitch, rate and BPM processing)
-   Copyright (c) 2002-2017 Olli Parviainen
-   https://www.surina.net/soundtouch/ - LGPL license
-   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
- * Freeverb, Copyright (c) 2000 Jezar at Dreampoint - public domain
- * smbPitchShift, Copyright (c) 1999-2009 Stephan M. Bernsee - WOL license
-   http://www.dspdimension.com/admin/pitch-shifting-using-the-ft/
- * Auto Wah, Chorus, Distortion, Echo (some parts) and Phaser,
-   Copyright (c) 2000 Aleksey Smoli
- * BiQuad filters, Robert Bristow-Johnson; peaking equalizer based on source
-   code by Manu Webber
-
--------------------------------------------------------------------------------
-
-3. ManagedBass (including ManagedBass.Fx)
-Copyright (c) 2016 Mathew Sachin
-https://github.com/ManagedBass/ManagedBass
+1. Tmds.DBus
+Copyright (c) Tom Deseyn; Alp Toker
+https://github.com/tmds/Tmds.DBus
 
 Licensed under the MIT License:
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -96,22 +32,14 @@ SOFTWARE.
 
 -------------------------------------------------------------------------------
 
-4. Tmds.DBus
-Copyright (c) Tom Deseyn; Alp Toker
-https://github.com/tmds/Tmds.DBus
-
-Licensed under the MIT License, whose text is given above for ManagedBass.
-
--------------------------------------------------------------------------------
-
-5. Hibiki Audio
+2. Hibiki Audio
 Copyright (c) zimavi
 https://github.com/zimavi/Hibiki.Audio
 
 Licensed under the Apache License 2.0 (see LICENSE.txt). Its native libraries
 contain the components below.
 
-6. FFmpeg 9.0.3 (libavcodec, libavformat, libavutil, libswresample)
+3. FFmpeg 9.0.3 (libavcodec, libavformat, libavutil, libswresample)
 https://ffmpeg.org/
 
 This software uses libraries from the FFmpeg project under the LGPLv2.1 or
@@ -120,12 +48,16 @@ separate shared libraries, which may be replaced. The exact source and the
 build instructions are with the Hibiki Audio release of the native packages:
 https://github.com/zimavi/Hibiki.Audio/releases/tag/v0.1.0-alpha.1
 
-7. miniaudio
+4. miniaudio
 Copyright (c) David Reid
 https://miniaud.io/ - MIT No Attribution (MIT-0)
 
-8. Signalsmith Stretch and Signalsmith Linear
+5. Signalsmith Stretch and Signalsmith Linear
 Copyright (c) Geraint Luff / Signalsmith Audio Ltd.
 https://github.com/Signalsmith-Audio/signalsmith-stretch
 
-Licensed under the MIT License, whose text is given above for ManagedBass.
+Licensed under the MIT License, whose text is given above for Tmds.DBus.
+
+6. Freeverb
+Copyright (c) 2000 Jezar at Dreampoint - public domain
+The room reverb algorithm of Hibiki Audio.

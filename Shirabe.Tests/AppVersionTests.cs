@@ -34,7 +34,7 @@ public class AppVersionTests
         var page = new AboutViewModel(new AppVersion("1.0.0", null));
         string[] links =
         [
-            page.RepositoryUrl, page.IssuesUrl, page.LicenseUrl, page.AuthorUrl, page.BassUrl,
+            page.RepositoryUrl, page.IssuesUrl, page.LicenseUrl, page.AuthorUrl,
             .. page.Components.Select(component => component.Url)
         ];
 

@@ -41,15 +41,6 @@
         </StackPanel>
 
         <StackPanel Spacing="6">
-            <TextBlock Classes="section" Text="{loc:T About_SectionAudio}" />
-            <TextBlock Text="{loc:T About_AudioNotice}" TextWrapping="Wrap" Margin="0,0,0,6"
-                       Foreground="{DynamicResource TextSecondaryBrush}" />
-            <views:SettingRow Title="{loc:T About_AudioWebsite}" Description="{loc:T About_AudioWebsiteDescription}">
-                <Button Content="{loc:T About_Open}" Tag="{Binding BassUrl}" />
-            </views:SettingRow>
-        </StackPanel>
-
-        <StackPanel Spacing="6">
             <TextBlock Classes="section" Text="{loc:T About_SectionThirdParty}" />
             <TextBlock Text="{loc:T About_ThirdPartyIntro}" TextWrapping="Wrap" Margin="0,0,0,6"
                        Foreground="{DynamicResource TextSecondaryBrush}" />

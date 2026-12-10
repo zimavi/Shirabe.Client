@@ -308,7 +308,7 @@ public partial class LyricsViewModel : ViewModelBase
     /// <summary>How far down the panel the current line is kept: 0 is the top, 1 the bottom.</summary>
     public double LinePosition => Math.Clamp(_settings.LyricsLinePosition, 20, 60) / 100;
 
-    // Later than the player's clock by this much (the sound leaves the device after the position BASS reports).
+    // Later than the player's clock by this much (the sound leaves the device after the position the player reports).
     private TimeSpan Delay => TimeSpan.FromMilliseconds(Math.Clamp(_settings.LyricsDelayMs, -1000, 1000));
 
     private void OnSettingChanged(string? name)

@@ -450,14 +450,6 @@
         <comment>Small heading above the list of people. Keep it uppercase if the language has letter case.</comment></data>
   <data name="About_Author" xml:space="preserve"><value>作者与维护者</value>
         <comment>Role of the person named in the row's description. The name itself is not translated.</comment></data>
-  <data name="About_SectionAudio" xml:space="preserve"><value>音频引擎</value>
-        <comment>Small heading above the notice about the audio library used to play music. Keep it uppercase if the language has letter case.</comment></data>
-  <data name="About_AudioNotice" xml:space="preserve"><value>音频播放使用 BASS，Copyright © 1999-2026 Un4seen Developments Ltd.。BASS 是专有软件，不受 Shirabe 许可证约束，依据 Un4seen 的条款免费用于非商业用途。</value>
-        <comment>Legal notice: keep the meaning exact. "BASS" and "Un4seen Developments Ltd." are names: do not translate them. "Proprietary" means not open source.</comment></data>
-  <data name="About_AudioWebsite" xml:space="preserve"><value>BASS 网站</value>
-        <comment>Name of a row with a button that opens the BASS audio library's website. "BASS" is a product name.</comment></data>
-  <data name="About_AudioWebsiteDescription" xml:space="preserve"><value>Un4seen Developments</value>
-        <comment>Hint under "BASS website": the company that makes BASS. A company name: do not translate it.</comment></data>
   <data name="About_SectionThirdParty" xml:space="preserve"><value>第三方组件</value>
         <comment>Small heading above the list of open-source libraries and resources the app is built with. Keep it uppercase if the language has letter case.</comment></data>
   <data name="About_ThirdPartyIntro" xml:space="preserve"><value>Shirabe 使用以下开源组件构建。各组件均依据其自身的许可证使用。</value>
@@ -557,10 +549,8 @@
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>无法播放 {0}：文件已移动或删除。请重新添加其所在文件夹以更新音乐库。</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
-  <data name="Startup_AudioEngine" xml:space="preserve"><value>无法启动音频引擎：{0}
-
-请参阅 native/README.md。</value>
-        <comment>Error shown on the start page when the sound library (BASS) is missing. {0} is the technical reason, often in English. Keep the line breaks and "native/README.md" (a file name).</comment></data>
+  <data name="Startup_AudioEngine" xml:space="preserve"><value>无法启动音频引擎：{0}</value>
+        <comment>Error shown on the start page when the audio engine cannot start, e.g. one of its libraries cannot be loaded. {0} is the technical reason, often in English.</comment></data>
   <data name="Startup_LibraryOpen" xml:space="preserve"><value>无法打开音乐库（{0}）：{1}</value>
         <comment>Error shown on the start page. {0} is the path of the library's database file, {1} the technical reason, often in English.</comment></data>
   <!-- Notifications and updates -->
