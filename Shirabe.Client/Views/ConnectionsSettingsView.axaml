@@ -48,5 +48,9 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </views:SettingRow>
+        <views:SettingRow Title="{loc:T Connections_CheckNow}"
+                          Description="{loc:T Connections_CheckNowDescription}">
+            <Button Content="{loc:T Connections_CheckNow}" Command="{Binding CheckNowCommand}" />
+        </views:SettingRow>
     </StackPanel>
 </UserControl>

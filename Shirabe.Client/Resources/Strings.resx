@@ -727,6 +727,18 @@
         <comment>Update channel choice: only finished releases.</comment></data>
     <data name="Connections_UpdateChannelBeta" xml:space="preserve"><value>Beta</value>
         <comment>Update channel choice: test versions as well.</comment></data>
+    <data name="Connections_CheckNow" xml:space="preserve"><value>Check now</value>
+        <comment>Name of a button that looks for a new version right away. Also the name of its setting.</comment></data>
+    <data name="Connections_CheckNowDescription" xml:space="preserve"><value>Looks on GitHub for the newest version of the selected update channel, even if checking at startup is off.</value>
+        <comment>Explanation next to the "Check now" button. "GitHub" is a product name. Keep it consistent with the update channel names.</comment></data>
+    <data name="Update_UpToDate" xml:space="preserve"><value>Shirabe is up to date</value>
+        <comment>Title of a notification after the person pressed "Check now" and no newer version exists.</comment></data>
+    <data name="Update_UpToDateMessage" xml:space="preserve"><value>You have the newest version ({0}).</value>
+        <comment>Body of the "up to date" notification. {0} is the version number, for example 0.2.0: keep it as it is.</comment></data>
+    <data name="Update_CheckFailed" xml:space="preserve"><value>Could not check for updates</value>
+        <comment>Title of a notification after the person pressed "Check now" and GitHub could not be reached.</comment></data>
+    <data name="Update_CheckFailedMessage" xml:space="preserve"><value>Check your internet connection and try again.</value>
+        <comment>Body of the notification when checking for updates failed.</comment></data>
     <data name="Update_Title" xml:space="preserve"><value>Shirabe {0} is available</value>
         <comment>Title of a notification. {0} is the new version number, for example 0.2.0: keep it as it is.</comment></data>
     <data name="Update_Message" xml:space="preserve"><value>Download the new release from GitHub, or update through the package manager you installed Shirabe with.</value>

@@ -14,7 +14,8 @@ namespace Shirabe.Client.Services;
 public sealed class UpdateNotifier(IReleaseSource source, NotificationCenter notifications, AppVersion current)
 {
     // shortcut: asked again, and notified again, on every start until the person updates; remember the last version told if it nags
-    public async Task CheckAsync(CancellationToken cancellationToken = default)
+    /// <param name="report">True when the person asked for the check: then "up to date" and "could not check" are said too.</param>
+    public async Task CheckAsync(CancellationToken cancellationToken = default, bool report = false)
     {
         string? latest;
         try
@@ -23,10 +24,16 @@ public sealed class UpdateNotifier(IReleaseSource source, NotificationCenter not
         }
         catch (Exception)
         {
-            return; // offline, rate limited, no feed...: not worth bothering anyone, and never a reason to crash the app
+            // offline, rate limited, no feed...: not worth bothering anyone at startup, and never a reason to crash the app
+            if (report) notifications.Show(Loc.Get("Update_CheckFailed"), Loc.Get("Update_CheckFailedMessage"));
+            return;
         }
 
-        if (latest is null || !IsNewer(latest, current.Version)) return;
+        if (latest is null || !IsNewer(latest, current.Version))
+        {
+            if (report) notifications.Show(Loc.Get("Update_UpToDate"), Loc.Get("Update_UpToDateMessage", current.Version));
+            return;
+        }
 
         var updater = source as ISelfUpdater;
         var notification = notifications.Show(Loc.Get("Update_Title", latest),

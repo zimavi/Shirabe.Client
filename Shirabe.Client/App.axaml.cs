@@ -132,9 +132,17 @@ public partial class App : Application
             SyncMotion();
 
             // Once at startup, in the background; a newer release shows as a notification (Settings > Connections turns it off).
-            if (settings.CheckForUpdatesEnabled && UpdateSource is not null)
-                _ = new UpdateNotifier(UpdateSource(settings.UpdateChannel), mainViewModel.Notifications,
-                    AppVersion.Current).CheckAsync();
+            if (UpdateSource is { } updateSource)
+            {
+                UpdateNotifier Notifier() => new(updateSource(settings.UpdateChannel), mainViewModel.Notifications,
+                    AppVersion.Current);
+
+                if (settings.CheckForUpdatesEnabled) _ = Notifier().CheckAsync();
+
+                // The button works with the startup check switched off, and uses the channel as it is now.
+                if (mainViewModel.Settings.Pages.OfType<ConnectionsSettingsViewModel>().FirstOrDefault() is { } connections)
+                    connections.CheckForUpdatesNow = () => Notifier().CheckAsync(report: true);
+            }
 
             // Unless Christmas mode is switched off. Not tied to the season being on: that is decided at startup, and an
             // app left running since November is still open at midnight.

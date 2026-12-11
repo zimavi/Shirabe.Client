@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
@@ -22,6 +23,14 @@ public sealed class ConnectionsSettingsViewModel : SettingsPageViewModel
     public AppSettings Settings { get; }
 
     public LastFmViewModel LastFm { get; }
+
+    /// <summary>What the "Check now" button runs; set by the app, which owns the release source and the notifications.</summary>
+    public Func<Task>? CheckForUpdatesNow { get; set; }
+
+    public IAsyncRelayCommand CheckNowCommand => _checkNow ??= new AsyncRelayCommand(
+        () => CheckForUpdatesNow?.Invoke() ?? Task.CompletedTask);
+
+    private IAsyncRelayCommand? _checkNow;
 
     public IReadOnlyList<UpdateChannelOption> UpdateChannelOptions { get; } =
         [.. Enum.GetValues<UpdateChannel>().Select(channel => new UpdateChannelOption(channel))];

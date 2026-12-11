@@ -48,6 +48,22 @@ public class UpdateNotifierTests
         Assert.Equal(newer, UpdateNotifier.IsNewer(latest, running));
 
     [Fact]
+    public async Task A_check_the_person_asked_for_says_when_there_is_nothing_new_or_it_failed()
+    {
+        string? Fails() => throw new HttpRequestException();
+
+        foreach (var answer in new Func<string?>[] { () => "0.1.0", () => null, Fails })
+        {
+            var asked = new NotificationCenter();
+            await new UpdateNotifier(new FakeSource(answer), asked, new AppVersion("0.1.0", null))
+                .CheckAsync(Ct, report: true);
+            Assert.Single(asked.Items);
+
+            Assert.Empty(Check(answer).Items); // at startup the same answers stay silent
+        }
+    }
+
+    [Fact]
     public void A_newer_release_shows_one_notification_with_the_release_page()
     {
         var center = Check(() => "0.2.0");
