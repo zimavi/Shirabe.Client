@@ -26,7 +26,7 @@
   <data name="Nav_Artists" xml:space="preserve"><value>Виконавці</value>
         <comment>Sidebar entry for the page that will list artists (singers, bands, musicians). Shown greyed out for now.</comment></data>
   <data name="Nav_Playlists" xml:space="preserve"><value>Плейлисти</value>
-        <comment>Sidebar entry for the page that will list the user's own playlists. Shown greyed out for now.</comment></data>
+        <comment>Sidebar entry and heading of the page that lists the user's own playlists.</comment></data>
   <data name="Nav_Studio" xml:space="preserve"><value>Студія</value>
         <comment>Sidebar entry for the editor where music metadata (credits, covers, custom fields) is created. "Studio" means a creative workspace; a feature name, so a commonly used loanword is fine.</comment></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Налаштування</value>
@@ -149,10 +149,6 @@
         <comment>Button in the speed menu that plays songs faster (1.25x). Very short: three buttons share one narrow row.</comment></data>
   <data name="Audio_MoreSettings" xml:space="preserve"><value>Налаштування аудіо</value>
         <comment>Tooltip and accessible name of the gear button in the speed menu; it opens the settings page about audio.</comment></data>
-  <data name="Audio_Pitch" xml:space="preserve"><value>Висота тону (півтони)</value>
-        <comment>Label above the pitch slider in the narrow speed menu, with the unit in brackets (a semitone is one piano key). Also its accessible name. Short.</comment></data>
-  <data name="Audio_PitchReset" xml:space="preserve"><value>Скинути</value>
-        <comment>Button in the speed menu that sets the pitch back to normal. One short word.</comment></data>
   <data name="Audio_KeepPitch" xml:space="preserve"><value>Тримати тон</value>
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. Short.</comment></data>
   <data name="Audio_KeepPitchDescription" xml:space="preserve"><value>Змінює швидкість відтворення без зміни висоти тону. Вимкнено: під час прискорення звук стає вищим, а під час уповільнення - нижчим.</value>
@@ -161,18 +157,6 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>Додає відлуння кімнати до будь-якої пісні що грає.</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
-  <data name="Audio_Gapless" xml:space="preserve"><value>Безперервне відтворення</value>
-      <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
-  <data name="Audio_GaplessDescription" xml:space="preserve"><value>Наступна пісня починається одразу, щойно закінчується попередня, без паузи. Кросфейд, якщо його ввімкнено, робить те саме.</value>
-      <comment>Explanation under the "Gapless playback" switch.</comment></data>
-  <data name="Audio_Crossfade" xml:space="preserve"><value>Кросфейд</value>
-        <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
-  <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>Плавно переводить кожну пісню в наступну. Пісні, що йдуть в альбомі одна за одною, натомість з’єднуються без паузи.</value>
-        <comment>Explanation under the "Crossfade" slider.</comment></data>
-  <data name="Audio_CrossfadeOff" xml:space="preserve"><value>Вимкнено</value>
-        <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
-  <data name="Audio_Seconds" xml:space="preserve"><value>{0} с</value>
-        <comment>A length of time in seconds, beside a slider. {0} is a whole number.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>ЕКВАЛАЙЗЕР</value>
         <comment>Small heading above the equalizer settings. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Equalizer" xml:space="preserve"><value>Еквалайзер</value>
@@ -181,82 +165,6 @@
         <comment>Explanation under the "Equalizer" switch.</comment></data>
   <data name="Audio_EqualizerReset" xml:space="preserve"><value>Скинути еквалайзер</value>
         <comment>Button that puts every equalizer slider back to zero.</comment></data>
-  <data name="Audio_BandValues" xml:space="preserve"><value>Значення смуг</value>
-      <comment>Heading of a fold-out list of the equalizer bands, to edit them by numbers instead of on the graph.</comment></data>
-  <data name="Audio_BandType" xml:space="preserve"><value>Тип</value>
-        <comment>Column heading and part of a control name: the kind of equalizer filter.</comment></data>
-  <data name="Audio_BandFrequency" xml:space="preserve"><value>Частота (Гц)</value>
-        <comment>Column heading and part of a control name. Hz is the unit.</comment></data>
-  <data name="Audio_BandGain" xml:space="preserve"><value>Підсилення</value>
-        <comment>Column heading and part of a control name: how much a band boosts or cuts.</comment></data>
-  <data name="Audio_BandQ" xml:space="preserve"><value>Q</value>
-        <comment>Column heading and part of a control name: the Q factor, the width of an equalizer band.</comment></data>
-  <data name="Audio_BandPeak" xml:space="preserve"><value>Пік</value>
-        <comment>Kind of equalizer filter: boosts or cuts around one frequency.</comment></data>
-  <data name="Audio_BandLowShelf" xml:space="preserve"><value>Нижня полиця</value>
-        <comment>Kind of equalizer filter: boosts or cuts everything below a frequency.</comment></data>
-  <data name="Audio_BandHighShelf" xml:space="preserve"><value>Верхня полиця</value>
-        <comment>Kind of equalizer filter: boosts or cuts everything above a frequency.</comment></data>
-  <data name="Audio_BandLowPass" xml:space="preserve"><value>Низькочастотний</value>
-        <comment>Kind of equalizer filter: lets low frequencies through and cuts everything above a frequency. Short: in a narrow drop-down.</comment></data>
-  <data name="Audio_BandHighPass" xml:space="preserve"><value>Високочастотний</value>
-        <comment>Kind of equalizer filter: lets high frequencies through and cuts everything below a frequency. Short: in a narrow drop-down.</comment></data>
-  <data name="Audio_BandNotch" xml:space="preserve"><value>Режекторний</value>
-        <comment>Kind of equalizer filter: cuts a narrow range around a frequency and leaves the rest. Short: in a narrow drop-down.</comment></data>
-  <data name="Audio_BandSlope" xml:space="preserve"><value>Нахил</value>
-        <comment>Name of the drop-down that sets how steeply a low-pass or high-pass filter cuts. Used in its accessible name.</comment></data>
-  <data name="Audio_BandSlopeValue" xml:space="preserve"><value>{0} дБ/окт</value>
-        <comment>One choice of that drop-down. {0} is 12, 24, 36 or 48; the unit is decibels per octave. Short.</comment></data>
-  <data name="Audio_BandEnabled" xml:space="preserve"><value>Увімк.</value>
-        <comment>Label of a check box that switches one equalizer band on or off. One short word. Used in its accessible name.</comment></data>
-  <data name="Audio_BandName" xml:space="preserve"><value>Смуга {0}: {1}</value>
-        <comment>Name of a control for screen readers. {0} is the band number, {1} what the control sets.</comment></data>
-  <data name="Audio_BandAdd" xml:space="preserve"><value>Додати смугу</value>
-        <comment>Button that adds an equalizer band.</comment></data>
-  <data name="Audio_BandRemove" xml:space="preserve"><value>Вилучити смугу {0}</value>
-        <comment>Button that removes an equalizer band. {0} is the band number.</comment></data>
-  <data name="Audio_Preamp" xml:space="preserve"><value>Попереднє підсилення</value>
-        <comment>Name of a slider setting the level of the equalized sound.</comment></data>
-  <data name="Audio_PreampDescription" xml:space="preserve"><value>Підвищує або знижує гучність обробленого звуку. Понад 0 дБ звук може спотворюватися.</value>
-        <comment>Explanation under the "Preamp" slider.</comment></data>
-  <data name="Audio_Import" xml:space="preserve"><value>Імпортувати файл…</value>
-        <comment>Button that loads equalizer bands from a file.</comment></data>
-  <data name="Audio_ImportHint" xml:space="preserve"><value>Завантажує корекцію навушників з AutoEq (ParametricEQ.txt). Вона замінює смуги.</value>
-        <comment>Tooltip of the import button. AutoEq and ParametricEQ.txt are names, do not translate them.</comment></data>
-  <data name="Audio_ImportTitle" xml:space="preserve"><value>Імпорт еквалайзера</value>
-        <comment>Title of the file dialog.</comment></data>
-  <data name="Audio_ImportFiles" xml:space="preserve"><value>Файли еквалайзера</value>
-        <comment>Name of the file kind in the file dialog.</comment></data>
-  <data name="Audio_Imported" xml:space="preserve"><value>Імпортовано смуг: {0}.</value>
-        <comment>Shown after an import. {0} is the number of bands.</comment></data>
-  <data name="Audio_ImportedSome" xml:space="preserve"><value>Імпортовано смуг: {0}. Пропущено фільтрів: {1}.</value>
-        <comment>Shown after an import. {0} is the number of bands, {1} of filters that could not be used.</comment></data>
-  <data name="Audio_ImportNothing" xml:space="preserve"><value>У цьому файлі немає придатних фільтрів. Нічого не змінено.</value>
-        <comment>Shown when the chosen file holds no usable filter.</comment></data>
-  <data name="Audio_ImportFailed" xml:space="preserve"><value>Не вдалося прочитати файл.</value>
-        <comment>Shown when the chosen file cannot be opened.</comment></data>
-  <data name="Audio_Presets" xml:space="preserve"><value>Пресети</value>
-      <comment>Title of the setting that lists the saved equalizer presets.</comment></data>
-  <data name="Audio_PresetsDescription" xml:space="preserve"><value>Вибір пресету задає смуги й попередній підсилювач і вмикає еквалайзер.</value>
-      <comment>Explanation under the equalizer presets title.</comment></data>
-  <data name="Audio_PresetSaveAs" xml:space="preserve"><value>Зберегти поточний еквалайзер як</value>
-      <comment>Title of the row where the current equalizer is saved as a preset.</comment></data>
-  <data name="Audio_PresetName" xml:space="preserve"><value>Назва пресету</value>
-      <comment>Placeholder of the box for the name of a new equalizer preset.</comment></data>
-  <data name="Audio_PresetSave" xml:space="preserve"><value>Зберегти</value>
-      <comment>Button that saves the current equalizer as a preset.</comment></data>
-  <data name="Audio_PresetReplace" xml:space="preserve"><value>Замінити</value>
-      <comment>Button that saves the equalizer over an existing preset of the same name.</comment></data>
-  <data name="Audio_PresetDelete" xml:space="preserve"><value>Видалити</value>
-      <comment>Button that deletes the chosen equalizer preset.</comment></data>
-  <data name="Audio_PresetSaveFailed" xml:space="preserve"><value>Не вдалося зберегти пресет: {0}</value>
-      <comment>Shown when a preset cannot be written. {0} is the reason.</comment></data>
-  <data name="Preset_NeedsName" xml:space="preserve"><value>потрібне поле «name»</value>
-      <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
-  <data name="Preset_NeedsBands" xml:space="preserve"><value>потрібен список «bands»</value>
-      <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
-  <data name="Preset_NameTaken" xml:space="preserve"><value>пресет «{0}» уже існує</value>
-      <comment>Problem listed under the presets. It follows the file name and a colon. {0} is the preset's name.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} дБ</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>ГУЧНІСТЬ</value>
@@ -395,16 +303,12 @@
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_CoverLookup" xml:space="preserve"><value>Шукати обкладинки альбому в мережі</value>
         <comment>Name of an on/off switch. A cover is the album artwork.</comment></data>
-  <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Відправляє виконавця та назву альбому до iTunes Search від Apple, щоб знайти обкладинку для картки Discord. Нічого більше не залишає ваш комп'ютер.</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it.</comment></data>
   <data name="Connections_CoverLookupName" xml:space="preserve"><value>Пошук обкладинки</value>
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_SectionArtwork" xml:space="preserve"><value>ОБКЛАДИНКИ</value>
         <comment>Small heading above the setting about downloading cover images. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Connections_DownloadArtwork" xml:space="preserve"><value>Завантажувати пов'язані обкладинки</value>
-        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to its cover image. Also its accessible name.</comment></data>
-  <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>Коли метадані пісні посилаються на обкладинку, вона завантажується, як пісня показується і зберігається на цьому комп'ютері. Вебсайт, з якого він надходить, може бачити вашу IP-адресу і що ви грали в цю пісню.</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address.</comment></data>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
   <!-- Settings: Connections, Last.fm -->
   <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
         <comment>Small heading above the Last.fm settings. "Last.fm" is a product name: do not translate it.</comment></data>
@@ -579,18 +483,12 @@
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Нічого не відтворюється</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
-  <data name="Player_EngineFailed" xml:space="preserve"><value>Відтворення зупинено: {0}</value>
-      <comment>Error in the player bar when playback stopped because the audio engine or the output failed (a damaged file, a lost device). {0} is the technical reason, often in English.</comment></data>
-  <data name="Player_EngineProblem" xml:space="preserve"><value>Аудіодвигун повідомив про проблему: {0}</value>
-      <comment>Error in the player bar when something in the audio engine failed but playback went on (for example an effect was turned off). {0} is the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlay" xml:space="preserve"><value>Не вдалося відтворити {0}: {1}</value>
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>Не вдалося відтворити {0} знову: {1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>Не вдалося відтворити {0}: файл переміщений або видалений. Додайте його в теку ще раз, щоб оновити бібліотеку.</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
-  <data name="Startup_AudioEngine" xml:space="preserve"><value>Не вдалося запустити звукову підсистему: {0}</value>
-        <comment>Error shown on the start page when the audio engine cannot start, e.g. one of its libraries cannot be loaded. {0} is the technical reason, often in English.</comment></data>
   <data name="Startup_LibraryOpen" xml:space="preserve"><value>Не вдалося відкрити музичну бібліотеку ({0}): {1}</value>
         <comment>Error shown on the start page. {0} is the path of the library's database file, {1} the technical reason, often in English.</comment></data>
   <!-- Notifications and updates -->
