@@ -177,6 +177,10 @@
         <comment>Button in the speed menu that plays songs faster (1.25x). Very short: three buttons share one narrow row.</comment></data>
   <data name="Audio_MoreSettings" xml:space="preserve"><value>Configurações de áudio</value>
         <comment>Tooltip and accessible name of the gear button in the speed menu; it opens the settings page about audio.</comment></data>
+  <data name="Audio_Pitch" xml:space="preserve"><value>Tom (semitons)</value>
+        <comment>Label above the pitch slider in the narrow speed menu, with the unit in brackets (a semitone is one piano key). Also its accessible name. Short.</comment></data>
+  <data name="Audio_PitchReset" xml:space="preserve"><value>Redefinir</value>
+        <comment>Button in the speed menu that sets the pitch back to normal. One short word.</comment></data>
   <data name="Audio_KeepPitch" xml:space="preserve"><value>Manter tom</value>
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. Short.</comment></data>
   <data name="Audio_KeepPitchDescription" xml:space="preserve"><value>Altera a velocidade sem mudar o tom. Desativado: o som fica mais agudo ao acelerar e mais grave ao desacelerar.</value>
@@ -185,6 +189,14 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>Adiciona ao áudio em reprodução o efeito de reverberação de um ambiente.</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Gapless" xml:space="preserve"><value>Reprodução sem intervalos</value>
+        <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+  <data name="Audio_GaplessDescription" xml:space="preserve"><value>Inicia a próxima música assim que a atual termina, sem pausas. O crossfade também faz isso quando ativado.</value>
+        <comment>Explanation under the "Gapless playback" switch.</comment></data>
+  <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>Faz uma transição gradual entre as músicas. Faixas consecutivas de um mesmo álbum são reproduzidas sem intervalos, em vez de usar a transição.</value>
+        <comment>Explanation under the "Crossfade" slider.</comment></data>
+  <data name="Audio_CrossfadeOff" xml:space="preserve"><value>Desativado</value>
+        <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>EQUALIZADOR</value>
         <comment>Small heading above the equalizer settings. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Equalizer" xml:space="preserve"><value>Equalizador</value>
@@ -193,6 +205,80 @@
         <comment>Explanation under the "Equalizer" switch.</comment></data>
   <data name="Audio_EqualizerReset" xml:space="preserve"><value>Redefinir equalizador</value>
         <comment>Button that puts every equalizer slider back to zero.</comment></data>
+  <data name="Audio_BandValues" xml:space="preserve"><value>Valores da banda</value>
+        <comment>Heading of a fold-out list of the equalizer bands, to edit them by numbers instead of on the graph.</comment></data>
+  <data name="Audio_BandType" xml:space="preserve"><value>Tipo</value>
+        <comment>Column heading and part of a control name: the kind of equalizer filter.</comment></data>
+  <data name="Audio_BandFrequency" xml:space="preserve"><value>Frequência (Hz)</value>
+        <comment>Column heading and part of a control name. Hz is the unit.</comment></data>
+  <data name="Audio_BandGain" xml:space="preserve"><value>Ganho</value>
+        <comment>Column heading and part of a control name: how much a band boosts or cuts.</comment></data>
+  <data name="Audio_BandPeak" xml:space="preserve"><value>Filtro de pico</value>
+        <comment>Kind of equalizer filter: boosts or cuts around one frequency.</comment></data>
+  <data name="Audio_BandLowShelf" xml:space="preserve"><value>Prateleira de graves</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything below a frequency.</comment></data>
+  <data name="Audio_BandHighShelf" xml:space="preserve"><value>Prateleira de agudos</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything above a frequency.</comment></data>
+  <data name="Audio_BandLowPass" xml:space="preserve"><value>Passa-baixas</value>
+        <comment>Kind of equalizer filter: lets low frequencies through and cuts everything above a frequency. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandHighPass" xml:space="preserve"><value>Passa-altas</value>
+        <comment>Kind of equalizer filter: lets high frequencies through and cuts everything below a frequency. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandNotch" xml:space="preserve"><value>Rejeita-faixa</value>
+        <comment>Kind of equalizer filter: cuts a narrow range around a frequency and leaves the rest. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandSlope" xml:space="preserve"><value>Inclinação</value>
+        <comment>Name of the drop-down that sets how steeply a low-pass or high-pass filter cuts. Used in its accessible name.</comment></data>
+  <data name="Audio_BandSlopeValue" xml:space="preserve"><value>{0} dB/oitava</value>
+        <comment>One choice of that drop-down. {0} is 12, 24, 36 or 48; the unit is decibels per octave. Short.</comment></data>
+  <data name="Audio_BandEnabled" xml:space="preserve"><value>Ativado</value>
+        <comment>Label of a check box that switches one equalizer band on or off. One short word. Used in its accessible name.</comment></data>
+  <data name="Audio_BandName" xml:space="preserve"><value>Banda {0}: {1}</value>
+        <comment>Name of a control for screen readers. {0} is the band number, {1} what the control sets.</comment></data>
+  <data name="Audio_BandAdd" xml:space="preserve"><value>Adicionar banda</value>
+        <comment>Button that adds an equalizer band.</comment></data>
+  <data name="Audio_BandRemove" xml:space="preserve"><value>Remover banda {0}</value>
+        <comment>Button that removes an equalizer band. {0} is the band number.</comment></data>
+  <data name="Audio_Preamp" xml:space="preserve"><value>Pré-amplificação</value>
+        <comment>Name of a slider setting the level of the equalized sound.</comment></data>
+  <data name="Audio_PreampDescription" xml:space="preserve"><value>Aumenta ou reduz o nível do som equalizado. Acima de 0 dB, pode causar distorção.</value>
+        <comment>Explanation under the "Preamp" slider.</comment></data>
+  <data name="Audio_Import" xml:space="preserve"><value>Importar arquivo…</value>
+        <comment>Button that loads equalizer bands from a file.</comment></data>
+  <data name="Audio_ImportHint" xml:space="preserve"><value>Carrega uma correção de fones de ouvido do AutoEq (ParametricEQ.txt). Substitui as bandas.</value>
+        <comment>Tooltip of the import button. AutoEq and ParametricEQ.txt are names, do not translate them.</comment></data>
+  <data name="Audio_ImportTitle" xml:space="preserve"><value>Importar equalizador</value>
+        <comment>Title of the file dialog.</comment></data>
+  <data name="Audio_ImportFiles" xml:space="preserve"><value>Arquivos de equalizador</value>
+        <comment>Name of the file kind in the file dialog.</comment></data>
+  <data name="Audio_Imported" xml:space="preserve"><value>Bandas importadas: {0}.</value>
+        <comment>Shown after an import. {0} is the number of bands.</comment></data>
+  <data name="Audio_ImportedSome" xml:space="preserve"><value>Bandas importadas: {0}. Filtros ignorados: {1}.</value>
+        <comment>Shown after an import. {0} is the number of bands, {1} of filters that could not be used.</comment></data>
+  <data name="Audio_ImportNothing" xml:space="preserve"><value>Não há filtros utilizáveis nesse arquivo. Nada foi alterado.</value>
+        <comment>Shown when the chosen file holds no usable filter.</comment></data>
+  <data name="Audio_ImportFailed" xml:space="preserve"><value>Não foi possível ler esse arquivo.</value>
+        <comment>Shown when the chosen file cannot be opened.</comment></data>
+  <data name="Audio_Presets" xml:space="preserve"><value>Predefinições</value>
+        <comment>Title of the setting that lists the saved equalizer presets.</comment></data>
+  <data name="Audio_PresetsDescription" xml:space="preserve"><value>Ao escolher uma, as bandas e a pré-amplificação são configuradas e o equalizador é ativado.</value>
+        <comment>Explanation under the equalizer presets title.</comment></data>
+  <data name="Audio_PresetSaveAs" xml:space="preserve"><value>Salvar o equalizador atual como</value>
+        <comment>Title of the row where the current equalizer is saved as a preset.</comment></data>
+  <data name="Audio_PresetName" xml:space="preserve"><value>Nome da predefinição</value>
+        <comment>Placeholder of the box for the name of a new equalizer preset.</comment></data>
+  <data name="Audio_PresetSave" xml:space="preserve"><value>Salvar</value>
+        <comment>Button that saves the current equalizer as a preset.</comment></data>
+  <data name="Audio_PresetReplace" xml:space="preserve"><value>Substituir</value>
+        <comment>Button that saves the equalizer over an existing preset of the same name.</comment></data>
+  <data name="Audio_PresetDelete" xml:space="preserve"><value>Excluir</value>
+        <comment>Button that deletes the chosen equalizer preset.</comment></data>
+  <data name="Audio_PresetSaveFailed" xml:space="preserve"><value>Não foi possível salvar a predefinição: {0}</value>
+        <comment>Shown when a preset cannot be written. {0} is the reason.</comment></data>
+  <data name="Preset_NeedsName" xml:space="preserve"><value>requer um campo “name”</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NeedsBands" xml:space="preserve"><value>requer uma lista “bands”</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NameTaken" xml:space="preserve"><value>já existe uma predefinição chamada “{0}”</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon. {0} is the preset's name.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} dB</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>VOLUME</value>
@@ -581,12 +667,18 @@
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Nada em reprodução</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
+  <data name="Player_EngineFailed" xml:space="preserve"><value>Reprodução interrompida: {0}</value>
+        <comment>Error in the player bar when playback stopped because the audio engine or the output failed (a damaged file, a lost device). {0} is the technical reason, often in English.</comment></data>
+  <data name="Player_EngineProblem" xml:space="preserve"><value>O mecanismo de áudio relatou um problema: {0}</value>
+        <comment>Error in the player bar when something in the audio engine failed but playback went on (for example an effect was turned off). {0} is the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlay" xml:space="preserve"><value>Não foi possível reproduzir {0}: {1}</value>
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>Não foi possível reproduzir {0} novamente: {1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>Não foi possível reproduzir {0}: o arquivo foi movido ou excluído. Adicione a pasta novamente para atualizar a biblioteca.</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
+  <data name="Startup_AudioEngine" xml:space="preserve"><value>Não foi possível iniciar o mecanismo de áudio: {0}</value>
+        <comment>Error shown on the start page when the audio engine cannot start, e.g. one of its libraries cannot be loaded. {0} is the technical reason, often in English.</comment></data>
   <data name="Startup_LibraryOpen" xml:space="preserve"><value>Não foi possível abrir a biblioteca de músicas ({0}): {1}</value>
         <comment>Error shown on the start page. {0} is the path of the library's database file, {1} the technical reason, often in English.</comment></data>
   <!-- Notifications and updates -->
@@ -604,6 +696,18 @@
         <comment>Update channel choice: only finished releases.</comment></data>
   <data name="Connections_UpdateChannelBeta" xml:space="preserve"><value>Beta</value>
         <comment>Update channel choice: test versions as well.</comment></data>
+  <data name="Connections_CheckNow" xml:space="preserve"><value>Verificar agora</value>
+        <comment>Name of a button that looks for a new version right away. Also the name of its setting.</comment></data>
+  <data name="Connections_CheckNowDescription" xml:space="preserve"><value>Busca no GitHub a versão mais recente do canal de atualização selecionado, mesmo que a verificação na inicialização esteja desativada.</value>
+        <comment>Explanation next to the "Check now" button. "GitHub" is a product name. Keep it consistent with the update channel names.</comment></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>O Shirabe está atualizado</value>
+        <comment>Title of a notification after the person pressed "Check now" and no newer version exists.</comment></data>
+  <data name="Update_UpToDateMessage" xml:space="preserve"><value>Você tem a versão mais recente ({0}).</value>
+        <comment>Body of the "up to date" notification. {0} is the version number, for example 0.2.0: keep it as it is.</comment></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>Não foi possível verificar atualizações</value>
+        <comment>Title of a notification after the person pressed "Check now" and GitHub could not be reached.</comment></data>
+  <data name="Update_CheckFailedMessage" xml:space="preserve"><value>Verifique sua conexão com a Internet e tente novamente.</value>
+        <comment>Body of the notification when checking for updates failed.</comment></data>
   <data name="Update_Title" xml:space="preserve"><value>Shirabe {0} está disponível</value>
         <comment>Title of a notification. {0} is the new version number, for example 0.2.0: keep it as it is.</comment></data>
   <data name="Update_Message" xml:space="preserve"><value>Baixe a nova versão pelo GitHub ou atualize pelo gerenciador de pacotes que você usou para instalar o Shirabe.</value>
@@ -961,6 +1065,14 @@ Que seu ano seja repleto de ótimas músicas e lembranças ainda melhores.</valu
         <comment>Name of a permission a plugin can ask for.</comment></data>
   <data name="Plugins_Perm_notifications_description" xml:space="preserve"><value>Permite ao plugin exibir mensagens dentro do Shirabe.</value>
         <comment>Explains the permission "Show notifications".</comment></data>
+  <data name="Plugins_Perm_audio_dsp" xml:space="preserve"><value>Modificar o som</value>
+        <comment>Name of a permission a plugin can ask for. The plugin adds a sound effect, such as a filter or reverb, to everything that plays.</comment></data>
+  <data name="Plugins_Perm_audio_dsp_description" xml:space="preserve"><value>Permite que o plugin processe em tempo real todo o áudio reproduzido e seja executado dentro do Shirabe para isso. Um plugin com defeito pode travar o aplicativo ou causar falhas no áudio.</value>
+        <comment>Explains the permission "Change the sound". "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Plugins_EffectStopped" xml:space="preserve"><value>O efeito sonoro “{0}” falhou e foi desativado: {1}</value>
+        <comment>Shown on a plugin's card. {0} is the name of a sound effect (such as a filter) the plugin adds to the audio, {1} is the technical reason, in English.</comment></data>
+  <data name="Plugins_EffectNotAdded" xml:space="preserve"><value>Não foi possível adicionar o efeito sonoro “{0}”: {1}</value>
+        <comment>Shown on a plugin's card. {0} is the name of a sound effect (such as a filter) the plugin adds to the audio, {1} is the technical reason, in English.</comment></data>
   <data name="Plugins_Perm_network" xml:space="preserve"><value>Conectar a {0}</value>
         <comment>Name of a permission a plugin can ask for. {0} is a server name such as lyrics.example.com.</comment></data>
   <data name="Plugins_Perm_network_description" xml:space="preserve"><value>Permite ao plugin enviar solicitações a este servidor e usar suas capas.</value>

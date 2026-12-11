@@ -179,6 +179,10 @@
         <comment>Button in the speed menu that plays songs faster (1.25x). Very short: three buttons share one narrow row.</comment></data>
   <data name="Audio_MoreSettings" xml:space="preserve"><value>音频设置</value>
         <comment>Tooltip and accessible name of the gear button in the speed menu; it opens the settings page about audio.</comment></data>
+  <data name="Audio_Pitch" xml:space="preserve"><value>音高（半音）</value>
+        <comment>Label above the pitch slider in the narrow speed menu, with the unit in brackets (a semitone is one piano key). Also its accessible name. Short.</comment></data>
+  <data name="Audio_PitchReset" xml:space="preserve"><value>重置</value>
+        <comment>Button in the speed menu that sets the pitch back to normal. One short word.</comment></data>
   <data name="Audio_KeepPitch" xml:space="preserve"><value>保持音调</value>
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. Short.</comment></data>
   <data name="Audio_KeepPitchDescription" xml:space="preserve"><value>改变播放速度而不改变音调。关闭后，加速时音调升高，减速时音调降低。</value>
@@ -187,6 +191,18 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>为当前播放的音频添加室内混响效果。</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Gapless" xml:space="preserve"><value>无缝播放</value>
+        <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+  <data name="Audio_GaplessDescription" xml:space="preserve"><value>当前歌曲结束后立即播放下一首歌曲，中间没有停顿。启用交叉淡化时也会如此。</value>
+        <comment>Explanation under the "Gapless playback" switch.</comment></data>
+  <data name="Audio_Crossfade" xml:space="preserve"><value>交叉淡化</value>
+        <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
+  <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>将每首歌曲的结尾与下一首歌曲的开头淡化衔接。同一专辑中连续的歌曲则采用无缝播放。</value>
+        <comment>Explanation under the "Crossfade" slider.</comment></data>
+  <data name="Audio_CrossfadeOff" xml:space="preserve"><value>关闭</value>
+        <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
+  <data name="Audio_Seconds" xml:space="preserve"><value>{0} 秒</value>
+        <comment>A length of time in seconds, beside a slider. {0} is a whole number.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>均衡器</value>
         <comment>Small heading above the equalizer settings. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Equalizer" xml:space="preserve"><value>均衡器</value>
@@ -195,6 +211,80 @@
         <comment>Explanation under the "Equalizer" switch.</comment></data>
   <data name="Audio_EqualizerReset" xml:space="preserve"><value>重置均衡器</value>
         <comment>Button that puts every equalizer slider back to zero.</comment></data>
+  <data name="Audio_BandValues" xml:space="preserve"><value>频段参数</value>
+        <comment>Heading of a fold-out list of the equalizer bands, to edit them by numbers instead of on the graph.</comment></data>
+  <data name="Audio_BandType" xml:space="preserve"><value>类型</value>
+        <comment>Column heading and part of a control name: the kind of equalizer filter.</comment></data>
+  <data name="Audio_BandFrequency" xml:space="preserve"><value>频率 (Hz)</value>
+        <comment>Column heading and part of a control name. Hz is the unit.</comment></data>
+  <data name="Audio_BandGain" xml:space="preserve"><value>增益</value>
+        <comment>Column heading and part of a control name: how much a band boosts or cuts.</comment></data>
+  <data name="Audio_BandQ" xml:space="preserve"><value>Q 值</value>
+        <comment>Column heading and part of a control name: the Q factor, the width of an equalizer band.</comment></data>
+  <data name="Audio_BandPeak" xml:space="preserve"><value>峰值滤波器</value>
+        <comment>Kind of equalizer filter: boosts or cuts around one frequency.</comment></data>
+  <data name="Audio_BandLowShelf" xml:space="preserve"><value>低架滤波器</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything below a frequency.</comment></data>
+  <data name="Audio_BandHighShelf" xml:space="preserve"><value>高架滤波器</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything above a frequency.</comment></data>
+  <data name="Audio_BandLowPass" xml:space="preserve"><value>低通滤波器</value>
+        <comment>Kind of equalizer filter: lets low frequencies through and cuts everything above a frequency. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandHighPass" xml:space="preserve"><value>高通滤波器</value>
+        <comment>Kind of equalizer filter: lets high frequencies through and cuts everything below a frequency. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandNotch" xml:space="preserve"><value>陷波滤波器</value>
+        <comment>Kind of equalizer filter: cuts a narrow range around a frequency and leaves the rest. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandSlope" xml:space="preserve"><value>斜率</value>
+        <comment>Name of the drop-down that sets how steeply a low-pass or high-pass filter cuts. Used in its accessible name.</comment></data>
+  <data name="Audio_BandEnabled" xml:space="preserve"><value>开启</value>
+        <comment>Label of a check box that switches one equalizer band on or off. One short word. Used in its accessible name.</comment></data>
+  <data name="Audio_BandName" xml:space="preserve"><value>频段 {0}：{1}</value>
+        <comment>Name of a control for screen readers. {0} is the band number, {1} what the control sets.</comment></data>
+  <data name="Audio_BandAdd" xml:space="preserve"><value>添加频段</value>
+        <comment>Button that adds an equalizer band.</comment></data>
+  <data name="Audio_BandRemove" xml:space="preserve"><value>移除频段 {0}</value>
+        <comment>Button that removes an equalizer band. {0} is the band number.</comment></data>
+  <data name="Audio_Preamp" xml:space="preserve"><value>前级增益</value>
+        <comment>Name of a slider setting the level of the equalized sound.</comment></data>
+  <data name="Audio_PreampDescription" xml:space="preserve"><value>提高或降低均衡后的音频电平。超过 0 dB 时可能产生失真。</value>
+        <comment>Explanation under the "Preamp" slider.</comment></data>
+  <data name="Audio_Import" xml:space="preserve"><value>导入文件…</value>
+        <comment>Button that loads equalizer bands from a file.</comment></data>
+  <data name="Audio_ImportHint" xml:space="preserve"><value>加载 AutoEq 的耳机校正文件 (ParametricEQ.txt)。这将替换现有频段。</value>
+        <comment>Tooltip of the import button. AutoEq and ParametricEQ.txt are names, do not translate them.</comment></data>
+  <data name="Audio_ImportTitle" xml:space="preserve"><value>导入均衡器</value>
+        <comment>Title of the file dialog.</comment></data>
+  <data name="Audio_ImportFiles" xml:space="preserve"><value>均衡器文件</value>
+        <comment>Name of the file kind in the file dialog.</comment></data>
+  <data name="Audio_Imported" xml:space="preserve"><value>已导入频段：{0}。</value>
+        <comment>Shown after an import. {0} is the number of bands.</comment></data>
+  <data name="Audio_ImportedSome" xml:space="preserve"><value>已导入频段：{0}。已跳过滤波器：{1}。</value>
+        <comment>Shown after an import. {0} is the number of bands, {1} of filters that could not be used.</comment></data>
+  <data name="Audio_ImportNothing" xml:space="preserve"><value>该文件中没有可用的滤波器。未进行任何更改。</value>
+        <comment>Shown when the chosen file holds no usable filter.</comment></data>
+  <data name="Audio_ImportFailed" xml:space="preserve"><value>无法读取该文件。</value>
+        <comment>Shown when the chosen file cannot be opened.</comment></data>
+  <data name="Audio_Presets" xml:space="preserve"><value>预设</value>
+        <comment>Title of the setting that lists the saved equalizer presets.</comment></data>
+  <data name="Audio_PresetsDescription" xml:space="preserve"><value>选择预设将设置频段和前级增益，并启用均衡器。</value>
+        <comment>Explanation under the equalizer presets title.</comment></data>
+  <data name="Audio_PresetSaveAs" xml:space="preserve"><value>将当前均衡器设置另存为</value>
+        <comment>Title of the row where the current equalizer is saved as a preset.</comment></data>
+  <data name="Audio_PresetName" xml:space="preserve"><value>预设名称</value>
+        <comment>Placeholder of the box for the name of a new equalizer preset.</comment></data>
+  <data name="Audio_PresetSave" xml:space="preserve"><value>保存</value>
+        <comment>Button that saves the current equalizer as a preset.</comment></data>
+  <data name="Audio_PresetReplace" xml:space="preserve"><value>替换</value>
+        <comment>Button that saves the equalizer over an existing preset of the same name.</comment></data>
+  <data name="Audio_PresetDelete" xml:space="preserve"><value>删除</value>
+        <comment>Button that deletes the chosen equalizer preset.</comment></data>
+  <data name="Audio_PresetSaveFailed" xml:space="preserve"><value>无法保存预设：{0}</value>
+        <comment>Shown when a preset cannot be written. {0} is the reason.</comment></data>
+  <data name="Preset_NeedsName" xml:space="preserve"><value>需要“name”字段</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NeedsBands" xml:space="preserve"><value>需要“bands”列表</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NameTaken" xml:space="preserve"><value>名为“{0}”的预设已存在</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon. {0} is the preset's name.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} dB</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>音量</value>
@@ -583,12 +673,18 @@
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>暂无播放内容</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
+  <data name="Player_EngineFailed" xml:space="preserve"><value>播放已停止：{0}</value>
+        <comment>Error in the player bar when playback stopped because the audio engine or the output failed (a damaged file, a lost device). {0} is the technical reason, often in English.</comment></data>
+  <data name="Player_EngineProblem" xml:space="preserve"><value>音频引擎报告了问题：{0}</value>
+        <comment>Error in the player bar when something in the audio engine failed but playback went on (for example an effect was turned off). {0} is the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlay" xml:space="preserve"><value>无法播放 {0}：{1}</value>
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>无法重新播放 {0}：{1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>无法播放 {0}：文件已移动或删除。请重新添加其所在文件夹以更新音乐库。</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
+  <data name="Startup_AudioEngine" xml:space="preserve"><value>无法启动音频引擎：{0}</value>
+        <comment>Error shown on the start page when the audio engine cannot start, e.g. one of its libraries cannot be loaded. {0} is the technical reason, often in English.</comment></data>
   <data name="Startup_LibraryOpen" xml:space="preserve"><value>无法打开音乐库（{0}）：{1}</value>
         <comment>Error shown on the start page. {0} is the path of the library's database file, {1} the technical reason, often in English.</comment></data>
   <!-- Notifications and updates -->
@@ -606,6 +702,18 @@
         <comment>Update channel choice: only finished releases.</comment></data>
   <data name="Connections_UpdateChannelBeta" xml:space="preserve"><value>测试版</value>
         <comment>Update channel choice: test versions as well.</comment></data>
+  <data name="Connections_CheckNow" xml:space="preserve"><value>立即检查</value>
+        <comment>Name of a button that looks for a new version right away. Also the name of its setting.</comment></data>
+  <data name="Connections_CheckNowDescription" xml:space="preserve"><value>在 GitHub 上检查所选更新渠道的最新版本，即使已关闭启动时检查更新。</value>
+        <comment>Explanation next to the "Check now" button. "GitHub" is a product name. Keep it consistent with the update channel names.</comment></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Shirabe 已是最新版本</value>
+        <comment>Title of a notification after the person pressed "Check now" and no newer version exists.</comment></data>
+  <data name="Update_UpToDateMessage" xml:space="preserve"><value>你正在使用最新版本（{0}）。</value>
+        <comment>Body of the "up to date" notification. {0} is the version number, for example 0.2.0: keep it as it is.</comment></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>无法检查更新</value>
+        <comment>Title of a notification after the person pressed "Check now" and GitHub could not be reached.</comment></data>
+  <data name="Update_CheckFailedMessage" xml:space="preserve"><value>请检查网络连接后重试。</value>
+        <comment>Body of the notification when checking for updates failed.</comment></data>
   <data name="Update_Title" xml:space="preserve"><value>Shirabe {0} 已发布</value>
         <comment>Title of a notification. {0} is the new version number, for example 0.2.0: keep it as it is.</comment></data>
   <data name="Update_Message" xml:space="preserve"><value>请从 GitHub 下载新版本，或通过安装 Shirabe 时使用的软件包管理器进行更新。</value>
@@ -967,6 +1075,14 @@
         <comment>Name of a permission a plugin can ask for.</comment></data>
   <data name="Plugins_Perm_notifications_description" xml:space="preserve"><value>允许插件在 Shirabe 内显示消息。</value>
         <comment>Explains the permission "Show notifications".</comment></data>
+  <data name="Plugins_Perm_audio_dsp" xml:space="preserve"><value>修改声音</value>
+        <comment>Name of a permission a plugin can ask for. The plugin adds a sound effect, such as a filter or reverb, to everything that plays.</comment></data>
+  <data name="Plugins_Perm_audio_dsp_description" xml:space="preserve"><value>允许插件在 Shirabe 内部运行，并实时处理你播放的所有音频。存在故障的插件可能导致应用崩溃或声音卡顿。</value>
+        <comment>Explains the permission "Change the sound". "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Plugins_EffectStopped" xml:space="preserve"><value>音效“{0}”发生错误，已被禁用：{1}</value>
+        <comment>Shown on a plugin's card. {0} is the name of a sound effect (such as a filter) the plugin adds to the audio, {1} is the technical reason, in English.</comment></data>
+  <data name="Plugins_EffectNotAdded" xml:space="preserve"><value>无法添加音效“{0}”：{1}</value>
+        <comment>Shown on a plugin's card. {0} is the name of a sound effect (such as a filter) the plugin adds to the audio, {1} is the technical reason, in English.</comment></data>
   <data name="Plugins_Perm_network" xml:space="preserve"><value>连接到 {0}</value>
         <comment>Name of a permission a plugin can ask for. {0} is a server name such as lyrics.example.com.</comment></data>
   <data name="Plugins_Perm_network_description" xml:space="preserve"><value>允许插件向此服务器发送请求并使用其封面图片。</value>
