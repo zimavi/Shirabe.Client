@@ -179,6 +179,10 @@
         <comment>Button in the speed menu that plays songs faster (1.25x). Very short: three buttons share one narrow row.</comment></data>
   <data name="Audio_MoreSettings" xml:space="preserve"><value>オーディオ設定</value>
         <comment>Tooltip and accessible name of the gear button in the speed menu; it opens the settings page about audio.</comment></data>
+  <data name="Audio_Pitch" xml:space="preserve"><value>ピッチ（半音）</value>
+        <comment>Label above the pitch slider in the narrow speed menu, with the unit in brackets (a semitone is one piano key). Also its accessible name. Short.</comment></data>
+  <data name="Audio_PitchReset" xml:space="preserve"><value>リセット</value>
+        <comment>Button in the speed menu that sets the pitch back to normal. One short word.</comment></data>
   <data name="Audio_KeepPitch" xml:space="preserve"><value>音程を維持</value>
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. Short.</comment></data>
   <data name="Audio_KeepPitchDescription" xml:space="preserve"><value>音程を変えずに再生速度を変更します。オフにすると、再生速度を上げるほど音程が高くなり、下げるほど低くなります。</value>
@@ -187,6 +191,18 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>再生中の音に部屋のような残響を加えます。</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Gapless" xml:space="preserve"><value>ギャップレス再生</value>
+        <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+  <data name="Audio_GaplessDescription" xml:space="preserve"><value>現在の曲が終わると、間隔を空けずに次の曲を再生します。クロスフェードを有効にした場合も同様です。</value>
+        <comment>Explanation under the "Gapless playback" switch.</comment></data>
+  <data name="Audio_Crossfade" xml:space="preserve"><value>クロスフェード</value>
+        <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
+  <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>曲の終わりと次の曲の始まりをフェードで重ねます。同じアルバム内で連続する曲は、代わりにギャップレス再生されます。</value>
+        <comment>Explanation under the "Crossfade" slider.</comment></data>
+  <data name="Audio_CrossfadeOff" xml:space="preserve"><value>オフ</value>
+        <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
+  <data name="Audio_Seconds" xml:space="preserve"><value>{0} 秒</value>
+        <comment>A length of time in seconds, beside a slider. {0} is a whole number.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>イコライザー</value>
         <comment>Small heading above the equalizer settings. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Equalizer" xml:space="preserve"><value>イコライザー</value>
@@ -195,6 +211,78 @@
         <comment>Explanation under the "Equalizer" switch.</comment></data>
   <data name="Audio_EqualizerReset" xml:space="preserve"><value>イコライザーをリセット</value>
         <comment>Button that puts every equalizer slider back to zero.</comment></data>
+  <data name="Audio_BandValues" xml:space="preserve"><value>バンド設定値</value>
+        <comment>Heading of a fold-out list of the equalizer bands, to edit them by numbers instead of on the graph.</comment></data>
+  <data name="Audio_BandType" xml:space="preserve"><value>種類</value>
+        <comment>Column heading and part of a control name: the kind of equalizer filter.</comment></data>
+  <data name="Audio_BandFrequency" xml:space="preserve"><value>周波数 (Hz)</value>
+        <comment>Column heading and part of a control name. Hz is the unit.</comment></data>
+  <data name="Audio_BandGain" xml:space="preserve"><value>ゲイン</value>
+        <comment>Column heading and part of a control name: how much a band boosts or cuts.</comment></data>
+  <data name="Audio_BandPeak" xml:space="preserve"><value>ピーキング</value>
+        <comment>Kind of equalizer filter: boosts or cuts around one frequency.</comment></data>
+  <data name="Audio_BandLowShelf" xml:space="preserve"><value>ローシェルフ</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything below a frequency.</comment></data>
+  <data name="Audio_BandHighShelf" xml:space="preserve"><value>ハイシェルフ</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything above a frequency.</comment></data>
+  <data name="Audio_BandLowPass" xml:space="preserve"><value>ローパス</value>
+        <comment>Kind of equalizer filter: lets low frequencies through and cuts everything above a frequency. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandHighPass" xml:space="preserve"><value>ハイパス</value>
+        <comment>Kind of equalizer filter: lets high frequencies through and cuts everything below a frequency. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandNotch" xml:space="preserve"><value>ノッチ</value>
+        <comment>Kind of equalizer filter: cuts a narrow range around a frequency and leaves the rest. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandSlope" xml:space="preserve"><value>スロープ</value>
+        <comment>Name of the drop-down that sets how steeply a low-pass or high-pass filter cuts. Used in its accessible name.</comment></data>
+  <data name="Audio_BandEnabled" xml:space="preserve"><value>オン</value>
+        <comment>Label of a check box that switches one equalizer band on or off. One short word. Used in its accessible name.</comment></data>
+  <data name="Audio_BandName" xml:space="preserve"><value>バンド {0}: {1}</value>
+        <comment>Name of a control for screen readers. {0} is the band number, {1} what the control sets.</comment></data>
+  <data name="Audio_BandAdd" xml:space="preserve"><value>バンドを追加</value>
+        <comment>Button that adds an equalizer band.</comment></data>
+  <data name="Audio_BandRemove" xml:space="preserve"><value>バンド {0} を削除</value>
+        <comment>Button that removes an equalizer band. {0} is the band number.</comment></data>
+  <data name="Audio_Preamp" xml:space="preserve"><value>プリアンプ</value>
+        <comment>Name of a slider setting the level of the equalized sound.</comment></data>
+  <data name="Audio_PreampDescription" xml:space="preserve"><value>イコライザー適用後の音量を調整します。0 dB を超えると音が歪むことがあります。</value>
+        <comment>Explanation under the "Preamp" slider.</comment></data>
+  <data name="Audio_Import" xml:space="preserve"><value>ファイルをインポート…</value>
+        <comment>Button that loads equalizer bands from a file.</comment></data>
+  <data name="Audio_ImportHint" xml:space="preserve"><value>AutoEq のヘッドホン補正ファイル (ParametricEQ.txt) を読み込みます。既存のバンドは置き換えられます。</value>
+        <comment>Tooltip of the import button. AutoEq and ParametricEQ.txt are names, do not translate them.</comment></data>
+  <data name="Audio_ImportTitle" xml:space="preserve"><value>イコライザーをインポート</value>
+        <comment>Title of the file dialog.</comment></data>
+  <data name="Audio_ImportFiles" xml:space="preserve"><value>イコライザーファイル</value>
+        <comment>Name of the file kind in the file dialog.</comment></data>
+  <data name="Audio_Imported" xml:space="preserve"><value>インポートしたバンド数: {0}。</value>
+        <comment>Shown after an import. {0} is the number of bands.</comment></data>
+  <data name="Audio_ImportedSome" xml:space="preserve"><value>インポートしたバンド数: {0}。除外したフィルター数: {1}。</value>
+        <comment>Shown after an import. {0} is the number of bands, {1} of filters that could not be used.</comment></data>
+  <data name="Audio_ImportNothing" xml:space="preserve"><value>このファイルには使用可能なフィルターがありません。変更は行われませんでした。</value>
+        <comment>Shown when the chosen file holds no usable filter.</comment></data>
+  <data name="Audio_ImportFailed" xml:space="preserve"><value>ファイルを読み込めませんでした。</value>
+        <comment>Shown when the chosen file cannot be opened.</comment></data>
+  <data name="Audio_Presets" xml:space="preserve"><value>プリセット</value>
+        <comment>Title of the setting that lists the saved equalizer presets.</comment></data>
+  <data name="Audio_PresetsDescription" xml:space="preserve"><value>選択するとバンドとプリアンプが設定され、イコライザーが有効になります。</value>
+        <comment>Explanation under the equalizer presets title.</comment></data>
+  <data name="Audio_PresetSaveAs" xml:space="preserve"><value>現在のイコライザー設定を保存</value>
+        <comment>Title of the row where the current equalizer is saved as a preset.</comment></data>
+  <data name="Audio_PresetName" xml:space="preserve"><value>プリセット名</value>
+        <comment>Placeholder of the box for the name of a new equalizer preset.</comment></data>
+  <data name="Audio_PresetSave" xml:space="preserve"><value>保存</value>
+        <comment>Button that saves the current equalizer as a preset.</comment></data>
+  <data name="Audio_PresetReplace" xml:space="preserve"><value>置き換え</value>
+        <comment>Button that saves the equalizer over an existing preset of the same name.</comment></data>
+  <data name="Audio_PresetDelete" xml:space="preserve"><value>削除</value>
+        <comment>Button that deletes the chosen equalizer preset.</comment></data>
+  <data name="Audio_PresetSaveFailed" xml:space="preserve"><value>プリセットを保存できませんでした: {0}</value>
+        <comment>Shown when a preset cannot be written. {0} is the reason.</comment></data>
+  <data name="Preset_NeedsName" xml:space="preserve"><value>「name」フィールドが必要です</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NeedsBands" xml:space="preserve"><value>「bands」リストが必要です</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NameTaken" xml:space="preserve"><value>「{0}」というプリセットは既に存在します</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon. {0} is the preset's name.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} dB</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>音量</value>
@@ -583,12 +671,18 @@
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>再生中の曲はありません</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
+  <data name="Player_EngineFailed" xml:space="preserve"><value>再生が停止しました: {0}</value>
+        <comment>Error in the player bar when playback stopped because the audio engine or the output failed (a damaged file, a lost device). {0} is the technical reason, often in English.</comment></data>
+  <data name="Player_EngineProblem" xml:space="preserve"><value>オーディオエンジンで問題が発生しました: {0}</value>
+        <comment>Error in the player bar when something in the audio engine failed but playback went on (for example an effect was turned off). {0} is the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlay" xml:space="preserve"><value>{0} を再生できません：{1}</value>
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>{0} を再度再生できません：{1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>{0} を再生できません。ファイルが移動または削除されています。フォルダーを再度追加して、ライブラリを更新してください。</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
+  <data name="Startup_AudioEngine" xml:space="preserve"><value>オーディオエンジンを起動できませんでした: {0}</value>
+        <comment>Error shown on the start page when the audio engine cannot start, e.g. one of its libraries cannot be loaded. {0} is the technical reason, often in English.</comment></data>
   <data name="Startup_LibraryOpen" xml:space="preserve"><value>音楽ライブラリを開けませんでした（{0}）：{1}</value>
         <comment>Error shown on the start page. {0} is the path of the library's database file, {1} the technical reason, often in English.</comment></data>
   <!-- Notifications and updates -->
@@ -606,6 +700,18 @@
         <comment>Update channel choice: only finished releases.</comment></data>
   <data name="Connections_UpdateChannelBeta" xml:space="preserve"><value>ベータ</value>
         <comment>Update channel choice: test versions as well.</comment></data>
+  <data name="Connections_CheckNow" xml:space="preserve"><value>今すぐ確認</value>
+        <comment>Name of a button that looks for a new version right away. Also the name of its setting.</comment></data>
+  <data name="Connections_CheckNowDescription" xml:space="preserve"><value>起動時の確認が無効でも、選択した更新チャンネルの最新バージョンを GitHub で確認します。</value>
+        <comment>Explanation next to the "Check now" button. "GitHub" is a product name. Keep it consistent with the update channel names.</comment></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Shirabe は最新です</value>
+        <comment>Title of a notification after the person pressed "Check now" and no newer version exists.</comment></data>
+  <data name="Update_UpToDateMessage" xml:space="preserve"><value>最新バージョン ({0}) を使用しています。</value>
+        <comment>Body of the "up to date" notification. {0} is the version number, for example 0.2.0: keep it as it is.</comment></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>更新を確認できませんでした</value>
+        <comment>Title of a notification after the person pressed "Check now" and GitHub could not be reached.</comment></data>
+  <data name="Update_CheckFailedMessage" xml:space="preserve"><value>インターネット接続を確認して、もう一度お試しください。</value>
+        <comment>Body of the notification when checking for updates failed.</comment></data>
   <data name="Update_Title" xml:space="preserve"><value>シラベ {0} が利用可能です</value>
         <comment>Title of a notification. {0} is the new version number, for example 0.2.0: keep it as it is.</comment></data>
   <data name="Update_Message" xml:space="preserve"><value>GitHubから新しいバージョンをダウンロードするか、シラベのインストールに使用したパッケージマネージャーでアップデートしてください。</value>
@@ -967,6 +1073,14 @@
         <comment>Name of a permission a plugin can ask for.</comment></data>
   <data name="Plugins_Perm_notifications_description" xml:space="preserve"><value>プラグインがShirabe内にメッセージを表示できるようにします。</value>
         <comment>Explains the permission "Show notifications".</comment></data>
+  <data name="Plugins_Perm_audio_dsp" xml:space="preserve"><value>音声を変更</value>
+        <comment>Name of a permission a plugin can ask for. The plugin adds a sound effect, such as a filter or reverb, to everything that plays.</comment></data>
+  <data name="Plugins_Perm_audio_dsp_description" xml:space="preserve"><value>プラグインが再生中のすべての音声をリアルタイムで処理し、そのために Shirabe 内で実行されることを許可します。不具合のあるプラグインはアプリのクラッシュや音切れを引き起こす可能性があります。</value>
+        <comment>Explains the permission "Change the sound". "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Plugins_EffectStopped" xml:space="preserve"><value>サウンドエフェクト「{0}」でエラーが発生したため、無効になりました: {1}</value>
+        <comment>Shown on a plugin's card. {0} is the name of a sound effect (such as a filter) the plugin adds to the audio, {1} is the technical reason, in English.</comment></data>
+  <data name="Plugins_EffectNotAdded" xml:space="preserve"><value>サウンドエフェクト「{0}」を追加できませんでした: {1}</value>
+        <comment>Shown on a plugin's card. {0} is the name of a sound effect (such as a filter) the plugin adds to the audio, {1} is the technical reason, in English.</comment></data>
   <data name="Plugins_Perm_network" xml:space="preserve"><value>{0}に接続</value>
         <comment>Name of a permission a plugin can ask for. {0} is a server name such as lyrics.example.com.</comment></data>
   <data name="Plugins_Perm_network_description" xml:space="preserve"><value>プラグインがこのサーバーにリクエストを送信し、カバー画像を利用できるようにします。</value>
