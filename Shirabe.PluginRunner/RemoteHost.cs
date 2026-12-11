@@ -68,6 +68,9 @@ internal sealed class RemoteHost : IPluginHost
 
     public void Register(IMetadataProvider provider) => Add("metadata", provider);
 
+    public void Register(IDspProcessorFactory factory) =>
+        throw new NotSupportedException("A sound effect runs on the audio thread, so only a plugin that runs inside Shirabe (\"isolation\": \"inprocess\") can offer one.");
+
     public T Provider<T>(int index) where T : class
     {
         lock (_providers)

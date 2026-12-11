@@ -36,6 +36,7 @@ public sealed class TestPlugin : IShirabePlugin
         host.Register(new Covers(host));
         host.Register(new Metadata(host, "candidates.json"));
         host.Register(new Metadata(host, "more.json"));
+        if (behavior.StartsWith("dsp-", StringComparison.Ordinal)) host.Register(new Effect(behavior == "dsp-unmarked"));
         host.Playback.Changed += (_, e) => Note(host, e.Reason.ToString());
         host.Queue.Changed += (_, e) => Note(host, "queue:" + e.Entries.Count);
         host.Permissions.Changed += (_, _) => Note(host, "permissions:queue.edit=" + host.Permissions.IsGranted(PluginPermissions.QueueEdit));
@@ -75,6 +76,43 @@ public sealed class TestPlugin : IShirabePlugin
     {
         var path = Path.Combine(host.DataFolder, "behavior.txt");
         return File.Exists(path) ? File.ReadAllText(path).Trim() : "";
+    }
+
+    private sealed class Effect(bool unmarked) : IDspProcessorFactory
+    {
+        public string Name => "Halve";
+
+        public DspStage Stage => DspStage.Character;
+
+        public IDspProcessor Create() => unmarked ? new Unmarked() : new Marked();
+    }
+
+    private sealed class Marked : IDspProcessor
+    {
+        public void Prepare(DspFormat format, int maxFrames) { }
+
+        [RealTimeSafe]
+        public void Process(Span<float> interleaved)
+        {
+            for (var i = 0; i < interleaved.Length; i++) interleaved[i] *= 0.5f;
+        }
+
+        [RealTimeSafe]
+        public void Reset() { }
+
+        public void Dispose() { }
+    }
+
+    private sealed class Unmarked : IDspProcessor
+    {
+        public void Prepare(DspFormat format, int maxFrames) { }
+
+        public void Process(Span<float> interleaved) { }
+
+        [RealTimeSafe]
+        public void Reset() { }
+
+        public void Dispose() { }
     }
 
     private sealed class Covers(IPluginHost host) : ICoverProvider

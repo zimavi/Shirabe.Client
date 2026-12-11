@@ -69,7 +69,8 @@ public sealed record PluginInfo(
     PluginIsolation Isolation,
     string? SandboxProblem,
     bool AllowsUnsandboxed,
-    bool AllowsFullAccess)
+    bool AllowsFullAccess,
+    string? EffectProblem)
 {
     /// <summary>It asks to run inside Shirabe and the user has not accepted that, so it does not start.</summary>
     public bool NeedsFullAccess => Manifest?.Isolation == PluginManifest.InProcessIsolation && !AllowsFullAccess;
@@ -88,6 +89,7 @@ public sealed class PluginManager
         public PluginRecord Record { get; } = record;
         public PluginManifest? Manifest { get; set; }
         public string? Problem { get; set; }
+        public string? EffectProblem { get; set; }
         public IRunningPlugin? Loaded { get; set; }
         public PluginSettings? Settings { get; set; }
         public PluginStatus Status { get; set; }
@@ -585,6 +587,53 @@ public sealed class PluginManager
     /// <summary>The metadata providers the user allows, in the user's order.</summary>
     public IReadOnlyList<GuardedProvider<IMetadataProvider>> MetadataProviders => Providers<IMetadataProvider>(PluginPermissions.MetadataProvide);
 
+    /// <summary>The sound effects the user allows, in the user's plugin order. Only a plugin running inside Shirabe can offer one.</summary>
+    public IReadOnlyList<PluginDspFactory> DspFactories
+    {
+        get
+        {
+            var found = new List<(string Id, string Name, IDspProcessorFactory Factory)>();
+            lock (_sync)
+            {
+                foreach (var record in _state.Plugins)
+                {
+                    var entry = _entries[record.Id];
+                    if (entry.Status != PluginStatus.Running || entry.Loaded is not { Isolation: PluginIsolation.InProcess } loaded) continue;
+
+                    found.AddRange(loaded.Host.Providers<IDspProcessorFactory>().Select(f => (record.Id, loaded.Manifest.Name, f)));
+                }
+            }
+
+            var result = new List<PluginDspFactory>();
+            foreach (var (id, name, factory) in found.Where(f => IsGranted(f.Id, PluginPermissions.AudioDsp)))
+            {
+                try
+                {
+                    result.Add(new PluginDspFactory(id, name, factory, message => _services.Log(id, message)));
+                }
+                catch (Exception ex)
+                {
+                    _services.Log(id, "A sound effect was left out: " + ex.Message);
+                }
+            }
+
+            return result;
+        }
+    }
+
+    /// <summary>Tells the plugin's card that one of its sound effects does not work (null: clears it). The plugin's unloading clears it too.</summary>
+    public void SetEffectProblem(string id, string? problem)
+    {
+        lock (_sync)
+        {
+            if (!_entries.TryGetValue(id, out var entry) || entry.Loaded is null) return;
+
+            entry.EffectProblem = problem;
+        }
+
+        RaiseChanged();
+    }
+
     private List<GuardedProvider<T>> Providers<T>(string permission) where T : class
     {
         var result = new List<GuardedProvider<T>>();
@@ -790,6 +839,8 @@ public sealed class PluginManager
         entry.Loaded = null;
         entry.Settings = null;
         entry.SandboxProblem = null;
+        entry.EffectProblem = null;
+        RaiseChanged(); // its sound effects must leave the audio chain first, or the plugin cannot be freed
         var freed = await loaded.StopAsync(CallTimeout).ConfigureAwait(false);
         loaded = null;
         if (freed)
@@ -934,7 +985,8 @@ public sealed class PluginManager
             entry.Loaded?.Isolation ?? PluginIsolation.None,
             entry.SandboxProblem,
             entry.Record.AllowUnsandboxed,
-            entry.Record.AllowFullAccess);
+            entry.Record.AllowFullAccess,
+            entry.EffectProblem);
     }
 
     // A virus scanner can hold a file of a folder that was just written for a moment, and Windows then refuses the move.

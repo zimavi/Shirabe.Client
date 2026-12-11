@@ -2,7 +2,7 @@
   "id": "test.shirabe.plugin",
   "name": "Test plugin",
   "version": "1.0.0",
-  "api": "0.1",
+  "api": "0.2",
   "entry": "TestPlugin.dll",
   "authors": ["Shirabe tests"],
   "description": "Used by the plugin host's tests.",

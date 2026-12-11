@@ -25,6 +25,7 @@ public static class PluginPermissionText
             PluginPermissions.QueueEdit => Loc.Get("Plugins_Perm_queue_edit"),
             PluginPermissions.Secrets => Loc.Get("Plugins_Perm_secrets"),
             PluginPermissions.Notifications => Loc.Get("Plugins_Perm_notifications"),
+            PluginPermissions.AudioDsp => Loc.Get("Plugins_Perm_audio_dsp"),
             _ => id, // an id this version does not know: show it as it is
         };
 
@@ -41,6 +42,7 @@ public static class PluginPermissionText
             PluginPermissions.QueueEdit => Loc.Get("Plugins_Perm_queue_edit_description"),
             PluginPermissions.Secrets => Loc.Get("Plugins_Perm_secrets_description"),
             PluginPermissions.Notifications => Loc.Get("Plugins_Perm_notifications_description"),
+            PluginPermissions.AudioDsp => Loc.Get("Plugins_Perm_audio_dsp_description"),
             _ => "",
         };
 }
@@ -166,6 +168,11 @@ public sealed partial class PluginCardViewModel : ObservableObject
         : _info.Error;
 
     public bool HasError => _info.Error is not null;
+
+    /// <summary>One of the plugin's sound effects threw and was switched off.</summary>
+    public string? EffectProblemText => _info.EffectProblem;
+
+    public bool HasEffectProblem => _info.EffectProblem is not null;
 
     public string? IsolationText => _info.Isolation switch
     {

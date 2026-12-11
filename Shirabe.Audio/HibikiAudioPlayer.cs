@@ -33,6 +33,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     private readonly object _effectGate = new();
     private IAudioRegistration? _reverb;
     private IAudioRegistration? _equalizer;
+    private readonly PluginEffectChain _pluginEffects;
     private ParametricEqualizer? _equalizerProcessor;
     private EqualizerBand[] _bands = [];
     private double _preamp;
@@ -48,6 +49,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     {
         _output = output;
         _engine = CreateEngine(stretch: true);
+        _pluginEffects = new PluginEffectChain(_engine.Pipeline);
         _engine.Advanced += (_, e) =>
         {
             if (!_following.TryGetValue(e.Source, out var media)) return;
@@ -70,6 +72,7 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             var failed = _faulted;
             _faulted = false;
             if (_disposed) return;
+            if (_pluginEffects.Find(e.Exception) is { } effect) PluginEffectFailed?.Invoke(this, new PluginEffectFailure(effect, e.Exception));
             (failed ? Failed : Degraded)?.Invoke(this, e.Exception.Message);
         };
         _engine.DeviceChanged += (_, _) =>
@@ -149,6 +152,14 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
             }
         }
     }
+
+    /// <summary>A sound effect of a plugin threw, and the engine no longer calls it. Raised off the UI thread.</summary>
+    public event EventHandler<PluginEffectFailure>? PluginEffectFailed;
+
+    /// <summary>Makes the sound effects of plugins the ones given, in the order given within each stage.</summary>
+    /// <returns>The effects that could not be added.</returns>
+    public IReadOnlyList<(PluginEffect Effect, Exception Error)> SetPluginEffects(IReadOnlyList<PluginEffect> effects) =>
+        _disposed ? [] : _pluginEffects.Set(effects);
 
     public IReadOnlyList<EqualizerBand> Equalizer
     {

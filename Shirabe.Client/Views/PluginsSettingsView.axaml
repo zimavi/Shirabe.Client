@@ -192,6 +192,8 @@
                                 </WrapPanel>
                                 <TextBlock Text="{Binding ErrorText}" IsVisible="{Binding HasError}" TextWrapping="Wrap"
                                            Foreground="IndianRed" />
+                                <TextBlock Text="{Binding EffectProblemText}" IsVisible="{Binding HasEffectProblem}" TextWrapping="Wrap"
+                                           Foreground="IndianRed" />
 
                                 <TextBlock Text="{Binding IsolationText}" IsVisible="{Binding IsIsolated}" TextWrapping="Wrap"
                                            FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />

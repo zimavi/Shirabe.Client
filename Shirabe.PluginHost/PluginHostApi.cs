@@ -90,6 +90,8 @@ internal sealed class PluginHostApi : IPluginHost
 
     public void Register(IMetadataProvider provider) => Add(provider);
 
+    public void Register(IDspProcessorFactory factory) => Add(factory);
+
     /// <summary>What the plugin registered, whether or not it may be asked.</summary>
     public IReadOnlyList<T> Providers<T>()
     {
