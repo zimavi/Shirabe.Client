@@ -26,7 +26,7 @@
   <data name="Nav_Artists" xml:space="preserve"><value>アーティスト</value>
         <comment>Sidebar entry for the page that will list artists (singers, bands, musicians). Shown greyed out for now.</comment></data>
   <data name="Nav_Playlists" xml:space="preserve"><value>プレイリスト</value>
-        <comment>Sidebar entry for the page that will list the user's own playlists. Shown greyed out for now.</comment></data>
+        <comment>Sidebar entry and heading of the page that lists the user's own playlists.</comment></data>
   <data name="Nav_Studio" xml:space="preserve"><value>スタジオ</value>
         <comment>Sidebar entry for the editor where music metadata (credits, covers, custom fields) is created. "Studio" means a creative workspace; a feature name, so a commonly used loanword is fine.</comment></data>
   <data name="Nav_Settings" xml:space="preserve"><value>設定</value>
@@ -71,6 +71,36 @@
         <comment>Tooltip and accessible name of the button that opens the panel with the words of the song (song lyrics, not poetry). Also the heading of that panel.</comment></data>
   <data name="Player_Queue" xml:space="preserve"><value>再生キュー</value>
         <comment>Tooltip and accessible name of the button that opens the list of songs that will play next (the play queue). Also the heading of that list.</comment></data>
+  <data name="Player_Immersive" xml:space="preserve"><value>没入モード</value>
+        <comment>Tooltip and accessible name of the button that fills the window with the song that is playing: a large cover and the playback controls. Also the name of its keyboard shortcut.</comment></data>
+  <data name="Immersive_Exit" xml:space="preserve"><value>没入モードを終了</value>
+        <comment>Tooltip and accessible name of the button that goes from the large "now playing" view back to the normal window.</comment></data>
+  <data name="Immersive_FullScreen" xml:space="preserve"><value>全画面表示</value>
+        <comment>Tooltip of the button in immersive mode that makes the window cover the whole screen. Also the name of its keyboard shortcut.</comment></data>
+  <data name="Immersive_ExitFullScreen" xml:space="preserve"><value>全画面表示を終了</value>
+        <comment>Tooltip of the same button while the window covers the whole screen: it goes back to a window.</comment></data>
+  <data name="Details_Heading" xml:space="preserve"><value>曲の詳細</value>
+        <comment>Heading of the panel in immersive mode with what is known about the song that is playing. Also tooltip and accessible name of its button.</comment></data>
+  <data name="Details_Title" xml:space="preserve"><value>タイトル</value>
+        <comment>Label in the song details: the name of the song.</comment></data>
+  <data name="Details_Artists" xml:space="preserve"><value>アーティスト</value>
+        <comment>Label in the song details, followed by one or more names.</comment></data>
+  <data name="Details_Featured" xml:space="preserve"><value>参加アーティスト</value>
+        <comment>Label in the song details, followed by the names of guest artists.</comment></data>
+  <data name="Details_Album" xml:space="preserve"><value>アルバム</value>
+        <comment>Label in the song details.</comment></data>
+  <data name="Details_Length" xml:space="preserve"><value>長さ</value>
+        <comment>Label in the song details: how long the song lasts.</comment></data>
+  <data name="Details_Link" xml:space="preserve"><value>リンク</value>
+        <comment>Label in the song details: a web page about the song.</comment></data>
+  <data name="Details_YourFields" xml:space="preserve"><value>カスタム項目</value>
+        <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Details_Yes" xml:space="preserve"><value>はい</value>
+        <comment>Value of a yes/no field in the song details.</comment></data>
+  <data name="Details_No" xml:space="preserve"><value>いいえ</value>
+        <comment>Value of a yes/no field in the song details.</comment></data>
+  <data name="Details_LoadFailed" xml:space="preserve"><value>カスタム項目を読み込めませんでした：{0}</value>
+        <comment>Error in the song details. {0} is the technical reason, often in English.</comment></data>
   <data name="Player_Mute" xml:space="preserve"><value>ミュート</value>
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
   <data name="Player_Volume" xml:space="preserve"><value>音量</value>
@@ -149,10 +179,6 @@
         <comment>Button in the speed menu that plays songs faster (1.25x). Very short: three buttons share one narrow row.</comment></data>
   <data name="Audio_MoreSettings" xml:space="preserve"><value>オーディオ設定</value>
         <comment>Tooltip and accessible name of the gear button in the speed menu; it opens the settings page about audio.</comment></data>
-  <data name="Audio_Pitch" xml:space="preserve"><value>音程（半音）</value>
-        <comment>Label above the pitch slider in the narrow speed menu, with the unit in brackets (a semitone is one piano key). Also its accessible name. Short.</comment></data>
-  <data name="Audio_PitchReset" xml:space="preserve"><value>リセット</value>
-        <comment>Button in the speed menu that sets the pitch back to normal. One short word.</comment></data>
   <data name="Audio_KeepPitch" xml:space="preserve"><value>音程を維持</value>
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. Short.</comment></data>
   <data name="Audio_KeepPitchDescription" xml:space="preserve"><value>音程を変えずに再生速度を変更します。オフにすると、再生速度を上げるほど音程が高くなり、下げるほど低くなります。</value>
@@ -161,18 +187,6 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>再生中の音に部屋のような残響を加えます。</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
-  <data name="Audio_Gapless" xml:space="preserve"><value>ギャップレス再生</value>
-      <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
-  <data name="Audio_GaplessDescription" xml:space="preserve"><value>曲が終わった瞬間に次の曲を始め、間を空けません。クロスフェードがオンのときも同様です。</value>
-      <comment>Explanation under the "Gapless playback" switch.</comment></data>
-  <data name="Audio_Crossfade" xml:space="preserve"><value>クロスフェード</value>
-        <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
-  <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>曲を次の曲へ重ねてつなぎます。アルバムで続けて収録されている曲は、重ねずに切れ目なく再生します。</value>
-        <comment>Explanation under the "Crossfade" slider.</comment></data>
-  <data name="Audio_CrossfadeOff" xml:space="preserve"><value>オフ</value>
-        <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
-  <data name="Audio_Seconds" xml:space="preserve"><value>{0}秒</value>
-        <comment>A length of time in seconds, beside a slider. {0} is a whole number.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>イコライザー</value>
         <comment>Small heading above the equalizer settings. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Equalizer" xml:space="preserve"><value>イコライザー</value>
@@ -181,82 +195,6 @@
         <comment>Explanation under the "Equalizer" switch.</comment></data>
   <data name="Audio_EqualizerReset" xml:space="preserve"><value>イコライザーをリセット</value>
         <comment>Button that puts every equalizer slider back to zero.</comment></data>
-  <data name="Audio_BandValues" xml:space="preserve"><value>バンドの数値</value>
-      <comment>Heading of a fold-out list of the equalizer bands, to edit them by numbers instead of on the graph.</comment></data>
-  <data name="Audio_BandType" xml:space="preserve"><value>タイプ</value>
-        <comment>Column heading and part of a control name: the kind of equalizer filter.</comment></data>
-  <data name="Audio_BandFrequency" xml:space="preserve"><value>周波数 (Hz)</value>
-        <comment>Column heading and part of a control name. Hz is the unit.</comment></data>
-  <data name="Audio_BandGain" xml:space="preserve"><value>ゲイン</value>
-        <comment>Column heading and part of a control name: how much a band boosts or cuts.</comment></data>
-  <data name="Audio_BandQ" xml:space="preserve"><value>Q</value>
-        <comment>Column heading and part of a control name: the Q factor, the width of an equalizer band.</comment></data>
-  <data name="Audio_BandPeak" xml:space="preserve"><value>ピーク</value>
-        <comment>Kind of equalizer filter: boosts or cuts around one frequency.</comment></data>
-  <data name="Audio_BandLowShelf" xml:space="preserve"><value>ローシェルフ</value>
-        <comment>Kind of equalizer filter: boosts or cuts everything below a frequency.</comment></data>
-  <data name="Audio_BandHighShelf" xml:space="preserve"><value>ハイシェルフ</value>
-        <comment>Kind of equalizer filter: boosts or cuts everything above a frequency.</comment></data>
-  <data name="Audio_BandLowPass" xml:space="preserve"><value>ローパス</value>
-        <comment>Kind of equalizer filter: lets low frequencies through and cuts everything above a frequency. Short: in a narrow drop-down.</comment></data>
-  <data name="Audio_BandHighPass" xml:space="preserve"><value>ハイパス</value>
-        <comment>Kind of equalizer filter: lets high frequencies through and cuts everything below a frequency. Short: in a narrow drop-down.</comment></data>
-  <data name="Audio_BandNotch" xml:space="preserve"><value>ノッチ</value>
-        <comment>Kind of equalizer filter: cuts a narrow range around a frequency and leaves the rest. Short: in a narrow drop-down.</comment></data>
-  <data name="Audio_BandSlope" xml:space="preserve"><value>傾斜</value>
-        <comment>Name of the drop-down that sets how steeply a low-pass or high-pass filter cuts. Used in its accessible name.</comment></data>
-  <data name="Audio_BandSlopeValue" xml:space="preserve"><value>{0} dB/oct</value>
-        <comment>One choice of that drop-down. {0} is 12, 24, 36 or 48; the unit is decibels per octave. Short.</comment></data>
-  <data name="Audio_BandEnabled" xml:space="preserve"><value>オン</value>
-        <comment>Label of a check box that switches one equalizer band on or off. One short word. Used in its accessible name.</comment></data>
-  <data name="Audio_BandName" xml:space="preserve"><value>バンド{0}: {1}</value>
-        <comment>Name of a control for screen readers. {0} is the band number, {1} what the control sets.</comment></data>
-  <data name="Audio_BandAdd" xml:space="preserve"><value>バンドを追加</value>
-        <comment>Button that adds an equalizer band.</comment></data>
-  <data name="Audio_BandRemove" xml:space="preserve"><value>バンド{0}を削除</value>
-        <comment>Button that removes an equalizer band. {0} is the band number.</comment></data>
-  <data name="Audio_Preamp" xml:space="preserve"><value>プリアンプ</value>
-        <comment>Name of a slider setting the level of the equalized sound.</comment></data>
-  <data name="Audio_PreampDescription" xml:space="preserve"><value>イコライザーをかけた音の音量を上下します。0 dBを超えると音が歪むことがあります。</value>
-        <comment>Explanation under the "Preamp" slider.</comment></data>
-  <data name="Audio_Import" xml:space="preserve"><value>ファイルを読み込む…</value>
-        <comment>Button that loads equalizer bands from a file.</comment></data>
-  <data name="Audio_ImportHint" xml:space="preserve"><value>AutoEqのヘッドホン補正 (ParametricEQ.txt) を読み込みます。現在のバンドは置き換えられます。</value>
-        <comment>Tooltip of the import button. AutoEq and ParametricEQ.txt are names, do not translate them.</comment></data>
-  <data name="Audio_ImportTitle" xml:space="preserve"><value>イコライザーの読み込み</value>
-        <comment>Title of the file dialog.</comment></data>
-  <data name="Audio_ImportFiles" xml:space="preserve"><value>イコライザーファイル</value>
-        <comment>Name of the file kind in the file dialog.</comment></data>
-  <data name="Audio_Imported" xml:space="preserve"><value>読み込んだバンド: {0}。</value>
-        <comment>Shown after an import. {0} is the number of bands.</comment></data>
-  <data name="Audio_ImportedSome" xml:space="preserve"><value>読み込んだバンド: {0}。除外したフィルター: {1}。</value>
-        <comment>Shown after an import. {0} is the number of bands, {1} of filters that could not be used.</comment></data>
-  <data name="Audio_ImportNothing" xml:space="preserve"><value>このファイルには使用できるフィルターがありません。何も変更していません。</value>
-        <comment>Shown when the chosen file holds no usable filter.</comment></data>
-  <data name="Audio_ImportFailed" xml:space="preserve"><value>ファイルを読み込めませんでした。</value>
-        <comment>Shown when the chosen file cannot be opened.</comment></data>
-  <data name="Audio_Presets" xml:space="preserve"><value>プリセット</value>
-      <comment>Title of the setting that lists the saved equalizer presets.</comment></data>
-  <data name="Audio_PresetsDescription" xml:space="preserve"><value>選ぶとバンドとプリアンプが設定され、イコライザーがオンになります。</value>
-      <comment>Explanation under the equalizer presets title.</comment></data>
-  <data name="Audio_PresetSaveAs" xml:space="preserve"><value>現在のイコライザーを次の名前で保存</value>
-      <comment>Title of the row where the current equalizer is saved as a preset.</comment></data>
-  <data name="Audio_PresetName" xml:space="preserve"><value>プリセット名</value>
-      <comment>Placeholder of the box for the name of a new equalizer preset.</comment></data>
-  <data name="Audio_PresetSave" xml:space="preserve"><value>保存</value>
-      <comment>Button that saves the current equalizer as a preset.</comment></data>
-  <data name="Audio_PresetReplace" xml:space="preserve"><value>置き換え</value>
-      <comment>Button that saves the equalizer over an existing preset of the same name.</comment></data>
-  <data name="Audio_PresetDelete" xml:space="preserve"><value>削除</value>
-      <comment>Button that deletes the chosen equalizer preset.</comment></data>
-  <data name="Audio_PresetSaveFailed" xml:space="preserve"><value>プリセットを保存できませんでした: {0}</value>
-      <comment>Shown when a preset cannot be written. {0} is the reason.</comment></data>
-  <data name="Preset_NeedsName" xml:space="preserve"><value>「name」が必要です</value>
-      <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
-  <data name="Preset_NeedsBands" xml:space="preserve"><value>「bands」のリストが必要です</value>
-      <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
-  <data name="Preset_NameTaken" xml:space="preserve"><value>「{0}」という名前のプリセットはすでに存在します</value>
-      <comment>Problem listed under the presets. It follows the file name and a colon. {0} is the preset's name.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} dB</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>音量</value>
@@ -296,6 +234,10 @@
         <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
   <data name="General_KeepInTrayDescription" xml:space="preserve"><value>ウィンドウを閉じても非表示になるだけで、音楽の再生は続きます。システムトレイのアイコンからウィンドウを再表示できます。オフにすると、ウィンドウを閉じたときにシラベが終了します。システムトレイのないデスクトップ環境では、この設定をオフにしてください。</value>
         <comment>Explanation under the "Keep running in the tray" switch. "Off" means the switch is turned off. "Tray" is the system tray (notification area).</comment></data>
+  <data name="General_KeepAwake" xml:space="preserve"><value>没入モードで画面をオンに保つ</value>
+        <comment>Name of an on/off switch. Also its accessible name. "Immersive mode" is the large "now playing" view.</comment></data>
+  <data name="General_KeepAwakeDescription" xml:space="preserve"><value>没入モードで再生中の曲を表示している間、操作がなくても画面の暗転、ロック、スリープを防ぎます。一部のデスクトップ環境では無視されます。</value>
+        <comment>Explanation under the "Keep the screen on in immersive mode" switch.</comment></data>
   <data name="General_SectionLanguage" xml:space="preserve"><value>言語</value>
         <comment>Small heading above the language setting. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_Language" xml:space="preserve"><value>言語</value>
@@ -343,6 +285,32 @@
         <comment>Name of an on/off switch that turns animations off (an accessibility option, like the one in the operating system). Also its accessible name.</comment></data>
   <data name="Appearance_ReduceMotionDescription" xml:space="preserve"><value>フェードおよびスライドのアニメーションを無効にします。</value>
         <comment>Explanation under the "Reduce motion" switch.</comment></data>
+  <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>季節限定</value>
+        <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Appearance_Christmas" xml:space="preserve"><value>クリスマスモード</value>
+        <comment>Name of the setting that chooses when the app looks festive. Also the accessible name of the drop-down list.</comment></data>
+  <data name="Appearance_ChristmasDescription" xml:space="preserve"><value>クリスマスらしい外観にします。自動設定では12月1日から1月7日まで有効になり、アプリの起動時に判定されます。</value>
+        <comment>Explanation under the "Christmas mode" drop-down. "Automatic" is the text of Appearance_ChristmasAuto.</comment></data>
+  <data name="Appearance_ChristmasAuto" xml:space="preserve"><value>自動</value>
+        <comment>Choice of the "Christmas mode" drop-down: the mode follows the calendar.</comment></data>
+  <data name="Appearance_ChristmasOn" xml:space="preserve"><value>常にオン</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+  <data name="Appearance_ChristmasOff" xml:space="preserve"><value>オフ</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+  <data name="Appearance_ChristmasColors" xml:space="preserve"><value>クリスマスカラー</value>
+        <comment>Name of an on/off switch for the colours of Christmas mode. Also its accessible name. The source uses British spelling.</comment></data>
+  <data name="Appearance_ChristmasColorsDescription" xml:space="preserve"><value>テーマの代わりに緑と赤を使用します。元のテーマは保存されます。</value>
+        <comment>Explanation under the "Festive colours" switch.</comment></data>
+  <data name="Appearance_ChristmasSnow" xml:space="preserve"><value>雪</value>
+        <comment>Name of an on/off switch for the falling snow of Christmas mode. Also its accessible name.</comment></data>
+  <data name="Appearance_ChristmasSnowDescription" xml:space="preserve"><value>ウィンドウに雪が降り、一部に積もります。「アニメーションを減らす」がオンの場合は表示されません。</value>
+        <comment>Explanation under the "Snow" switch. "Reduce motion" is the text of Appearance_ReduceMotion.</comment></data>
+  <data name="Appearance_ChristmasSounds" xml:space="preserve"><value>効果音</value>
+        <comment>Name of an on/off switch for the interface sounds of Christmas mode. Also its accessible name.</comment></data>
+  <data name="Appearance_ChristmasSoundsDescription" xml:space="preserve"><value>アプリ内の操作時に優しいベルの音が鳴ります。音楽の再生中は鳴りません。</value>
+        <comment>Explanation under the "Sounds" switch. "Chimes" are short bell sounds.</comment></data>
+  <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>このテーマの代わりにクリスマスカラーが表示されています。</value>
+        <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
   <!-- Settings: Lyrics -->
   <data name="Lyrics_Title" xml:space="preserve"><value>歌詞</value>
         <comment>Name of a settings page, in the list of pages. "Lyrics" means the words of a song.</comment></data>
@@ -368,6 +336,36 @@
         <comment>Name of an on/off switch. The markers are three dots shown in the lyrics while the song has no singing. Also its accessible name.</comment></data>
   <data name="Lyrics_BreakMarkersDescription" xml:space="preserve"><value>歌唱のない区間に3つの点を表示します。</value>
         <comment>Explanation under the "Break markers" switch. An instrumental break is a part of the song without singing.</comment></data>
+  <data name="Lyrics_SectionFollowing" xml:space="preserve"><value>曲に合わせた表示</value>
+        <comment>Small heading above the settings about how timed lyrics look and scroll while a song plays. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Lyrics_Blur" xml:space="preserve"><value>歌い終わった行をぼかす</value>
+        <comment>Name of a setting (a slider) for how blurred the lines of lyrics already sung look.</comment></data>
+  <data name="Lyrics_BlurDescription" xml:space="preserve"><value>すでに歌い終わった行をぼかします。</value>
+        <comment>Explanation under the "Blur sung lines" setting.</comment></data>
+  <data name="Lyrics_BlurName" xml:space="preserve"><value>歌詞のぼかしの強さ</value>
+        <comment>Accessible name of the "Blur sung lines" slider of the lyrics panel.</comment></data>
+  <data name="Lyrics_BlurOff" xml:space="preserve"><value>オフ</value>
+        <comment>Value shown next to a blur strength slider at zero: nothing is blurred.</comment></data>
+  <data name="Lyrics_SectionImmersive" xml:space="preserve"><value>没入モード</value>
+        <comment>Small heading above the lyrics settings of the large "now playing" view. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Lyrics_ImmersiveSizeDescription" xml:space="preserve"><value>ウィンドウに収まるサイズを基準に、没入モードでの歌詞の大きさを設定します。</value>
+        <comment>Explanation under the "Text size" setting of immersive mode; 100% fits the window.</comment></data>
+  <data name="Lyrics_ImmersiveSizeName" xml:space="preserve"><value>没入モードの歌詞サイズ</value>
+        <comment>Accessible name of the slider.</comment></data>
+  <data name="Lyrics_ImmersiveBlurDescription" xml:space="preserve"><value>没入モードで、すでに歌い終わった行をぼかします。</value>
+        <comment>Explanation under the "Blur sung lines" setting of immersive mode.</comment></data>
+  <data name="Lyrics_ImmersiveBlurName" xml:space="preserve"><value>没入モードの歌詞のぼかしの強さ</value>
+        <comment>Accessible name of the slider.</comment></data>
+  <data name="Lyrics_Enlarge" xml:space="preserve"><value>現在の行を強調する</value>
+        <comment>Name of an on/off switch that shows the line of lyrics being sung larger than the others. Also its accessible name.</comment></data>
+  <data name="Lyrics_EnlargeDescription" xml:space="preserve"><value>歌唱中の行を少し大きく表示します。</value>
+        <comment>Explanation under the "Emphasize the current line" switch.</comment></data>
+  <data name="Lyrics_Position" xml:space="preserve"><value>現在の行の位置</value>
+        <comment>Name of the setting (a slider) for how high in the lyrics panel the line being sung is kept.</comment></data>
+  <data name="Lyrics_PositionDescription" xml:space="preserve"><value>歌唱中の行を歌詞パネルのどの高さに維持するかを設定します。値が小さいほど上に表示されます。</value>
+        <comment>Explanation under the "Current line position" slider. "Lower numbers" are smaller percentages.</comment></data>
+  <data name="Lyrics_PositionName" xml:space="preserve"><value>現在の歌詞の行の位置</value>
+        <comment>Accessible name of the slider.</comment></data>
   <data name="Lyrics_SectionTiming" xml:space="preserve"><value>タイミング</value>
         <comment>Small heading above the setting that fine-tunes when lyrics light up. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Lyrics_Delay" xml:space="preserve"><value>ハイライトの遅延</value>
@@ -396,15 +394,15 @@
   <data name="Connections_CoverLookup" xml:space="preserve"><value>アルバムのジャケット画像をオンラインで検索する</value>
         <comment>Name of an on/off switch. A cover is the album artwork.</comment></data>
   <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Discordカードに表示するジャケット画像を検索するため、アーティスト名とアルバム名をAppleのiTunes Searchに送信します。それ以外の情報がコンピューターの外部に送信されることはありません。</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it.</comment></data>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it. "Plugins" are add-ons made by other people.</comment></data>
   <data name="Connections_CoverLookupName" xml:space="preserve"><value>ジャケット画像の検索</value>
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_SectionArtwork" xml:space="preserve"><value>ジャケット画像</value>
         <comment>Small heading above the setting about downloading cover images. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Connections_DownloadArtwork" xml:space="preserve"><value>リンク先のジャケット画像をダウンロードする</value>
-        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to its cover image. Also its accessible name.</comment></data>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
   <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>曲のメタデータにジャケット画像へのリンクが含まれている場合、その曲が表示される際に画像をダウンロードし、このコンピューターに保存します。ダウンロード元のウェブサイトは、あなたのIPアドレスと、その曲を再生したことを把握できます。</value>
-        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address.</comment></data>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Plugins" are add-ons made by other people.</comment></data>
   <!-- Settings: Connections, Last.fm -->
   <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
         <comment>Small heading above the Last.fm settings. "Last.fm" is a product name: do not translate it.</comment></data>
@@ -571,6 +569,12 @@
         <comment>Hint under "Nothing is playing".</comment></data>
   <data name="LyricsPanel_AddHint" xml:space="preserve"><value>音楽ファイルと同じ名前の .lrc または .ttml ファイルを同じフォルダーに置くか、音楽ファイルのタグに歌詞を追加してください。</value>
         <comment>Hint under "No lyrics for this song". ".lrc" and ".ttml" are file extensions: keep them. "Tags" are the information stored inside the audio file (title, artist, lyrics...).</comment></data>
+  <data name="LyricsPanel_Translation" xml:space="preserve"><value>翻訳</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides the translation of each line.</comment></data>
+  <data name="LyricsPanel_Romanization" xml:space="preserve"><value>ローマ字表記</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides each line written in Latin letters (for example Japanese written as "machikado").</comment></data>
+  <data name="LyricsPanel_ResumeScroll" xml:space="preserve"><value>自動スクロールを再開</value>
+        <comment>Button over the lyrics, shown after the person scrolls them by hand. Pressing it makes the lyrics scroll along with the song again. Keep it short.</comment></data>
   <!-- Home page -->
   <data name="Home_DropTitle" xml:space="preserve"><value>ここに音楽ファイルをドロップ</value>
         <comment>Large text on the start page's drop area. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
@@ -579,18 +583,12 @@
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>再生中の曲はありません</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
-  <data name="Player_EngineFailed" xml:space="preserve"><value>再生が停止しました：{0}</value>
-      <comment>Error in the player bar when playback stopped because the audio engine or the output failed (a damaged file, a lost device). {0} is the technical reason, often in English.</comment></data>
-  <data name="Player_EngineProblem" xml:space="preserve"><value>オーディオエンジンで問題が発生しました：{0}</value>
-      <comment>Error in the player bar when something in the audio engine failed but playback went on (for example an effect was turned off). {0} is the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlay" xml:space="preserve"><value>{0} を再生できません：{1}</value>
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>{0} を再度再生できません：{1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>{0} を再生できません。ファイルが移動または削除されています。フォルダーを再度追加して、ライブラリを更新してください。</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
-  <data name="Startup_AudioEngine" xml:space="preserve"><value>オーディオエンジンを起動できませんでした：{0}</value>
-        <comment>Error shown on the start page when the audio engine cannot start, e.g. one of its libraries cannot be loaded. {0} is the technical reason, often in English.</comment></data>
   <data name="Startup_LibraryOpen" xml:space="preserve"><value>音楽ライブラリを開けませんでした（{0}）：{1}</value>
         <comment>Error shown on the start page. {0} is the path of the library's database file, {1} the technical reason, often in English.</comment></data>
   <!-- Notifications and updates -->
@@ -628,6 +626,363 @@
         <comment>Body of the update notification when downloading or installing the new version failed.</comment></data>
   <data name="Update_TryAgain" xml:space="preserve"><value>再試行</value>
         <comment>Button of the update notification after a failed download: starts the download again. Short.</comment></data>
+  <data name="NewYear_Title" xml:space="preserve"><value>明けましておめでとうございます！</value>
+        <comment>Title of a notification shown at midnight on 1 January to people who have the app open.</comment></data>
+  <data name="NewYear_Message" xml:space="preserve"><value>Shirabeの歩みにお付き合いいただき、ありがとうございます。{0}年が幸せと健康、そして数え切れないほどの素敵な瞬間に恵まれることを心から願っています。
+素晴らしい音楽と、それ以上に素晴らしい思い出に満ちた一年になりますように。</value>
+        <comment>Body of the new year notification, a personal wish from the developer, so written in the first person. {0} is the year that has just begun. Keep the line break and keep "Shirabe" as it is.</comment></data>
+  <data name="NewYear_Signature" xml:space="preserve"><value>zimavi（Shirabe開発者）</value>
+        <comment>Signature under the new year message, shown in italics after "— ". Keep the names "zimavi" and "Shirabe" as they are.</comment></data>
   <data name="Notification_Dismiss" xml:space="preserve"><value>通知を閉じる</value>
         <comment>Tooltip and accessible name of the close (X) button of a notification: it removes the notification.</comment></data>
+  <data name="Common_Back" xml:space="preserve"><value>戻る</value>
+        <comment>Button that returns to where the person was before following a link.</comment></data>
+  <data name="Songs_GoToArtist" xml:space="preserve"><value>アーティストへ移動</value>
+        <comment>Menu entry of a song; opens a submenu with the names of its artists.</comment></data>
+  <data name="Artists_Summary" xml:space="preserve"><value>ライブラリ内：{0}</value>
+        <comment>Under the Artists page heading. {0} is the number of artists.</comment></data>
+  <data name="Artists_Search" xml:space="preserve"><value>アーティストを検索</value>
+        <comment>Placeholder and accessible name of the search box on the Artists page.</comment></data>
+  <data name="Artists_EmptyTitle" xml:space="preserve"><value>アーティストがまだありません</value>
+        <comment>Heading shown on the Artists page when the library has no artists.</comment></data>
+  <data name="Artists_EmptyHint" xml:space="preserve"><value>曲のページで音楽フォルダーを追加してください。</value>
+        <comment>Shown under the heading of the empty Artists page. "Songs" is the name of the page.</comment></data>
+  <data name="Artists_NoMatches" xml:space="preserve"><value>検索条件に一致するアーティストがありません。</value>
+        <comment>Shown on the Artists page when the search finds nothing.</comment></data>
+  <data name="Artists_LoadFailed" xml:space="preserve"><value>アーティストを読み込めませんでした：{0}</value>
+        <comment>Error on the Artists page. {0} is the technical reason.</comment></data>
+  <data name="Artists_Back" xml:space="preserve"><value>アーティスト一覧に戻る</value>
+        <comment>Button on an open artist that returns to the list of all artists.</comment></data>
+  <data name="Artists_AlbumCount" xml:space="preserve"><value>アルバム：{0}</value>
+        <comment>On an open artist: the number of their albums.</comment></data>
+  <data name="Artists_OtherSongs" xml:space="preserve"><value>その他の曲</value>
+        <comment>Heading on an open artist over the songs that are not on their albums.</comment></data>
+  <data name="Albums_Summary" xml:space="preserve"><value>ライブラリ内：{0}</value>
+        <comment>Under the Albums page heading. {0} is the number of albums.</comment></data>
+  <data name="Albums_Search" xml:space="preserve"><value>アルバムと曲を検索</value>
+        <comment>Placeholder and accessible name of the search box on the Albums page.</comment></data>
+  <data name="Albums_SortBy" xml:space="preserve"><value>並べ替え</value>
+        <comment>Accessible name and tooltip of the drop-down that orders the albums.</comment></data>
+  <data name="Albums_SortTitle" xml:space="preserve"><value>タイトル</value>
+        <comment>Choice of the album sort drop-down: order by album title.</comment></data>
+  <data name="Albums_SortArtist" xml:space="preserve"><value>アーティスト</value>
+        <comment>Choice of the album sort drop-down: order by album artist.</comment></data>
+  <data name="Albums_SortYear" xml:space="preserve"><value>年</value>
+        <comment>Choice of the album sort drop-down: order by release year, newest first.</comment></data>
+  <data name="Albums_EmptyTitle" xml:space="preserve"><value>アルバムがまだありません</value>
+        <comment>Heading shown on the Albums page when the library has no albums.</comment></data>
+  <data name="Albums_EmptyHint" xml:space="preserve"><value>曲のページで音楽フォルダーを追加してください。アルバム情報のない曲はそのページにのみ表示されます。</value>
+        <comment>Shown under the heading of the empty Albums page. "Songs" is the name of the page.</comment></data>
+  <data name="Albums_NoMatches" xml:space="preserve"><value>検索条件に一致するアルバムがありません。</value>
+        <comment>Shown on the Albums page when the search finds nothing.</comment></data>
+  <data name="Albums_LoadFailed" xml:space="preserve"><value>アルバムを読み込めませんでした：{0}</value>
+        <comment>Error on the Albums page. {0} is the technical reason.</comment></data>
+  <data name="Albums_Back" xml:space="preserve"><value>アルバム一覧に戻る</value>
+        <comment>Button on an open album that returns to the list of all albums.</comment></data>
+  <data name="Albums_Shuffle" xml:space="preserve"><value>シャッフル</value>
+        <comment>Button on an open album: plays its songs in random order. A verb.</comment></data>
+  <data name="Albums_Disc" xml:space="preserve"><value>ディスク {0}</value>
+        <comment>Heading above the songs of one disc of an album with several discs. {0} is the disc number.</comment></data>
+  <data name="Albums_SongCount" xml:space="preserve"><value>曲数：{0}</value>
+        <comment>Under the title of an open album, next to the year and the total length. {0} is the number of songs.</comment></data>
+  <data name="Albums_NowPlaying" xml:space="preserve"><value>再生中</value>
+        <comment>Accessible name of the icon that marks the song being played in an open album.</comment></data>
+  <data name="Playlists_Summary" xml:space="preserve"><value>プレイリスト：{0}</value>
+        <comment>Under the Playlists page heading. {0} is the number of playlists.</comment></data>
+  <data name="Playlists_Search" xml:space="preserve"><value>プレイリストを検索</value>
+        <comment>Placeholder and accessible name of the search box on the Playlists page.</comment></data>
+  <data name="Playlists_New" xml:space="preserve"><value>新しいプレイリスト</value>
+        <comment>Button that creates a playlist, and the title of the dialog it opens.</comment></data>
+  <data name="Playlists_EditTitle" xml:space="preserve"><value>プレイリストを編集</value>
+        <comment>Title of the dialog that changes the name, description and picture of a playlist.</comment></data>
+  <data name="Playlists_Name" xml:space="preserve"><value>名前</value>
+        <comment>Placeholder and accessible name of the box for the name of a playlist.</comment></data>
+  <data name="Playlists_Create" xml:space="preserve"><value>作成</value>
+        <comment>Button of the dialog that creates a playlist. A verb.</comment></data>
+  <data name="Playlists_Save" xml:space="preserve"><value>保存</value>
+        <comment>Button of the dialog that edits a playlist: stores the changes. A verb.</comment></data>
+  <data name="Playlists_Cancel" xml:space="preserve"><value>キャンセル</value>
+        <comment>Button that closes a playlist dialog or question without changing anything.</comment></data>
+  <data name="Playlists_EmptyTitle" xml:space="preserve"><value>プレイリストがまだありません</value>
+        <comment>Heading shown on the Playlists page when there are none.</comment></data>
+  <data name="Playlists_EmptyHint" xml:space="preserve"><value>「新しいプレイリスト」で好きな順番に曲をまとめましょう。</value>
+        <comment>Shown under the heading of the empty Playlists page. “New playlist” is the button of that name.</comment></data>
+  <data name="Playlists_NoMatches" xml:space="preserve"><value>検索条件に一致するプレイリストがありません。</value>
+        <comment>Shown on the Playlists page when the search finds nothing.</comment></data>
+  <data name="Playlists_LoadFailed" xml:space="preserve"><value>プレイリストを読み込めませんでした：{0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+  <data name="Playlists_ChangeFailed" xml:space="preserve"><value>プレイリストを変更できませんでした：{0}</value>
+        <comment>Error when creating, renaming, deleting or editing a playlist fails. {0} is the technical reason.</comment></data>
+  <data name="Playlists_Back" xml:space="preserve"><value>プレイリスト一覧に戻る</value>
+        <comment>Button on an open playlist that returns to the list of all playlists.</comment></data>
+  <data name="Playlists_Shuffle" xml:space="preserve"><value>シャッフル</value>
+        <comment>Button on an open playlist: plays its songs in random order. A verb.</comment></data>
+  <data name="Playlists_Edit" xml:space="preserve"><value>編集</value>
+        <comment>Button on an open playlist that changes its name, description and picture. A verb.</comment></data>
+  <data name="Playlists_Delete" xml:space="preserve"><value>削除</value>
+        <comment>Button that deletes the open playlist. A verb.</comment></data>
+  <data name="Playlists_DeleteQuestion" xml:space="preserve"><value>プレイリスト「{0}」を削除しますか？</value>
+        <comment>Question shown before a playlist is deleted. {0} is its name.</comment></data>
+  <data name="Playlists_DeleteHint" xml:space="preserve"><value>曲はライブラリに残ります。この操作は元に戻せません。</value>
+        <comment>Shown under the question that precedes deleting a playlist.</comment></data>
+  <data name="Playlists_NoSongs" xml:space="preserve"><value>このプレイリストに曲がありません。</value>
+        <comment>Shown on an open playlist that is empty.</comment></data>
+  <data name="Playlists_RemoveSong" xml:space="preserve"><value>プレイリストから削除</value>
+        <comment>Menu entry that takes a song out of the open playlist.</comment></data>
+  <data name="Playlists_Unavailable" xml:space="preserve"><value>ファイルが見つかりません</value>
+        <comment>Under the title of a song in a playlist whose file is missing, moved or renamed.</comment></data>
+  <data name="Playlists_UnavailableCount" xml:space="preserve"><value>利用不可：{0}</value>
+        <comment>Under the name of an open playlist. {0} is the number of its songs whose files are missing.</comment></data>
+  <data name="Playlists_AddTo" xml:space="preserve"><value>プレイリストに追加</value>
+        <comment>Menu entry on a song or an album; opens a submenu listing the playlists.</comment></data>
+  <data name="Playlists_NewForSongs" xml:space="preserve"><value>新しいプレイリスト…</value>
+        <comment>First entry of the “Add to playlist” submenu: creates a playlist holding the chosen songs.</comment></data>
+  <data name="Playlists_AlreadyThere" xml:space="preserve"><value>すでにこのプレイリストにある曲：{0}</value>
+        <comment>Notification under the name of a playlist, when songs being added are in it already. {0} is their number.</comment></data>
+  <data name="Playlists_AddAnyway" xml:space="preserve"><value>そのまま追加</value>
+        <comment>Button of that notification: adds the songs a second time.</comment></data>
+  <data name="Playlists_MoveUp" xml:space="preserve"><value>上へ移動</value>
+        <comment>Menu entry that moves a song one place earlier in the open playlist.</comment></data>
+  <data name="Playlists_MoveDown" xml:space="preserve"><value>下へ移動</value>
+        <comment>Menu entry that moves a song one place later in the open playlist.</comment></data>
+  <data name="Playlists_MoveToTop" xml:space="preserve"><value>先頭へ移動</value>
+        <comment>Menu entry that makes a song the first of the open playlist.</comment></data>
+  <data name="Playlists_MoveToBottom" xml:space="preserve"><value>末尾へ移動</value>
+        <comment>Menu entry that makes a song the last of the open playlist.</comment></data>
+  <data name="Playlists_Description" xml:space="preserve"><value>説明（任意）</value>
+        <comment>Placeholder and accessible name of the box for the description of a playlist.</comment></data>
+  <data name="Playlists_ChoosePicture" xml:space="preserve"><value>画像を選択</value>
+        <comment>Button that picks a cover picture for a playlist, and the title of the file dialog it opens.</comment></data>
+  <data name="Playlists_RemovePicture" xml:space="preserve"><value>画像を削除</value>
+        <comment>Button that removes the cover picture chosen for a playlist.</comment></data>
+  <data name="Playlists_Pictures" xml:space="preserve"><value>画像</value>
+        <comment>Name of the file type in the file dialog that picks a playlist cover.</comment></data>
+  <data name="Playlists_PictureUnusable" xml:space="preserve"><value>このファイルは使用できません。10 MB以下のJPEG、PNG、GIF、BMP、WebP画像を選択してください。</value>
+        <comment>Error in the playlist dialog when the chosen cover is not a usable picture.</comment></data>
+  <data name="Playlists_Import" xml:space="preserve"><value>プレイリストをインポート</value>
+        <comment>Button on the Playlists page that reads an M3U playlist file, and the title of the file dialog it opens.</comment></data>
+  <data name="Playlists_Export" xml:space="preserve"><value>エクスポート</value>
+        <comment>Button on an open playlist that writes it to an M3U file. A verb.</comment></data>
+  <data name="Playlists_ExportTitle" xml:space="preserve"><value>プレイリストをエクスポート</value>
+        <comment>Title of the file dialog that asks where to write a playlist file.</comment></data>
+  <data name="Playlists_FileType" xml:space="preserve"><value>M3Uプレイリスト</value>
+        <comment>Name of the file type in the file dialogs that read and write playlist files.</comment></data>
+  <data name="Playlists_Imported" xml:space="preserve"><value>インポートした曲：{0}</value>
+        <comment>Notification after a playlist file was read. {0} is the number of songs now in the new playlist.</comment></data>
+  <data name="Playlists_ImportedNothing" xml:space="preserve"><value>プレイリストは作成されませんでした。このファイル内の曲はライブラリにありません。</value>
+        <comment>Notification when a playlist file lists nothing the library has.</comment></data>
+  <data name="Playlists_ImportSkipped" xml:space="preserve"><value>ライブラリにないためスキップ：{0}</value>
+        <comment>Notification after reading a playlist file. {0} is the number of lines left out; some of them are listed below.</comment></data>
+  <data name="Playlists_ImportFailed" xml:space="preserve"><value>プレイリストをインポートできませんでした：{0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+  <data name="Playlists_Exported" xml:space="preserve"><value>エクスポートした曲：{0}</value>
+        <comment>Notification after a playlist was written to a file. {0} is the number of songs written.</comment></data>
+  <data name="Playlists_ExportSkipped" xml:space="preserve"><value>このコンピューターにファイルがないため除外：{0}</value>
+        <comment>Notification after writing a playlist file. {0} is the number of songs left out; some of their titles are listed below.</comment></data>
+  <data name="Playlists_ExportFailed" xml:space="preserve"><value>プレイリストをエクスポートできませんでした：{0}</value>
+        <comment>Error on an open playlist. {0} is the technical reason.</comment></data>
+  <data name="Playlists_ImportCoverUnusable" xml:space="preserve"><value>ファイル内の画像は使用できません。</value>
+        <comment>Line of the notification after reading a playlist file whose cover picture is damaged, too large or of an unknown kind.</comment></data>
+  <data name="Playlists_ImportCoverOff" xml:space="preserve"><value>設定でリンク先のアートワークのダウンロードが無効になっているため、画像はダウンロードされませんでした。</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link. “Linked artwork” is the name of the setting.</comment></data>
+  <data name="Playlists_ImportCoverFailed" xml:space="preserve"><value>ファイルにリンクされた画像をダウンロードできませんでした。</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link that gave no picture.</comment></data>
+  <data name="Playlists_ExportCoverLeftOut" xml:space="preserve"><value>カバー画像を読み込めなかったため、ファイルに含まれていません。</value>
+        <comment>Line of the notification after writing a playlist file without its cover.</comment></data>
+  <data name="Plugins_Title" xml:space="preserve"><value>プラグイン</value>
+        <comment>Name of a settings page, in the list of pages. Plugins are add-ons made by other people that extend Shirabe, for example with lyrics from another website.</comment></data>
+  <data name="Plugins_Description" xml:space="preserve"><value>サードパーティ製の拡張機能</value>
+        <comment>One line under the name of the Plugins page in the list of settings pages.</comment></data>
+  <data name="Plugins_NotAvailable" xml:space="preserve"><value>今回のShirabeの起動ではプラグインを利用できません。</value>
+        <comment>Shown on the Plugins page when the plugin system could not be started.</comment></data>
+  <data name="Plugins_IsolationTitle" xml:space="preserve"><value>プラグインの分離方法</value>
+        <comment>Heading of an explanation at the top of the Plugins page.</comment></data>
+  <data name="Plugins_Isolation" xml:space="preserve"><value>各プラグインはサンドボックス内で実行されます。自身のフォルダーと以下で許可したものを除き、ファイルやネットワークにはアクセスできません。サンドボックスが利用できない場合、サンドボックスなしでの実行を許可しない限りShirabeはプラグインを起動しません。プラグインはShirabe内でのフルアクセスによる実行を要求することもあり、許可した場合のみ起動します。完全なサンドボックスは存在しません。信頼できる開発者のプラグインのみをインストールしてください。</value>
+        <comment>Explanation at the top of the Plugins page. A "sandbox" is a restricted environment the operating system locks a program into.</comment></data>
+  <data name="Plugins_Isolated" xml:space="preserve"><value>サンドボックス内で実行されます。</value>
+        <comment>Shown on a running plugin that the operating system keeps locked into a restricted environment ("sandbox").</comment></data>
+  <data name="Plugins_NotIsolated" xml:space="preserve"><value>サンドボックスなしで実行されます。ファイルやネットワークへのアクセス制限は適用されません。</value>
+        <comment>Warning on a running plugin that nothing restricts.</comment></data>
+  <data name="Plugins_AllowUnsandboxed" xml:space="preserve"><value>サンドボックスなしで実行...</value>
+        <comment>Button shown when a plugin could not be started because there is no sandbox. It asks for confirmation first.</comment></data>
+  <data name="Plugins_AllowUnsandboxedWarning" xml:space="preserve"><value>サンドボックスなしでは、権限設定に関係なく、このプラグインはファイルを自由に読み取り、変更し、ネットワークを利用できます。開発者を信頼できる場合のみ許可してください。</value>
+        <comment>Warning in the question before a plugin may run without a sandbox.</comment></data>
+  <data name="Plugins_AllowUnsandboxedConfirm" xml:space="preserve"><value>サンドボックスなしで実行</value>
+        <comment>Button that confirms a plugin may run without a sandbox.</comment></data>
+  <data name="Plugins_RequireSandbox" xml:space="preserve"><value>サンドボックスを再び必須にする</value>
+        <comment>Button that takes back the permission to run a plugin without a sandbox.</comment></data>
+  <data name="Plugins_SafeMode" xml:space="preserve"><value>Shirabeはプラグインなしで起動されました（--no-plugins）。プラグインは読み込まれず、次回の通常起動まで有効にできません。</value>
+        <comment>Shown on the Plugins page when the app was started in safe mode. "--no-plugins" is a command-line option: do not translate it.</comment></data>
+  <data name="Plugins_SecretsInMemory" xml:space="preserve"><value>このシステムにはShirabeが利用できる安全なストレージがないため、プラグインが保存した機密情報はShirabeを終了するまでしか保持されません。</value>
+        <comment>Shown on the Plugins page on systems where passwords and keys cannot be stored securely.</comment></data>
+  <data name="Plugins_Install" xml:space="preserve"><value>プラグインをインストール...</value>
+        <comment>Button that lets the user choose a plugin file to install.</comment></data>
+  <data name="Plugins_AddFolder" xml:space="preserve"><value>開発者フォルダーを追加...</value>
+        <comment>Button for plugin developers: loads a plugin straight from its build folder instead of a plugin file.</comment></data>
+  <data name="Plugins_PickPackageTitle" xml:space="preserve"><value>プラグインを選択</value>
+        <comment>Title of the dialog in which the user picks a plugin file.</comment></data>
+  <data name="Plugins_PackageFilter" xml:space="preserve"><value>Shirabeプラグイン</value>
+        <comment>Name of the file type in the open-file dialog, for files ending in .shplugin.</comment></data>
+  <data name="Plugins_InvalidPackage" xml:space="preserve"><value>有効なプラグインファイルではありません：{0}</value>
+        <comment>Shown when a chosen file cannot be used as a plugin. {0} is the technical reason, in English.</comment></data>
+  <data name="Plugins_InstallFailed" xml:space="preserve"><value>プラグインをインストールできませんでした：{0}</value>
+        <comment>Shown when installing a plugin failed. {0} is the technical reason, in English.</comment></data>
+  <data name="Plugins_Installed" xml:space="preserve"><value>{0}を追加しました。使用するには有効にしてください。</value>
+        <comment>Shown after a plugin was installed. {0} is the plugin name.</comment></data>
+  <data name="Plugins_Updated" xml:space="preserve"><value>{0}を更新しました。新しいバージョンを使用するには再読み込みしてください。</value>
+        <comment>Shown after a newer version of a plugin was installed. {0} is the plugin name. "Reload" is the name of a button on the same page.</comment></data>
+  <data name="Plugins_InstallTitle" xml:space="preserve"><value>{0} {1}をインストールしますか？</value>
+        <comment>Question before installing a plugin. {0} is the plugin name, {1} its version.</comment></data>
+  <data name="Plugins_UpdateTitle" xml:space="preserve"><value>{0}を{1}から{2}に更新しますか？</value>
+        <comment>Question before updating a plugin. {0} is the plugin name, {1} the installed version, {2} the new version.</comment></data>
+  <data name="Plugins_InstallButton" xml:space="preserve"><value>インストール</value>
+        <comment>Button that installs the plugin the user picked.</comment></data>
+  <data name="Plugins_UpdateButton" xml:space="preserve"><value>更新</value>
+        <comment>Button that updates the plugin the user picked.</comment></data>
+  <data name="Plugins_By" xml:space="preserve"><value>作成者：{0}</value>
+        <comment>Who made a plugin. {0} is one or more names.</comment></data>
+  <data name="Plugins_PreviewAsks" xml:space="preserve"><value>以下の権限が要求されています。プラグインを有効にする際に個別に選択できます：</value>
+        <comment>Introduces a list of permissions a plugin asks for, shown before installing.</comment></data>
+  <data name="Plugins_Unsigned" xml:space="preserve"><value>このプラグインは署名されていないため、Shirabeは作成者を確認できません。信頼できる開発者のプラグインのみをインストールしてください。</value>
+        <comment>Warning in the confirmation before installing a plugin.</comment></data>
+  <data name="Plugins_PreviewFullAccess" xml:space="preserve"><value>このプラグインはファイルとアカウントへのフルアクセス権を持ってShirabe内で実行することを要求しています。インストール後に許可した場合のみ起動します。</value>
+        <comment>Warning in the confirmation before installing such a plugin.</comment></data>
+  <data name="Plugins_NeedsFullAccess" xml:space="preserve"><value>Shirabe内でのフルアクセスによる実行を要求しています。許可すると起動します。</value>
+        <comment>Shown on a plugin that is switched on but does not start until the user accepts what it asks for.</comment></data>
+  <data name="Plugins_RunsInShirabe" xml:space="preserve"><value>Shirabe内でフルアクセスにより実行されます。以下の権限では制限できません。</value>
+        <comment>Warning on a running plugin that is part of the app's own process.</comment></data>
+  <data name="Plugins_AllowFullAccess" xml:space="preserve"><value>フルアクセスを許可...</value>
+        <comment>Button on a plugin that asks to run inside Shirabe. It asks for confirmation first.</comment></data>
+  <data name="Plugins_AllowFullAccessWarning" xml:space="preserve"><value>Shirabe内では、権限設定に関係なく、このプラグインはファイルの読み取りや変更、ネットワークの利用、Shirabeが保存したログイン情報の読み取りが可能で、Shirabeをクラッシュさせることもあります。開発者を信頼できる場合のみ許可してください。</value>
+        <comment>Warning in the question before a plugin may run inside Shirabe. "Sign-ins" are the saved sessions and passwords of services such as Last.fm.</comment></data>
+  <data name="Plugins_AllowFullAccessConfirm" xml:space="preserve"><value>フルアクセスを許可</value>
+        <comment>Button that confirms a plugin may run inside Shirabe with full access.</comment></data>
+  <data name="Plugins_WithdrawFullAccess" xml:space="preserve"><value>フルアクセスを取り消す</value>
+        <comment>Button that takes back the permission to run inside Shirabe; the plugin then stops.</comment></data>
+  <data name="Plugins_Checksum" xml:space="preserve"><value>ファイルのSHA-256チェックサム</value>
+        <comment>Label of a checksum the user can compare with the one the plugin author published.</comment></data>
+  <data name="Plugins_Cancel" xml:space="preserve"><value>キャンセル</value>
+        <comment>Button that closes a question without doing anything.</comment></data>
+  <data name="Plugins_PromptTitle" xml:space="preserve"><value>{0}に何を許可しますか？</value>
+        <comment>Heading of the permission question shown when a plugin is switched on. {0} is the plugin name.</comment></data>
+  <data name="Plugins_PromptHint" xml:space="preserve"><value>有効にするまで、すべての権限は無効です。各設定は後から変更できます。</value>
+        <comment>Explanation under the heading of the permission question.</comment></data>
+  <data name="Plugins_PromptEnable" xml:space="preserve"><value>有効にする</value>
+        <comment>Button that switches the plugin on with the chosen permissions.</comment></data>
+  <data name="Plugins_PromptSave" xml:space="preserve"><value>保存</value>
+        <comment>Button that saves the chosen permissions of a plugin that is already on.</comment></data>
+  <data name="Plugins_SectionInstalled" xml:space="preserve"><value>インストール済みプラグイン</value>
+        <comment>Small heading above the list of installed plugins.</comment></data>
+  <data name="Plugins_Empty" xml:space="preserve"><value>プラグインはインストールされていません。</value>
+        <comment>Shown instead of the list when there are no plugins.</comment></data>
+  <data name="Plugins_Version" xml:space="preserve"><value>バージョン {0}</value>
+        <comment>Version of a plugin. {0} is a number such as 1.2.0.</comment></data>
+  <data name="Plugins_DeveloperTag" xml:space="preserve"><value>開発者フォルダー</value>
+        <comment>Tag on a plugin that is loaded from a developer folder instead of a plugin file.</comment></data>
+  <data name="Plugins_UpdateInstalled" xml:space="preserve"><value>更新がインストールされています。使用するには再読み込みしてください。</value>
+        <comment>Shown on a running plugin when a newer version was installed. "Reload" is the name of a button on the same card.</comment></data>
+  <data name="Plugins_NewPermissions" xml:space="preserve"><value>確認が必要な新しい権限</value>
+        <comment>Shown on a plugin that asks for permissions the user has not answered yet.</comment></data>
+  <data name="Plugins_Review" xml:space="preserve"><value>確認</value>
+        <comment>Button that opens the question about the new permissions.</comment></data>
+  <data name="Plugins_Reload" xml:space="preserve"><value>再読み込み</value>
+        <comment>Button that stops a plugin and starts it again, for example to use an updated version.</comment></data>
+  <data name="Plugins_MoveUp" xml:space="preserve"><value>上へ移動</value>
+        <comment>Button that moves a plugin one place up in the list. Plugins higher in the list are asked first.</comment></data>
+  <data name="Plugins_MoveDown" xml:space="preserve"><value>下へ移動</value>
+        <comment>Button that moves a plugin one place down in the list.</comment></data>
+  <data name="Plugins_Remove" xml:space="preserve"><value>削除</value>
+        <comment>Button that removes a plugin.</comment></data>
+  <data name="Plugins_RemoveHint" xml:space="preserve"><value>プラグインはShirabeから削除されます。開発者フォルダー自体は削除されません。</value>
+        <comment>Explanation in the question before a plugin is removed.</comment></data>
+  <data name="Plugins_DeleteData" xml:space="preserve"><value>プラグインが保存したデータ（ファイル、機密情報、取得したカバー画像）も削除する</value>
+        <comment>Option in the question before a plugin is removed.</comment></data>
+  <data name="Plugins_Permissions" xml:space="preserve"><value>権限</value>
+        <comment>Heading of the list of permissions of a plugin.</comment></data>
+  <data name="Plugins_NetworkNote" xml:space="preserve"><value>ネットワーク権限により、プラグインはShirabeを介してサーバーにアクセスできます。サンドボックス内では他の方法でネットワークにアクセスできません。</value>
+        <comment>Explanation above the list of permissions of a plugin.</comment></data>
+  <data name="Plugins_Settings" xml:space="preserve"><value>設定</value>
+        <comment>Heading of the settings a plugin offers.</comment></data>
+  <data name="Plugins_Activity" xml:space="preserve"><value>アクティビティ</value>
+        <comment>Heading of the log of what a plugin and Shirabe reported about it.</comment></data>
+  <data name="Plugins_Status_Disabled" xml:space="preserve"><value>オフ</value>
+        <comment>State of a plugin that is switched off.</comment></data>
+  <data name="Plugins_Status_Starting" xml:space="preserve"><value>起動中...</value>
+        <comment>State of a plugin that is starting.</comment></data>
+  <data name="Plugins_Status_Running" xml:space="preserve"><value>実行中</value>
+        <comment>State of a plugin that is on and working.</comment></data>
+  <data name="Plugins_Status_Failed" xml:space="preserve"><value>起動できませんでした</value>
+        <comment>State of a plugin that failed to start. The reason is shown below it.</comment></data>
+  <data name="Plugins_Status_RestartRequired" xml:space="preserve"><value>完了するにはShirabeを再起動してください</value>
+        <comment>State of a plugin that was stopped but could not be removed from memory. It can only be started again after Shirabe restarts.</comment></data>
+  <data name="Plugins_Save" xml:space="preserve"><value>保存</value>
+        <comment>Button that saves the value of a plugin setting.</comment></data>
+  <data name="Plugins_Reset" xml:space="preserve"><value>リセット</value>
+        <comment>Button that puts a plugin setting back to its default (or deletes a saved secret).</comment></data>
+  <data name="Plugins_SecretSaved" xml:space="preserve"><value>値が保存されています。新しい値を入力して置き換えるか、リセットを押して削除してください。</value>
+        <comment>Shown under a plugin setting for a password or key that is already stored.</comment></data>
+  <data name="Plugins_PlainHttpTitle" xml:space="preserve"><value>このアドレスは暗号化されていません</value>
+        <comment>Heading of a warning about an address that starts with http:// instead of https://.</comment></data>
+  <data name="Plugins_PlainHttpText" xml:space="preserve"><value>あなたと{0}の間のネットワーク上にいる誰でも、プラグインが送受信する内容を読み取れます。自身のネットワーク内のサーバーにのみ使用してください。</value>
+        <comment>Warning about an http:// address. {0} is the server name.</comment></data>
+  <data name="Plugins_PlainHttpAccept" xml:space="preserve"><value>そのままHTTPを使用</value>
+        <comment>Button that accepts an unencrypted address.</comment></data>
+  <data name="Plugins_InvalidValue" xml:space="preserve"><value>この設定に適した値ではありません。</value>
+        <comment>Shown under a plugin setting when what the user typed is not accepted.</comment></data>
+  <data name="Plugins_SettingFailed" xml:space="preserve"><value>設定を保存できませんでした。</value>
+        <comment>Shown under a plugin setting when saving failed.</comment></data>
+  <data name="Plugins_Perm_lyrics_provide" xml:space="preserve"><value>歌詞を提供</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_lyrics_provide_description" xml:space="preserve"><value>歌詞がない曲にプラグインが歌詞を提供できるようにします。</value>
+        <comment>Explains the permission "Provide lyrics".</comment></data>
+  <data name="Plugins_Perm_cover_provide" xml:space="preserve"><value>カバー画像を提供</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_cover_provide_description" xml:space="preserve"><value>Discordカードやカバー画像のない曲などに、プラグインがカバー画像を提供できるようにします。</value>
+        <comment>Explains the permission "Provide covers". "Discord" is a product name.</comment></data>
+  <data name="Plugins_Perm_metadata_provide" xml:space="preserve"><value>メタデータを提供</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_metadata_provide_description" xml:space="preserve"><value>確認して適用できる曲の情報をプラグインが提案できるようにします。</value>
+        <comment>Explains the permission "Provide metadata".</comment></data>
+  <data name="Plugins_Perm_playback_observe" xml:space="preserve"><value>再生中の曲を確認</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_playback_observe_description" xml:space="preserve"><value>プラグインが現在の曲と再生状態を読み取り、変更通知を受け取れるようにします。</value>
+        <comment>Explains the permission "See what is playing".</comment></data>
+  <data name="Plugins_Perm_playback_control" xml:space="preserve"><value>再生を操作</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_playback_control_description" xml:space="preserve"><value>プラグインが再生、一時停止、スキップ、シーク、音量変更を行えるようにします。</value>
+        <comment>Explains the permission "Control playback".</comment></data>
+  <data name="Plugins_Perm_queue_read" xml:space="preserve"><value>再生キューを確認</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_queue_read_description" xml:space="preserve"><value>プラグインが再生キューの曲一覧を読み取り、変更通知を受け取れるようにします。</value>
+        <comment>Explains the permission "See the play queue".</comment></data>
+  <data name="Plugins_Perm_queue_edit" xml:space="preserve"><value>再生キューを変更</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_queue_edit_description" xml:space="preserve"><value>プラグインがキュー内の曲への移動、削除、並べ替え、今後の再生予定の消去を行えるようにします。</value>
+        <comment>Explains the permission "Change the play queue".</comment></data>
+  <data name="Plugins_Perm_secrets" xml:space="preserve"><value>機密情報を保存</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_secrets_description" xml:space="preserve"><value>プラグインがパスワードやキーをシステムの安全なストレージに保存できるようにします。</value>
+        <comment>Explains the permission "Keep secrets".</comment></data>
+  <data name="Plugins_Perm_notifications" xml:space="preserve"><value>通知を表示</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_notifications_description" xml:space="preserve"><value>プラグインがShirabe内にメッセージを表示できるようにします。</value>
+        <comment>Explains the permission "Show notifications".</comment></data>
+  <data name="Plugins_Perm_network" xml:space="preserve"><value>{0}に接続</value>
+        <comment>Name of a permission a plugin can ask for. {0} is a server name such as lyrics.example.com.</comment></data>
+  <data name="Plugins_Perm_network_description" xml:space="preserve"><value>プラグインがこのサーバーにリクエストを送信し、カバー画像を利用できるようにします。</value>
+        <comment>Explains the permission to connect to one server.</comment></data>
+  <data name="Properties_FindMetadata" xml:space="preserve"><value>メタデータを検索...</value>
+        <comment>Button in the properties of a song. "Metadata" is information about the song, such as its title, artists and release.</comment></data>
+  <data name="Properties_FindMetadataHint" xml:space="preserve"><value>メタデータプラグインに問い合わせます。曲のタイトル、アーティスト、アルバム、長さが送信されます。結果を適用するまで変更されません。</value>
+        <comment>Explanation under the "Find metadata..." button: keep the privacy meaning exact. "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Properties_Searching" xml:space="preserve"><value>プラグインに問い合わせ中...</value>
+        <comment>Shown while the search for metadata runs.</comment></data>
+  <data name="Properties_NothingFound" xml:space="preserve"><value>この曲の情報を見つけたプラグインはありません。</value>
+        <comment>Shown when the search for metadata has no results.</comment></data>
+  <data name="Properties_NoAnswer" xml:space="preserve"><value>{0}から応答がありません。設定 &gt; プラグインのログで理由を確認できます。</value>
+        <comment>Shown after a search for metadata when a plugin failed. {0} is the name of one or more plugins. "Settings &gt; Plugins" is the settings page.</comment></data>
+  <data name="Properties_Preview" xml:space="preserve"><value>プレビュー...</value>
+        <comment>Button on a search result: shows what applying it would change, before anything is changed.</comment></data>
+  <data name="Properties_FoundBy" xml:space="preserve"><value>提供元：{0}</value>
+        <comment>Line under a search result. {0} is the name of the plugin that found it.</comment></data>
 </root>
