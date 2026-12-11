@@ -12,3 +12,8 @@ files:
     skip_untranslated_strings: true
 
 pull_request_title: "chore(l10n): update translations from Crowdin"
+
+# Crowdin ends its default commit message with "[ci skip]", and GitHub then runs none of a pull request's checks
+# (CI, PR title, format, dependency review) and the required ones wait forever. Replacing the message drops the tag.
+commit_message: "New translations %original_file_name% (%language%)"
+append_commit_message: false
