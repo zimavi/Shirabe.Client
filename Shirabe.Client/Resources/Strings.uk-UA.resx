@@ -71,6 +71,32 @@
         <comment>Tooltip and accessible name of the button that opens the panel with the words of the song (song lyrics, not poetry). Also the heading of that panel.</comment></data>
   <data name="Player_Queue" xml:space="preserve"><value>Черга</value>
         <comment>Tooltip and accessible name of the button that opens the list of songs that will play next (the play queue). Also the heading of that list.</comment></data>
+  <data name="Player_Immersive" xml:space="preserve"><value>Режим занурення</value>
+        <comment>Tooltip and accessible name of the button that fills the window with the song that is playing: a large cover and the playback controls. Also the name of its keyboard shortcut.</comment></data>
+  <data name="Immersive_Exit" xml:space="preserve"><value>Вийти з режиму занурення</value>
+        <comment>Tooltip and accessible name of the button that goes from the large "now playing" view back to the normal window.</comment></data>
+  <data name="Immersive_FullScreen" xml:space="preserve"><value>На весь екран</value>
+        <comment>Tooltip of the button in immersive mode that makes the window cover the whole screen. Also the name of its keyboard shortcut.</comment></data>
+  <data name="Immersive_ExitFullScreen" xml:space="preserve"><value>Вийти з повноекранного режиму</value>
+        <comment>Tooltip of the same button while the window covers the whole screen: it goes back to a window.</comment></data>
+  <data name="Details_Heading" xml:space="preserve"><value>Подробиці про пісню</value>
+        <comment>Heading of the panel in immersive mode with what is known about the song that is playing. Also tooltip and accessible name of its button.</comment></data>
+  <data name="Details_Title" xml:space="preserve"><value>Назва</value>
+        <comment>Label in the song details: the name of the song.</comment></data>
+  <data name="Details_Artists" xml:space="preserve"><value>Виконавці</value>
+        <comment>Label in the song details, followed by one or more names.</comment></data>
+  <data name="Details_Album" xml:space="preserve"><value>Альбом</value>
+        <comment>Label in the song details.</comment></data>
+  <data name="Details_Length" xml:space="preserve"><value>Тривалість</value>
+        <comment>Label in the song details: how long the song lasts.</comment></data>
+  <data name="Details_Link" xml:space="preserve"><value>Посилання</value>
+        <comment>Label in the song details: a web page about the song.</comment></data>
+  <data name="Details_Yes" xml:space="preserve"><value>Так</value>
+        <comment>Value of a yes/no field in the song details.</comment></data>
+  <data name="Details_No" xml:space="preserve"><value>Ні</value>
+        <comment>Value of a yes/no field in the song details.</comment></data>
+  <data name="Details_LoadFailed" xml:space="preserve"><value>Не вдалося завантажити ваші поля: {0}</value>
+        <comment>Error in the song details. {0} is the technical reason, often in English.</comment></data>
   <data name="Player_Mute" xml:space="preserve"><value>Вимкнути звук</value>
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
   <data name="Player_Volume" xml:space="preserve"><value>Гучність</value>
@@ -149,6 +175,8 @@
         <comment>Button in the speed menu that plays songs faster (1.25x). Very short: three buttons share one narrow row.</comment></data>
   <data name="Audio_MoreSettings" xml:space="preserve"><value>Налаштування аудіо</value>
         <comment>Tooltip and accessible name of the gear button in the speed menu; it opens the settings page about audio.</comment></data>
+  <data name="Audio_Pitch" xml:space="preserve"><value>Висота тону (в півтонах)</value>
+        <comment>Label above the pitch slider in the narrow speed menu, with the unit in brackets (a semitone is one piano key). Also its accessible name. Short.</comment></data>
   <data name="Audio_KeepPitch" xml:space="preserve"><value>Тримати тон</value>
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. Short.</comment></data>
   <data name="Audio_KeepPitchDescription" xml:space="preserve"><value>Змінює швидкість відтворення без зміни висоти тону. Вимкнено: під час прискорення звук стає вищим, а під час уповільнення - нижчим.</value>
