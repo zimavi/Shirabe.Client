@@ -755,6 +755,8 @@
     <data name="Home_Shuffle" xml:space="preserve"><value>Shuffle library</value>
         <comment>Button: plays every song of the music library in random order.</comment></data>
     <data name="Home_RecentlyPlayed" xml:space="preserve"><value>Recently played</value></data>
+    <data name="Home_RecentlyAdded" xml:space="preserve"><value>Recently added</value>
+        <comment>Heading on the start page over the music added to the library last.</comment></data>
     <data name="Home_YourPlaylists" xml:space="preserve"><value>Your playlists</value></data>
     <data name="Home_ViewAll" xml:space="preserve"><value>View all</value>
         <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
@@ -867,6 +869,8 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Choice of the album sort drop-down: order by album artist.</comment></data>
     <data name="Albums_SortYear" xml:space="preserve"><value>Year</value>
         <comment>Choice of the album sort drop-down: order by release year, newest first.</comment></data>
+    <data name="Albums_SortAdded" xml:space="preserve"><value>Recently added</value>
+        <comment>Choice of the album sort drop-down: order by when the album was added to the library, newest first.</comment></data>
     <data name="Albums_EmptyTitle" xml:space="preserve"><value>No albums yet</value>
         <comment>Heading shown on the Albums page when the library has no albums.</comment></data>
     <data name="Albums_EmptyHint" xml:space="preserve"><value>Add a music folder on the Songs page. Songs with no album appear only there.</value>

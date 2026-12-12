@@ -10,6 +10,43 @@
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="Shirabe.Client.Views.HomeView"
              x:DataType="vm:HomeViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Card" x:DataType="vm:HomeCard">
+            <Panel Classes="album-tile">
+                <Button Classes="album" AutomationProperties.Name="{Binding Title}"
+                        Command="{Binding Open}" CommandParameter="{Binding Parameter}">
+                    <StackPanel Width="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize}">
+                        <views:CoverView
+                            Width="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize, FallbackValue=160}"
+                            Height="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize}"
+                            ArtworkPath="{Binding ArtworkPath}" />
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,8,0,0"
+                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                        <TextBlock Text="{Binding Artist}" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding Artist, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Text="{loc:T Common_UnknownArtist}" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding Artist, Converter={x:Static ObjectConverters.IsNull}}" />
+                    </StackPanel>
+                </Button>
+                <!-- On hover only. A song card plays wherever it is pressed; an album card opens elsewhere -->
+                <Panel Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top"
+                       Width="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize}"
+                       Height="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize}">
+                    <Button Classes="cover-play" Focusable="False" HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom" Margin="8"
+                            Command="{Binding Play}" CommandParameter="{Binding Parameter}"
+                            AutomationProperties.Name="{loc:T Player_Play}">
+                        <PathIcon Data="{DynamicResource Icon.Play}" />
+                    </Button>
+                </Panel>
+            </Panel>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel x:Name="Sections" Margin="32,16,32,16" Spacing="12">
             <TextBlock Text="{Binding Notice}"
@@ -46,50 +83,23 @@
 
             <StackPanel Spacing="8" IsVisible="{Binding HasRecent}">
                 <TextBlock Classes="heading" Text="{loc:T Home_RecentlyPlayed}" Margin="0,8,0,0" />
-                <ItemsControl ItemsSource="{Binding ShownRecent}">
+                <ItemsControl ItemsSource="{Binding ShownRecent}" ItemTemplate="{StaticResource Card}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Orientation="Horizontal" Spacing="8" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="lib:TrackSummary">
-                            <Panel Classes="album-tile">
-                                <Button Classes="album" AutomationProperties.Name="{Binding Title}"
-                                        Command="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).PlayRecentCommand}"
-                                        CommandParameter="{Binding}">
-                                    <StackPanel Width="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize}">
-                                        <views:CoverView
-                                            Width="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize, FallbackValue=160}"
-                                            Height="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize}"
-                                            ArtworkPath="{Binding ArtworkPath}" />
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,8,0,0"
-                                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
-                                        <TextBlock Text="{Binding Artist}" FontSize="12"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   IsVisible="{Binding Artist, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <TextBlock Text="{loc:T Common_UnknownArtist}" FontSize="12"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   IsVisible="{Binding Artist, Converter={x:Static ObjectConverters.IsNull}}" />
-                                    </StackPanel>
-                                </Button>
-                                <!-- The whole tile plays; this only shows that it does, on hover -->
-                                <Panel Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top"
-                                       Width="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize}"
-                                       Height="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).CoverSize}">
-                                    <Button Classes="cover-play" Focusable="False" HorizontalAlignment="Right"
-                                            VerticalAlignment="Bottom" Margin="8"
-                                            Command="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).PlayRecentCommand}"
-                                            CommandParameter="{Binding}"
-                                            AutomationProperties.Name="{loc:T Player_Play}">
-                                        <PathIcon Data="{DynamicResource Icon.Play}" />
-                                    </Button>
-                                </Panel>
-                            </Panel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="8" IsVisible="{Binding HasAdded}">
+                <TextBlock Classes="heading" Text="{loc:T Home_RecentlyAdded}" Margin="0,8,0,0" />
+                <ItemsControl ItemsSource="{Binding ShownAdded}" ItemTemplate="{StaticResource Card}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
                 </ItemsControl>
             </StackPanel>
 

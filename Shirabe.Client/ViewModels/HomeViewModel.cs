@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Windows.Input;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,18 +10,24 @@ using Shirabe.Core.Playback;
 
 namespace Shirabe.Client.ViewModels;
 
+/// <summary>A cover tile of the start page: what it shows and what pressing it does.</summary>
+public sealed record HomeCard(
+    string Title, string? Artist, string? ArtworkPath, object Parameter, ICommand Open, ICommand Play);
+
 /// <summary>
-/// The landing page: carry on listening, what was played lately, and the playlists. Everything but the player is null
+/// The landing page: carry on listening, what was played and added lately, and the playlists. Everything but the player is null
 /// when the library could not be opened.
 /// </summary>
 public partial class HomeViewModel : ViewModelBase
 {
     private const int RecentKept = 24; // more than a wide window shows: songs since removed drop out
+    private const int AddedKept = 24; // likewise more than a row
     private const int PlaylistsShown = 3;
 
     private readonly ILibrary? _library;
     private readonly IPlayHistory? _history;
     private readonly PlaylistsViewModel? _playlistsPage;
+    private IReadOnlyList<TrackSummary> _addedSongs = []; // the added songs that are in no album, newest first
 
     /// <param name="notice">Something the user should know, e.g. that the music library could not be opened.</param>
     public HomeViewModel(PlayerViewModel? player = null, string? notice = null, ILibrary? library = null,
@@ -46,9 +53,23 @@ public partial class HomeViewModel : ViewModelBase
     public partial IReadOnlyList<TrackSummary> Recent { get; private set; } = [];
 
     /// <summary>One row of <see cref="Recent"/>: as many as fit.</summary>
-    public IReadOnlyList<TrackSummary> ShownRecent => [.. Recent.Take(Columns)];
+    public IReadOnlyList<HomeCard> ShownRecent =>
+    [
+        .. Recent.Take(Columns).Select(t =>
+            new HomeCard(t.Title, t.Artist, t.ArtworkPath, t, PlayRecentCommand, PlayRecentCommand))
+    ];
 
     public bool HasRecent => Recent.Count > 0;
+
+    /// <summary>The albums, and the songs in no album, added to the library last; newest first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShownAdded), nameof(HasAdded))]
+    public partial IReadOnlyList<HomeCard> Added { get; private set; } = [];
+
+    /// <summary>One row of <see cref="Added"/>.</summary>
+    public IReadOnlyList<HomeCard> ShownAdded => [.. Added.Take(Columns)];
+
+    public bool HasAdded => Added.Count > 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPlaylists))]
@@ -66,7 +87,7 @@ public partial class HomeViewModel : ViewModelBase
     public bool ShowDropHint => !HasLibrary || IsLibraryEmpty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShownRecent))]
+    [NotifyPropertyChangedFor(nameof(ShownRecent), nameof(ShownAdded))]
     public partial int Columns { get; private set; } = 5;
 
     [ObservableProperty]
@@ -81,6 +102,8 @@ public partial class HomeViewModel : ViewModelBase
 
     public event EventHandler<PlaylistSummary>? PlaylistRequested;
 
+    public event EventHandler<AlbumSummary>? AlbumRequested;
+
     public event EventHandler? AddFolderRequested;
 
     public void FitGrid(double width)
@@ -89,8 +112,8 @@ public partial class HomeViewModel : ViewModelBase
         PlaylistColumns = Math.Clamp((int)(width / 260), 1, PlaylistsShown);
     }
 
-    // shortcut: reads the whole library each time, also on a song change while the page shows; query only the recent
-    // songs when a large library makes that noticeable
+    // shortcut: reads the whole library each time, twice once something has a date, also on a song change while the
+    // page shows; query only what is shown when a large library makes that noticeable
     public async Task LoadAsync()
     {
         if (_library is null) return;
@@ -104,6 +127,8 @@ public partial class HomeViewModel : ViewModelBase
             var byId = tracks.DistinctBy(t => t.RecordingId).ToDictionary(t => t.RecordingId);
             Recent = [.. ids.Where(byId.ContainsKey).Select(id => byId[id])];
 
+            await LoadAddedAsync(tracks);
+
             Playlists = _playlistsPage is null
                 ? []
                 : [.. (await _playlistsPage.Store.GetPlaylistsAsync()).Take(PlaylistsShown)];
@@ -113,6 +138,38 @@ public partial class HomeViewModel : ViewModelBase
         {
             ErrorMessage = Loc.Get("Songs_LoadFailed", ex.Message);
         }
+    }
+
+    // One card per album, so that one big folder does not fill the row.
+    private async Task LoadAddedAsync(IReadOnlyList<TrackSummary> tracks)
+    {
+        if (!tracks.Any(t => t.AddedAt is not null))
+        {
+            (_addedSongs, Added) = ([], []);
+            return;
+        }
+
+        var albums = await _library!.GetAlbumsAsync();
+        var inAlbum = albums.SelectMany(a => a.Tracks).Select(t => t.Track.RecordingId).ToHashSet();
+        var byTitle = StringComparer.CurrentCultureIgnoreCase;
+        _addedSongs =
+        [
+            .. tracks.Where(t => t.AddedAt is not null && !inAlbum.Contains(t.RecordingId))
+                .DistinctBy(t => t.RecordingId)
+                .OrderByDescending(t => t.AddedAt).ThenBy(t => t.Title, byTitle)
+                .Take(AddedKept)
+        ];
+
+        var cards = albums.Where(a => a.AddedAt is not null)
+            .Select(a => (At: a.AddedAt, Card: new HomeCard(
+                a.Title, a.Artist, a.ArtworkPath, a, OpenAlbumCommand, PlayAlbumCommand)))
+            .Concat(_addedSongs.Select(t => (At: t.AddedAt, Card: new HomeCard(
+                t.Title, t.Artist, t.ArtworkPath, t, PlayAddedCommand, PlayAddedCommand))));
+        Added =
+        [
+            .. cards.OrderByDescending(c => c.At).ThenBy(c => c.Card.Title, byTitle)
+                .Take(AddedKept).Select(c => c.Card)
+        ];
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
@@ -146,6 +203,28 @@ public partial class HomeViewModel : ViewModelBase
 
         var index = Recent.ToList().IndexOf(track);
         if (index >= 0) await Player.PlayTracksAsync(Recent, index);
+    }
+
+    [RelayCommand]
+    private async Task PlayAddedAsync(TrackSummary? track)
+    {
+        if (track is null || Player is null) return;
+
+        var index = _addedSongs.ToList().IndexOf(track);
+        if (index >= 0) await Player.PlayTracksAsync(_addedSongs, index);
+    }
+
+    [RelayCommand]
+    private void OpenAlbum(AlbumSummary? album)
+    {
+        if (album is not null) AlbumRequested?.Invoke(this, album);
+    }
+
+    [RelayCommand]
+    private async Task PlayAlbumAsync(AlbumSummary? album)
+    {
+        if (album is not null && Player is not null)
+            await Player.PlayAllAsync([.. album.Tracks.Select(t => t.Track)], false);
     }
 
     [RelayCommand]

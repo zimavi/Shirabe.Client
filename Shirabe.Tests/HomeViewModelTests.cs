@@ -57,6 +57,44 @@ public class HomeViewModelTests
     }
 
     [Fact]
+    public async Task Recently_added_shows_one_card_per_album_and_loose_songs_newest_first()
+    {
+        static TrackSummary Added(string title, int? day) => Song(title) with
+        {
+            AddedAt = day is { } d ? new DateTimeOffset(2026, 12, d, 0, 0, 0, TimeSpan.Zero) : null,
+        };
+        var (first, second, loose, newest, old) =
+            (Added("a1", 2), Added("a2", 2), Added("loose", 1), Added("newest", 3), Added("old", null));
+        var album = new AlbumSummary(Guid.NewGuid(), "Album", null, null,
+            [new AlbumTrack(first, 1, 1), new AlbumTrack(second, 1, 2)]);
+        _library.Tracks = [first, second, loose, newest, old];
+        _library.Albums = [album];
+
+        await _home.LoadAsync();
+
+        Assert.Equal(["newest", "Album", "loose"], _home.Added.Select(c => c.Title));
+
+        AlbumSummary? opened = null;
+        _home.AlbumRequested += (_, a) => opened = a;
+        _home.Added[1].Open.Execute(_home.Added[1].Parameter);
+        Assert.Equal(album, opened);
+        Assert.Null(_player.CurrentTrack); // opening does not play
+
+        _home.Added[2].Open.Execute(_home.Added[2].Parameter);
+        Assert.Equal(loose, _player.CurrentTrack);
+    }
+
+    [Fact]
+    public async Task Nothing_dated_hides_recently_added()
+    {
+        _library.Tracks = [Song("one")];
+
+        await _home.LoadAsync();
+
+        Assert.False(_home.HasAdded);
+    }
+
+    [Fact]
     public async Task An_empty_library_offers_a_folder_instead_of_shuffle()
     {
         await _home.LoadAsync();

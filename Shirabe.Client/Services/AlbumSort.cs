@@ -10,4 +10,5 @@ public enum AlbumSort
 
     /// <summary>Newest first.</summary>
     Year,
+    Added,
 }

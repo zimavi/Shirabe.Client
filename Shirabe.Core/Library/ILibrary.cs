@@ -54,6 +54,9 @@ public sealed record AlbumSummary(
 
     /// <summary>The cover of the first song that has one.</summary>
     public string? ArtworkPath => Tracks.Select(t => t.Track.ArtworkPath).FirstOrDefault(path => path is not null);
+
+    /// <summary>When its newest song was added; null when none has a date.</summary>
+    public DateTimeOffset? AddedAt => Tracks.Max(t => t.Track.AddedAt);
 }
 
 public sealed record AlbumTrack(TrackSummary Track, int? DiscNumber, int? TrackNumber);

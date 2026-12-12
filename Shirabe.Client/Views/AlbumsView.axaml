@@ -28,6 +28,7 @@
                         <ComboBoxItem Content="{loc:T Albums_SortTitle}" />
                         <ComboBoxItem Content="{loc:T Albums_SortArtist}" />
                         <ComboBoxItem Content="{loc:T Albums_SortYear}" />
+                        <ComboBoxItem Content="{loc:T Albums_SortAdded}" />
                     </ComboBox>
                 </StackPanel>
             </Grid>

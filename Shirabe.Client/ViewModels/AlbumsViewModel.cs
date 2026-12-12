@@ -192,6 +192,7 @@ public partial class AlbumsViewModel : SongPageViewModel
             AlbumSort.Artist => found.OrderBy(a => a.Artist is null).ThenBy(a => a.Artist, byTitle)
                 .ThenBy(a => a.Year ?? int.MaxValue).ThenBy(a => a.Title, byTitle),
             AlbumSort.Year => found.OrderByDescending(a => a.Year ?? int.MinValue).ThenBy(a => a.Title, byTitle),
+            AlbumSort.Added => found.OrderByDescending(a => a.AddedAt).ThenBy(a => a.Title, byTitle), // undated last
             _ => found.OrderBy(a => a.Title, byTitle).ThenBy(a => a.Artist, byTitle),
         };
         Albums = [.. ordered.ThenBy(a => a.Id)];

@@ -55,6 +55,7 @@ public partial class MainViewModel : ViewModelBase
         _home = home ?? new HomeViewModel(player, libraryNotice);
         _home.PlaylistRequested += async (_, playlist) =>
             await ShowPlaylistAsync(new SidebarPlaylist(playlist.Id, playlist.Name));
+        _home.AlbumRequested += async (_, album) => await ShowAlbumAsync(album);
         _home.AddFolderRequested += async (_, _) =>
         {
             await ShowSongsAsync(); // the Songs page shows how the scan goes
@@ -211,6 +212,7 @@ public partial class MainViewModel : ViewModelBase
         else if (place.Page == Artists) await Artists!.ShowAsync(place.Artist);
         else if (place.Page == Playlists) await Playlists!.ShowAsync(place.Playlist);
         else if (place.Page == Songs) await Songs!.LoadAsync();
+        else if (place.Page == _home) await _home.LoadAsync();
     }
 
     // The sidebar starts a new path: what links led through is forgotten.
