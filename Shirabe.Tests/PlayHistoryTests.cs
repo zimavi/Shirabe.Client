@@ -43,6 +43,23 @@ public class PlayHistoryTests : IDisposable
     private static readonly DateTimeOffset Evening = new(2026, 12, 12, 23, 30, 0, TimeSpan.FromHours(2));
 
     [Fact]
+    public async Task Recently_played_lists_each_song_once_newest_first()
+    {
+        TestAudio.WriteWav(Path.Combine(_root, "music", "other.wav"), 1);
+        TestAudio.WriteWav(Path.Combine(_root, "music", "song.wav"), 1);
+        var library = LocalLibrary.Open(_dbPath);
+        await library.ScanFolderAsync(Path.Combine(_root, "music"), cancellationToken: Token);
+        var ids = (await library.GetTracksAsync(Token)).Select(t => t.RecordingId).ToList();
+
+        await library.AddAsync(PlayOf(ids[0], Evening.AddDays(-2)), Token);
+        await library.AddAsync(PlayOf(ids[1], Evening.AddDays(-1)), Token);
+        await library.AddAsync(PlayOf(ids[0], Evening), Token);
+
+        Assert.Equal([ids[0], ids[1]], await library.GetRecentlyPlayedAsync(10, Token));
+        Assert.Equal([ids[0]], await library.GetRecentlyPlayedAsync(1, Token));
+    }
+
+    [Fact]
     public async Task Plays_are_stored_updated_and_listed_from_a_date_oldest_first()
     {
         var (library, id) = await OpenAsync();

@@ -1,11 +1,35 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+
+using Shirabe.Client.ViewModels;
 
 namespace Shirabe.Client.Views;
 
 public partial class PlayerBarView : UserControl
 {
+    private const double LabelledFrom = 946; // a window 1000 wide
+
     public PlayerBarView()
     {
         InitializeComponent();
+        Columns.SizeChanged += (_, e) =>
+        {
+            var wide = e.NewSize.Width >= LabelledFrom;
+            LyricsLabel.IsVisible = wide;
+            Columns.ColumnDefinitions[2].MinWidth = wide ? 404 : 340;
+        };
+    }
+
+    // Filled when pressed, like the menus of the pages: the playlists as they are then.
+    private void OnAddToPlaylist(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PlayerViewModel { CurrentTrack: { } track }
+            || this.FindAncestorOfType<MainView>()?.DataContext is not MainViewModel { PlaylistActions: { } actions })
+            return;
+
+        var menu = new MenuFlyout { Placement = PlacementMode.TopEdgeAlignedLeft };
+        foreach (var item in PlaylistMenu.Items([track], actions)) menu.Items.Add(item);
+        menu.ShowAt(AddButton);
     }
 }

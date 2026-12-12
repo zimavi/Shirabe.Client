@@ -9,6 +9,32 @@
              x:Class="Shirabe.Client.Views.GeneralSettingsView"
              x:DataType="vm:GeneralSettingsViewModel">
     <StackPanel Spacing="24">
+        <StackPanel Spacing="6" IsVisible="{Binding HasScanner}">
+            <TextBlock Classes="section" Text="{loc:T General_SectionFolders}" />
+            <TextBlock Text="{loc:T General_FoldersHint}" TextWrapping="Wrap" FontSize="12" Margin="16,0"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{loc:T General_NoFolders}" TextWrapping="Wrap" Margin="16,0"
+                       IsVisible="{Binding HasNoFolders}" />
+            <ItemsControl ItemsSource="{Binding Folders}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <views:SettingRow Title="{Binding}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Classes="quiet" Content="{loc:T General_Rescan}" CommandParameter="{Binding}"
+                                        Command="{Binding $parent[ItemsControl].((vm:GeneralSettingsViewModel)DataContext).RescanCommand}"
+                                        AutomationProperties.HelpText="{Binding}" />
+                                <Button Classes="quiet" Content="{loc:T General_RemoveFolder}" CommandParameter="{Binding}"
+                                        Command="{Binding $parent[ItemsControl].((vm:GeneralSettingsViewModel)DataContext).RemoveFolderCommand}"
+                                        AutomationProperties.HelpText="{Binding}" />
+                            </StackPanel>
+                        </views:SettingRow>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding FolderError}" TextWrapping="Wrap" FontSize="12" Margin="16,0" Foreground="IndianRed"
+                       IsVisible="{Binding FolderError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
         <StackPanel Spacing="6">
             <TextBlock Classes="section" Text="{loc:T General_SectionStartup}" />
             <views:SettingRow Title="{loc:T General_Resume}" Description="{loc:T General_ResumeDescription}">

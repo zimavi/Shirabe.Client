@@ -190,4 +190,12 @@ public class SnowPileTests
         Assert.All(pile.Heights.ToArray(), height => Assert.Equal(0, height));
         Assert.True(pile.Grow(1));
     }
+
+    [Theory]
+    [InlineData(0, 16)]
+    [InlineData(16, 0)]
+    [InlineData(150, 0)]
+    [InlineData(300, 16)]
+    public void The_ledge_follows_rounded_corners(double x, double drop) =>
+        Assert.Equal(drop, SnowCap.Drop(x, 300, 16), 6);
 }

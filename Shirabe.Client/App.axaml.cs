@@ -321,20 +321,25 @@ public partial class App : Application
                 new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library,
                     new PluginMetadataSource(plugins));
             var songs = new SongsViewModel(library, library, new FolderPicker(GetMainWindow), playerViewModel,
-                properties);
+                properties, new FilePicker(GetMainWindow));
+            var playlists = new PlaylistsViewModel(library, playerViewModel, properties,
+                new FilePicker(GetMainWindow), library, appSettings);
+            var home = new HomeViewModel(playerViewModel, null, library, library, playlists);
             // Studio writes through the player-aware store: the song that is playing is open, and a file that is open cannot be written to.
             var shell = new MainViewModel(playerViewModel, songs, null, settings: settings,
                 studioFactory: () => studio(library, new PlayerAwareDocumentStore(library, playerViewModel)),
                 lyricsSource: new FirstLyricsSource([new LocalLyricsSource(), new PluginLyricsSource(plugins)]),
                 albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties),
                 artists: new ArtistsViewModel(library, playerViewModel, properties),
-                playlists: new PlaylistsViewModel(library, playerViewModel, properties,
-                    new FilePicker(GetMainWindow), library, appSettings),
-                metadata: library);
+                playlists: playlists,
+                metadata: library,
+                home: home);
+            Dispatcher.UIThread.Post(() => _ = home.LoadAsync()); // the first page shown, once the window is up
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
             StartRecording(new PlayRecorder(playerViewModel, appSettings, library));
             settings.General.History = library;
+            settings.General.Scanner = library;
             return shell;
         }
         catch (Exception ex)

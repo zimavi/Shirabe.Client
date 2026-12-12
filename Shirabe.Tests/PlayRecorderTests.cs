@@ -41,6 +41,10 @@ public class PlayRecorderTests
         public Task<IReadOnlyList<Play>> GetPlaysAsync(DateTimeOffset since,
             CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Play>>(Plays);
 
+        public Task<IReadOnlyList<Guid>> GetRecentlyPlayedAsync(int count,
+            CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Guid>>(
+            [.. Plays.OrderByDescending(p => p.StartedAt).Select(p => p.RecordingId).Distinct().Take(count)]);
+
         public Exception? ClearFailure { get; set; }
 
         public Task ClearAsync(CancellationToken cancellationToken = default)

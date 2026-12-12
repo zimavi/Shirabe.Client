@@ -197,4 +197,19 @@ public class MainViewModelTests
         Assert.False(viewModel.ShowPlaylistsCommand.CanExecute(null));
         Assert.Equal("library is damaged", Assert.IsType<HomeViewModel>(viewModel.CurrentPage).Notice);
     }
+
+    [Fact]
+    public async Task A_playlist_made_from_the_sidebar_is_shown_once_it_is_saved()
+    {
+        var playlists = new PlaylistsViewModel(new FakePlaylistStore(), _player);
+        var viewModel = new MainViewModel(_player, _songs, null, playlists: playlists);
+
+        viewModel.CreatePlaylistCommand.Execute(null);
+        Assert.True(viewModel.IsHomeSelected);
+        viewModel.Dialog!.Name = "Mix";
+        await viewModel.Dialog.SaveCommand.ExecuteAsync(null);
+
+        Assert.Same(playlists, viewModel.CurrentPage);
+        Assert.Null(viewModel.Dialog);
+    }
 }

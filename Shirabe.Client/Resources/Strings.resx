@@ -316,6 +316,18 @@
         <comment>Explanation under "Volume scroll step". The wheel is used over the volume slider.</comment></data>
 
     <!-- Settings: General -->
+    <data name="General_SectionFolders" xml:space="preserve"><value>MUSIC FOLDERS</value>
+        <comment>Small heading above the list of added folders. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="General_FoldersHint" xml:space="preserve"><value>Rescan picks up new and changed files. Removing a folder from this list keeps its songs in the library.</value>
+    </data>
+    <data name="General_NoFolders" xml:space="preserve"><value>No folders yet. Folders you add are listed here.</value>
+    </data>
+    <data name="General_Rescan" xml:space="preserve"><value>Rescan</value>
+        <comment>Button beside a folder: look through it again.</comment></data>
+    <data name="General_RemoveFolder" xml:space="preserve"><value>Remove</value>
+        <comment>Button beside a folder: take it off the list. Its songs stay.</comment></data>
+    <data name="General_FoldersFailed" xml:space="preserve"><value>Could not read the folder list: {0}</value>
+    </data>
     <data name="General_Title" xml:space="preserve"><value>General</value>
         <comment>Name of a settings page, in the list of pages. Holds the everyday options.</comment></data>
     <data name="General_Description" xml:space="preserve"><value>Startup, window and language</value>
@@ -627,6 +639,14 @@
         <comment>Shown in place of the artist's name when a song has none (song list, queue, player bar).</comment></data>
     <data name="Songs_Cancel" xml:space="preserve"><value>Cancel</value>
         <comment>Button that stops the scan of a music folder that is in progress.</comment></data>
+    <data name="Songs_AddSongs" xml:space="preserve"><value>Add songs</value>
+        <comment>Button that opens a dialog for choosing single audio files to add to the library.</comment></data>
+    <data name="Songs_ChooseSongs" xml:space="preserve"><value>Choose songs</value>
+        <comment>Title of that file dialog.</comment></data>
+    <data name="Songs_AudioFiles" xml:space="preserve"><value>Audio files</value>
+        <comment>Name of the file type filter in that dialog.</comment></data>
+    <data name="Songs_Busy" xml:space="preserve"><value>Music is still being added. Try again when it has finished.</value>
+    </data>
     <data name="Songs_AddFolder" xml:space="preserve"><value>Add folder</value>
         <comment>Button that opens a dialog to choose a folder with music; the app then scans it and adds the songs to the library.</comment></data>
     <data name="Songs_Summary" xml:space="preserve"><value>In the library: {0:N0}</value>
@@ -643,6 +663,18 @@
         <comment>Item of the song context menu: puts the song right after the one that is playing.</comment></data>
     <data name="Songs_AddToQueue" xml:space="preserve"><value>Add to queue</value>
         <comment>Item of the song context menu: puts the song at the end of the play queue.</comment></data>
+    <data name="Songs_Remove" xml:space="preserve"><value>Remove from library</value>
+    </data>
+    <data name="Songs_RemoveOne" xml:space="preserve"><value>Remove “{0}” from the library?</value>
+        <comment>{0} is the title of a song.</comment></data>
+    <data name="Songs_RemoveMany" xml:space="preserve"><value>Remove {0:N0} songs from the library?</value>
+    </data>
+    <data name="Songs_RemoveHint" xml:space="preserve"><value>Places in playlists, edited details and listening history are erased. The files stay on your computer, and scanning their folder again adds them as new songs.</value>
+    </data>
+    <data name="Songs_RemoveConfirm" xml:space="preserve"><value>Remove</value>
+    </data>
+    <data name="Songs_RemoveFailed" xml:space="preserve"><value>Could not remove: {0}</value>
+    </data>
     <data name="Songs_Properties" xml:space="preserve"><value>Properties</value>
         <comment>Item of the song context menu: opens a dialog with the song's details, tags and custom fields.</comment></data>
     <data name="Songs_EmptyTitle" xml:space="preserve"><value>No songs yet</value>
@@ -708,9 +740,20 @@
 
     <!-- Home page -->
     <data name="Home_DropTitle" xml:space="preserve"><value>Drop an audio file here</value>
-        <comment>Large text on the start page's drop area. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
+        <comment>Small text on the start page when there is no music yet. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
     <data name="Home_DropHint" xml:space="preserve"><value>to start listening</value>
-        <comment>Second line under Home_DropTitle. It continues the sentence of the line above it.</comment></data>
+        <comment>Follows Home_DropTitle on the same line and continues its sentence.</comment></data>
+    <data name="Home_HeroTitle" xml:space="preserve"><value>Rediscover your music.</value>
+        <comment>Large heading of the card at the top of the start page.</comment></data>
+    <data name="Home_HeroText" xml:space="preserve"><value>Pick up where you left off, or explore something familiar in a new way.</value></data>
+    <data name="Home_Continue" xml:space="preserve"><value>Continue listening</value>
+        <comment>Button: plays on from where the person stopped last time.</comment></data>
+    <data name="Home_Shuffle" xml:space="preserve"><value>Shuffle library</value>
+        <comment>Button: plays every song of the music library in random order.</comment></data>
+    <data name="Home_RecentlyPlayed" xml:space="preserve"><value>Recently played</value></data>
+    <data name="Home_YourPlaylists" xml:space="preserve"><value>Your playlists</value></data>
+    <data name="Home_ViewAll" xml:space="preserve"><value>View all</value>
+        <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
 
     <!-- Player messages and startup problems -->
     <data name="Player_NothingPlaying" xml:space="preserve"><value>Nothing playing</value>

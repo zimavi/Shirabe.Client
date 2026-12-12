@@ -11,6 +11,9 @@
              x:DataType="vm:MainViewModel"
              DragDrop.AllowDrop="True">
     <Grid Background="{DynamicResource AppBackgroundBrush}">
+        <!-- Behind everything; the sidebar and player bar are solid and cover it, the pages are see-through -->
+        <views:AppBackdrop Tint="{DynamicResource TextPrimaryBrush}" />
+
         <!-- Shown instead of the shell when the audio engine could not start -->
         <TextBlock Text="{Binding StartupError}"
                    IsVisible="{Binding StartupError, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -30,23 +33,23 @@
                 <!-- The current page; the view is found from the view model type (see ViewLocator).
                      The top margin keeps pages clear of the title bar strip. -->
                 <TransitioningContentControl Grid.Column="1" Classes="pages" Content="{Binding CurrentPage}"
-                                             Margin="0,40,0,0" />
+                                             Margin="10,40,10,0" />
 
                 <!-- The queue overlays the right side of the page. Closed, it waits just outside the window (see
                      Panel.queue-panel in Controls.axaml) and is disabled, so it cannot take focus or clicks. -->
-                <Panel Grid.Column="1" Width="340" HorizontalAlignment="Right" Margin="0,40,0,0"
+                <Panel Grid.Column="1" Width="340" HorizontalAlignment="Right" Margin="0,40,10,10"
                        Classes="queue-panel" Classes.open="{Binding Player.IsQueueOpen}"
                        IsEnabled="{Binding Player.IsQueueOpen}">
                     <views:QueueView DataContext="{Binding Player}" />
-                    <christmas:SnowCap Depth="10" VerticalAlignment="Top" Margin="0,-10,0,0" />
+                    <christmas:SnowCap Depth="10" LedgeRadius="16" VerticalAlignment="Top" Margin="0,-10,0,0" />
                 </Panel>
 
                 <!-- Lyrics take the queue's place (the player closes one when the other opens), with the same open/close style. -->
-                <Panel Grid.Column="1" Width="340" HorizontalAlignment="Right" Margin="0,40,0,0"
+                <Panel Grid.Column="1" Width="340" HorizontalAlignment="Right" Margin="0,40,10,10"
                        Classes="queue-panel" Classes.open="{Binding Player.IsLyricsOpen}"
                        IsEnabled="{Binding Player.IsLyricsOpen}">
                     <views:LyricsView DataContext="{Binding Lyrics}" />
-                    <christmas:SnowCap Depth="10" VerticalAlignment="Top" Margin="0,-10,0,0" />
+                    <christmas:SnowCap Depth="10" LedgeRadius="16" VerticalAlignment="Top" Margin="0,-10,0,0" />
                 </Panel>
 
                 <!-- Notifications float over everything in the page area -->
@@ -56,7 +59,7 @@
 
             <views:PlayerBarView Grid.Row="1" DataContext="{Binding Player}" />
             <!-- Christmas mode: the snow lying on the player bar -->
-            <christmas:SnowCap Grid.Row="1" Depth="12" VerticalAlignment="Top" Margin="0,-12,0,0" />
+            <christmas:SnowCap Grid.Row="1" Depth="12" LedgeRadius="16" VerticalAlignment="Top" Margin="10,-12,10,0" />
         </Grid>
 
         <!-- Immersive mode covers the shell, which stays as it was underneath, disabled so that it takes no focus -->

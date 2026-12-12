@@ -40,7 +40,7 @@ public partial class MainViewModel : ViewModelBase
         string? libraryNotice = null,
         SettingsViewModel? settings = null, Func<StudioViewModel>? studioFactory = null,
         ILyricsSource? lyricsSource = null, AlbumsViewModel? albums = null, ArtistsViewModel? artists = null,
-        PlaylistsViewModel? playlists = null, IMetadataStore? metadata = null)
+        PlaylistsViewModel? playlists = null, IMetadataStore? metadata = null, HomeViewModel? home = null)
     {
         Settings = settings ?? new SettingsViewModel(new AppSettings(), new ThemeCatalog([], []));
         Lyrics = player is null ? null : new LyricsViewModel(player, lyricsSource, Settings.Settings);
@@ -52,8 +52,30 @@ public partial class MainViewModel : ViewModelBase
         Artists = artists;
         Playlists = playlists;
         StartupError = startupError;
-        _home = new HomeViewModel(libraryNotice);
+        _home = home ?? new HomeViewModel(player, libraryNotice);
+        _home.PlaylistRequested += async (_, playlist) =>
+            await ShowPlaylistAsync(new SidebarPlaylist(playlist.Id, playlist.Name));
+        _home.AddFolderRequested += async (_, _) =>
+        {
+            await ShowSongsAsync(); // the Songs page shows how the scan goes
+            Songs!.AddFolderCommand.Execute(null);
+        };
         CurrentPage = _home;
+
+        Settings.General.RescanRequested += async (_, folder) =>
+        {
+            if (Songs is null) return;
+            await ShowSongsAsync(); // the Songs page shows how the scan goes
+            await Songs.RescanAsync(folder);
+        };
+
+        if (player is not null)
+            player.PropertyChanged += async (_, e) =>
+            {
+                // A song is in the history by the time the next one starts.
+                if (e.PropertyName == nameof(PlayerViewModel.CurrentTrack) && CurrentPage == _home)
+                    await _home.LoadAsync();
+            };
 
         if (playlists is not null)
         {
@@ -142,10 +164,11 @@ public partial class MainViewModel : ViewModelBase
     private void ListInSidebar()
     {
         var playlists = PlaylistActions?.Playlists ?? [];
-        // Songs coming and going change nothing here, and building the entries anew would drop the keyboard focus.
-        if (playlists.Select(p => (p.Id, p.Name)).SequenceEqual(SidebarPlaylists.Select(p => (p.Id, p.Name)))) return;
+        // Most changes of songs change nothing here, and building the entries anew would drop the keyboard focus.
+        if (playlists.Select(p => (p.Id, p.Name, p.ArtworkPath))
+            .SequenceEqual(SidebarPlaylists.Select(p => (p.Id, p.Name, p.ArtworkPath)))) return;
 
-        SidebarPlaylists = [.. playlists.Select(p => new SidebarPlaylist(p.Id, p.Name))];
+        SidebarPlaylists = [.. playlists.Select(p => new SidebarPlaylist(p.Id, p.Name, p.ArtworkPath))];
         MarkSidebar();
     }
 
@@ -360,6 +383,12 @@ public partial class MainViewModel : ViewModelBase
         }
 
         if (ClosePanel()) return true;
+        if (CurrentPage is SongsViewModel { IsConfirmingRemoval: true } songs)
+        {
+            songs.CancelRemoveCommand.Execute(null);
+            return true;
+        }
+
         // Not from under an open dialog (it handles Escape itself when it has the focus).
         ICommand? back = CurrentPage switch
         {
@@ -372,11 +401,30 @@ public partial class MainViewModel : ViewModelBase
         return back is not null;
     }
 
+    /// <summary>
+    /// Files and folders dropped on the window are added to the library and played; anything else is only played.
+    /// </summary>
+    public async Task DropAsync(IReadOnlyList<string> paths)
+    {
+        if (paths.Count == 0) return;
+
+        if (Songs is not null && SongsViewModel.CanImport(paths))
+        {
+            await ShowSongsAsync(); // the Songs page shows how the adding goes
+            await Songs.DropAsync(paths);
+        }
+        else if (Player is not null)
+        {
+            await Player.OpenAsync(paths[0]);
+        }
+    }
+
     [RelayCommand]
-    private void ShowHome()
+    private async Task ShowHomeAsync()
     {
         ForgetHistory();
         CurrentPage = _home;
+        await _home.LoadAsync();
     }
 
     [RelayCommand]
@@ -384,6 +432,7 @@ public partial class MainViewModel : ViewModelBase
     {
         ForgetHistory();
         CurrentPage = Settings;
+        _ = Settings.General.LoadFoldersAsync(); // says so itself when it fails
     }
 
     [RelayCommand(CanExecute = nameof(HasStudio))]
@@ -434,6 +483,19 @@ public partial class MainViewModel : ViewModelBase
         if (CurrentPage == Playlists) Playlists!.Close();
         CurrentPage = Playlists!;
         await Playlists!.LoadAsync();
+    }
+
+    /// <summary>The sidebar's "New playlist": asks for the name over the page shown, then shows the new playlist.</summary>
+    [RelayCommand(CanExecute = nameof(HasPlaylists))]
+    private void CreatePlaylist()
+    {
+        Playlists!.NewCommand.Execute(null); // opens the dialog, and remembers what to open once it is saved
+        if (Dialog is { } dialog)
+            dialog.Saved += (_, _) =>
+            {
+                ForgetHistory();
+                CurrentPage = Playlists;
+            };
     }
 
     /// <summary>Goes straight to a playlist chosen in the sidebar.</summary>

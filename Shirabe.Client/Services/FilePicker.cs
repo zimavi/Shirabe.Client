@@ -19,6 +19,20 @@ public sealed class FilePicker(Func<TopLevel?> getTopLevel) : IFilePicker
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
+    public async Task<IReadOnlyList<string>> PickOpenManyAsync(string title, string description,
+        params string[] patterns)
+    {
+        if (getTopLevel() is not { } topLevel) return [];
+
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = title,
+            AllowMultiple = true,
+            FileTypeFilter = [new FilePickerFileType(description) { Patterns = patterns }],
+        });
+        return [.. files.Select(file => file.TryGetLocalPath()).OfType<string>()];
+    }
+
     public async Task<string?> PickSaveAsync(string title, string suggestedName, string description,
         params string[] patterns)
     {

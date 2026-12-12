@@ -21,6 +21,8 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button Classes="quiet" Content="{loc:T Songs_Cancel}" Command="{Binding CancelScanCommand}"
                             IsVisible="{Binding IsScanning}" Padding="14,8" />
+                    <Button Classes="quiet" Content="{loc:T Songs_AddSongs}" Command="{Binding AddSongsCommand}"
+                            Padding="14,8" />
                     <Button Classes="accent" Content="{loc:T Songs_AddFolder}" Command="{Binding AddFolderCommand}" />
                 </StackPanel>
             </Grid>
@@ -36,7 +38,7 @@
             </StackPanel>
 
             <!-- Column headings, aligned with the row template below (the first column holds the cover) -->
-            <Grid Grid.Row="2" ColumnDefinitions="44,3*,2*,2*,56" Margin="12,16,12,6"
+            <Grid Grid.Row="2" ColumnDefinitions="44,3*,2*,2*,56" Margin="13,16,13,6"
                   IsVisible="{Binding HasTracks}">
                 <TextBlock Grid.Column="1" Classes="section" Text="{loc:T Songs_ColTitle}" />
                 <TextBlock Grid.Column="2" Classes="section" Text="{loc:T Songs_ColArtist}" />
@@ -45,7 +47,7 @@
             </Grid>
 
             <Panel Grid.Row="3">
-                <ListBox x:Name="SongList" Classes="songs" ItemsSource="{Binding Tracks}" SelectionMode="Single"
+                <ListBox x:Name="SongList" Classes="songs cards" ItemsSource="{Binding Tracks}" SelectionMode="Multiple"
                          IsVisible="{Binding HasTracks}"
                          DoubleTapped="OnDoubleTapped">
                     <ListBox.ContextMenu>
@@ -56,7 +58,8 @@
                             <MenuItem x:Name="AddToPlaylist" Header="{loc:T Playlists_AddTo}" />
                             <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
                             <Separator />
-                            <MenuItem Header="{loc:T Songs_Properties}" Click="OnPropertiesClick" />
+                            <MenuItem x:Name="PropertiesItem" Header="{loc:T Songs_Properties}" Click="OnPropertiesClick" />
+                            <MenuItem Header="{loc:T Songs_Remove}" Click="OnRemoveClick" />
                         </ContextMenu>
                     </ListBox.ContextMenu>
                     <ListBox.ItemTemplate>
@@ -107,6 +110,25 @@
                 </StackPanel>
             </Panel>
         </Grid>
+
+        <!-- Removing erases data, so it is asked first -->
+        <Border Background="#B0000000" IsVisible="{Binding IsConfirmingRemoval}">
+            <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="1" CornerRadius="16" Padding="20" Margin="24" MaxWidth="440"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{Binding RemovalQuestion}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:T Songs_RemoveHint}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button x:Name="CancelRemoveButton" Classes="quiet" Content="{loc:T Songs_Cancel}"
+                                Padding="14,8" Command="{Binding CancelRemoveCommand}" />
+                        <Button Classes="accent" Content="{loc:T Songs_RemoveConfirm}"
+                                Command="{Binding ConfirmRemoveCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
 
         <!-- The properties dialog of a song, over the whole page -->
         <Border Background="#B0000000"

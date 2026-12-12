@@ -7,6 +7,12 @@
 
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="#121214" />
     <SolidColorBrush x:Key="SidebarBrush" Color="#1A1A1D" />
+    <!-- The floating sidebar and player bar: SidebarBrush made see-through, so the backdrop shows faintly -->
+    <SolidColorBrush x:Key="PanelBrush" Color="#B81A1A1D" />
+    <!-- The theme's accent whatever the playing song's cover does to AccentBrush -->
+    <SolidColorBrush x:Key="ThemeAccentBrush" Color="{StaticResource AccentColor}" />
+    <!-- The accent at low strength, for the selected sidebar entry -->
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#47E8456B" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#232327" />
     <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#2E2E33" />
     <SolidColorBrush x:Key="DividerBrush" Color="#2A2A2F" />
@@ -15,6 +21,8 @@
 
     <CornerRadius x:Key="RadiusSmall">6</CornerRadius>
     <CornerRadius x:Key="RadiusMedium">10</CornerRadius>
+    <!-- Fluent's name for the corners of its popups: menus and drop-down lists -->
+    <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
 
     <!-- Unfilled part of sliders -->
     <SolidColorBrush x:Key="TrackBrush" Color="#3A3A40" />

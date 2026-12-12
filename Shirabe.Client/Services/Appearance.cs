@@ -24,6 +24,9 @@ public sealed class Appearance
     private readonly ChristmasState _christmas;
     private readonly ColorPaletteResources _palette; // Fluent's own controls (selection, focus, popups)
     private readonly SolidColorBrush _accentBrush = new(Theme.Dark.Accent); // one brush, so its colour can fade
+    private readonly SolidColorBrush _accentSoftBrush = new(Theme.Dark.Accent);
+    private const byte PanelAlpha = 0xB8; // 72%
+    private const byte AccentSoftAlpha = 0x47; // 28%
     private Color? _coverAccent;
 
     public Appearance(Application app, AppSettings settings, ThemeCatalog themes, ChristmasState christmas,
@@ -36,6 +39,11 @@ public sealed class Appearance
         _palette = app.Styles.OfType<FluentTheme>().First().Palettes[ThemeVariant.Dark]!;
 
         app.Resources["AccentBrush"] = _accentBrush;
+        app.Resources["AccentSoftBrush"] = _accentSoftBrush;
+        // The chosen entry of a drop-down list, under Fluent's own names.
+        app.Resources["ComboBoxItemBackgroundSelected"] = _accentSoftBrush;
+        app.Resources["ComboBoxItemBackgroundSelectedPointerOver"] = _accentSoftBrush;
+        app.Resources["ComboBoxItemBackgroundSelectedPressed"] = _accentSoftBrush;
 
         settings.PropertyChanged += (_, e) =>
         {
@@ -65,34 +73,72 @@ public sealed class Appearance
     }
 
     // The accent fades to its new colour, unless "Reduce motion" is on.
-    private void UpdateMotion() =>
-        _accentBrush.Transitions = _settings.ReduceMotion
-            ? null
-            :
-            [
-                new ColorTransition
-                {
-                    Property = SolidColorBrush.ColorProperty,
-                    Duration = TimeSpan.FromMilliseconds(350),
-                    Easing = new CubicEaseOut()
-                }
-            ];
+    private void UpdateMotion()
+    {
+        foreach (var brush in new[] { _accentBrush, _accentSoftBrush })
+        {
+            brush.Transitions = _settings.ReduceMotion
+                ? null
+                :
+                [
+                    new ColorTransition
+                    {
+                        Property = SolidColorBrush.ColorProperty,
+                        Duration = TimeSpan.FromMilliseconds(350),
+                        Easing = new CubicEaseOut()
+                    }
+                ];
+        }
+    }
 
     private void Apply()
     {
         var theme = _christmas.IsThemed ? Theme.Christmas : _themes.Find(_settings.ThemeName);
         Set("AppBackgroundBrush", theme.Background);
         Set("SidebarBrush", theme.Sidebar);
+        Set("PanelBrush", Color.FromArgb(PanelAlpha, theme.Sidebar.R, theme.Sidebar.G, theme.Sidebar.B));
         Set("SurfaceBrush", theme.Surface);
         Set("SurfaceHoverBrush", theme.SurfaceHover);
         Set("DividerBrush", theme.Divider);
         Set("TextPrimaryBrush", theme.TextPrimary);
         Set("TextSecondaryBrush", theme.TextSecondary);
         Set("TrackBrush", theme.Track);
+        Set("ThemeAccentBrush", theme.Accent);
+        // Fluent draws menus, submenus and drop-downs from these names; styles cannot reach all their parts.
+        Set("MenuFlyoutPresenterBackground", theme.Sidebar);
+        Set("MenuFlyoutPresenterBorderBrush", theme.Divider);
+        Set("MenuFlyoutItemBackgroundPointerOver", theme.SurfaceHover);
+        Set("MenuFlyoutItemBackgroundPressed", theme.SurfaceHover);
+        Set("ComboBoxDropDownBackground", theme.Sidebar);
+        Set("ComboBoxDropDownBorderBrush", theme.Divider);
+        Set("ComboBoxItemBackgroundPointerOver", theme.SurfaceHover);
+        Set("ComboBoxItemBackgroundPressed", theme.SurfaceHover);
+        Set("ComboBoxBackground", theme.Surface);
+        Set("ComboBoxBackgroundPointerOver", theme.SurfaceHover);
+        Set("ComboBoxBackgroundPressed", theme.SurfaceHover);
+        Set("ComboBoxBorderBrush", theme.Divider);
+        Set("ComboBoxBorderBrushPointerOver", theme.Divider);
+        Set("ComboBoxBorderBrushPressed", theme.Divider);
+        // Text boxes match the drop-downs beside them; the accent border of a focused box is Fluent's own.
+        Set("TextControlBackground", theme.Surface);
+        Set("TextControlBackgroundPointerOver", theme.SurfaceHover);
+        Set("TextControlBackgroundFocused", theme.Surface);
+        Set("TextControlBorderBrush", theme.Divider);
+        Set("TextControlBorderBrushPointerOver", theme.Divider);
+        // Expanders also sit on Surface cards, so they take the darker sidebar colour to stand out there.
+        Set("ExpanderHeaderBackground", theme.Sidebar);
+        Set("ExpanderHeaderBackgroundPointerOver", theme.SurfaceHover);
+        Set("ExpanderHeaderBackgroundPressed", theme.SurfaceHover);
+        Set("ExpanderHeaderBorderBrush", theme.Divider);
+        Set("ExpanderHeaderBorderBrushPointerOver", theme.Divider);
+        Set("ExpanderHeaderBorderBrushPressed", theme.Divider);
+        Set("ExpanderContentBackground", theme.Sidebar);
+        Set("ExpanderContentBorderBrush", theme.Divider);
         _palette.RegionColor = theme.Background;
 
         var accent = (_settings.FollowCoverAccent ? _coverAccent : null) ?? theme.Accent;
         _accentBrush.Color = accent;
+        _accentSoftBrush.Color = Color.FromArgb(AccentSoftAlpha, accent.R, accent.G, accent.B);
         _palette.Accent = accent; // Fluent's own controls (switches, selection) change at once; they cannot fade
     }
 
