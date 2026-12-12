@@ -105,7 +105,7 @@
                 <StackPanel Spacing="12" Margin="0,0,0,16">
                     <Border Classes="hero">
                         <Panel>
-                            <Border Classes="hero-tint" />
+                            <views:BannerTint Classes="hero-tint own" ArtworkPath="{Binding OpenArtist.ArtworkPath}" />
                             <Grid ColumnDefinitions="Auto,*" Margin="20">
                                 <views:CoverView Width="160" Height="160" ArtworkPath="{Binding OpenArtist.ArtworkPath}" />
                                 <StackPanel Grid.Column="1" Spacing="4" Margin="24,0,0,0" VerticalAlignment="Bottom">

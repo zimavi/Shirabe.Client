@@ -103,6 +103,7 @@ public sealed class Appearance
         Set("TextPrimaryBrush", theme.TextPrimary);
         Set("TextSecondaryBrush", theme.TextSecondary);
         Set("TrackBrush", theme.Track);
+        Set("ThemeAccentBrush", theme.Accent);
         // Fluent draws menus, submenus and drop-downs from these names; styles cannot reach all their parts.
         Set("MenuFlyoutPresenterBackground", theme.Sidebar);
         Set("MenuFlyoutPresenterBorderBrush", theme.Divider);

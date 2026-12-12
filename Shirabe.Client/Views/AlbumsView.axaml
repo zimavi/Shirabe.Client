@@ -138,7 +138,7 @@
 
             <Border Grid.Row="1" Margin="0,16,0,16" Classes="hero">
                 <Panel>
-                    <Border Classes="hero-tint" />
+                    <views:BannerTint Classes="hero-tint own" ArtworkPath="{Binding OpenAlbum.ArtworkPath}" />
                     <Grid ColumnDefinitions="Auto,*" Margin="20">
                         <views:CoverView Grid.Column="0" Width="160" Height="160"
                                          ArtworkPath="{Binding OpenAlbum.ArtworkPath}" />

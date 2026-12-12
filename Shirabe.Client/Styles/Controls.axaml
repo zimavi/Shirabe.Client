@@ -282,6 +282,10 @@
             </LinearGradientBrush>
         </Setter>
     </Style>
+    <!-- A page's own banner (BannerTint): without a colourful cover, not the playing song's colour -->
+    <Style Selector="Border.hero-tint.own">
+        <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}" />
+    </Style>
     <!-- MainView carries the "dragover" class while a drag is over the window; only Home's banner answers -->
     <Style Selector=".dragover Border.hero.drop">
         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
