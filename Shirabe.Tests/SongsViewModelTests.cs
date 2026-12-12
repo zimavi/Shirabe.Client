@@ -212,10 +212,11 @@ public class SongsViewModelTests
 
         await _viewModel.PlayCommand.ExecuteAsync(_viewModel.Tracks[1]);
 
-        Assert.Equal(new Uri(Path.Combine(Path.GetTempPath(), "Two.flac")).LocalPath,
+        Assert.Equal(new Uri(Path.Combine(Path.GetTempPath(), "Three.flac")).LocalPath,
             Assert.IsType<LocalFileSource>(_audio.Loaded).Path);
-        Assert.Equal(["One", "Two", "Three"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
-        Assert.Equal("Two",
+        // The queue runs in the order shown, which is by title.
+        Assert.Equal(["One", "Three", "Two"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
+        Assert.Equal("Three",
             _playerViewModel.QueueItems[_playerViewModel.QueueItems.ToList().FindIndex(i => i.IsCurrent)].Track.Title);
     }
 

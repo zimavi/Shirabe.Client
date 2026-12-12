@@ -14,8 +14,10 @@ public partial class SongsViewModel(
     IFolderPicker folderPicker,
     PlayerViewModel player,
     Func<TrackSummary, PropertiesViewModel>? propertiesFactory = null,
-    IFilePicker? filePicker = null) : SongPageViewModel(propertiesFactory)
+    IFilePicker? filePicker = null,
+    AppSettings? settings = null) : SongPageViewModel(propertiesFactory)
 {
+    private readonly AppSettings _settings = settings ?? new AppSettings();
     private CancellationTokenSource? _scanCancellation;
     private bool _loadFailed;
 
@@ -54,6 +56,17 @@ public partial class SongsViewModel(
 
     public bool HasTracks => Tracks.Count > 0;
 
+    public bool SortDescending => _settings.SongSortDescending;
+
+    // The direction of the column the list is ordered by, said by a screen reader; null for the other columns.
+    public string? TitleOrder => OrderOf(SongSort.Title);
+
+    public string? ArtistOrder => OrderOf(SongSort.Artist);
+
+    public string? AlbumOrder => OrderOf(SongSort.Album);
+
+    public string? AddedOrder => OrderOf(SongSort.Added);
+
     /// <summary>Not while scanning: the list is still empty then, and "No songs yet" would be wrong.</summary>
     public bool ShowEmptyState => !HasTracks && !IsScanning;
 
@@ -64,7 +77,7 @@ public partial class SongsViewModel(
     {
         try
         {
-            Tracks = await library.GetTracksAsync();
+            Tracks = Sorted(await library.GetTracksAsync());
             if (_loadFailed) ErrorMessage = null; // only clear a message that loading itself caused, not a scan error
             _loadFailed = false;
         }
@@ -74,6 +87,52 @@ public partial class SongsViewModel(
             ErrorMessage = Loc.Get("Songs_LoadFailed", ex.Message);
             _loadFailed = true;
         }
+    }
+
+    /// <summary>Orders the list by a column; the column it is already ordered by turns around.</summary>
+    [RelayCommand]
+    private void SortBy(SongSort column)
+    {
+        // Dates are first wanted newest first, names from A.
+        _settings.SongSortDescending = _settings.SongSort == column ? !SortDescending : column == SongSort.Added;
+        _settings.SongSort = column;
+        Tracks = Sorted(Tracks);
+
+        OnPropertyChanged(nameof(SortDescending));
+        OnPropertyChanged(nameof(TitleOrder));
+        OnPropertyChanged(nameof(ArtistOrder));
+        OnPropertyChanged(nameof(AlbumOrder));
+        OnPropertyChanged(nameof(AddedOrder));
+    }
+
+    private string? OrderOf(SongSort column) =>
+        _settings.SongSort != column ? null : Loc.Get(SortDescending ? "Songs_SortDescending" : "Songs_SortAscending");
+
+    // Only the chosen column turns around: the songs of one artist or album stay in their order either way.
+    private IReadOnlyList<TrackSummary> Sorted(IReadOnlyList<TrackSummary> tracks)
+    {
+        var byName = StringComparer.CurrentCultureIgnoreCase;
+        IOrderedEnumerable<TrackSummary> By<TKey>(IEnumerable<TrackSummary> songs, Func<TrackSummary, TKey> key,
+            IComparer<TKey>? comparer = null) =>
+            SortDescending ? songs.OrderByDescending(key, comparer) : songs.OrderBy(key, comparer);
+
+        // Songs without the name go last whichever way the names run.
+        var ordered = _settings.SongSort switch
+        {
+            SongSort.Artist => SortDescending
+                ? tracks.OrderBy(t => t.Artist is null).ThenByDescending(t => t.Artist, byName)
+                    .ThenBy(t => t.Album, byName)
+                : tracks.OrderBy(t => t.Artist is null).ThenBy(t => t.Artist, byName).ThenBy(t => t.Album, byName),
+            SongSort.Album => SortDescending
+                ? tracks.OrderBy(t => t.Album is null).ThenByDescending(t => t.Album, byName)
+                : tracks.OrderBy(t => t.Album is null).ThenBy(t => t.Album, byName),
+            SongSort.Added => By(tracks, t => t.AddedAt).ThenBy(t => t.Album, byName), // no date is the oldest
+            _ => By(tracks, t => t.Title, byName),
+        };
+        if (_settings.SongSort != SongSort.Title)
+            ordered = ordered.ThenBy(t => t.DiscNumber).ThenBy(t => t.TrackNumber).ThenBy(t => t.Title, byName);
+
+        return [.. ordered.ThenBy(t => t.RecordingId)];
     }
 
     [RelayCommand(CanExecute = nameof(CanAdd))]
