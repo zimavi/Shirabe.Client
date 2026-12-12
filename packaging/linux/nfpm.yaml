@@ -41,5 +41,3 @@ contents:
     dst: /usr/share/icons/hicolor/256x256/apps/shirabe.png
   - src: packaging/linux/icons/512.png
     dst: /usr/share/icons/hicolor/512x512/apps/shirabe.png
-  - src: packaging/art/shirabe.svg
-    dst: /usr/share/icons/hicolor/scalable/apps/shirabe.svg

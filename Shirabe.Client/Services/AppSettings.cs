@@ -32,6 +32,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool KeepRunningInTray { get; set; } = !OperatingSystem.IsLinux();
 
+    /// <summary>The white tray icon instead of the coloured one.</summary>
+    [ObservableProperty]
+    public partial bool WhiteTrayIcon { get; set; } = !OperatingSystem.IsWindows();
+
     /// <summary>Keep the screen from dimming or sleeping while immersive mode is open and a song plays.</summary>
     [ObservableProperty]
     public partial bool KeepScreenAwake { get; set; } = true;

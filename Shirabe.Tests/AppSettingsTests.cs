@@ -41,6 +41,7 @@ public sealed class AppSettingsTests : IDisposable
         Assert.Equal(0, settings.PitchSemitones);
         Assert.False(settings.ReduceMotion);
         Assert.Equal(!OperatingSystem.IsLinux(), settings.KeepRunningInTray); // no tray to rely on by default on Linux
+        Assert.Equal(!OperatingSystem.IsWindows(), settings.WhiteTrayIcon);
         Assert.True(settings.DiscordPresenceEnabled);
         Assert.True(settings.CoverLookupEnabled);
         Assert.True(settings.DownloadArtworkEnabled);

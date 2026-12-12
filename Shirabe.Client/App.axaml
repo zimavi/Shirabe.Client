@@ -11,12 +11,8 @@
 
     <TrayIcon.Icons>
         <TrayIcons>
-            <TrayIcon ToolTipText="Shirabe" 
-                      Icon="{OnPlatform '/Assets/app.ico',
-                                        macOS='/Assets/tray.png',
-                                        Linux='/Assets/tray.png',
-                                        x:TypeArguments='WindowIcon'}">
-                <!-- Filled in App.axaml.cs. The menu instance must stay the same: macOS fails if it is replaced. -->
+            <TrayIcon ToolTipText="Shirabe">
+                <!-- The icon and the menu are filled in App.axaml.cs. The menu instance must stay the same: macOS fails if it is replaced. -->
                 <TrayIcon.Menu>
                     <NativeMenu />
                 </TrayIcon.Menu>

@@ -342,6 +342,10 @@
         <comment>Small heading above the settings about the app's window. Keep it uppercase if the language has letter case.</comment></data>
     <data name="General_KeepInTray" xml:space="preserve"><value>Keep running in the tray</value>
         <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
+    <data name="General_WhiteTrayIcon" xml:space="preserve"><value>White tray icon</value>
+        <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
+    <data name="General_WhiteTrayIconDescription" xml:space="preserve"><value>Use a plain white icon in the system tray instead of the coloured one. It suits dark panels and menu bars.</value>
+        <comment>Explanation under the "White tray icon" switch.</comment></data>
     <data name="General_KeepInTrayDescription" xml:space="preserve"><value>Closing the window hides it and the music keeps playing; use the tray icon to bring it back. Off: closing the window quits Shirabe. Some desktops have no system tray, so turn this off there.</value>
         <comment>Explanation under the "Keep running in the tray" switch. "Off" means the switch is turned off. "Tray" is the system tray (notification area).</comment></data>
     <data name="General_KeepAwake" xml:space="preserve"><value>Keep the screen on in immersive mode</value>

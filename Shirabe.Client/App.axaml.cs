@@ -229,6 +229,14 @@ public partial class App : Application
     {
         if (TrayIcon.GetIcons(this)?.FirstOrDefault() is not { } tray) return;
 
+        void SetIcon() => tray.Icon = new WindowIcon(AssetLoader.Open(
+            new Uri($"avares://Shirabe.Client/Assets/{(settings.WhiteTrayIcon ? "tray-white" : "tray-color")}.png")));
+        SetIcon();
+        settings.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppSettings.WhiteTrayIcon)) SetIcon();
+        };
+
         // Items go into the menu declared in App.axaml; replacing it (tray.Menu = new ...) crashes the macOS backend.
         if (tray.Menu is not { } menu) return;
 
