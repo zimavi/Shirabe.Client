@@ -7,6 +7,7 @@
              xmlns:conv="using:Shirabe.Client.Converters"
              xmlns:views="using:Shirabe.Client.Views"
              xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:services="using:Shirabe.Client.Services"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="500"
              x:Class="Shirabe.Client.Views.SongsView"
              x:DataType="vm:SongsViewModel">
@@ -38,12 +39,73 @@
             </StackPanel>
 
             <!-- Column headings, aligned with the row template below (the first column holds the cover) -->
-            <Grid Grid.Row="2" ColumnDefinitions="44,3*,2*,2*,56" Margin="13,16,13,6"
-                  IsVisible="{Binding HasTracks}">
-                <TextBlock Grid.Column="1" Classes="section" Text="{loc:T Songs_ColTitle}" />
-                <TextBlock Grid.Column="2" Classes="section" Text="{loc:T Songs_ColArtist}" />
-                <TextBlock Grid.Column="3" Classes="section" Text="{loc:T Songs_ColAlbum}" />
-                <TextBlock Grid.Column="4" Classes="section" Text="{loc:T Songs_ColTime}" TextAlignment="Right" />
+            <Grid x:Name="Headings" Grid.Row="2" Margin="13,16,13,6" IsVisible="{Binding HasTracks}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="44" />
+                    <ColumnDefinition Width="3*" MinWidth="80" />
+                    <ColumnDefinition Width="2*" MinWidth="80" />
+                    <ColumnDefinition Width="2*" MinWidth="80" />
+                    <ColumnDefinition Width="*" MinWidth="84" />
+                    <ColumnDefinition Width="56" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="1" Classes="column" Command="{Binding SortByCommand}"
+                        CommandParameter="{x:Static services:SongSort.Title}"
+                        AutomationProperties.Name="{loc:T Songs_ColTitle}"
+                        AutomationProperties.HelpText="{Binding TitleOrder}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="section" Text="{loc:T Songs_ColTitle}" />
+                        <PathIcon Data="{DynamicResource Icon.SortUp}" Classes.descending="{Binding SortDescending}"
+                                  IsVisible="{Binding TitleOrder, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Classes="column" Command="{Binding SortByCommand}"
+                        CommandParameter="{x:Static services:SongSort.Artist}"
+                        AutomationProperties.Name="{loc:T Songs_ColArtist}"
+                        AutomationProperties.HelpText="{Binding ArtistOrder}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="section" Text="{loc:T Songs_ColArtist}" />
+                        <PathIcon Data="{DynamicResource Icon.SortUp}" Classes.descending="{Binding SortDescending}"
+                                  IsVisible="{Binding ArtistOrder, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="3" Classes="column" Command="{Binding SortByCommand}"
+                        CommandParameter="{x:Static services:SongSort.Album}"
+                        AutomationProperties.Name="{loc:T Songs_ColAlbum}"
+                        AutomationProperties.HelpText="{Binding AlbumOrder}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="section" Text="{loc:T Songs_ColAlbum}" />
+                        <PathIcon Data="{DynamicResource Icon.SortUp}" Classes.descending="{Binding SortDescending}"
+                                  IsVisible="{Binding AlbumOrder, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="4" Classes="column" Command="{Binding SortByCommand}"
+                        CommandParameter="{x:Static services:SongSort.Added}"
+                        AutomationProperties.Name="{loc:T Songs_ColAdded}"
+                        AutomationProperties.HelpText="{Binding AddedOrder}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="section" Text="{loc:T Songs_ColAdded}" />
+                        <PathIcon Data="{DynamicResource Icon.SortUp}" Classes.descending="{Binding SortDescending}"
+                                  IsVisible="{Binding AddedOrder, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Grid.Column="5" Classes="section" Text="{loc:T Songs_ColTime}" TextAlignment="Right"
+                           VerticalAlignment="Center" />
+                <!-- Last, so that they lie over the headings; each sits on the left edge of the column after it -->
+                <GridSplitter Grid.Column="2" Classes="column" ResizeBehavior="PreviousAndCurrent"
+                              AutomationProperties.Name="{loc:T Songs_ColTitle}"
+                              AutomationProperties.HelpText="{loc:T Songs_ResizeHint}"
+                              ToolTip.Tip="{loc:T Songs_ResizeHint}" DragCompleted="OnColumnDragged"
+                              KeyUp="OnColumnKeyUp" DoubleTapped="OnColumnReset" />
+                <GridSplitter Grid.Column="3" Classes="column" ResizeBehavior="PreviousAndCurrent"
+                              AutomationProperties.Name="{loc:T Songs_ColArtist}"
+                              AutomationProperties.HelpText="{loc:T Songs_ResizeHint}"
+                              ToolTip.Tip="{loc:T Songs_ResizeHint}" DragCompleted="OnColumnDragged"
+                              KeyUp="OnColumnKeyUp" DoubleTapped="OnColumnReset" />
+                <GridSplitter Grid.Column="4" Classes="column" ResizeBehavior="PreviousAndCurrent"
+                              AutomationProperties.Name="{loc:T Songs_ColAlbum}"
+                              AutomationProperties.HelpText="{loc:T Songs_ResizeHint}"
+                              ToolTip.Tip="{loc:T Songs_ResizeHint}" DragCompleted="OnColumnDragged"
+                              KeyUp="OnColumnKeyUp" DoubleTapped="OnColumnReset" />
             </Grid>
 
             <Panel Grid.Row="3">
@@ -64,7 +126,15 @@
                     </ListBox.ContextMenu>
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="lib:TrackSummary">
-                            <Grid ColumnDefinitions="44,3*,2*,2*,56" Margin="0,4">
+                            <views:SongRowGrid Margin="0,4">
+                                <views:SongRowGrid.ColumnDefinitions>
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="3*" MinWidth="80" />
+                                    <ColumnDefinition Width="2*" MinWidth="80" />
+                                    <ColumnDefinition Width="2*" MinWidth="80" />
+                                    <ColumnDefinition Width="*" MinWidth="84" />
+                                    <ColumnDefinition Width="56" />
+                                </views:SongRowGrid.ColumnDefinitions>
                                 <views:CoverView Grid.Column="0" Width="36" Height="36" HorizontalAlignment="Left"
                                                  ArtworkPath="{Binding ArtworkPath}" />
                                 <!-- Darkens the cover and plays the song; visible only while the row is hovered (see Controls.axaml) -->
@@ -91,9 +161,13 @@
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
                                 <TextBlock Grid.Column="4" VerticalAlignment="Center"
+                                           Text="{Binding AddedAt.LocalDateTime, StringFormat={}{0:d}}"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="5" VerticalAlignment="Center"
                                            Text="{Binding Duration, Converter={x:Static conv:TimeSpanTextConverter.Instance}}"
                                            Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
-                            </Grid>
+                            </views:SongRowGrid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>

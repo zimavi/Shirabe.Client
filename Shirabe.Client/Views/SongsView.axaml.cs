@@ -15,6 +15,9 @@ namespace Shirabe.Client.Views;
 
 public partial class SongsView : UserControl
 {
+    // The shares of title, artist, album and date in what the cover and the length leave.
+    private static readonly double[] DefaultWidths = [3, 2, 2, 1];
+
     // The row the context menu was opened on.
     private TrackSummary? _menuTrack;
 
@@ -25,6 +28,53 @@ public partial class SongsView : UserControl
         // Tunnelling: a list item may mark Enter as handled before it bubbles up to the list.
         SongList.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         SongList.AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
+
+        // The rows follow the headings, whatever moves them.
+        foreach (var column in Headings.ColumnDefinitions.Skip(1).Take(4))
+            column.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == ColumnDefinition.WidthProperty) HandDownWidths();
+            };
+        HandDownWidths();
+    }
+
+    private void HandDownWidths() =>
+        SongList.SetValue(SongRowGrid.WidthsProperty,
+            Headings.ColumnDefinitions.Skip(1).Take(4).Select(c => c.Width).ToArray());
+
+    private void SetWidths(double[] widths)
+    {
+        for (var i = 0; i < 4; i++)
+            Headings.ColumnDefinitions[i + 1].Width = new GridLength(widths[i], GridUnitType.Star);
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (DataContext is SongsViewModel viewModel) SetWidths(viewModel.ColumnWidths ?? DefaultWidths);
+    }
+
+    // Kept when a drag or a key press ends, not on each step: every change of a setting writes the file.
+    private void KeepWidths()
+    {
+        if (DataContext is not SongsViewModel viewModel) return;
+
+        double[] widths = [.. Headings.ColumnDefinitions.Skip(1).Take(4).Select(c => c.Width.Value)];
+        // A double click ends a drag too: the designed widths are kept as "not dragged".
+        viewModel.ColumnWidths = widths.SequenceEqual(DefaultWidths) ? null : widths;
+    }
+
+    private void OnColumnDragged(object? sender, VectorEventArgs e) => KeepWidths();
+
+    private void OnColumnKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Left or Key.Right) KeepWidths();
+    }
+
+    private void OnColumnReset(object? sender, TappedEventArgs e)
+    {
+        SetWidths(DefaultWidths);
+        if (DataContext is SongsViewModel viewModel) viewModel.ColumnWidths = null;
     }
 
     private void OnDoubleTapped(object? sender, TappedEventArgs e)

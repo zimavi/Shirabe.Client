@@ -266,6 +266,49 @@
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
 
+    <!-- A column heading that sorts its list: looks like a label until the pointer is on it -->
+    <Style Selector="Button.column">
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="Margin" Value="-6,-4" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.column /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.column:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+    </Style>
+    <Style Selector="Button.column PathIcon">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.column PathIcon.descending">
+        <Setter Property="RenderTransform" Value="rotate(180deg)" />
+    </Style>
+
+    <!-- The divider to drag between two column headings -->
+    <Style Selector="GridSplitter.column">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="-13,0,0,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="SizeWestEast" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}">
+                    <Rectangle Width="1" Fill="{DynamicResource DividerBrush}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="GridSplitter.column:pointerover /template/ Rectangle, GridSplitter.column:focus-visible /template/ Rectangle">
+        <Setter Property="Width" Value="3" />
+        <Setter Property="Fill" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+
     <!-- The card at the top of the Home page -->
     <Style Selector="Border.hero">
         <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
