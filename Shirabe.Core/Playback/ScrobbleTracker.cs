@@ -29,11 +29,13 @@ public sealed class ScrobbleTracker(TimeSpan? duration)
     private static readonly TimeSpan Beginning = TimeSpan.FromSeconds(5);
 
     private TimeSpan _position;
-    private TimeSpan _heard;
     private bool _earned;
 
     /// <summary>When this play began, known from <see cref="ScrobbleStep.Started"/> on.</summary>
     public DateTimeOffset? StartedAt { get; private set; }
+
+    /// <summary>How much of the song this play has played so far.</summary>
+    public TimeSpan Heard { get; private set; }
 
     /// <summary>The user moved the position: nothing in between was heard.</summary>
     public void Seek(TimeSpan position)
@@ -41,7 +43,7 @@ public sealed class ScrobbleTracker(TimeSpan? duration)
         if (_earned && position < _position && position < Beginning)
         {
             _earned = false;
-            _heard = TimeSpan.Zero;
+            Heard = TimeSpan.Zero;
             StartedAt = null;
         }
 
@@ -55,7 +57,7 @@ public sealed class ScrobbleTracker(TimeSpan? duration)
         Seek(position); // also notices a rewind nobody announced
         if (step <= TimeSpan.Zero || step > LongestStep) return ScrobbleStep.None;
 
-        _heard += step;
+        Heard += step;
         if (StartedAt is null)
         {
             StartedAt = now - step;
@@ -65,7 +67,7 @@ public sealed class ScrobbleTracker(TimeSpan? duration)
         if (_earned || duration <= MinimumDuration) return ScrobbleStep.None;
 
         var needed = duration / 2 < LongestThreshold ? duration.Value / 2 : LongestThreshold;
-        if (_heard < needed) return ScrobbleStep.None;
+        if (Heard < needed) return ScrobbleStep.None;
 
         _earned = true;
         return ScrobbleStep.Earned;
