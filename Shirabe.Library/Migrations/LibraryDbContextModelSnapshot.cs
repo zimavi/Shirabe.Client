@@ -166,6 +166,48 @@ namespace Shirabe.Library.Migrations
                     b.ToTable("MetadataEntries");
                 });
 
+            modelBuilder.Entity("Shirabe.Library.Model.PlayEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Album")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Artist")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeSpan?>("Duration")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("HeardMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ListenedMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("RecordingId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("StartedUtcTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UtcOffsetMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordingId");
+
+                    b.HasIndex("StartedUtcTicks");
+
+                    b.ToTable("Plays");
+                });
+
             modelBuilder.Entity("Shirabe.Library.Model.Playlist", b =>
                 {
                     b.Property<Guid>("Id")
@@ -375,6 +417,17 @@ namespace Shirabe.Library.Migrations
                 });
 
             modelBuilder.Entity("Shirabe.Library.Model.MetadataEntry", b =>
+                {
+                    b.HasOne("Shirabe.Library.Model.Recording", "Recording")
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Recording");
+                });
+
+            modelBuilder.Entity("Shirabe.Library.Model.PlayEntry", b =>
                 {
                     b.HasOne("Shirabe.Library.Model.Recording", "Recording")
                         .WithMany()

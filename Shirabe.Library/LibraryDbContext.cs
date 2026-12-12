@@ -31,6 +31,8 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
 
     public DbSet<PluginCover> PluginCovers => Set<PluginCover>();
 
+    public DbSet<PlayEntry> Plays => Set<PlayEntry>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Ids are generated in code (GUID v7), never by the database.
@@ -83,6 +85,13 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
             e.HasOne<Recording>().WithMany().HasForeignKey(c => c.RecordingId);
             e.HasIndex(c => c.RecordingId).IsUnique();
             e.HasIndex(c => c.PluginId);
+        });
+
+        modelBuilder.Entity<PlayEntry>(e =>
+        {
+            // Restrict, as for other personal data.
+            e.HasOne(p => p.Recording).WithMany().HasForeignKey(p => p.RecordingId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(p => p.StartedUtcTicks);
         });
 
         modelBuilder.Entity<ArtistCredit>(e =>
