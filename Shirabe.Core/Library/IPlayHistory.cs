@@ -33,6 +33,9 @@ public interface IPlayHistory
     /// <summary>The plays that started at <paramref name="since"/> or later, oldest first.</summary>
     Task<IReadOnlyList<Play>> GetPlaysAsync(DateTimeOffset since, CancellationToken cancellationToken = default);
 
+    /// <summary>The songs listened to, each once, the most recently played first.</summary>
+    Task<IReadOnlyList<Guid>> GetRecentlyPlayedAsync(int count, CancellationToken cancellationToken = default);
+
     /// <summary>Erases the whole history, also from the copies of the database, so it cannot be read back.</summary>
     Task ClearAsync(CancellationToken cancellationToken = default);
 }

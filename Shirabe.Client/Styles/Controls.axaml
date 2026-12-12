@@ -187,18 +187,22 @@
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
 
-    <!-- Drop target: dashed outline, accent while a drag is over the window -->
-    <Style Selector="Panel.dropzone > Rectangle">
-        <Setter Property="Stroke" Value="{DynamicResource SurfaceHoverBrush}" />
-        <Setter Property="StrokeThickness" Value="2" />
-        <Setter Property="StrokeDashArray" Value="6,6" />
-        <Setter Property="RadiusX" Value="16" />
-        <Setter Property="RadiusY" Value="16" />
+    <!-- The card at the top of the Home page -->
+    <Style Selector="Border.hero">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
     </Style>
     <!-- MainView carries the "dragover" class while a drag is over the window -->
-    <Style Selector=".dragover Panel.dropzone > Rectangle">
-        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="Fill" Value="{DynamicResource SurfaceBrush}" />
+    <Style Selector=".dragover Border.hero">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
+    <!-- A section of the Home page -->
+    <Style Selector="TextBlock.heading">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <!-- Primary action button -->

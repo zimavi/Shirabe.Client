@@ -40,7 +40,7 @@ public partial class MainViewModel : ViewModelBase
         string? libraryNotice = null,
         SettingsViewModel? settings = null, Func<StudioViewModel>? studioFactory = null,
         ILyricsSource? lyricsSource = null, AlbumsViewModel? albums = null, ArtistsViewModel? artists = null,
-        PlaylistsViewModel? playlists = null, IMetadataStore? metadata = null)
+        PlaylistsViewModel? playlists = null, IMetadataStore? metadata = null, HomeViewModel? home = null)
     {
         Settings = settings ?? new SettingsViewModel(new AppSettings(), new ThemeCatalog([], []));
         Lyrics = player is null ? null : new LyricsViewModel(player, lyricsSource, Settings.Settings);
@@ -52,8 +52,23 @@ public partial class MainViewModel : ViewModelBase
         Artists = artists;
         Playlists = playlists;
         StartupError = startupError;
-        _home = new HomeViewModel(libraryNotice);
+        _home = home ?? new HomeViewModel(player, libraryNotice);
+        _home.PlaylistRequested += async (_, playlist) =>
+            await ShowPlaylistAsync(new SidebarPlaylist(playlist.Id, playlist.Name));
+        _home.AddFolderRequested += async (_, _) =>
+        {
+            await ShowSongsAsync(); // the Songs page shows how the scan goes
+            Songs!.AddFolderCommand.Execute(null);
+        };
         CurrentPage = _home;
+
+        if (player is not null)
+            player.PropertyChanged += async (_, e) =>
+            {
+                // A song is in the history by the time the next one starts.
+                if (e.PropertyName == nameof(PlayerViewModel.CurrentTrack) && CurrentPage == _home)
+                    await _home.LoadAsync();
+            };
 
         if (playlists is not null)
         {
@@ -373,10 +388,11 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ShowHome()
+    private async Task ShowHomeAsync()
     {
         ForgetHistory();
         CurrentPage = _home;
+        await _home.LoadAsync();
     }
 
     [RelayCommand]

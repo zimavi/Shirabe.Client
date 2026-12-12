@@ -55,6 +55,18 @@ public sealed partial class LocalLibrary : IPlayHistory
         return [.. rows.Select(ToPlay)];
     }
 
+    public async Task<IReadOnlyList<Guid>> GetRecentlyPlayedAsync(int count,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = new LibraryDbContext(_options);
+        return await db.Plays
+            .GroupBy(p => p.RecordingId)
+            .OrderByDescending(plays => plays.Max(p => p.StartedUtcTicks))
+            .Select(plays => plays.Key)
+            .Take(count)
+            .ToListAsync(cancellationToken);
+    }
+
     private static Play ToPlay(PlayEntry entry)
     {
         var offset = TimeSpan.FromMinutes(entry.UtcOffsetMinutes);

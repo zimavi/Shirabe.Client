@@ -708,9 +708,20 @@
 
     <!-- Home page -->
     <data name="Home_DropTitle" xml:space="preserve"><value>Drop an audio file here</value>
-        <comment>Large text on the start page's drop area. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
+        <comment>Small text on the start page when there is no music yet. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
     <data name="Home_DropHint" xml:space="preserve"><value>to start listening</value>
-        <comment>Second line under Home_DropTitle. It continues the sentence of the line above it.</comment></data>
+        <comment>Follows Home_DropTitle on the same line and continues its sentence.</comment></data>
+    <data name="Home_HeroTitle" xml:space="preserve"><value>Rediscover your music.</value>
+        <comment>Large heading of the card at the top of the start page.</comment></data>
+    <data name="Home_HeroText" xml:space="preserve"><value>Pick up where you left off, or explore something familiar in a new way.</value></data>
+    <data name="Home_Continue" xml:space="preserve"><value>Continue listening</value>
+        <comment>Button: plays on from where the person stopped last time.</comment></data>
+    <data name="Home_Shuffle" xml:space="preserve"><value>Shuffle library</value>
+        <comment>Button: plays every song of the music library in random order.</comment></data>
+    <data name="Home_RecentlyPlayed" xml:space="preserve"><value>Recently played</value></data>
+    <data name="Home_YourPlaylists" xml:space="preserve"><value>Your playlists</value></data>
+    <data name="Home_ViewAll" xml:space="preserve"><value>View all</value>
+        <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
 
     <!-- Player messages and startup problems -->
     <data name="Player_NothingPlaying" xml:space="preserve"><value>Nothing playing</value>
