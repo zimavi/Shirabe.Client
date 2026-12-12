@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
+using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Library;
 using Shirabe.Library.Model;
@@ -9,7 +10,7 @@ using Xunit;
 
 namespace Shirabe.Tests;
 
-public class LibraryRemoveTests : IDisposable
+public class LibraryImportTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"shirabe-test-{Guid.NewGuid():N}");
 
@@ -17,6 +18,48 @@ public class LibraryRemoveTests : IDisposable
     {
         SqliteConnection.ClearAllPools(); // SQLite keeps the file open otherwise
         Directory.Delete(_root, recursive: true);
+    }
+
+    [Fact]
+    public async Task Adding_files_takes_only_those_and_leaves_the_rest_alone()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var music = Path.Combine(_root, "music");
+        Directory.CreateDirectory(music);
+        var one = Path.Combine(music, "one.wav");
+        var two = Path.Combine(music, "two.wav");
+        TestAudio.WriteWav(one, 1);
+        TestAudio.WriteWav(two, 1);
+        File.WriteAllText(Path.Combine(music, "notes.txt"), "not music");
+        var library = LocalLibrary.Open(Path.Combine(_root, "db", "library.db"));
+
+        Assert.Equal(1, (await library.AddFilesAsync([one, one, Path.Combine(music, "notes.txt")],
+            cancellationToken: token)).Added);
+        var second = await library.AddFilesAsync([two], cancellationToken: token);
+
+        Assert.Equal((1, 0), (second.Added, second.MarkedMissing));
+        Assert.Equal(["one", "two"], (await library.GetTracksAsync(token)).Select(t => t.Title));
+        Assert.Equal(2, (await library.ScanFolderAsync(music, cancellationToken: token)).Unchanged);
+    }
+
+    // The page finds what was dropped by address, and the library writes the addresses: they have to agree.
+    [Fact]
+    public async Task A_dropped_folder_and_file_are_found_again_and_played()
+    {
+        SynchronizationContext.SetSynchronizationContext(null); // run UI-thread hops inline
+        var folder = Path.Combine(_root, "My #1 album 調べ");
+        var file = Path.Combine(_root, "100% single.wav");
+        Directory.CreateDirectory(folder);
+        TestAudio.WriteWav(Path.Combine(folder, "02 b.wav"), 1);
+        TestAudio.WriteWav(Path.Combine(folder, "01 a.wav"), 1);
+        TestAudio.WriteWav(file, 1);
+        var library = LocalLibrary.Open(Path.Combine(_root, "db", "library.db"));
+        var player = new PlayerViewModel(new FakeAudioPlayer());
+        var songs = new SongsViewModel(library, library, new FakeFolderPicker(), player);
+
+        await songs.DropAsync([folder + Path.DirectorySeparatorChar, file]);
+
+        Assert.Equal(["01 a", "02 b", "100% single"], player.QueueItems.Select(i => i.Track.Title));
     }
 
     [Fact]

@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,21 +13,6 @@ namespace Shirabe.Library;
 /// <summary>The user's local music: a SQLite database filled by scanning folders.</summary>
 public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataStore, IFileTags
 {
-    private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".mp3",
-        ".flac",
-        ".ogg",
-        ".oga",
-        ".opus",
-        ".wav",
-        ".m4a",
-        ".aac",
-        ".wma",
-        ".aiff",
-        ".aif",
-    };
-
     private const int SaveEvery = 200;
 
     /// <summary>
@@ -128,25 +115,42 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
 
     public Task<ScanResult> ScanFolderAsync(
         string folder, IProgress<ScanProgress>? progress = null, CancellationToken cancellationToken = default) =>
-        Task.Run(() => ScanAsync(folder, progress, cancellationToken), cancellationToken);
+        Task.Run(() =>
+        {
+            var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+            var files = Directory.EnumerateFiles(root, "*",
+                    new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
+                .Where(AudioFiles.IsAudio)
+                .ToList();
+            var rootUri = new Uri(root + Path.DirectorySeparatorChar).AbsoluteUri;
+            // Ordinal again in memory: the SQLite LIKE ignores case, file systems may not.
+            return ScanAsync(files, s => s.Uri.StartsWith(rootUri),
+                uri => uri.StartsWith(rootUri, StringComparison.Ordinal), progress, cancellationToken);
+        }, cancellationToken);
 
-    private async Task<ScanResult> ScanAsync(string folder, IProgress<ScanProgress>? progress, CancellationToken ct)
+    public Task<ScanResult> AddFilesAsync(
+        IReadOnlyList<string> files, IProgress<ScanProgress>? progress = null,
+        CancellationToken cancellationToken = default) =>
+        Task.Run(() =>
+        {
+            var audio = files.Where(AudioFiles.IsAudio).Select(Path.GetFullPath).Distinct().ToList();
+            var uris = audio.Select(file => new Uri(file).AbsoluteUri).ToList();
+            // Only these files are looked at, so no other one can be taken for missing.
+            return ScanAsync(audio, s => uris.Contains(s.Uri), _ => true, progress, cancellationToken);
+        }, cancellationToken);
+
+    /// <param name="mayBeKnown">What the database already has of the scanned place; narrowed by <paramref name="isKnown"/>.
+    /// A known file that is not among <paramref name="files"/> is flagged missing.</param>
+    private async Task<ScanResult> ScanAsync(List<string> files, Expression<Func<MediaSource, bool>> mayBeKnown,
+        Func<string, bool> isKnown, IProgress<ScanProgress>? progress, CancellationToken ct)
     {
-        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-        var files = Directory.EnumerateFiles(root, "*",
-                new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
-            .Where(file => AudioExtensions.Contains(Path.GetExtension(file)))
-            .ToList();
-
         await using var db = new LibraryDbContext(_options);
 
         // Everything already in the database is read WITHOUT change tracking and referred to by id. EF re-checks
         // every tracked entity on each SaveChanges, so tracking the whole library made a scan quadratic in its
         // size (a rescan of 6000 unchanged files took 9 s). Rows are attached only when they actually change.
-        var rootUri = new Uri(root + Path.DirectorySeparatorChar).AbsoluteUri;
-        // Prefix match in memory with ordinal comparison: the SQLite LIKE ignores case, file systems may not.
-        var known = (await db.MediaSources.AsNoTracking().Where(s => s.Uri.StartsWith(rootUri)).ToListAsync(ct))
-            .Where(s => s.Uri.StartsWith(rootUri, StringComparison.Ordinal))
+        var known = (await db.MediaSources.AsNoTracking().Where(mayBeKnown).ToListAsync(ct))
+            .Where(s => isKnown(s.Uri))
             .ToDictionary(s => s.Uri);
 
         var artistIds = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);

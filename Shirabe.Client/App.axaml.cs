@@ -321,7 +321,7 @@ public partial class App : Application
                 new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library,
                     new PluginMetadataSource(plugins));
             var songs = new SongsViewModel(library, library, new FolderPicker(GetMainWindow), playerViewModel,
-                properties);
+                properties, new FilePicker(GetMainWindow));
             var playlists = new PlaylistsViewModel(library, playerViewModel, properties,
                 new FilePicker(GetMainWindow), library, appSettings);
             var home = new HomeViewModel(playerViewModel, null, library, library, playlists);

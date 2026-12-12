@@ -13,6 +13,13 @@ public interface IFolderScanner
         string folder, IProgress<ScanProgress>? progress = null, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Adds or updates these audio files, wherever they are, as <see cref="ScanFolderAsync"/> does for a folder; files
+    /// that are not audio are skipped. No other file is touched.
+    /// </summary>
+    Task<ScanResult> AddFilesAsync(IReadOnlyList<string> files, IProgress<ScanProgress>? progress = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Erases songs from the library: their places in playlists, edited details, documents and listening history go
     /// too. The files stay on disk, so scanning their folder again adds them as new songs.
     /// </summary>

@@ -70,6 +70,35 @@ public class SongsViewModelTests
     }
 
     [Fact]
+    public async Task Added_songs_are_the_chosen_files()
+    {
+        var picker = new FakeFilePicker { OpenManyResult = ["a.mp3", "b.flac"] };
+        var viewModel = new SongsViewModel(_library, _scanner, _picker, _playerViewModel, filePicker: picker);
+
+        await viewModel.AddSongsCommand.ExecuteAsync(null);
+
+        Assert.Equal(["a.mp3", "b.flac"], _scanner.AddedFiles);
+        Assert.Contains("*.flac", picker.LastOpenPattern!);
+    }
+
+    [Fact]
+    public async Task Dropped_songs_are_added_and_played_in_the_order_dropped()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "shirabe-drop");
+        var first = Path.Combine(folder, "z.mp3");
+        var second = Path.Combine(folder, "a.mp3");
+        TrackSummary At(string title, string path) => Track(title) with { MediaUri = new Uri(path).AbsoluteUri };
+        _library.Tracks = [At("Second", second), At("Other", Path.Combine(folder, "other.mp3")), At("First", first)];
+
+        await _viewModel.DropAsync([first, second, Path.Combine(folder, "cover.jpg")]);
+
+        Assert.Equal([first, second], _scanner.AddedFiles);
+        Assert.Equal(["First", "Second"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
+        Assert.Equal("First", _playerViewModel.CurrentTrack!.Title);
+        Assert.False(SongsViewModel.CanImport([Path.Combine(folder, "cover.jpg")]));
+    }
+
+    [Fact]
     public async Task An_empty_library_shows_the_empty_state()
     {
         await _viewModel.LoadAsync();

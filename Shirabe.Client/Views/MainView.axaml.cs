@@ -109,13 +109,11 @@ public partial class MainView : UserControl
     private static void OnDragOver(object? sender, DragEventArgs e) =>
         e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
 
-    // Only the first dropped file is played; queueing several files comes with the queue.
     private async void OnDrop(object? sender, DragEventArgs e)
     {
         Classes.Set("dragover", false);
-        var path = e.DataTransfer.TryGetFiles()?.Select(file => file.TryGetLocalPath())
-            .FirstOrDefault(p => p is not null);
-        if (path is not null && Player is { } player)
-            await player.OpenAsync(path);
+        var paths = e.DataTransfer.TryGetFiles()?.Select(file => file.TryGetLocalPath()).OfType<string>().ToList();
+        if (paths is not null && DataContext is MainViewModel viewModel)
+            await viewModel.DropAsync(paths);
     }
 }

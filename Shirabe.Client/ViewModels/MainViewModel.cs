@@ -394,6 +394,24 @@ public partial class MainViewModel : ViewModelBase
         return back is not null;
     }
 
+    /// <summary>
+    /// Files and folders dropped on the window are added to the library and played; anything else is only played.
+    /// </summary>
+    public async Task DropAsync(IReadOnlyList<string> paths)
+    {
+        if (paths.Count == 0) return;
+
+        if (Songs is not null && SongsViewModel.CanImport(paths))
+        {
+            await ShowSongsAsync(); // the Songs page shows how the adding goes
+            await Songs.DropAsync(paths);
+        }
+        else if (Player is not null)
+        {
+            await Player.OpenAsync(paths[0]);
+        }
+    }
+
     [RelayCommand]
     private async Task ShowHomeAsync()
     {

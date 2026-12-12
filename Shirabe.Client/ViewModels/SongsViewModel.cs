@@ -7,13 +7,14 @@ using Shirabe.Core.Library;
 
 namespace Shirabe.Client.ViewModels;
 
-/// <summary>Every playable recording in the library, plus adding music by scanning a folder.</summary>
+/// <summary>Every playable recording in the library, plus adding and removing music.</summary>
 public partial class SongsViewModel(
     ILibrary library,
     IFolderScanner scanner,
     IFolderPicker folderPicker,
     PlayerViewModel player,
-    Func<TrackSummary, PropertiesViewModel>? propertiesFactory = null) : SongPageViewModel(propertiesFactory)
+    Func<TrackSummary, PropertiesViewModel>? propertiesFactory = null,
+    IFilePicker? filePicker = null) : SongPageViewModel(propertiesFactory)
 {
     private CancellationTokenSource? _scanCancellation;
     private bool _loadFailed;
@@ -23,7 +24,7 @@ public partial class SongsViewModel(
     public partial IReadOnlyList<TrackSummary> Tracks { get; set; } = [];
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(AddFolderCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AddFolderCommand), nameof(AddSongsCommand))]
     [NotifyPropertyChangedFor(nameof(ShowEmptyState))]
     public partial bool IsScanning { get; set; }
 
@@ -75,12 +76,57 @@ public partial class SongsViewModel(
         }
     }
 
-    [RelayCommand(CanExecute = nameof(CanAddFolder))]
+    [RelayCommand(CanExecute = nameof(CanAdd))]
     private async Task AddFolderAsync()
     {
-        var folder = await folderPicker.PickFolderAsync();
-        if (folder is null) return;
+        if (await folderPicker.PickFolderAsync() is { } folder) await ImportAsync([folder], []);
+    }
 
+    [RelayCommand(CanExecute = nameof(CanAdd))]
+    private async Task AddSongsAsync()
+    {
+        if (filePicker is null) return;
+
+        var files = await filePicker.PickOpenManyAsync(Loc.Get("Songs_ChooseSongs"), Loc.Get("Songs_AudioFiles"),
+            [.. AudioFiles.Extensions.Select(extension => "*" + extension)]);
+        if (files.Count > 0) await ImportAsync([], files);
+    }
+
+    /// <summary>Whether anything here can go into the library: a folder, or an audio file.</summary>
+    public static bool CanImport(IReadOnlyList<string> paths) =>
+        paths.Any(path => Directory.Exists(path) || AudioFiles.IsAudio(path));
+
+    /// <summary>Adds dropped files and folders, then plays them from the first one.</summary>
+    public async Task DropAsync(IReadOnlyList<string> paths)
+    {
+        if (IsScanning)
+        {
+            ErrorMessage = Loc.Get("Songs_DropBusy");
+            return;
+        }
+
+        var folders = paths.Where(Directory.Exists).ToList();
+        if (!await ImportAsync(folders, [.. paths.Except(folders).Where(AudioFiles.IsAudio)])) return;
+
+        // In the order they were dropped; a folder's songs in the order of their paths.
+        var dropped = new List<TrackSummary>();
+        foreach (var path in paths)
+        {
+            var isFolder = folders.Contains(path);
+            var full = Path.GetFullPath(path);
+            var uri = new Uri(isFolder ? Path.TrimEndingDirectorySeparator(full) + Path.DirectorySeparatorChar : full)
+                .AbsoluteUri;
+            dropped.AddRange(Tracks
+                .Where(t => isFolder ? t.MediaUri.StartsWith(uri, StringComparison.Ordinal) : t.MediaUri == uri)
+                .OrderBy(t => t.MediaUri, StringComparer.Ordinal));
+        }
+
+        if (dropped.Count > 0) await player.PlayTracksAsync([.. dropped.DistinctBy(t => t.RecordingId)], 0);
+    }
+
+    // False when the person cancelled, or a folder could not be read; what was added until then is kept.
+    private async Task<bool> ImportAsync(IReadOnlyList<string> folders, IReadOnlyList<string> files)
+    {
         _scanCancellation = new CancellationTokenSource();
         IsScanning = true;
         ScanProcessed = 0;
@@ -96,9 +142,25 @@ public partial class SongsViewModel(
             ScanText = Loc.Get("Songs_ScanProgress", p.Processed, p.Total);
         }));
 
+        var done = false;
+        var scanning = "";
         try
         {
-            ScanText = Describe(await scanner.ScanFolderAsync(folder, progress, _scanCancellation.Token));
+            var results = new List<ScanResult>();
+            foreach (var folder in folders)
+            {
+                scanning = folder;
+                results.Add(await scanner.ScanFolderAsync(folder, progress, _scanCancellation.Token));
+            }
+
+            if (files.Count > 0)
+            {
+                scanning = files[0];
+                results.Add(await scanner.AddFilesAsync(files, progress, _scanCancellation.Token));
+            }
+
+            ScanText = Describe(results);
+            done = true;
         }
         catch (OperationCanceledException)
         {
@@ -107,7 +169,7 @@ public partial class SongsViewModel(
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             ScanText = null;
-            ErrorMessage = Loc.Get("Songs_ScanFailed", folder, ex.Message);
+            ErrorMessage = Loc.Get("Songs_ScanFailed", scanning, ex.Message);
         }
         finally
         {
@@ -117,9 +179,10 @@ public partial class SongsViewModel(
         }
 
         await LoadAsync(); // also after a cancel: what was scanned so far is kept
+        return done;
     }
 
-    private bool CanAddFolder() => !IsScanning;
+    private bool CanAdd() => !IsScanning;
 
     [RelayCommand]
     private void CancelScan() => _scanCancellation?.Cancel();
@@ -178,8 +241,11 @@ public partial class SongsViewModel(
     [RelayCommand]
     private async Task AddToQueueAsync(IReadOnlyList<TrackSummary> tracks) => await player.EnqueueAsync(tracks);
 
-    private static string Describe(ScanResult result)
+    private static string Describe(List<ScanResult> results)
     {
+        var result = new ScanResult(results.Sum(r => r.Added), results.Sum(r => r.Updated),
+            results.Sum(r => r.Unchanged), results.Sum(r => r.MarkedMissing), [.. results.SelectMany(r => r.Failed)],
+            [.. results.SelectMany(r => r.DocumentProblems ?? [])]);
         var parts = new List<string>
         {
             Loc.Get("Songs_ScanAdded", result.Added),

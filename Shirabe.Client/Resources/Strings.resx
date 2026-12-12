@@ -627,6 +627,14 @@
         <comment>Shown in place of the artist's name when a song has none (song list, queue, player bar).</comment></data>
     <data name="Songs_Cancel" xml:space="preserve"><value>Cancel</value>
         <comment>Button that stops the scan of a music folder that is in progress.</comment></data>
+    <data name="Songs_AddSongs" xml:space="preserve"><value>Add songs</value>
+        <comment>Button that opens a dialog for choosing single audio files to add to the library.</comment></data>
+    <data name="Songs_ChooseSongs" xml:space="preserve"><value>Choose songs</value>
+        <comment>Title of that file dialog.</comment></data>
+    <data name="Songs_AudioFiles" xml:space="preserve"><value>Audio files</value>
+        <comment>Name of the file type filter in that dialog.</comment></data>
+    <data name="Songs_DropBusy" xml:space="preserve"><value>Music is still being added. Drop these again when it has finished.</value>
+    </data>
     <data name="Songs_AddFolder" xml:space="preserve"><value>Add folder</value>
         <comment>Button that opens a dialog to choose a folder with music; the app then scans it and adds the songs to the library.</comment></data>
     <data name="Songs_Summary" xml:space="preserve"><value>In the library: {0:N0}</value>
