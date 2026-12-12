@@ -82,6 +82,9 @@ public sealed record TrackSummary(
 
     public int? TrackNumber { get; init; }
 
+    /// <summary>When the song came into the library; null when that was not stored, or outside the library.</summary>
+    public DateTimeOffset? AddedAt { get; init; }
+
     /// <summary>The artists <see cref="Artist"/> joins, main and featured, one by one; empty for a song outside the library.</summary>
     public IReadOnlyList<CreditedArtist> Artists
     {

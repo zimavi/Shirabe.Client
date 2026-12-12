@@ -85,6 +85,7 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
                     r.Duration,
                     r.Sources.OrderBy(s => s.IsMissing).ThenBy(s => s.Uri).Select(s => s.Uri).First(),
                     r.ArtworkFile == null ? null : Path.Combine(_artwork.Directory, r.ArtworkFile)),
+                r.AddedUtcTicks,
                 Place = r.ReleaseTracks.Select(t => new { t.DiscNumber, t.TrackNumber }).FirstOrDefault(),
                 Credits = r.Credits.Where(c => c.Role == CreditRoles.Artist || c.Role == CreditRoles.Featured)
                     .OrderBy(c => c.SortOrder).Select(c => new { c.Artist.Name, c.Role }).ToList(),
@@ -98,6 +99,7 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
             {
                 Artist = Resolution.Join(artists),
                 Artists = artists,
+                AddedAt = row.AddedUtcTicks is { } ticks ? new DateTimeOffset(ticks, TimeSpan.Zero) : null,
                 DiscNumber = row.Place?.DiscNumber,
                 TrackNumber = row.Place?.TrackNumber,
             };
@@ -272,6 +274,7 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
         int added = 0, updated = 0, unchanged = 0, processed = 0;
         var failed = new List<ScanFailure>();
         var seen = new HashSet<string>();
+        var now = DateTime.UtcNow.Ticks; // one for the whole scan: what arrives together sorts together
 
         try
         {
@@ -322,7 +325,7 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
                             ReadFileDocuments(file, tags.EmbeddedDocument, sidecar: true, embedded: true);
                         if (source is null)
                         {
-                            var recording = new Recording { Title = tags.Title };
+                            var recording = new Recording { Title = tags.Title, AddedUtcTicks = now };
                             Apply(recording, tags);
                             recording.Sources.Add(new MediaSource
                             {

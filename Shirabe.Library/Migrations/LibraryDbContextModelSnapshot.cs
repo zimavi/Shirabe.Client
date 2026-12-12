@@ -308,6 +308,9 @@ namespace Shirabe.Library.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("AddedUtcTicks")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ArtworkFile")
                         .HasColumnType("TEXT");
 

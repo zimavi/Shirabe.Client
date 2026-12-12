@@ -88,6 +88,35 @@ public class LibraryImportTests : IDisposable
     }
 
     [Fact]
+    public async Task A_song_keeps_the_time_it_was_added_and_songs_added_together_share_it()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var music = Path.Combine(_root, "music");
+        Directory.CreateDirectory(music);
+        var one = Path.Combine(music, "one.wav");
+        TestAudio.WriteWav(one, 1);
+        TestAudio.WriteWav(Path.Combine(music, "two.wav"), 1);
+        var database = Path.Combine(_root, "db", "library.db");
+        var library = LocalLibrary.Open(database);
+
+        var before = DateTimeOffset.UtcNow;
+        await library.ScanFolderAsync(music, cancellationToken: token);
+        var added = (await library.GetTracksAsync(token)).Select(t => t.AddedAt).ToList();
+        Assert.Equal(added[0], added[1]);
+        Assert.InRange(added[0]!.Value, before, DateTimeOffset.UtcNow);
+
+        TestAudio.WriteWav(one, 2); // changed, so it is read again
+        Assert.Equal(1, (await library.ScanFolderAsync(music, cancellationToken: token)).Updated);
+        Assert.All(await library.GetTracksAsync(token), t => Assert.Equal(added[0], t.AddedAt));
+
+        // Songs from before the time was stored have none.
+        var options = new DbContextOptionsBuilder<LibraryDbContext>().UseSqlite($"Data Source={database}").Options;
+        await using (var db = new LibraryDbContext(options))
+            await db.Recordings.ExecuteUpdateAsync(s => s.SetProperty(r => r.AddedUtcTicks, (long?)null), token);
+        Assert.All(await library.GetTracksAsync(token), t => Assert.Null(t.AddedAt));
+    }
+
+    [Fact]
     public async Task Removing_a_song_erases_what_hangs_off_it_and_keeps_the_file()
     {
         var token = TestContext.Current.CancellationToken;

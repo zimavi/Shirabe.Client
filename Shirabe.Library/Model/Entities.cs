@@ -34,6 +34,10 @@ public class Recording
 
     public TimeSpan? Duration { get; set; }
 
+    /// <summary>When the song came into the library, as UTC ticks. Null for songs from before this was stored. Set once:
+    /// a rescan leaves it.</summary>
+    public long? AddedUtcTicks { get; set; }
+
     /// <summary>Name of the cover image in the artwork cache (&lt;sha256&gt;.jpg), taken from the file's embedded picture.</summary>
     public string? ArtworkFile { get; set; }
 
