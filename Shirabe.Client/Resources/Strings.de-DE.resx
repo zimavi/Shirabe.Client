@@ -657,9 +657,9 @@
         <comment>Button over the lyrics, shown after the person scrolls them by hand. Pressing it makes the lyrics scroll along with the song again. Keep it short.</comment></data>
   <!-- Home page -->
   <data name="Home_DropTitle" xml:space="preserve"><value>Audiodatei hier ablegen,</value>
-        <comment>Large text on the start page's drop area. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
+        <comment>Small text on the start page when there is no music yet. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
   <data name="Home_DropHint" xml:space="preserve"><value>um Musik zu hören</value>
-        <comment>Second line under Home_DropTitle. It continues the sentence of the line above it.</comment></data>
+        <comment>Follows Home_DropTitle on the same line and continues its sentence.</comment></data>
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Keine Wiedergabe</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
