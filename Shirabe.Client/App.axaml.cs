@@ -334,6 +334,7 @@ public partial class App : Application
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
             StartRecording(new PlayRecorder(playerViewModel, appSettings, library));
+            settings.General.History = library;
             return shell;
         }
         catch (Exception ex)

@@ -72,21 +72,36 @@ public sealed partial class LocalLibrary : IPlayHistory
 
         // The copies made before migrations (see Open) hold the history too.
         var path = Path.GetFullPath(db.Database.GetDbConnection().DataSource);
+        SqliteException? failure = null;
         foreach (var copy in Directory.GetFiles(Path.GetDirectoryName(path)!, $"{Path.GetFileName(path)}.bak-*"))
         {
-            // No pool: the file must be let go of at once.
-            var address = new SqliteConnectionStringBuilder { DataSource = copy, Pooling = false }.ToString();
-            await using var connection = new SqliteConnection(address);
-            await connection.OpenAsync(cancellationToken);
-
-            await using var command = connection.CreateCommand();
-            command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Plays'";
-            if ((long)(await command.ExecuteScalarAsync(cancellationToken))! == 0) continue; // from before history
-
-            command.CommandText = "DELETE FROM Plays";
-            await command.ExecuteNonQueryAsync(cancellationToken);
-            await EraseDeletedAsync(connection, cancellationToken);
+            try
+            {
+                await ClearCopyAsync(copy, cancellationToken);
+            }
+            catch (SqliteException ex)
+            {
+                failure = ex; // a damaged copy must not keep the others from being cleared
+            }
         }
+
+        if (failure is not null) throw failure;
+    }
+
+    private static async Task ClearCopyAsync(string copy, CancellationToken cancellationToken)
+    {
+        // No pool: the file must be let go of at once.
+        var address = new SqliteConnectionStringBuilder { DataSource = copy, Pooling = false }.ToString();
+        await using var connection = new SqliteConnection(address);
+        await connection.OpenAsync(cancellationToken);
+
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Plays'";
+        if ((long)(await command.ExecuteScalarAsync(cancellationToken))! == 0) return; // from before history
+
+        command.CommandText = "DELETE FROM Plays";
+        await command.ExecuteNonQueryAsync(cancellationToken);
+        await EraseDeletedAsync(connection, cancellationToken);
     }
 
     // A deleted row stays readable in the file, and in its write-ahead log, until both are rewritten.

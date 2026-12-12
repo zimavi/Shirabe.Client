@@ -1,13 +1,18 @@
 using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
+using Shirabe.Core.Library;
 
 namespace Shirabe.Client.ViewModels;
 
-public sealed class GeneralSettingsViewModel : SettingsPageViewModel
+public sealed partial class GeneralSettingsViewModel : SettingsPageViewModel
 {
     public GeneralSettingsViewModel(AppSettings settings) : base("General_Title", "General_Description",
         "Icon.Settings.General")
@@ -28,6 +33,48 @@ public sealed class GeneralSettingsViewModel : SettingsPageViewModel
     public bool IsMachineTranslated => Loc.IsMachineTranslated(Loc.Instance.InUse);
 
     public AppSettings Settings { get; }
+
+    /// <summary>The listening history, to clear it; null when there is no library to keep one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHistory))]
+    public partial IPlayHistory? History { get; set; }
+
+    public bool HasHistory => History is not null;
+
+    [ObservableProperty]
+    public partial bool IsConfirmingClear { get; set; }
+
+    /// <summary>How the last clearing went, or null before one.</summary>
+    [ObservableProperty]
+    public partial string? ClearResult { get; private set; }
+
+    [RelayCommand]
+    private void AskClear()
+    {
+        ClearResult = null;
+        IsConfirmingClear = true;
+    }
+
+    [RelayCommand]
+    private void CancelClear() => IsConfirmingClear = false;
+
+    [RelayCommand]
+    private async Task ConfirmClearAsync()
+    {
+        IsConfirmingClear = false;
+        if (History is not { } history) return;
+
+        try
+        {
+            await Task.Run(() => history.ClearAsync()); // rewrites the database: not on the UI thread
+            ClearResult = Loc.Get("General_HistoryCleared");
+        }
+        catch (Exception ex) when (ex is SqliteException or DbUpdateException or IOException
+                                       or UnauthorizedAccessException)
+        {
+            ClearResult = Loc.Get("General_ClearHistoryFailed", ex.Message);
+        }
+    }
 
     /// <summary>"System default" first, then every language the app ships with.</summary>
     public IReadOnlyList<LanguageOption> Languages { get; }

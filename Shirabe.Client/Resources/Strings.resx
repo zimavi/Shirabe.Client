@@ -336,6 +336,24 @@
         <comment>Name of an on/off switch. Also its accessible name. "Immersive mode" is the large "now playing" view.</comment></data>
     <data name="General_KeepAwakeDescription" xml:space="preserve"><value>While immersive mode shows a song that is playing, the screen does not dim, lock or sleep from being idle. Some desktops ignore this.</value>
         <comment>Explanation under the "Keep the screen on in immersive mode" switch.</comment></data>
+    <data name="General_SectionHistory" xml:space="preserve"><value>LISTENING HISTORY</value>
+        <comment>Small heading above the settings about the record of what was listened to. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="General_KeepHistory" xml:space="preserve"><value>Keep listening history</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+    <data name="General_KeepHistoryDescription" xml:space="preserve"><value>Remembers what you listen to, on this computer only. Off: nothing new is recorded, and what is already there stays.</value>
+        <comment>Explanation under the "Keep listening history" switch. "Off" means the switch is turned off.</comment></data>
+    <data name="General_ClearHistory" xml:space="preserve"><value>Clear history</value>
+        <comment>Name of a row, and of the buttons that erase the listening history.</comment></data>
+    <data name="General_ClearHistoryDescription" xml:space="preserve"><value>Erases everything recorded so far. Your library and playlists are not touched.</value>
+        <comment>Explanation under "Clear history".</comment></data>
+    <data name="General_ClearHistoryConfirm" xml:space="preserve"><value>Erase the whole listening history? This cannot be undone.</value>
+        <comment>Question shown before the listening history is erased.</comment></data>
+    <data name="General_Cancel" xml:space="preserve"><value>Cancel</value>
+        <comment>Button that closes the question about erasing the history without erasing it.</comment></data>
+    <data name="General_HistoryCleared" xml:space="preserve"><value>Listening history cleared.</value>
+        <comment>Shown after the listening history was erased.</comment></data>
+    <data name="General_ClearHistoryFailed" xml:space="preserve"><value>Not all of the history could be erased: {0}</value>
+        <comment>Shown when erasing failed. {0} is the error message from the system.</comment></data>
     <data name="General_SectionLanguage" xml:space="preserve"><value>LANGUAGE</value>
         <comment>Small heading above the language setting. Keep it uppercase if the language has letter case.</comment></data>
     <data name="General_Language" xml:space="preserve"><value>Language</value>

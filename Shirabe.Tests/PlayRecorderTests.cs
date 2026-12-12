@@ -18,7 +18,7 @@ public class PlayRecorderTests
             TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromHours(3), "test", "test");
     }
 
-    private sealed class History : IPlayHistory
+    internal sealed class History : IPlayHistory
     {
         public List<Play> Plays { get; } = [];
         public int Updates { get; private set; }
@@ -41,7 +41,14 @@ public class PlayRecorderTests
         public Task<IReadOnlyList<Play>> GetPlaysAsync(DateTimeOffset since,
             CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Play>>(Plays);
 
-        public Task ClearAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Exception? ClearFailure { get; set; }
+
+        public Task ClearAsync(CancellationToken cancellationToken = default)
+        {
+            if (ClearFailure is not null) return Task.FromException(ClearFailure);
+            Plays.Clear();
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>A recorder over the fake player, whose songs are 120 s long.</summary>

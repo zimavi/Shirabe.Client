@@ -92,6 +92,23 @@ public class PlayHistoryTests : IDisposable
         Assert.All(Directory.GetFiles(Path.GetDirectoryName(_dbPath)!), file => Assert.False(Contains(file, secret)));
     }
 
+    [Fact]
+    public async Task A_damaged_copy_is_reported_and_the_others_are_still_cleared()
+    {
+        var (library, id) = await OpenAsync();
+        const string secret = "heard-only-by-the-history";
+        await library.AddAsync(PlayOf(id, Evening, secret), Token);
+        SqliteConnection.ClearAllPools();
+        await File.WriteAllTextAsync(_dbPath + ".bak-20250101000000", new string('x', 4096), Token); // listed first
+        var copy = _dbPath + ".bak-20260101000000";
+        File.Copy(_dbPath, copy);
+
+        await Assert.ThrowsAsync<SqliteException>(() => library.ClearAsync(Token));
+
+        Assert.False(Contains(copy, secret));
+        Assert.Empty(await library.GetPlaysAsync(DateTimeOffset.MinValue, Token));
+    }
+
     private static bool Contains(string path, string text) =>
         File.ReadAllBytes(path).AsSpan().IndexOf(Encoding.UTF8.GetBytes(text)) >= 0;
 }
