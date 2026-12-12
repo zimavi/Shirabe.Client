@@ -48,6 +48,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ScrobblingEnabled { get; set; } = true;
 
+    /// <summary>Keep a history of what was listened to, on this computer only (see <see cref="PlayRecorder"/>).</summary>
+    [ObservableProperty]
+    public partial bool KeepPlayHistory { get; set; } = true;
+
     /// <summary>
     /// Download the covers that a song's metadata or an imported playlist file links to (the host of the link sees the
     /// user's address).

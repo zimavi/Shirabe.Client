@@ -333,6 +333,8 @@ public partial class App : Application
                 metadata: library);
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
+            StartRecording(new PlayRecorder(playerViewModel, appSettings, library));
+            settings.General.History = library;
             return shell;
         }
         catch (Exception ex)
@@ -371,6 +373,13 @@ public partial class App : Application
             return true; // for as long as the app runs
         }, TimeSpan.FromSeconds(1));
     }
+
+    private static void StartRecording(PlayRecorder recorder) =>
+        DispatcherTimer.Run(() =>
+        {
+            _ = recorder.TickAsync();
+            return true; // for as long as the app runs
+        }, TimeSpan.FromSeconds(1));
 
     private static void OpenInBrowser(string address)
     {

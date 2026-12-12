@@ -30,6 +30,29 @@
         </StackPanel>
 
         <StackPanel Spacing="6">
+            <TextBlock Classes="section" Text="{loc:T General_SectionHistory}" />
+            <views:SettingRow Title="{loc:T General_KeepHistory}" Description="{loc:T General_KeepHistoryDescription}">
+                <ToggleSwitch IsChecked="{Binding Settings.KeepPlayHistory}"
+                              AutomationProperties.Name="{loc:T General_KeepHistory}" />
+            </views:SettingRow>
+            <views:SettingRow Title="{loc:T General_ClearHistory}" Description="{loc:T General_ClearHistoryDescription}"
+                              IsVisible="{Binding HasHistory}">
+                <Button Content="{loc:T General_ClearHistory}" Command="{Binding AskClearCommand}" />
+            </views:SettingRow>
+            <StackPanel Spacing="8" Margin="16,0" IsVisible="{Binding IsConfirmingClear}">
+                <TextBlock Text="{loc:T General_ClearHistoryConfirm}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Classes="quiet" Content="{loc:T General_Cancel}" Command="{Binding CancelClearCommand}" />
+                    <Button Classes="accent" Content="{loc:T General_ClearHistory}"
+                            Command="{Binding ConfirmClearCommand}" />
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Text="{Binding ClearResult}" TextWrapping="Wrap" FontSize="12" Margin="16,0"
+                       IsVisible="{Binding ClearResult, Converter={x:Static ObjectConverters.IsNotNull}}"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
             <TextBlock Classes="section" Text="{loc:T General_SectionLanguage}" />
             <views:SettingRow Title="{loc:T General_Language}" Description="{loc:T General_LanguageDescription}">
                 <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="160"
