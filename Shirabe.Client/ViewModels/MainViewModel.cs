@@ -368,7 +368,7 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>
     /// Escape: closes the shell's dialog, else immersive mode, else the queue or lyrics panel, else leaves the open album,
-    /// artist or playlist. False when there was none of these.
+    /// artist or playlist, or the grid of everything added. False when there was none of these.
     /// </summary>
     public bool GoBack()
     {
@@ -397,6 +397,7 @@ public partial class MainViewModel : ViewModelBase
             AlbumsViewModel { IsAlbumOpen: true, Properties: null } albums => albums.BackCommand,
             ArtistsViewModel { IsArtistOpen: true, Properties: null } artists => artists.BackCommand,
             PlaylistsViewModel { IsPlaylistOpen: true, Properties: null } playlists => playlists.BackCommand,
+            HomeViewModel { ShowsAllAdded: true } home => home.HideAllAddedCommand,
             _ => null,
         };
         back?.Execute(null);
@@ -425,6 +426,7 @@ public partial class MainViewModel : ViewModelBase
     private async Task ShowHomeAsync()
     {
         ForgetHistory();
+        _home.ShowsAllAdded = false;
         CurrentPage = _home;
         await _home.LoadAsync();
     }

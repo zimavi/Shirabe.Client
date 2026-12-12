@@ -1,3 +1,4 @@
+using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 
@@ -82,6 +83,34 @@ public class HomeViewModelTests
 
         _home.Added[2].Open.Execute(_home.Added[2].Parameter);
         Assert.Equal(loose, _player.CurrentTrack);
+    }
+
+    [Fact]
+    public async Task View_all_holds_everything_added_and_back_from_an_album_returns_to_it()
+    {
+        var added = new DateTimeOffset(2026, 12, 13, 0, 0, 0, TimeSpan.Zero);
+        var inAlbum = Song("in") with { AddedAt = added.AddDays(1) };
+        _library.Tracks = [inAlbum, .. Enumerable.Range(0, 30).Select(i => Song($"s{i:00}") with { AddedAt = added })];
+        _library.Albums = [new AlbumSummary(Guid.NewGuid(), "Album", null, null, [new AlbumTrack(inAlbum, 1, 1)])];
+        var albums = new AlbumsViewModel(_library, _player, new AppSettings());
+        var main = new MainViewModel(_player, null, null, albums: albums, home: _home);
+        await _home.LoadAsync();
+
+        _home.ShowAllAddedCommand.Execute(null);
+
+        Assert.Equal(31, _home.AddedRows.Sum(r => r.Cards.Count));
+        var shown = _home.Added;
+        await _home.LoadAsync(); // as when a song starts
+        Assert.Same(shown, _home.Added);
+
+        _home.Added[0].Open.Execute(_home.Added[0].Parameter);
+        Assert.Same(albums, main.CurrentPage);
+        await albums.BackCommand.ExecuteAsync(null);
+        Assert.Same(_home, main.CurrentPage);
+        Assert.True(_home.ShowsAllAdded);
+
+        Assert.True(main.GoBack()); // Escape
+        Assert.False(_home.ShowsAllAdded);
     }
 
     [Fact]

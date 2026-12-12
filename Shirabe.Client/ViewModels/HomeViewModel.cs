@@ -14,6 +14,9 @@ namespace Shirabe.Client.ViewModels;
 public sealed record HomeCard(
     string Title, string? Artist, string? ArtworkPath, object Parameter, ICommand Open, ICommand Play);
 
+/// <summary>One row of the grid of everything added.</summary>
+public sealed record HomeRow(IReadOnlyList<HomeCard> Cards);
+
 /// <summary>
 /// The landing page: carry on listening, what was played and added lately, and the playlists. Everything but the player is null
 /// when the library could not be opened.
@@ -21,7 +24,6 @@ public sealed record HomeCard(
 public partial class HomeViewModel : ViewModelBase
 {
     private const int RecentKept = 24; // more than a wide window shows: songs since removed drop out
-    private const int AddedKept = 24; // likewise more than a row
     private const int PlaylistsShown = 3;
 
     private readonly ILibrary? _library;
@@ -63,13 +65,22 @@ public partial class HomeViewModel : ViewModelBase
 
     /// <summary>The albums, and the songs in no album, added to the library last; newest first.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShownAdded), nameof(HasAdded))]
+    [NotifyPropertyChangedFor(nameof(ShownAdded), nameof(HasAdded), nameof(AddedRows))]
     public partial IReadOnlyList<HomeCard> Added { get; private set; } = [];
 
     /// <summary>One row of <see cref="Added"/>.</summary>
     public IReadOnlyList<HomeCard> ShownAdded => [.. Added.Take(Columns)];
 
     public bool HasAdded => Added.Count > 0;
+
+    /// <summary>The page shows all of <see cref="Added"/> instead of the start page.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AddedRows))]
+    public partial bool ShowsAllAdded { get; set; }
+
+    /// <summary>All of <see cref="Added"/> in rows, so that only those in sight are built.</summary>
+    public IReadOnlyList<HomeRow> AddedRows =>
+        ShowsAllAdded ? [.. Added.Chunk(Columns).Select(cards => new HomeRow(cards))] : [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPlaylists))]
@@ -87,7 +98,7 @@ public partial class HomeViewModel : ViewModelBase
     public bool ShowDropHint => !HasLibrary || IsLibraryEmpty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShownRecent), nameof(ShownAdded))]
+    [NotifyPropertyChangedFor(nameof(ShownRecent), nameof(ShownAdded), nameof(AddedRows))]
     public partial int Columns { get; private set; } = 5;
 
     [ObservableProperty]
@@ -127,7 +138,8 @@ public partial class HomeViewModel : ViewModelBase
             var byId = tracks.DistinctBy(t => t.RecordingId).ToDictionary(t => t.RecordingId);
             Recent = [.. ids.Where(byId.ContainsKey).Select(id => byId[id])];
 
-            await LoadAddedAsync(tracks);
+            // Not under an open grid: a song starting would rebuild it and lose the place scrolled to.
+            if (!ShowsAllAdded) await LoadAddedAsync(tracks);
 
             Playlists = _playlistsPage is null
                 ? []
@@ -157,7 +169,6 @@ public partial class HomeViewModel : ViewModelBase
             .. tracks.Where(t => t.AddedAt is not null && !inAlbum.Contains(t.RecordingId))
                 .DistinctBy(t => t.RecordingId)
                 .OrderByDescending(t => t.AddedAt).ThenBy(t => t.Title, byTitle)
-                .Take(AddedKept)
         ];
 
         var cards = albums.Where(a => a.AddedAt is not null)
@@ -165,11 +176,7 @@ public partial class HomeViewModel : ViewModelBase
                 a.Title, a.Artist, a.ArtworkPath, a, OpenAlbumCommand, PlayAlbumCommand)))
             .Concat(_addedSongs.Select(t => (At: t.AddedAt, Card: new HomeCard(
                 t.Title, t.Artist, t.ArtworkPath, t, PlayAddedCommand, PlayAddedCommand))));
-        Added =
-        [
-            .. cards.OrderByDescending(c => c.At).ThenBy(c => c.Card.Title, byTitle)
-                .Take(AddedKept).Select(c => c.Card)
-        ];
+        Added = [.. cards.OrderByDescending(c => c.At).ThenBy(c => c.Card.Title, byTitle).Select(c => c.Card)];
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
@@ -226,6 +233,12 @@ public partial class HomeViewModel : ViewModelBase
         if (album is not null && Player is not null)
             await Player.PlayAllAsync([.. album.Tracks.Select(t => t.Track)], false);
     }
+
+    [RelayCommand]
+    private void ShowAllAdded() => ShowsAllAdded = true;
+
+    [RelayCommand]
+    private void HideAllAdded() => ShowsAllAdded = false;
 
     [RelayCommand]
     private async Task PlayPlaylistAsync(PlaylistSummary? playlist)
