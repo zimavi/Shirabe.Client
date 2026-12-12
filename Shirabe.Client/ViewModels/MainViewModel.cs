@@ -157,10 +157,11 @@ public partial class MainViewModel : ViewModelBase
     private void ListInSidebar()
     {
         var playlists = PlaylistActions?.Playlists ?? [];
-        // Songs coming and going change nothing here, and building the entries anew would drop the keyboard focus.
-        if (playlists.Select(p => (p.Id, p.Name)).SequenceEqual(SidebarPlaylists.Select(p => (p.Id, p.Name)))) return;
+        // Most changes of songs change nothing here, and building the entries anew would drop the keyboard focus.
+        if (playlists.Select(p => (p.Id, p.Name, p.ArtworkPath))
+            .SequenceEqual(SidebarPlaylists.Select(p => (p.Id, p.Name, p.ArtworkPath)))) return;
 
-        SidebarPlaylists = [.. playlists.Select(p => new SidebarPlaylist(p.Id, p.Name))];
+        SidebarPlaylists = [.. playlists.Select(p => new SidebarPlaylist(p.Id, p.Name, p.ArtworkPath))];
         MarkSidebar();
     }
 
@@ -450,6 +451,19 @@ public partial class MainViewModel : ViewModelBase
         if (CurrentPage == Playlists) Playlists!.Close();
         CurrentPage = Playlists!;
         await Playlists!.LoadAsync();
+    }
+
+    /// <summary>The sidebar's "New playlist": asks for the name over the page shown, then shows the new playlist.</summary>
+    [RelayCommand(CanExecute = nameof(HasPlaylists))]
+    private void CreatePlaylist()
+    {
+        Playlists!.NewCommand.Execute(null); // opens the dialog, and remembers what to open once it is saved
+        if (Dialog is { } dialog)
+            dialog.Saved += (_, _) =>
+            {
+                ForgetHistory();
+                CurrentPage = Playlists;
+            };
     }
 
     /// <summary>Goes straight to a playlist chosen in the sidebar.</summary>

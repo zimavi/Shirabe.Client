@@ -82,7 +82,11 @@ public partial class PlayerViewModel : ViewModelBase
 
     /// <summary>The song that is loaded, playing or not; null until the first one.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAddToPlaylist))]
     public partial TrackSummary? CurrentTrack { get; set; }
+
+    /// <summary>Playlists hold songs of the library only; a dropped file is not one.</summary>
+    public bool CanAddToPlaylist => CurrentTrack is { } track && track.Artist != DroppedFileArtist;
 
     /// <summary>Songs were put into a queue that already had one; starting playback is not this.</summary>
     public event EventHandler? Queued;

@@ -80,19 +80,31 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:SidebarPlaylist">
-                                <!-- Set in under "Playlists", in line with its text -->
-                                <Button Classes="nav" Classes.selected="{Binding IsSelected}" Padding="42,7,12,7"
+                                <!-- The cover sits where the icons above are, the name where their text is -->
+                                <Button Classes="nav" Classes.selected="{Binding IsSelected}" Padding="7,4,12,4"
                                         HorizontalContentAlignment="Stretch"
                                         Command="{Binding $parent[views:SidebarView].((vm:MainViewModel)DataContext).ShowPlaylistCommand}"
                                         CommandParameter="{Binding}" ToolTip.Tip="{Binding Name}"
                                         AutomationProperties.Name="{Binding Name}">
-                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                                        <views:CoverView Width="28" Height="28" ArtworkPath="{Binding ArtworkPath}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
                     <TextBlock Classes="section" Text="{loc:T Nav_SectionCreate}" Margin="12,22,0,6" />
+
+                    <Button Classes="nav" Command="{Binding CreatePlaylistCommand}" IsVisible="{Binding HasPlaylists}"
+                            AutomationProperties.Name="{loc:T Playlists_New}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <PathIcon Data="{DynamicResource Icon.Add}" Width="18" Height="18" />
+                            <TextBlock Text="{loc:T Playlists_New}" />
+                        </StackPanel>
+                    </Button>
 
                     <Button Classes="nav" Classes.selected="{Binding IsStudioSelected}"
                             Command="{Binding ShowStudioCommand}" AutomationProperties.Name="{loc:T Nav_Studio}">

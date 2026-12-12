@@ -15,20 +15,26 @@ internal static class PlaylistMenu
         item.IsVisible = actions is not null && tracks.Count > 0;
         if (actions is null || tracks.Count == 0) return;
 
-        item.Items.Add(new MenuItem
+        foreach (var entry in Items(tracks, actions)) item.Items.Add(entry);
+    }
+
+    /// <summary>The choices themselves, for a menu that is nothing else.</summary>
+    public static IEnumerable<Control> Items(IReadOnlyList<TrackSummary> tracks, PlaylistActions actions)
+    {
+        yield return new MenuItem
         {
             Header = Loc.Get("Playlists_NewForSongs"),
             Command = actions.NewCommand,
             CommandParameter = tracks,
-        });
-        if (actions.Playlists.Count > 0) item.Items.Add(new Separator());
+        };
+        if (actions.Playlists.Count > 0) yield return new Separator();
         foreach (var playlist in actions.Playlists)
             // In a TextBlock: a plain header would take an underscore in the name for an access key.
-            item.Items.Add(new MenuItem
+            yield return new MenuItem
             {
                 Header = new TextBlock { Text = playlist.Name },
                 Command = actions.AddCommand,
                 CommandParameter = new PlaylistAddition(playlist, tracks),
-            });
+            };
     }
 }

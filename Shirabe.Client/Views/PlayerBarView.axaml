@@ -6,7 +6,7 @@
              xmlns:views="using:Shirabe.Client.Views"
              xmlns:conv="using:Shirabe.Client.Converters"
              xmlns:loc="using:Shirabe.Client.Localization"
-             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="88"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="76"
              x:Class="Shirabe.Client.Views.PlayerBarView"
              x:DataType="vm:PlayerViewModel">
     <Border Background="{DynamicResource PanelBrush}"
@@ -14,14 +14,15 @@
             BorderThickness="1"
             CornerRadius="16"
             Margin="10,0,10,10"
-            Height="88"
+            Height="76"
             Padding="16,0">
-        <Grid VerticalAlignment="Center">
+        <Grid x:Name="Columns" VerticalAlignment="Center">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="2*" />
-                <!-- Wide enough for the buttons and the volume slider in the narrowest window -->
-                <ColumnDefinition Width="*" MinWidth="312" />
+                <ColumnDefinition Width="1.6*" />
+                <!-- Wide enough for the buttons and the volume slider in the narrowest window; the code-behind widens
+                     it where the Lyrics button has its label -->
+                <ColumnDefinition Width="*" MinWidth="340" />
             </Grid.ColumnDefinitions>
 
             <!-- Now playing -->
@@ -29,26 +30,41 @@
                 <views:CoverView Width="56" Height="56" ArtworkPath="{Binding ArtworkPath}"
                                  ToolTip.Tip="{Binding ArtworkPath, Converter={x:Static conv:CoverTooltipConverter.Instance}}"
                                  ToolTip.Placement="Top" ToolTip.ShowDelay="300" />
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" HorizontalAlignment="Left"
-                               TextTrimming="CharacterEllipsis" MaxWidth="240" />
-                    <!-- The artist; replaced by the reason when the last attempt to play failed -->
-                    <Panel IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNull}}">
-                        <views:ArtistLinks Artists="{Binding CurrentTrack.Artists}" MaxWidth="240"
-                                           HorizontalAlignment="Left" TextElement.FontSize="12"
-                                           TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
-                                           Command="{Binding ShowArtistCommand}" />
-                        <!-- A song outside the library has no artists to link to -->
-                        <TextBlock Text="{Binding Subtitle}" FontSize="12" MaxWidth="240" HorizontalAlignment="Left"
-                                   TextTrimming="CharacterEllipsis"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   IsVisible="{Binding !CurrentTrack.Artists.Count, FallbackValue=True}" />
-                    </Panel>
-                    <TextBlock Text="{Binding ErrorMessage}" FontSize="12" MaxWidth="240" MaxLines="2" HorizontalAlignment="Left"
-                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="IndianRed"
-                               ToolTip.Tip="{Binding ErrorMessage}"
-                               IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </StackPanel>
+                <!-- Left-aligned as a whole, so that the button follows the text rather than the column's far end -->
+                <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" HorizontalAlignment="Left">
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" HorizontalAlignment="Left"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                        <!-- The artist; replaced by the reason when the last attempt to play failed -->
+                        <Panel IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNull}}">
+                            <views:ArtistLinks Artists="{Binding CurrentTrack.Artists}" MaxWidth="240"
+                                               HorizontalAlignment="Left" TextElement.FontSize="12"
+                                               TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Command="{Binding ShowArtistCommand}" />
+                            <!-- A song outside the library has no artists to link to -->
+                            <TextBlock Text="{Binding Subtitle}" FontSize="12" MaxWidth="240" HorizontalAlignment="Left"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       IsVisible="{Binding !CurrentTrack.Artists.Count, FallbackValue=True}" />
+                        </Panel>
+                        <TextBlock Text="{Binding ErrorMessage}" FontSize="12" MaxWidth="240" MaxLines="2" HorizontalAlignment="Left"
+                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="IndianRed"
+                                   ToolTip.Tip="{Binding ErrorMessage}"
+                                   IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <Button x:Name="AddButton" Grid.Column="1" Classes="icon" VerticalAlignment="Center"
+                            Click="OnAddToPlaylist" ToolTip.Tip="{loc:T Playlists_AddTo}"
+                            AutomationProperties.Name="{loc:T Playlists_AddTo}">
+                        <Button.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="CanAddToPlaylist" />
+                                <Binding Path="$parent[views:MainView].((vm:MainViewModel)DataContext).HasPlaylists"
+                                         FallbackValue="False" />
+                            </MultiBinding>
+                        </Button.IsVisible>
+                        <PathIcon Data="{DynamicResource Icon.PlaylistAdd}" />
+                    </Button>
+                </Grid>
             </Grid>
 
             <!-- Transport and progress -->
@@ -61,9 +77,13 @@
             <!-- Queue and volume -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
                         HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Classes="icon" Classes.active="{Binding IsLyricsOpen}" Command="{Binding ToggleLyricsCommand}"
+                <Button Classes="pill" Classes.active="{Binding IsLyricsOpen}" Command="{Binding ToggleLyricsCommand}"
                         ToolTip.Tip="{loc:Hint Lyrics}" AutomationProperties.Name="{loc:T Player_Lyrics}">
-                    <PathIcon Data="{DynamicResource Icon.Lyrics}" />
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Data="{DynamicResource Icon.Lyrics}" Width="18" Height="18" />
+                        <TextBlock x:Name="LyricsLabel" Text="{loc:T Player_Lyrics}" FontSize="13" MaxWidth="72"
+                                   Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
                 </Button>
                 <Button Classes="icon" Classes.active="{Binding IsQueueOpen}" Command="{Binding ToggleQueueCommand}"
                         ToolTip.Tip="{loc:Hint Queue}" AutomationProperties.Name="{loc:T Player_Queue}">
