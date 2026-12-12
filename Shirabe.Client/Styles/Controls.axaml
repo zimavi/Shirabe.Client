@@ -3,13 +3,13 @@
         xmlns:views="using:Shirabe.Client.Views"
         xmlns:immersive="using:Shirabe.Client.Immersive">
     <Styles.Resources>
-        <!-- Horizontal slider: thin track, accent fill. A ControlTheme, because a plain Style cannot replace
+        <!-- Horizontal slider: accent fill, ringed thumb. A ControlTheme, because a plain Style cannot replace
              Fluent's template. Same part names as Fluent's, so seeking and dragging keep working. -->
         <ControlTheme x:Key="ShirabeSlider" TargetType="Slider">
             <Setter Property="Template">
                 <ControlTemplate>
                     <Grid Height="20" Background="Transparent">
-                        <Border Height="4" CornerRadius="2" VerticalAlignment="Center"
+                        <Border Height="6" CornerRadius="3" VerticalAlignment="Center"
                                 Background="{DynamicResource TrackBrush}" />
                         <Track Name="PART_Track" Orientation="Horizontal" VerticalAlignment="Center"
                                Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
@@ -19,7 +19,7 @@
                                               HorizontalAlignment="Stretch" VerticalAlignment="Center" Padding="0">
                                     <RepeatButton.Template>
                                         <ControlTemplate>
-                                            <Border Height="4" CornerRadius="2" Margin="0,0,-6,0"
+                                            <Border Height="6" CornerRadius="3" Margin="0,0,-7,0"
                                                     Background="{DynamicResource AccentBrush}" />
                                         </ControlTemplate>
                                     </RepeatButton.Template>
@@ -30,15 +30,16 @@
                                               HorizontalAlignment="Stretch" VerticalAlignment="Center" Padding="0">
                                     <RepeatButton.Template>
                                         <ControlTemplate>
-                                            <Border Height="4" Background="Transparent" />
+                                            <Border Height="6" Background="Transparent" />
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>
                             </Track.IncreaseButton>
-                            <Thumb Name="thumb" Width="12" Height="12">
+                            <Thumb Name="thumb" Width="14" Height="14">
                                 <Thumb.Template>
                                     <ControlTemplate>
-                                        <Ellipse Fill="{DynamicResource TextPrimaryBrush}" />
+                                        <Ellipse Fill="{DynamicResource TextPrimaryBrush}"
+                                                 Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" />
                                     </ControlTemplate>
                                 </Thumb.Template>
                             </Thumb>
@@ -48,6 +49,13 @@
             </Setter>
         </ControlTheme>
     </Styles.Resources>
+
+    <!-- Every button is a soft pill unless its class says otherwise, so this stays above the classes. The fills are set
+         in Appearance, under Fluent's names. -->
+    <Style Selector="Button">
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="14,6" />
+    </Style>
 
     <!-- Window caption buttons (minimize, maximize, close): <Button Classes="caption"> (+ "close") -->
     <Style Selector="Button.caption">
@@ -241,11 +249,7 @@
         <Setter Property="Opacity" Value="0.4" />
     </Style>
 
-    <!-- Sliders use Theme="{StaticResource ShirabeSlider}" (see Styles.Resources below).
-         The thumb is visible only while hovered. -->
-    <Style Selector="Slider.shirabe:not(:pointerover) /template/ Thumb">
-        <Setter Property="Opacity" Value="0" />
-    </Style>
+    <!-- Sliders use Theme="{StaticResource ShirabeSlider}" (see Styles.Resources below). -->
     <Style Selector="Slider.shirabe:disabled">
         <Setter Property="Opacity" Value="0.5" />
     </Style>
@@ -769,13 +773,6 @@
         <Setter Property="Transitions">
             <Transitions>
                 <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
-            </Transitions>
-        </Setter>
-    </Style>
-    <Style Selector=".motion Slider.shirabe /template/ Thumb">
-        <Setter Property="Transitions">
-            <Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
             </Transitions>
         </Setter>
     </Style>

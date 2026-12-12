@@ -149,8 +149,11 @@ public partial class PlayerViewModel : ViewModelBase
     public bool IsVolumeHigh => Volume >= 2.0 / 3;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DurationText))]
+    [NotifyPropertyChangedFor(nameof(DurationText), nameof(SeekMaximum))]
     public partial double DurationSeconds { get; set; }
+
+    // An empty slider range would put the thumb at the far end; with nothing loaded it belongs at the start.
+    public double SeekMaximum => DurationSeconds > 0 ? DurationSeconds : 1;
 
     /// <summary>Bound two-way to the seek slider: a change made by the user seeks, see <see cref="RefreshPosition"/>.</summary>
     [ObservableProperty]

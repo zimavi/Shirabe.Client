@@ -119,6 +119,10 @@ public sealed class Appearance
         Set("ComboBoxBorderBrush", theme.Divider);
         Set("ComboBoxBorderBrushPointerOver", theme.Divider);
         Set("ComboBoxBorderBrushPressed", theme.Divider);
+        // Plain buttons mostly sit on Surface cards (SettingRow), so they rest one step lighter than those.
+        Set("ButtonBackground", theme.SurfaceHover);
+        Set("ButtonBackgroundPointerOver", theme.Track);
+        Set("ButtonBackgroundPressed", theme.SurfaceHover);
         // Text boxes match the drop-downs beside them; the accent border of a focused box is Fluent's own.
         Set("TextControlBackground", theme.Surface);
         Set("TextControlBackgroundPointerOver", theme.SurfaceHover);

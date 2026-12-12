@@ -11,7 +11,7 @@
         <TextBlock Grid.Column="0" Text="{Binding PositionText}" FontSize="12" MinWidth="36"
                    VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
         <Slider Grid.Column="1" Classes="shirabe" Theme="{StaticResource ShirabeSlider}" Minimum="0"
-                Maximum="{Binding DurationSeconds}"
+                Maximum="{Binding SeekMaximum}"
                 Value="{Binding PositionSeconds, Mode=TwoWay}"
                 IsEnabled="{Binding HasMedia}" Margin="8,0" VerticalAlignment="Center" />
         <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="12" MinWidth="36"
