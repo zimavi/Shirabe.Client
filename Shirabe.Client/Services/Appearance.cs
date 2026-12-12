@@ -118,6 +118,21 @@ public sealed class Appearance
         Set("ComboBoxBorderBrush", theme.Divider);
         Set("ComboBoxBorderBrushPointerOver", theme.Divider);
         Set("ComboBoxBorderBrushPressed", theme.Divider);
+        // Text boxes match the drop-downs beside them; the accent border of a focused box is Fluent's own.
+        Set("TextControlBackground", theme.Surface);
+        Set("TextControlBackgroundPointerOver", theme.SurfaceHover);
+        Set("TextControlBackgroundFocused", theme.Surface);
+        Set("TextControlBorderBrush", theme.Divider);
+        Set("TextControlBorderBrushPointerOver", theme.Divider);
+        // Expanders also sit on Surface cards, so they take the darker sidebar colour to stand out there.
+        Set("ExpanderHeaderBackground", theme.Sidebar);
+        Set("ExpanderHeaderBackgroundPointerOver", theme.SurfaceHover);
+        Set("ExpanderHeaderBackgroundPressed", theme.SurfaceHover);
+        Set("ExpanderHeaderBorderBrush", theme.Divider);
+        Set("ExpanderHeaderBorderBrushPointerOver", theme.Divider);
+        Set("ExpanderHeaderBorderBrushPressed", theme.Divider);
+        Set("ExpanderContentBackground", theme.Sidebar);
+        Set("ExpanderContentBorderBrush", theme.Divider);
         _palette.RegionColor = theme.Background;
 
         var accent = (_settings.FollowCoverAccent ? _coverAccent : null) ?? theme.Accent;
