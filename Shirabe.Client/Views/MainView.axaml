@@ -11,6 +11,9 @@
              x:DataType="vm:MainViewModel"
              DragDrop.AllowDrop="True">
     <Grid Background="{DynamicResource AppBackgroundBrush}">
+        <!-- Behind everything; the sidebar and player bar are solid and cover it, the pages are see-through -->
+        <views:AppBackdrop Tint="{DynamicResource TextPrimaryBrush}" />
+
         <!-- Shown instead of the shell when the audio engine could not start -->
         <TextBlock Text="{Binding StartupError}"
                    IsVisible="{Binding StartupError, Converter={x:Static ObjectConverters.IsNotNull}}"
