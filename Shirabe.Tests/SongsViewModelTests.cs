@@ -95,7 +95,7 @@ public class SongsViewModelTests
         var folder = Path.Combine(Path.GetTempPath(), "shirabe-drop");
         var first = Path.Combine(folder, "z.mp3");
         var second = Path.Combine(folder, "a.mp3");
-        TrackSummary At(string title, string path) => Track(title) with { MediaUri = new Uri(path).AbsoluteUri };
+        static TrackSummary At(string title, string path) => Track(title) with { MediaUri = new Uri(path).AbsoluteUri };
         _library.Tracks = [At("Second", second), At("Other", Path.Combine(folder, "other.mp3")), At("First", first)];
 
         await _viewModel.DropAsync([first, second, Path.Combine(folder, "cover.jpg")]);

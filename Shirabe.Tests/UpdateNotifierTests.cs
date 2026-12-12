@@ -50,7 +50,7 @@ public class UpdateNotifierTests
     [Fact]
     public async Task A_check_the_person_asked_for_says_when_there_is_nothing_new_or_it_failed()
     {
-        string? Fails() => throw new HttpRequestException();
+        static string? Fails() => throw new HttpRequestException();
 
         foreach (var answer in new Func<string?>[] { () => "0.1.0", () => null, Fails })
         {
