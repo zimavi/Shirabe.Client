@@ -39,8 +39,15 @@
             </StackPanel>
 
             <!-- Column headings, aligned with the row template below (the first column holds the cover) -->
-            <Grid Grid.Row="2" ColumnDefinitions="44,3*,2*,2*,96,56" Margin="13,16,13,6"
-                  IsVisible="{Binding HasTracks}">
+            <Grid x:Name="Headings" Grid.Row="2" Margin="13,16,13,6" IsVisible="{Binding HasTracks}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="44" />
+                    <ColumnDefinition Width="3*" MinWidth="80" />
+                    <ColumnDefinition Width="2*" MinWidth="80" />
+                    <ColumnDefinition Width="2*" MinWidth="80" />
+                    <ColumnDefinition Width="*" MinWidth="84" />
+                    <ColumnDefinition Width="56" />
+                </Grid.ColumnDefinitions>
                 <Button Grid.Column="1" Classes="column" Command="{Binding SortByCommand}"
                         CommandParameter="{x:Static services:SongSort.Title}"
                         AutomationProperties.Name="{loc:T Songs_ColTitle}"
@@ -83,6 +90,22 @@
                 </Button>
                 <TextBlock Grid.Column="5" Classes="section" Text="{loc:T Songs_ColTime}" TextAlignment="Right"
                            VerticalAlignment="Center" />
+                <!-- Last, so that they lie over the headings; each sits on the left edge of the column after it -->
+                <GridSplitter Grid.Column="2" Classes="column" ResizeBehavior="PreviousAndCurrent"
+                              AutomationProperties.Name="{loc:T Songs_ColTitle}"
+                              AutomationProperties.HelpText="{loc:T Songs_ResizeHint}"
+                              ToolTip.Tip="{loc:T Songs_ResizeHint}" DragCompleted="OnColumnDragged"
+                              KeyUp="OnColumnKeyUp" DoubleTapped="OnColumnReset" />
+                <GridSplitter Grid.Column="3" Classes="column" ResizeBehavior="PreviousAndCurrent"
+                              AutomationProperties.Name="{loc:T Songs_ColArtist}"
+                              AutomationProperties.HelpText="{loc:T Songs_ResizeHint}"
+                              ToolTip.Tip="{loc:T Songs_ResizeHint}" DragCompleted="OnColumnDragged"
+                              KeyUp="OnColumnKeyUp" DoubleTapped="OnColumnReset" />
+                <GridSplitter Grid.Column="4" Classes="column" ResizeBehavior="PreviousAndCurrent"
+                              AutomationProperties.Name="{loc:T Songs_ColAlbum}"
+                              AutomationProperties.HelpText="{loc:T Songs_ResizeHint}"
+                              ToolTip.Tip="{loc:T Songs_ResizeHint}" DragCompleted="OnColumnDragged"
+                              KeyUp="OnColumnKeyUp" DoubleTapped="OnColumnReset" />
             </Grid>
 
             <Panel Grid.Row="3">
@@ -103,7 +126,15 @@
                     </ListBox.ContextMenu>
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="lib:TrackSummary">
-                            <Grid ColumnDefinitions="44,3*,2*,2*,96,56" Margin="0,4">
+                            <views:SongRowGrid Margin="0,4">
+                                <views:SongRowGrid.ColumnDefinitions>
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="3*" MinWidth="80" />
+                                    <ColumnDefinition Width="2*" MinWidth="80" />
+                                    <ColumnDefinition Width="2*" MinWidth="80" />
+                                    <ColumnDefinition Width="*" MinWidth="84" />
+                                    <ColumnDefinition Width="56" />
+                                </views:SongRowGrid.ColumnDefinitions>
                                 <views:CoverView Grid.Column="0" Width="36" Height="36" HorizontalAlignment="Left"
                                                  ArtworkPath="{Binding ArtworkPath}" />
                                 <!-- Darkens the cover and plays the song; visible only while the row is hovered (see Controls.axaml) -->
@@ -136,7 +167,7 @@
                                 <TextBlock Grid.Column="5" VerticalAlignment="Center"
                                            Text="{Binding Duration, Converter={x:Static conv:TimeSpanTextConverter.Instance}}"
                                            Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
-                            </Grid>
+                            </views:SongRowGrid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>

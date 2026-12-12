@@ -49,6 +49,19 @@ public class SongSortTests
     }
 
     [Fact]
+    public void Column_widths_are_kept_and_a_bad_file_gives_the_designed_ones()
+    {
+        _songs.ColumnWidths = [4, 2, 1, 1];
+        Assert.Equal([4, 2, 1, 1], _songs.ColumnWidths!);
+
+        foreach (double[] bad in new double[][] { [], [1, 2, 3], [1, 2, 0, 1], [1, -2, 3, 1], [1, 2, 3, double.NaN] })
+        {
+            _settings.SongColumnWidths = bad;
+            Assert.Null(_songs.ColumnWidths);
+        }
+    }
+
+    [Fact]
     public async Task Title_is_the_order_until_another_is_chosen_and_the_choice_is_kept()
     {
         await _songs.LoadAsync();

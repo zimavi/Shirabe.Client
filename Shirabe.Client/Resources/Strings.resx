@@ -669,6 +669,8 @@
         <comment>Read by a screen reader on the column heading the song list is sorted by: A to Z, or oldest first.</comment></data>
     <data name="Songs_SortDescending" xml:space="preserve"><value>Descending</value>
         <comment>Read by a screen reader on the column heading the song list is sorted by: Z to A, or newest first.</comment></data>
+    <data name="Songs_ResizeHint" xml:space="preserve"><value>Drag or use the arrow keys to resize. Double-click to reset the columns.</value>
+        <comment>Tooltip of the divider between two column headings of the song list.</comment></data>
     <data name="Songs_PlayNext" xml:space="preserve"><value>Play next</value>
         <comment>Item of the song context menu: puts the song right after the one that is playing.</comment></data>
     <data name="Songs_AddToQueue" xml:space="preserve"><value>Add to queue</value>

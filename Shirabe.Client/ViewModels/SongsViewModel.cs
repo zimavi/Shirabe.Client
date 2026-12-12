@@ -58,6 +58,15 @@ public partial class SongsViewModel(
 
     public bool SortDescending => _settings.SongSortDescending;
 
+    /// <summary>See <see cref="AppSettings.SongColumnWidths"/>. The file can be edited by hand, so nonsense is null.</summary>
+    public double[]? ColumnWidths
+    {
+        get => _settings.SongColumnWidths is { Length: 4 } widths && widths.All(w => w is > 0 and < 100_000)
+            ? widths
+            : null;
+        set => _settings.SongColumnWidths = value;
+    }
+
     // The direction of the column the list is ordered by, said by a screen reader; null for the other columns.
     public string? TitleOrder => OrderOf(SongSort.Title);
 

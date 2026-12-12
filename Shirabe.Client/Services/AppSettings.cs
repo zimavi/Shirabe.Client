@@ -84,6 +84,10 @@ public partial class AppSettings : ObservableObject
 
     [ObservableProperty] public partial bool SongSortDescending { get; set; }
 
+    /// <summary>The shares of the Songs page's title, artist, album and date columns as last dragged; null: as designed.</summary>
+    [ObservableProperty]
+    public partial double[]? SongColumnWidths { get; set; }
+
     /// <summary>The panel immersive mode was last left with.</summary>
     [ObservableProperty]
     [JsonConverter(typeof(JsonStringEnumConverter<ImmersivePanel>))]

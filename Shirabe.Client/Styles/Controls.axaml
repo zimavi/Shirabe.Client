@@ -288,6 +288,27 @@
         <Setter Property="RenderTransform" Value="rotate(180deg)" />
     </Style>
 
+    <!-- The divider to drag between two column headings -->
+    <Style Selector="GridSplitter.column">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="-13,0,0,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="SizeWestEast" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}">
+                    <Rectangle Width="1" Fill="{DynamicResource DividerBrush}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="GridSplitter.column:pointerover /template/ Rectangle, GridSplitter.column:focus-visible /template/ Rectangle">
+        <Setter Property="Width" Value="3" />
+        <Setter Property="Fill" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+
     <!-- The card at the top of the Home page -->
     <Style Selector="Border.hero">
         <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
