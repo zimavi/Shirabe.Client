@@ -46,7 +46,7 @@
                         </Grid>
                     </Border>
                     <!-- Christmas mode: snow on the card, no higher than the space between cards -->
-                    <christmas:SnowCap Depth="8" VerticalAlignment="Top" Margin="0,-8,0,0" />
+                    <christmas:SnowCap Depth="8" LedgeRadius="10" VerticalAlignment="Top" Margin="0,-8,0,0" />
                 </Panel>
             </DataTemplate>
         </ItemsControl.ItemTemplate>

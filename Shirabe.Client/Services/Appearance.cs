@@ -24,6 +24,9 @@ public sealed class Appearance
     private readonly ChristmasState _christmas;
     private readonly ColorPaletteResources _palette; // Fluent's own controls (selection, focus, popups)
     private readonly SolidColorBrush _accentBrush = new(Theme.Dark.Accent); // one brush, so its colour can fade
+    private readonly SolidColorBrush _accentSoftBrush = new(Theme.Dark.Accent);
+    private const byte PanelAlpha = 0xB8; // 72%
+    private const byte AccentSoftAlpha = 0x47; // 28%
     private Color? _coverAccent;
 
     public Appearance(Application app, AppSettings settings, ThemeCatalog themes, ChristmasState christmas,
@@ -36,6 +39,7 @@ public sealed class Appearance
         _palette = app.Styles.OfType<FluentTheme>().First().Palettes[ThemeVariant.Dark]!;
 
         app.Resources["AccentBrush"] = _accentBrush;
+        app.Resources["AccentSoftBrush"] = _accentSoftBrush;
 
         settings.PropertyChanged += (_, e) =>
         {
@@ -65,24 +69,30 @@ public sealed class Appearance
     }
 
     // The accent fades to its new colour, unless "Reduce motion" is on.
-    private void UpdateMotion() =>
-        _accentBrush.Transitions = _settings.ReduceMotion
-            ? null
-            :
-            [
-                new ColorTransition
-                {
-                    Property = SolidColorBrush.ColorProperty,
-                    Duration = TimeSpan.FromMilliseconds(350),
-                    Easing = new CubicEaseOut()
-                }
-            ];
+    private void UpdateMotion()
+    {
+        foreach (var brush in new[] { _accentBrush, _accentSoftBrush })
+        {
+            brush.Transitions = _settings.ReduceMotion
+                ? null
+                :
+                [
+                    new ColorTransition
+                    {
+                        Property = SolidColorBrush.ColorProperty,
+                        Duration = TimeSpan.FromMilliseconds(350),
+                        Easing = new CubicEaseOut()
+                    }
+                ];
+        }
+    }
 
     private void Apply()
     {
         var theme = _christmas.IsThemed ? Theme.Christmas : _themes.Find(_settings.ThemeName);
         Set("AppBackgroundBrush", theme.Background);
         Set("SidebarBrush", theme.Sidebar);
+        Set("PanelBrush", Color.FromArgb(PanelAlpha, theme.Sidebar.R, theme.Sidebar.G, theme.Sidebar.B));
         Set("SurfaceBrush", theme.Surface);
         Set("SurfaceHoverBrush", theme.SurfaceHover);
         Set("DividerBrush", theme.Divider);
@@ -93,6 +103,7 @@ public sealed class Appearance
 
         var accent = (_settings.FollowCoverAccent ? _coverAccent : null) ?? theme.Accent;
         _accentBrush.Color = accent;
+        _accentSoftBrush.Color = Color.FromArgb(AccentSoftAlpha, accent.R, accent.G, accent.B);
         _palette.Accent = accent; // Fluent's own controls (switches, selection) change at once; they cannot fade
     }
 

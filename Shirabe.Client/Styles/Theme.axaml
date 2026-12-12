@@ -7,6 +7,10 @@
 
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="#121214" />
     <SolidColorBrush x:Key="SidebarBrush" Color="#1A1A1D" />
+    <!-- The floating sidebar and player bar: SidebarBrush made see-through, so the backdrop shows faintly -->
+    <SolidColorBrush x:Key="PanelBrush" Color="#B81A1A1D" />
+    <!-- The accent at low strength, for the selected sidebar entry -->
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#47E8456B" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#232327" />
     <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#2E2E33" />
     <SolidColorBrush x:Key="DividerBrush" Color="#2A2A2F" />

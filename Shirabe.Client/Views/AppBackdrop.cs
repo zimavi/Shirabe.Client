@@ -18,8 +18,8 @@ public sealed class AppBackdrop : Control
     public static readonly StyledProperty<IBrush?> TintProperty =
         AvaloniaProperty.Register<AppBackdrop, IBrush?>(nameof(Tint));
 
-    private const double GlowStrength = 0.30; // peak alpha of a patch; the grain halves it on average
-    private const double LineStrength = 0.10;
+    private const double GlowStrength = 0.20; // peak alpha of a patch; the grain halves it on average
+    private const double LineStrength = 0.07;
     private const int Segments = 72; // per line; the curves are gentle enough that this reads as smooth
 
     // Centre and radii as shares of the width and height; stronger patches are brighter.

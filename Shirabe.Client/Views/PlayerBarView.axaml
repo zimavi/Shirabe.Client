@@ -9,9 +9,11 @@
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="88"
              x:Class="Shirabe.Client.Views.PlayerBarView"
              x:DataType="vm:PlayerViewModel">
-    <Border Background="{DynamicResource SidebarBrush}"
+    <Border Background="{DynamicResource PanelBrush}"
             BorderBrush="{DynamicResource DividerBrush}"
-            BorderThickness="0,1,0,0"
+            BorderThickness="1"
+            CornerRadius="16"
+            Margin="10,0,10,10"
             Height="88"
             Padding="16,0">
         <Grid VerticalAlignment="Center">
@@ -28,7 +30,7 @@
                                  ToolTip.Tip="{Binding ArtworkPath, Converter={x:Static conv:CoverTooltipConverter.Instance}}"
                                  ToolTip.Placement="Top" ToolTip.ShowDelay="300" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" HorizontalAlignment="Left"
                                TextTrimming="CharacterEllipsis" MaxWidth="240" />
                     <!-- The artist; replaced by the reason when the last attempt to play failed -->
                     <Panel IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNull}}">
@@ -37,12 +39,12 @@
                                            TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
                                            Command="{Binding ShowArtistCommand}" />
                         <!-- A song outside the library has no artists to link to -->
-                        <TextBlock Text="{Binding Subtitle}" FontSize="12" MaxWidth="240"
+                        <TextBlock Text="{Binding Subtitle}" FontSize="12" MaxWidth="240" HorizontalAlignment="Left"
                                    TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    IsVisible="{Binding !CurrentTrack.Artists.Count, FallbackValue=True}" />
                     </Panel>
-                    <TextBlock Text="{Binding ErrorMessage}" FontSize="12" MaxWidth="240" MaxLines="2"
+                    <TextBlock Text="{Binding ErrorMessage}" FontSize="12" MaxWidth="240" MaxLines="2" HorizontalAlignment="Left"
                                TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="IndianRed"
                                ToolTip.Tip="{Binding ErrorMessage}"
                                IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
