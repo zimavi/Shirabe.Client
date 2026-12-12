@@ -178,6 +178,18 @@ public sealed class PlaybackQueue(Random? random = null)
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Removes every entry that matches, except the one that is playing.</summary>
+    public void RemoveAll(Func<QueueItem, bool> match)
+    {
+        bool Goes(QueueItem item) => item != Current && match(item);
+        if (!_playOrder.Exists(Goes)) return;
+
+        _natural.RemoveAll(Goes);
+        _playOrder.RemoveAll(Goes);
+        if (Current is { } current) _position = _playOrder.IndexOf(current);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Removes an entry. The song that is playing cannot be removed.</summary>
     public bool Remove(QueueItem item)
     {

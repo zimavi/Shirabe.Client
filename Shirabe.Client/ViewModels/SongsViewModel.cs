@@ -37,6 +37,20 @@ public partial class SongsViewModel(
 
     [ObservableProperty] public partial string? ErrorMessage { get; set; }
 
+    /// <summary>The songs waiting for the person to confirm that they go; null when none are.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConfirmingRemoval), nameof(RemovalQuestion))]
+    public partial IReadOnlyList<TrackSummary>? PendingRemoval { get; private set; }
+
+    public bool IsConfirmingRemoval => PendingRemoval is not null;
+
+    public string? RemovalQuestion => PendingRemoval switch
+    {
+        null => null,
+        [var one] => Loc.Get("Songs_RemoveOne", one.Title),
+        var several => Loc.Get("Songs_RemoveMany", several.Count),
+    };
+
     public bool HasTracks => Tracks.Count > 0;
 
     /// <summary>Not while scanning: the list is still empty then, and "No songs yet" would be wrong.</summary>
@@ -110,6 +124,39 @@ public partial class SongsViewModel(
     [RelayCommand]
     private void CancelScan() => _scanCancellation?.Cancel();
 
+    // Not while scanning: the scan writes the same rows.
+    [RelayCommand]
+    private void AskRemove(IReadOnlyList<TrackSummary> tracks)
+    {
+        if (!IsScanning && tracks.Count > 0) PendingRemoval = tracks;
+    }
+
+    [RelayCommand]
+    private void CancelRemove() => PendingRemoval = null;
+
+    [RelayCommand]
+    private async Task ConfirmRemoveAsync()
+    {
+        if (PendingRemoval is not { } tracks || IsScanning) return;
+        PendingRemoval = null;
+
+        Guid[] ids = [.. tracks.Select(t => t.RecordingId)];
+        try
+        {
+            await scanner.RemoveAsync(ids);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = Loc.Get("Songs_RemoveFailed", ex.Message);
+            return;
+        }
+
+        ErrorMessage = null;
+        ScanText = null; // the last scan's summary no longer describes the list
+        player.Forget(ids);
+        await LoadAsync();
+    }
+
     /// <summary>Plays a song and queues the whole list after it, so playback carries on down the list.</summary>
     [RelayCommand]
     private async Task PlayAsync(TrackSummary? track)
@@ -126,16 +173,10 @@ public partial class SongsViewModel(
     }
 
     [RelayCommand]
-    private async Task PlayNextAsync(TrackSummary? track)
-    {
-        if (track is not null) await player.PlayNextAsync(track);
-    }
+    private async Task PlayNextAsync(IReadOnlyList<TrackSummary> tracks) => await player.PlayNextAsync(tracks);
 
     [RelayCommand]
-    private async Task AddToQueueAsync(TrackSummary? track)
-    {
-        if (track is not null) await player.EnqueueAsync(track);
-    }
+    private async Task AddToQueueAsync(IReadOnlyList<TrackSummary> tracks) => await player.EnqueueAsync(tracks);
 
     private static string Describe(ScanResult result)
     {

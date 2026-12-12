@@ -376,6 +376,12 @@ public partial class MainViewModel : ViewModelBase
         }
 
         if (ClosePanel()) return true;
+        if (CurrentPage is SongsViewModel { IsConfirmingRemoval: true } songs)
+        {
+            songs.CancelRemoveCommand.Execute(null);
+            return true;
+        }
+
         // Not from under an open dialog (it handles Escape itself when it has the focus).
         ICommand? back = CurrentPage switch
         {

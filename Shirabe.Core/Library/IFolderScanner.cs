@@ -1,6 +1,7 @@
 namespace Shirabe.Core.Library;
 
-/// <summary>Fills a library from folders on disk. Specific to local libraries, hence separate from <see cref="ILibrary"/>.</summary>
+/// <summary>Decides what a local library holds: fills it from folders on disk, and removes songs. Specific to local
+/// libraries, hence separate from <see cref="ILibrary"/>.</summary>
 public interface IFolderScanner
 {
     /// <summary>
@@ -10,6 +11,12 @@ public interface IFolderScanner
     /// </summary>
     Task<ScanResult> ScanFolderAsync(
         string folder, IProgress<ScanProgress>? progress = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Erases songs from the library: their places in playlists, edited details, documents and listening history go
+    /// too. The files stay on disk, so scanning their folder again adds them as new songs.
+    /// </summary>
+    Task RemoveAsync(IReadOnlyCollection<Guid> recordingIds, CancellationToken cancellationToken = default);
 }
 
 public sealed record ScanProgress(int Processed, int Total);

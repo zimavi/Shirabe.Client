@@ -643,6 +643,18 @@
         <comment>Item of the song context menu: puts the song right after the one that is playing.</comment></data>
     <data name="Songs_AddToQueue" xml:space="preserve"><value>Add to queue</value>
         <comment>Item of the song context menu: puts the song at the end of the play queue.</comment></data>
+    <data name="Songs_Remove" xml:space="preserve"><value>Remove from library</value>
+    </data>
+    <data name="Songs_RemoveOne" xml:space="preserve"><value>Remove “{0}” from the library?</value>
+        <comment>{0} is the title of a song.</comment></data>
+    <data name="Songs_RemoveMany" xml:space="preserve"><value>Remove {0:N0} songs from the library?</value>
+    </data>
+    <data name="Songs_RemoveHint" xml:space="preserve"><value>Places in playlists, edited details and listening history are erased. The files stay on your computer, and scanning their folder again adds them as new songs.</value>
+    </data>
+    <data name="Songs_RemoveConfirm" xml:space="preserve"><value>Remove</value>
+    </data>
+    <data name="Songs_RemoveFailed" xml:space="preserve"><value>Could not remove: {0}</value>
+    </data>
     <data name="Songs_Properties" xml:space="preserve"><value>Properties</value>
         <comment>Item of the song context menu: opens a dialog with the song's details, tags and custom fields.</comment></data>
     <data name="Songs_EmptyTitle" xml:space="preserve"><value>No songs yet</value>

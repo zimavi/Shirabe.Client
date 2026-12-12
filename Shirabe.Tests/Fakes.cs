@@ -49,6 +49,15 @@ internal sealed class FakeScanner : IFolderScanner
 
     public string? ScannedFolder { get; private set; }
 
+    public List<Guid> Removed { get; } = [];
+
+    public Task RemoveAsync(IReadOnlyCollection<Guid> recordingIds, CancellationToken cancellationToken = default)
+    {
+        if (Failure is not null) throw Failure;
+        Removed.AddRange(recordingIds);
+        return Task.CompletedTask;
+    }
+
     public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public async Task<ScanResult> ScanFolderAsync(

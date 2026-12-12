@@ -46,6 +46,30 @@ public class SongsViewModelTests
     }
 
     [Fact]
+    public async Task Songs_are_removed_only_after_confirming_and_leave_the_queue()
+    {
+        _library.Tracks = [Track("One"), Track("Two"), Track("Three")];
+        await _viewModel.LoadAsync();
+        await _viewModel.PlayCommand.ExecuteAsync(_library.Tracks[0]);
+        TrackSummary[] going = [_library.Tracks[0], _library.Tracks[1]];
+
+        _viewModel.AskRemoveCommand.Execute(going);
+        _viewModel.CancelRemoveCommand.Execute(null);
+        await _viewModel.ConfirmRemoveCommand.ExecuteAsync(null);
+        Assert.Empty(_scanner.Removed);
+
+        _viewModel.AskRemoveCommand.Execute(going);
+        await _viewModel.ConfirmRemoveCommand.ExecuteAsync(null);
+
+        Assert.Equal(going.Select(t => t.RecordingId), _scanner.Removed);
+        Assert.False(_viewModel.IsConfirmingRemoval);
+        // The song that is playing carries on; the other one that was removed leaves the queue.
+        Assert.Equal(["One", "Three"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
+        Assert.False(_playerViewModel.CanAddToPlaylist);
+        Assert.Null(_playerViewModel.Capture().Track);
+    }
+
+    [Fact]
     public async Task An_empty_library_shows_the_empty_state()
     {
         await _viewModel.LoadAsync();
@@ -173,8 +197,8 @@ public class SongsViewModelTests
         await _viewModel.LoadAsync();
         await _viewModel.PlayCommand.ExecuteAsync(_viewModel.Tracks[0]);
 
-        await _viewModel.AddToQueueCommand.ExecuteAsync(Track("Last"));
-        await _viewModel.PlayNextCommand.ExecuteAsync(Track("Next"));
+        await _viewModel.AddToQueueCommand.ExecuteAsync([Track("Last")]);
+        await _viewModel.PlayNextCommand.ExecuteAsync([Track("Next")]);
 
         Assert.Equal(["One", "Next", "Two", "Last"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
     }
