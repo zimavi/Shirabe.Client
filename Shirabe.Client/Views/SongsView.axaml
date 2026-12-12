@@ -36,7 +36,7 @@
             </StackPanel>
 
             <!-- Column headings, aligned with the row template below (the first column holds the cover) -->
-            <Grid Grid.Row="2" ColumnDefinitions="44,3*,2*,2*,56" Margin="12,16,12,6"
+            <Grid Grid.Row="2" ColumnDefinitions="44,3*,2*,2*,56" Margin="13,16,13,6"
                   IsVisible="{Binding HasTracks}">
                 <TextBlock Grid.Column="1" Classes="section" Text="{loc:T Songs_ColTitle}" />
                 <TextBlock Grid.Column="2" Classes="section" Text="{loc:T Songs_ColArtist}" />
@@ -45,7 +45,7 @@
             </Grid>
 
             <Panel Grid.Row="3">
-                <ListBox x:Name="SongList" Classes="songs" ItemsSource="{Binding Tracks}" SelectionMode="Single"
+                <ListBox x:Name="SongList" Classes="songs cards" ItemsSource="{Binding Tracks}" SelectionMode="Single"
                          IsVisible="{Binding HasTracks}"
                          DoubleTapped="OnDoubleTapped">
                     <ListBox.ContextMenu>

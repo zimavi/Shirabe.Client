@@ -261,6 +261,31 @@
         <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
     </Style>
 
+    <!-- Rows as separate cards, on the pages: <ListBox Classes="songs cards">. A disabled row is a heading, not a card. -->
+    <Style Selector="ListBox.songs.cards ListBoxItem">
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem:disabled">
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
     <!-- Play button over a song's cover: dark veil, hidden until the row is hovered -->
     <Style Selector="Button.cover-play">
         <Setter Property="Width" Value="36" />
@@ -288,14 +313,16 @@
         <Setter Property="Opacity" Value="1" />
     </Style>
 
-    <!-- Albums grid: a tile is a flat button, with the play button of its cover as a sibling on top -->
+    <!-- Cover grids: a tile is a card-like button, with the play button of its cover as a sibling on top -->
     <Style Selector="Button.album">
-        <Setter Property="BorderThickness" Value="0" /> <!-- the grid counts a tile as its cover and the padding -->
-        <Setter Property="Padding" Value="8" />
+        <!-- Border and padding make 8: the grid counts a tile as its cover and that much around it -->
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="7" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
     <Style Selector="Button.album /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
     </Style>

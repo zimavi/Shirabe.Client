@@ -31,7 +31,7 @@
                        TextWrapping="Wrap" Margin="0,12,0,0"
                        IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-            <Panel Grid.Row="2" Margin="-8,12,-8,0">
+            <Panel Grid.Row="2" Margin="0,12,0,0">
                 <ScrollViewer x:Name="GridScroll" HorizontalScrollBarVisibility="Disabled">
                     <!-- A list of rows: the stack panel builds only the rows in sight, however many playlists there are. -->
                     <ItemsControl x:Name="PlaylistGrid" ItemsSource="{Binding Rows}">
@@ -175,7 +175,7 @@
             </StackPanel>
 
             <Panel Grid.Row="3">
-                <ListBox x:Name="EntryList" Classes="songs" ItemsSource="{Binding OpenRows}"
+                <ListBox x:Name="EntryList" Classes="songs cards" ItemsSource="{Binding OpenRows}"
                          SelectionMode="Single" SelectedItem="{Binding SelectedRow}"
                          DoubleTapped="OnEntryDoubleTapped">
                     <ListBox.ContextMenu>

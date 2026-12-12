@@ -28,7 +28,7 @@
                        TextWrapping="Wrap" Margin="0,12,0,0"
                        IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-            <Panel Grid.Row="2" Margin="-8,12,-8,0">
+            <Panel Grid.Row="2" Margin="0,12,0,0">
                 <ScrollViewer x:Name="GridScroll" HorizontalScrollBarVisibility="Disabled">
                     <!-- A list of rows: the stack panel builds only the rows in sight, however many artists there are. -->
                     <ItemsControl x:Name="ArtistGrid" ItemsSource="{Binding Rows}">
@@ -116,7 +116,7 @@
 
                     <TextBlock Classes="section" Text="{loc:T Nav_Albums}" Margin="0,12,0,0"
                                IsVisible="{Binding HasOpenAlbums}" />
-                    <ItemsControl ItemsSource="{Binding OpenAlbums}" Margin="-8,0" IsVisible="{Binding HasOpenAlbums}">
+                    <ItemsControl ItemsSource="{Binding OpenAlbums}" IsVisible="{Binding HasOpenAlbums}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel />
@@ -146,8 +146,8 @@
 
                     <TextBlock Classes="section" Text="{loc:T Artists_OtherSongs}" Margin="0,12,0,0"
                                IsVisible="{Binding HasOtherSongs}" />
-                    <ListBox x:Name="SongList" Classes="songs" ItemsSource="{Binding OpenArtist.OtherSongs}"
-                             SelectionMode="Single" DoubleTapped="OnDoubleTapped" Margin="-12,0"
+                    <ListBox x:Name="SongList" Classes="songs cards" ItemsSource="{Binding OpenArtist.OtherSongs}"
+                             SelectionMode="Single" DoubleTapped="OnDoubleTapped"
                              IsVisible="{Binding HasOtherSongs}">
                         <ListBox.ContextMenu>
                             <ContextMenu x:Name="SongMenu" Opening="OnMenuOpening">
