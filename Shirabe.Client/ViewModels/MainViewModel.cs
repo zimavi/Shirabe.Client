@@ -55,6 +55,7 @@ public partial class MainViewModel : ViewModelBase
         _home = home ?? new HomeViewModel(player, libraryNotice);
         _home.PlaylistRequested += async (_, playlist) =>
             await ShowPlaylistAsync(new SidebarPlaylist(playlist.Id, playlist.Name));
+        _home.AlbumRequested += async (_, album) => await ShowAlbumAsync(album);
         _home.AddFolderRequested += async (_, _) =>
         {
             await ShowSongsAsync(); // the Songs page shows how the scan goes
@@ -211,6 +212,7 @@ public partial class MainViewModel : ViewModelBase
         else if (place.Page == Artists) await Artists!.ShowAsync(place.Artist);
         else if (place.Page == Playlists) await Playlists!.ShowAsync(place.Playlist);
         else if (place.Page == Songs) await Songs!.LoadAsync();
+        else if (place.Page == _home) await _home.LoadAsync();
     }
 
     // The sidebar starts a new path: what links led through is forgotten.
@@ -366,7 +368,7 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>
     /// Escape: closes the shell's dialog, else immersive mode, else the queue or lyrics panel, else leaves the open album,
-    /// artist or playlist. False when there was none of these.
+    /// artist or playlist, or the grid of everything added. False when there was none of these.
     /// </summary>
     public bool GoBack()
     {
@@ -395,6 +397,7 @@ public partial class MainViewModel : ViewModelBase
             AlbumsViewModel { IsAlbumOpen: true, Properties: null } albums => albums.BackCommand,
             ArtistsViewModel { IsArtistOpen: true, Properties: null } artists => artists.BackCommand,
             PlaylistsViewModel { IsPlaylistOpen: true, Properties: null } playlists => playlists.BackCommand,
+            HomeViewModel { ShowsAllAdded: true } home => home.HideAllAddedCommand,
             _ => null,
         };
         back?.Execute(null);
@@ -423,6 +426,7 @@ public partial class MainViewModel : ViewModelBase
     private async Task ShowHomeAsync()
     {
         ForgetHistory();
+        _home.ShowsAllAdded = false;
         CurrentPage = _home;
         await _home.LoadAsync();
     }
