@@ -1,7 +1,7 @@
 ﻿name: Improvement
 description: Suggest improvements to existing functionality.
 labels:
-  - "type: improvement"
+  - "triage: pending"
 
 body:
   - type: checkboxes
