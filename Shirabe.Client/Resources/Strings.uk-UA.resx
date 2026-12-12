@@ -505,9 +505,9 @@
         <comment>Hint under "No lyrics for this song". ".lrc" and ".ttml" are file extensions: keep them. "Tags" are the information stored inside the audio file (title, artist, lyrics...).</comment></data>
   <!-- Home page -->
   <data name="Home_DropTitle" xml:space="preserve"><value>Перетягніть сюди аудіофайл</value>
-        <comment>Large text on the start page's drop area. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
+        <comment>Small text on the start page when there is no music yet. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
   <data name="Home_DropHint" xml:space="preserve"><value>щоб почати прослуховувати</value>
-        <comment>Second line under Home_DropTitle. It continues the sentence of the line above it.</comment></data>
+        <comment>Follows Home_DropTitle on the same line and continues its sentence.</comment></data>
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Нічого не відтворюється</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
