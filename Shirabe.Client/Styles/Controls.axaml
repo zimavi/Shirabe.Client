@@ -143,6 +143,23 @@
         <Setter Property="Padding" Value="8" />
     </Style>
 
+    <!-- Menus and drop-down lists: their colours are set in Appearance, the shapes here -->
+    <Style Selector="MenuFlyoutPresenter, ContextMenu">
+        <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
+        <Setter Property="Padding" Value="0,3" />
+    </Style>
+    <Style Selector="MenuItem">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Margin" Value="4,1" />
+    </Style>
+    <Style Selector="ComboBox">
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="ComboBoxItem">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Margin" Value="4,1" />
+    </Style>
+
     <!-- One choice of a row of choices (the speed menu): <Button Classes="segment"> (add "selected" for the active one) -->
     <Style Selector="Button.segment">
         <Setter Property="HorizontalAlignment" Value="Stretch" />

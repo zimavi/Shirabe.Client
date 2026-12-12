@@ -40,6 +40,10 @@ public sealed class Appearance
 
         app.Resources["AccentBrush"] = _accentBrush;
         app.Resources["AccentSoftBrush"] = _accentSoftBrush;
+        // The chosen entry of a drop-down list, under Fluent's own names.
+        app.Resources["ComboBoxItemBackgroundSelected"] = _accentSoftBrush;
+        app.Resources["ComboBoxItemBackgroundSelectedPointerOver"] = _accentSoftBrush;
+        app.Resources["ComboBoxItemBackgroundSelectedPressed"] = _accentSoftBrush;
 
         settings.PropertyChanged += (_, e) =>
         {
@@ -99,6 +103,21 @@ public sealed class Appearance
         Set("TextPrimaryBrush", theme.TextPrimary);
         Set("TextSecondaryBrush", theme.TextSecondary);
         Set("TrackBrush", theme.Track);
+        // Fluent draws menus, submenus and drop-downs from these names; styles cannot reach all their parts.
+        Set("MenuFlyoutPresenterBackground", theme.Sidebar);
+        Set("MenuFlyoutPresenterBorderBrush", theme.Divider);
+        Set("MenuFlyoutItemBackgroundPointerOver", theme.SurfaceHover);
+        Set("MenuFlyoutItemBackgroundPressed", theme.SurfaceHover);
+        Set("ComboBoxDropDownBackground", theme.Sidebar);
+        Set("ComboBoxDropDownBorderBrush", theme.Divider);
+        Set("ComboBoxItemBackgroundPointerOver", theme.SurfaceHover);
+        Set("ComboBoxItemBackgroundPressed", theme.SurfaceHover);
+        Set("ComboBoxBackground", theme.Surface);
+        Set("ComboBoxBackgroundPointerOver", theme.SurfaceHover);
+        Set("ComboBoxBackgroundPressed", theme.SurfaceHover);
+        Set("ComboBoxBorderBrush", theme.Divider);
+        Set("ComboBoxBorderBrushPointerOver", theme.Divider);
+        Set("ComboBoxBorderBrushPressed", theme.Divider);
         _palette.RegionColor = theme.Background;
 
         var accent = (_settings.FollowCoverAccent ? _coverAccent : null) ?? theme.Accent;

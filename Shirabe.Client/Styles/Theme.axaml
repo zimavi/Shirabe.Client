@@ -19,6 +19,8 @@
 
     <CornerRadius x:Key="RadiusSmall">6</CornerRadius>
     <CornerRadius x:Key="RadiusMedium">10</CornerRadius>
+    <!-- Fluent's name for the corners of its popups: menus and drop-down lists -->
+    <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
 
     <!-- Unfilled part of sliders -->
     <SolidColorBrush x:Key="TrackBrush" Color="#3A3A40" />
