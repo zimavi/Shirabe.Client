@@ -62,6 +62,13 @@ public partial class MainViewModel : ViewModelBase
         };
         CurrentPage = _home;
 
+        Settings.General.RescanRequested += async (_, folder) =>
+        {
+            if (Songs is null) return;
+            await ShowSongsAsync(); // the Songs page shows how the scan goes
+            await Songs.RescanAsync(folder);
+        };
+
         if (player is not null)
             player.PropertyChanged += async (_, e) =>
             {
@@ -425,6 +432,7 @@ public partial class MainViewModel : ViewModelBase
     {
         ForgetHistory();
         CurrentPage = Settings;
+        _ = Settings.General.LoadFoldersAsync(); // says so itself when it fails
     }
 
     [RelayCommand(CanExecute = nameof(HasStudio))]

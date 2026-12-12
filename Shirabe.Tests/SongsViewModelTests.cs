@@ -70,6 +70,14 @@ public class SongsViewModelTests
     }
 
     [Fact]
+    public async Task Rescanning_scans_that_folder()
+    {
+        await _viewModel.RescanAsync("music");
+
+        Assert.Equal("music", _scanner.ScannedFolder);
+    }
+
+    [Fact]
     public async Task Added_songs_are_the_chosen_files()
     {
         var picker = new FakeFilePicker { OpenManyResult = ["a.mp3", "b.flac"] };

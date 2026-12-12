@@ -339,6 +339,7 @@ public partial class App : Application
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
             StartRecording(new PlayRecorder(playerViewModel, appSettings, library));
             settings.General.History = library;
+            settings.General.Scanner = library;
             return shell;
         }
         catch (Exception ex)

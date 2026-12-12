@@ -33,11 +33,15 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
 
     public DbSet<PlayEntry> Plays => Set<PlayEntry>();
 
+    public DbSet<MusicFolder> MusicFolders => Set<MusicFolder>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Ids are generated in code (GUID v7), never by the database.
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
             entity.FindProperty("Id")!.ValueGenerated = ValueGenerated.Never;
+
+        modelBuilder.Entity<MusicFolder>().HasIndex(f => f.Path).IsUnique();
 
         modelBuilder.Entity<MediaSource>(e =>
         {

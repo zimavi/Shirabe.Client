@@ -316,6 +316,18 @@
         <comment>Explanation under "Volume scroll step". The wheel is used over the volume slider.</comment></data>
 
     <!-- Settings: General -->
+    <data name="General_SectionFolders" xml:space="preserve"><value>MUSIC FOLDERS</value>
+        <comment>Small heading above the list of added folders. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="General_FoldersHint" xml:space="preserve"><value>Rescan picks up new and changed files. Removing a folder from this list keeps its songs in the library.</value>
+    </data>
+    <data name="General_NoFolders" xml:space="preserve"><value>No folders yet. Folders you add are listed here.</value>
+    </data>
+    <data name="General_Rescan" xml:space="preserve"><value>Rescan</value>
+        <comment>Button beside a folder: look through it again.</comment></data>
+    <data name="General_RemoveFolder" xml:space="preserve"><value>Remove</value>
+        <comment>Button beside a folder: take it off the list. Its songs stay.</comment></data>
+    <data name="General_FoldersFailed" xml:space="preserve"><value>Could not read the folder list: {0}</value>
+    </data>
     <data name="General_Title" xml:space="preserve"><value>General</value>
         <comment>Name of a settings page, in the list of pages. Holds the everyday options.</comment></data>
     <data name="General_Description" xml:space="preserve"><value>Startup, window and language</value>
@@ -633,7 +645,7 @@
         <comment>Title of that file dialog.</comment></data>
     <data name="Songs_AudioFiles" xml:space="preserve"><value>Audio files</value>
         <comment>Name of the file type filter in that dialog.</comment></data>
-    <data name="Songs_DropBusy" xml:space="preserve"><value>Music is still being added. Drop these again when it has finished.</value>
+    <data name="Songs_Busy" xml:space="preserve"><value>Music is still being added. Try again when it has finished.</value>
     </data>
     <data name="Songs_AddFolder" xml:space="preserve"><value>Add folder</value>
         <comment>Button that opens a dialog to choose a folder with music; the app then scans it and adds the songs to the library.</comment></data>

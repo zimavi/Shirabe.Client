@@ -166,6 +166,23 @@ namespace Shirabe.Library.Migrations
                     b.ToTable("MetadataEntries");
                 });
 
+            modelBuilder.Entity("Shirabe.Library.Model.MusicFolder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Path")
+                        .IsUnique();
+
+                    b.ToTable("MusicFolders");
+                });
+
             modelBuilder.Entity("Shirabe.Library.Model.PlayEntry", b =>
                 {
                     b.Property<Guid>("Id")

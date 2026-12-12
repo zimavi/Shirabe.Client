@@ -115,16 +115,18 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
 
     public Task<ScanResult> ScanFolderAsync(
         string folder, IProgress<ScanProgress>? progress = null, CancellationToken cancellationToken = default) =>
-        Task.Run(() =>
+        Task.Run(async () =>
         {
             var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
             var files = Directory.EnumerateFiles(root, "*",
                     new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
                 .Where(AudioFiles.IsAudio)
                 .ToList();
+            // Only now that the folder could be read; before the scan, so that a cancelled one can be taken up again.
+            await RememberFolderAsync(root, cancellationToken);
             var rootUri = new Uri(root + Path.DirectorySeparatorChar).AbsoluteUri;
             // Ordinal again in memory: the SQLite LIKE ignores case, file systems may not.
-            return ScanAsync(files, s => s.Uri.StartsWith(rootUri),
+            return await ScanAsync(files, s => s.Uri.StartsWith(rootUri),
                 uri => uri.StartsWith(rootUri, StringComparison.Ordinal), progress, cancellationToken);
         }, cancellationToken);
 

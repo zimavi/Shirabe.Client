@@ -42,6 +42,31 @@ public class LibraryImportTests : IDisposable
         Assert.Equal(2, (await library.ScanFolderAsync(music, cancellationToken: token)).Unchanged);
     }
 
+    [Fact]
+    public async Task Scanned_folders_are_remembered_and_forgetting_one_keeps_its_songs()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var music = Path.Combine(_root, "music");
+        Directory.CreateDirectory(music);
+        TestAudio.WriteWav(Path.Combine(music, "one.wav"), 1);
+        var library = LocalLibrary.Open(Path.Combine(_root, "db", "library.db"));
+
+        await library.ScanFolderAsync(music + Path.DirectorySeparatorChar, cancellationToken: token);
+        await library.ScanFolderAsync(music, cancellationToken: token);
+        Assert.Equal([music], await library.GetFoldersAsync(token));
+
+        // A folder that is not there (an unplugged drive) says so, and nothing is taken for missing.
+        var away = Path.Combine(_root, "away");
+        Directory.Move(music, away);
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(
+            () => library.ScanFolderAsync(music, cancellationToken: token));
+        Assert.Single(await library.GetTracksAsync(token));
+
+        await library.ForgetFolderAsync(music, token);
+        Assert.Empty(await library.GetFoldersAsync(token));
+        Assert.Single(await library.GetTracksAsync(token));
+    }
+
     // The page finds what was dropped by address, and the library writes the addresses: they have to agree.
     [Fact]
     public async Task A_dropped_folder_and_file_are_found_again_and_played()

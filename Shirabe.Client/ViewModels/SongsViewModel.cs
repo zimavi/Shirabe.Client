@@ -99,11 +99,7 @@ public partial class SongsViewModel(
     /// <summary>Adds dropped files and folders, then plays them from the first one.</summary>
     public async Task DropAsync(IReadOnlyList<string> paths)
     {
-        if (IsScanning)
-        {
-            ErrorMessage = Loc.Get("Songs_DropBusy");
-            return;
-        }
+        if (RefuseWhileScanning()) return;
 
         var folders = paths.Where(Directory.Exists).ToList();
         if (!await ImportAsync(folders, [.. paths.Except(folders).Where(AudioFiles.IsAudio)])) return;
@@ -122,6 +118,18 @@ public partial class SongsViewModel(
         }
 
         if (dropped.Count > 0) await player.PlayTracksAsync([.. dropped.DistinctBy(t => t.RecordingId)], 0);
+    }
+
+    /// <summary>Scans a remembered folder again.</summary>
+    public async Task RescanAsync(string folder)
+    {
+        if (!RefuseWhileScanning()) await ImportAsync([folder], []);
+    }
+
+    private bool RefuseWhileScanning()
+    {
+        if (IsScanning) ErrorMessage = Loc.Get("Songs_Busy");
+        return IsScanning;
     }
 
     // False when the person cancelled, or a folder could not be read; what was added until then is kept.

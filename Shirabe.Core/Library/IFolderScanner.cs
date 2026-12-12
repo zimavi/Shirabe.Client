@@ -7,10 +7,17 @@ public interface IFolderScanner
     /// <summary>
     /// Adds or updates the audio files under <paramref name="folder"/>. Safe to repeat: unchanged files are
     /// skipped, changed files update their recording in place, and files that disappeared are flagged missing,
-    /// never deleted. A file that cannot be read is reported in the result and skipped.
+    /// never deleted. A file that cannot be read is reported in the result and skipped. The folder is remembered (see
+    /// <see cref="GetFoldersAsync"/>).
     /// </summary>
     Task<ScanResult> ScanFolderAsync(
         string folder, IProgress<ScanProgress>? progress = null, CancellationToken cancellationToken = default);
+
+    /// <summary>The folders that have been scanned and not forgotten, by path.</summary>
+    Task<IReadOnlyList<string>> GetFoldersAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Takes a folder off that list. Its songs stay in the library.</summary>
+    Task ForgetFolderAsync(string folder, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Adds or updates these audio files, wherever they are, as <see cref="ScanFolderAsync"/> does for a folder; files
