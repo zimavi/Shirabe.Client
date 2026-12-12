@@ -19,18 +19,9 @@
                        IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
             <!-- Its border also shows that a dragged file can be dropped (see Controls.axaml) -->
-            <Border Classes="hero">
+            <Border Classes="hero drop">
                 <Panel>
-                    <!-- The accent, fading in towards the right -->
-                    <Border Background="{DynamicResource AccentBrush}" Opacity="0.35" CornerRadius="15"
-                            IsHitTestVisible="False">
-                        <Border.OpacityMask>
-                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                                <GradientStop Offset="0.35" Color="Transparent" />
-                                <GradientStop Offset="1" Color="Black" />
-                            </LinearGradientBrush>
-                        </Border.OpacityMask>
-                    </Border>
+                    <Border Classes="hero-tint" />
                     <StackPanel Margin="32,24" Spacing="8">
                         <TextBlock Classes="page-title" Text="{loc:T Home_HeroTitle}" TextWrapping="Wrap" />
                         <TextBlock Text="{loc:T Home_HeroText}" TextWrapping="Wrap"

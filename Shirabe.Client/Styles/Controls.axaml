@@ -269,8 +269,21 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="16" />
     </Style>
-    <!-- MainView carries the "dragover" class while a drag is over the window -->
-    <Style Selector=".dragover Border.hero">
+    <!-- The accent, fading in towards the right of a banner -->
+    <Style Selector="Border.hero-tint">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Opacity" Value="0.35" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="OpacityMask">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0.35" Color="Transparent" />
+                <GradientStop Offset="1" Color="Black" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+    <!-- MainView carries the "dragover" class while a drag is over the window; only Home's banner answers -->
+    <Style Selector=".dragover Border.hero.drop">
         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>
 
