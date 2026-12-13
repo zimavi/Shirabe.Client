@@ -306,6 +306,18 @@
   <data name="Audio_ScrollStepDescription" xml:space="preserve"><value>音量スライダー上でマウスホイールを1目盛り回したときの音量の変化幅を設定します。</value>
         <comment>Explanation under "Volume scroll step". The wheel is used over the volume slider.</comment></data>
   <!-- Settings: General -->
+  <data name="General_SectionFolders" xml:space="preserve"><value>音楽フォルダー</value>
+        <comment>Small heading above the list of added folders. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="General_FoldersHint" xml:space="preserve"><value>再スキャンで新規・変更ファイルを検出します。この一覧からフォルダーを削除しても曲はライブラリに残ります。</value>
+    </data>
+  <data name="General_NoFolders" xml:space="preserve"><value>フォルダーはまだありません。追加したフォルダーはここに表示されます。</value>
+    </data>
+  <data name="General_Rescan" xml:space="preserve"><value>再スキャン</value>
+        <comment>Button beside a folder: look through it again.</comment></data>
+  <data name="General_RemoveFolder" xml:space="preserve"><value>削除</value>
+        <comment>Button beside a folder: take it off the list. Its songs stay.</comment></data>
+  <data name="General_FoldersFailed" xml:space="preserve"><value>フォルダー一覧を読み込めませんでした: {0}</value>
+    </data>
   <data name="General_Title" xml:space="preserve"><value>一般</value>
         <comment>Name of a settings page, in the list of pages. Holds the everyday options.</comment></data>
   <data name="General_Description" xml:space="preserve"><value>起動、ウィンドウ、言語</value>
@@ -320,12 +332,34 @@
         <comment>Small heading above the settings about the app's window. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_KeepInTray" xml:space="preserve"><value>システムトレイに常駐する</value>
         <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
+  <data name="General_WhiteTrayIcon" xml:space="preserve"><value>白いトレイアイコン</value>
+        <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
+  <data name="General_WhiteTrayIconDescription" xml:space="preserve"><value>システムトレイでカラーアイコンの代わりに白いアイコンを使用します。暗いパネルやメニューバーに適しています。</value>
+        <comment>Explanation under the "White tray icon" switch.</comment></data>
   <data name="General_KeepInTrayDescription" xml:space="preserve"><value>ウィンドウを閉じても非表示になるだけで、音楽の再生は続きます。システムトレイのアイコンからウィンドウを再表示できます。オフにすると、ウィンドウを閉じたときにシラベが終了します。システムトレイのないデスクトップ環境では、この設定をオフにしてください。</value>
         <comment>Explanation under the "Keep running in the tray" switch. "Off" means the switch is turned off. "Tray" is the system tray (notification area).</comment></data>
   <data name="General_KeepAwake" xml:space="preserve"><value>没入モードで画面をオンに保つ</value>
         <comment>Name of an on/off switch. Also its accessible name. "Immersive mode" is the large "now playing" view.</comment></data>
   <data name="General_KeepAwakeDescription" xml:space="preserve"><value>没入モードで再生中の曲を表示している間、操作がなくても画面の暗転、ロック、スリープを防ぎます。一部のデスクトップ環境では無視されます。</value>
         <comment>Explanation under the "Keep the screen on in immersive mode" switch.</comment></data>
+  <data name="General_SectionHistory" xml:space="preserve"><value>再生履歴</value>
+        <comment>Small heading above the settings about the record of what was listened to. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="General_KeepHistory" xml:space="preserve"><value>再生履歴を保存</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+  <data name="General_KeepHistoryDescription" xml:space="preserve"><value>このコンピューターだけに再生履歴を保存します。オフにすると新しい履歴は記録されず、既存の履歴は残ります。</value>
+        <comment>Explanation under the "Keep listening history" switch. "Off" means the switch is turned off.</comment></data>
+  <data name="General_ClearHistory" xml:space="preserve"><value>履歴を消去</value>
+        <comment>Name of a row, and of the buttons that erase the listening history.</comment></data>
+  <data name="General_ClearHistoryDescription" xml:space="preserve"><value>これまでの履歴をすべて消去します。ライブラリとプレイリストには影響しません。</value>
+        <comment>Explanation under "Clear history".</comment></data>
+  <data name="General_ClearHistoryConfirm" xml:space="preserve"><value>再生履歴をすべて消去しますか？この操作は元に戻せません。</value>
+        <comment>Question shown before the listening history is erased.</comment></data>
+  <data name="General_Cancel" xml:space="preserve"><value>キャンセル</value>
+        <comment>Button that closes the question about erasing the history without erasing it.</comment></data>
+  <data name="General_HistoryCleared" xml:space="preserve"><value>再生履歴を消去しました。</value>
+        <comment>Shown after the listening history was erased.</comment></data>
+  <data name="General_ClearHistoryFailed" xml:space="preserve"><value>履歴を完全に消去できませんでした: {0}</value>
+        <comment>Shown when erasing failed. {0} is the error message from the system.</comment></data>
   <data name="General_SectionLanguage" xml:space="preserve"><value>言語</value>
         <comment>Small heading above the language setting. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_Language" xml:space="preserve"><value>言語</value>
@@ -373,6 +407,16 @@
         <comment>Name of an on/off switch that turns animations off (an accessibility option, like the one in the operating system). Also its accessible name.</comment></data>
   <data name="Appearance_ReduceMotionDescription" xml:space="preserve"><value>フェードおよびスライドのアニメーションを無効にします。</value>
         <comment>Explanation under the "Reduce motion" switch.</comment></data>
+  <data name="Appearance_Reaction" xml:space="preserve"><value>背景が音楽に反応する</value>
+        <comment>Name of the drop-down list that chooses how strongly the background of immersive mode moves with the sound. Also its accessible name.</comment></data>
+  <data name="Appearance_ReactionDescription" xml:space="preserve"><value>没入モードでは背景の色が曲の音に合わせて脈動します。</value>
+        <comment>Explanation under the "Background moves to the music" drop-down.</comment></data>
+  <data name="Appearance_ReactionOff" xml:space="preserve"><value>オフ</value>
+        <comment>Choice in the "Background moves to the music" drop-down: the background does not move with the sound.</comment></data>
+  <data name="Appearance_ReactionSubtle" xml:space="preserve"><value>控えめ</value>
+        <comment>Choice in the "Background moves to the music" drop-down: it moves a little with the sound.</comment></data>
+  <data name="Appearance_ReactionLively" xml:space="preserve"><value>活発</value>
+        <comment>Choice in the "Background moves to the music" drop-down: it moves strongly with the sound.</comment></data>
   <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>季節限定</value>
         <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Appearance_Christmas" xml:space="preserve"><value>クリスマスモード</value>
@@ -589,6 +633,14 @@
         <comment>Shown in place of the artist's name when a song has none (song list, queue, player bar).</comment></data>
   <data name="Songs_Cancel" xml:space="preserve"><value>キャンセル</value>
         <comment>Button that stops the scan of a music folder that is in progress.</comment></data>
+  <data name="Songs_AddSongs" xml:space="preserve"><value>曲を追加</value>
+        <comment>Button that opens a dialog for choosing single audio files to add to the library.</comment></data>
+  <data name="Songs_ChooseSongs" xml:space="preserve"><value>曲を選択</value>
+        <comment>Title of that file dialog.</comment></data>
+  <data name="Songs_AudioFiles" xml:space="preserve"><value>音声ファイル</value>
+        <comment>Name of the file type filter in that dialog.</comment></data>
+  <data name="Songs_Busy" xml:space="preserve"><value>曲を追加しています。完了後にもう一度お試しください。</value>
+    </data>
   <data name="Songs_AddFolder" xml:space="preserve"><value>フォルダーを追加</value>
         <comment>Button that opens a dialog to choose a folder with music; the app then scans it and adds the songs to the library.</comment></data>
   <data name="Songs_Summary" xml:space="preserve"><value>ライブラリ内：{0:N0} 曲</value>
@@ -601,10 +653,30 @@
         <comment>Column heading of the song list: the album the song is on. Keep it uppercase if the language has letter case. Short.</comment></data>
   <data name="Songs_ColTime" xml:space="preserve"><value>時間</value>
         <comment>Column heading of the song list: the song's length (duration). Keep it uppercase if the language has letter case. Short.</comment></data>
+  <data name="Songs_ColAdded" xml:space="preserve"><value>追加日</value>
+        <comment>Column heading of the song list: the date the song was added to the library. Keep it uppercase if the language has letter case. Short.</comment></data>
+  <data name="Songs_SortAscending" xml:space="preserve"><value>昇順</value>
+        <comment>Read by a screen reader on the column heading the song list is sorted by: A to Z, or oldest first.</comment></data>
+  <data name="Songs_SortDescending" xml:space="preserve"><value>降順</value>
+        <comment>Read by a screen reader on the column heading the song list is sorted by: Z to A, or newest first.</comment></data>
+  <data name="Songs_ResizeHint" xml:space="preserve"><value>ドラッグまたは矢印キーでサイズを変更します。ダブルクリックで列をリセットします。</value>
+        <comment>Tooltip of the divider between two column headings of the song list.</comment></data>
   <data name="Songs_PlayNext" xml:space="preserve"><value>次に再生</value>
         <comment>Item of the song context menu: puts the song right after the one that is playing.</comment></data>
   <data name="Songs_AddToQueue" xml:space="preserve"><value>再生キューに追加</value>
         <comment>Item of the song context menu: puts the song at the end of the play queue.</comment></data>
+  <data name="Songs_Remove" xml:space="preserve"><value>ライブラリから削除</value>
+    </data>
+  <data name="Songs_RemoveOne" xml:space="preserve"><value>「{0}」をライブラリから削除しますか？</value>
+        <comment>{0} is the title of a song.</comment></data>
+  <data name="Songs_RemoveMany" xml:space="preserve"><value>{0:N0} 曲をライブラリから削除しますか？</value>
+    </data>
+  <data name="Songs_RemoveHint" xml:space="preserve"><value>プレイリスト内の登録、編集した情報、再生履歴が消去されます。ファイルはコンピューターに残り、フォルダーを再スキャンすると新しい曲として追加されます。</value>
+    </data>
+  <data name="Songs_RemoveConfirm" xml:space="preserve"><value>削除</value>
+    </data>
+  <data name="Songs_RemoveFailed" xml:space="preserve"><value>削除できませんでした: {0}</value>
+    </data>
   <data name="Songs_Properties" xml:space="preserve"><value>プロパティ</value>
         <comment>Item of the song context menu: opens a dialog with the song's details, tags and custom fields.</comment></data>
   <data name="Songs_EmptyTitle" xml:space="preserve"><value>まだ曲がありません</value>
@@ -665,9 +737,28 @@
         <comment>Button over the lyrics, shown after the person scrolls them by hand. Pressing it makes the lyrics scroll along with the song again. Keep it short.</comment></data>
   <!-- Home page -->
   <data name="Home_DropTitle" xml:space="preserve"><value>ここに音楽ファイルをドロップ</value>
-        <comment>Large text on the start page's drop area. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
+        <comment>Small text on the start page when there is no music yet. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
   <data name="Home_DropHint" xml:space="preserve"><value>して再生を開始</value>
-        <comment>Second line under Home_DropTitle. It continues the sentence of the line above it.</comment></data>
+        <comment>Follows Home_DropTitle on the same line and continues its sentence.</comment></data>
+  <data name="Home_HeroTitle" xml:space="preserve"><value>音楽を再発見しよう。</value>
+        <comment>Large heading of the card at the top of the start page.</comment></data>
+  <data name="Home_HeroText" xml:space="preserve">
+    <value>前回の続きから聴いたり、おなじみの曲を新しい形で楽しんだりしましょう。</value>
+  </data>
+  <data name="Home_Continue" xml:space="preserve"><value>続きを聴く</value>
+        <comment>Button: plays on from where the person stopped last time.</comment></data>
+  <data name="Home_Shuffle" xml:space="preserve"><value>ライブラリをシャッフル</value>
+        <comment>Button: plays every song of the music library in random order.</comment></data>
+  <data name="Home_RecentlyPlayed" xml:space="preserve">
+    <value>最近再生した曲</value>
+  </data>
+  <data name="Home_RecentlyAdded" xml:space="preserve"><value>最近追加した曲</value>
+        <comment>Heading on the start page over the music added to the library last.</comment></data>
+  <data name="Home_YourPlaylists" xml:space="preserve">
+    <value>あなたのプレイリスト</value>
+  </data>
+  <data name="Home_ViewAll" xml:space="preserve"><value>すべて表示</value>
+        <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>再生中の曲はありません</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
@@ -775,6 +866,8 @@
         <comment>Choice of the album sort drop-down: order by album artist.</comment></data>
   <data name="Albums_SortYear" xml:space="preserve"><value>年</value>
         <comment>Choice of the album sort drop-down: order by release year, newest first.</comment></data>
+  <data name="Albums_SortAdded" xml:space="preserve"><value>最近追加</value>
+        <comment>Choice of the album sort drop-down: order by when the album was added to the library, newest first.</comment></data>
   <data name="Albums_EmptyTitle" xml:space="preserve"><value>アルバムがまだありません</value>
         <comment>Heading shown on the Albums page when the library has no albums.</comment></data>
   <data name="Albums_EmptyHint" xml:space="preserve"><value>曲のページで音楽フォルダーを追加してください。アルバム情報のない曲はそのページにのみ表示されます。</value>
