@@ -35,30 +35,6 @@ public static class BackdropPixels
         return pixels;
     }
 
-    /// <summary>
-    /// The same picture fading out from its middle to nothing at its edges, as a soft patch of colour. The colours are
-    /// multiplied by the alpha, as drawing wants them.
-    /// </summary>
-    public static byte[] Feather(ReadOnlySpan<byte> opaque, int width, int height)
-    {
-        var pixels = opaque.ToArray();
-        for (var y = 0; y < height; y++)
-            for (var x = 0; x < width; x++)
-            {
-                // 0 in the middle, 1 on the circle that touches the edges
-                var dx = (x + 0.5) / width * 2 - 1;
-                var dy = (y + 0.5) / height * 2 - 1;
-                var inside = Math.Clamp(1 - Math.Sqrt(dx * dx + dy * dy), 0, 1);
-                var alpha = inside * inside * (3 - 2 * inside); // no visible rim, no point in the middle
-
-                var i = (y * width + x) * 4;
-                for (var channel = 0; channel < 4; channel++)
-                    pixels[i + channel] = (byte)Math.Round(pixels[i + channel] * alpha);
-            }
-
-        return pixels;
-    }
-
     // One row or column, each pixel becoming the mean of those within the radius; past an end, the end pixel repeats.
     private static void BlurLine(byte[] pixels, int start, int step, int count, int radius)
     {

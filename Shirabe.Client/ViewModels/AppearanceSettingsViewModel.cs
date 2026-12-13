@@ -1,4 +1,5 @@
 using Shirabe.Client.Christmas;
+using Shirabe.Client.Immersive;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 
@@ -30,6 +31,16 @@ public sealed class AppearanceSettingsViewModel : SettingsPageViewModel
         set
         {
             if (value >= 0) Settings.Christmas = (ChristmasMode)value; // -1: the list has no selection for a moment
+        }
+    }
+
+    /// <summary><see cref="AppSettings.ImmersiveReaction"/> as the index of the drop-down list.</summary>
+    public int ImmersiveReactionIndex
+    {
+        get => (int)Settings.ImmersiveReaction;
+        set
+        {
+            if (value >= 0) Settings.ImmersiveReaction = (ImmersiveReaction)value;
         }
     }
 

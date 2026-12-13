@@ -23,7 +23,8 @@ namespace Shirabe.Audio;
 /// The engine's commands are asynchronous but never resume on the caller's context, so the synchronous members here
 /// can block the UI thread on them. Any <c>await</c> of ours inside one of those must use <c>ConfigureAwait(false)</c>.
 /// </remarks>
-public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects, IPreloadingPlayer, IAudioDiagnostics
+public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects, IPreloadingPlayer, IAudioDiagnostics,
+    IAudioLevels
 {
     private readonly Func<IAudioOutputBackend>? _output;
     private readonly AudioEngine _engine;
@@ -33,6 +34,8 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
     private readonly object _effectGate = new();
     private IAudioRegistration? _reverb;
     private IAudioRegistration? _equalizer;
+    private IAudioRegistration? _meterTap;
+    private readonly BandMeter _meter = new();
     private readonly PluginEffectChain _pluginEffects;
     private ParametricEqualizer? _equalizerProcessor;
     private EqualizerBand[] _bands = [];
@@ -315,6 +318,35 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         return new PlaybackDiagnostics(seen.Underruns, seen.LateCallbacks, seen.LongestCallbackGap,
             seen.LongestCallback, seen.Buffered);
     }
+
+    public bool Metering
+    {
+        get => _meterTap is not null;
+        set
+        {
+            if (value == Metering || _disposed) return;
+            if (!value)
+            {
+                _meterTap!.Dispose();
+                _meterTap = null;
+                return;
+            }
+
+            // Run once here, so that the audio thread does not have to compile it.
+            Measure(new float[2], new AudioProcessingContext(48000, 2, 1, 0, 0, AudioPipelineStage.PostProcessing, false));
+            _meter.Take();
+            // Last, to hear what the equalizer and the effects made of it; the volume comes after the pipeline.
+            _meterTap = _engine.Pipeline.RegisterTap(AudioPipelineStage.PostProcessing, Measure,
+                AudioProcessingPriority.Last);
+        }
+    }
+
+    // shortcut: the tap runs ahead of the speakers by the output's delay (tens of ms); if what moves to it looks early,
+    // line the levels up with Position by the context's FramePosition.
+    public AudioLevels TakeLevels() => _meter.Take();
+
+    private void Measure(ReadOnlySpan<float> samples, in AudioProcessingContext context) =>
+        _meter.Add(samples, context.Channels, context.SampleRate);
 
     public void PlayEffect(byte[] wav)
     {

@@ -44,18 +44,4 @@ public class BackdropPixelsTests
         Assert.Equal(new byte[] { 153, 153, 153, 255 }, At(white, 8, 3, 3)); // 60% of white
         Assert.Equal(new byte[] { 0, 0, 0, 255 }, At(clear, 8, 3, 3));
     }
-
-    [Fact]
-    public void A_patch_is_whole_in_the_middle_and_gone_at_the_edges()
-    {
-        var patch = BackdropPixels.Feather(Filled(33, 33, 100, 100, 100), 33, 33);
-
-        Assert.Equal(new byte[] { 100, 100, 100, 255 }, At(patch, 33, 16, 16));
-        Assert.InRange(At(patch, 33, 0, 16)[3], 0, 2);
-        Assert.Equal(new byte[4], At(patch, 33, 32, 32));
-
-        var between = At(patch, 33, 8, 16);
-        Assert.InRange(between[3], 1, 254);
-        Assert.True(between[0] <= between[3]); // colour multiplied by alpha
-    }
 }

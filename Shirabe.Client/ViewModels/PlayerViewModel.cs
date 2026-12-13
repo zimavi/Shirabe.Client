@@ -27,6 +27,10 @@ public partial class PlayerViewModel : ViewModelBase
     public const string DroppedFileArtist = "Local file";
 
     private readonly IAudioPlayer _player;
+
+    /// <summary>How loud what plays is, or null from a player that cannot say.</summary>
+    public IAudioLevels? Levels => _player as IAudioLevels;
+
     private readonly AppSettings _settings;
     private readonly IReplayGainSource? _replayGain;
     private readonly PlaybackQueue _queue = new();
