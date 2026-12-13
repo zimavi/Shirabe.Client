@@ -1,18 +1,16 @@
-using System.Runtime.InteropServices;
-
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
-using Avalonia.Platform;
 
 using Shirabe.Client.Services;
+
+using SkiaSharp;
 
 namespace Shirabe.Client.Immersive;
 
 /// <summary>
-/// The background of immersive mode: the colours of the cover, drifting slowly while the song plays, one song's
+/// The background of immersive mode: the colours of the cover, flowing while the song plays, one song's
 /// dissolving into the next one's. Without a cover, a still glow of the accent colour. Nothing moves with "Reduce motion"
 /// on, and no frames are asked for while there is nothing to move.
 /// </summary>
@@ -38,16 +36,6 @@ public sealed class CoverBackdrop : Control
     private static readonly TimeSpan Tolerance = TimeSpan.FromMilliseconds(4); // display frames are not exact
     private static readonly TimeSpan LongestStep = TimeSpan.FromMilliseconds(100); // after a stall, no leap
 
-    // The patches over the base: how large and how far from the middle (shares of the window's diagonal), how long a
-    // round takes (negative goes the other way) and where it starts, in turns.
-    private static readonly (double Size, double Orbit, double Seconds, double Start)[] Patches =
-    [
-        (0.85, 0.22, 47, 0.55),
-        (0.65, 0.28, -34, 0.05),
-    ];
-
-    private const double BaseSeconds = 90;
-
     private static readonly IBrush Shade = new ImmutableSolidColorBrush(Colors.Black, 0.5);
 
     private static readonly IBrush Glow = new RadialGradientBrush
@@ -59,8 +47,9 @@ public sealed class CoverBackdrop : Control
         GradientStops = [new GradientStop(Colors.Black, 0), new GradientStop(Colors.Transparent, 1)],
     }.ToImmutable();
 
-    private Picture? _picture; // null: no cover
-    private Picture? _before; // dissolving away
+    // shortcut: old pictures are left to the finalizer, so that none is disposed while the render thread draws it.
+    private SKImage? _picture; // null: no cover
+    private SKImage? _before; // dissolving away
     private string? _shownPath;
     private double _fade = 1; // how far the dissolve is
     private double _drifted; // seconds
@@ -73,7 +62,6 @@ public sealed class CoverBackdrop : Control
     {
         ClipToBounds = true;
         IsHitTestVisible = false;
-        RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.MediumQuality);
     }
 
     public string? ArtworkPath
@@ -121,36 +109,12 @@ public sealed class CoverBackdrop : Control
             using (context.PushOpacityMask(Glow, bounds))
                 context.FillRectangle(accent, bounds);
 
-        if (_before is not null) Draw(context, _before, left);
-        if (_picture is not null) Draw(context, _picture, shown);
+        if (_before is not null) context.Custom(FluidBackdrop.Operation(bounds, _before, _drifted, left));
+        if (_picture is not null) context.Custom(FluidBackdrop.Operation(bounds, _picture, _drifted, shown));
 
         if (Math.Max(shown, left) is > 0 and var covered)
             using (context.PushOpacity(covered))
                 context.FillRectangle(Shade, bounds);
-    }
-
-    private void Draw(DrawingContext context, Picture picture, double opacity)
-    {
-        var middle = new Point(Bounds.Width / 2, Bounds.Height / 2);
-        // A square as wide as the diagonal covers the window however it is turned.
-        var diagonal = Math.Sqrt(Bounds.Width * Bounds.Width + Bounds.Height * Bounds.Height);
-
-        using var _ = context.PushOpacity(opacity);
-        Place(context, picture.Base, middle, diagonal, _drifted / BaseSeconds);
-        foreach (var (size, orbit, seconds, start) in Patches)
-        {
-            var turn = start + _drifted / seconds;
-            var angle = turn * Math.Tau;
-            var centre = middle + new Point(Math.Cos(angle), Math.Sin(angle)) * (orbit * diagonal);
-            Place(context, picture.Patch, centre, size * diagonal, -turn);
-        }
-    }
-
-    private static void Place(DrawingContext context, Bitmap bitmap, Point centre, double side, double turns)
-    {
-        using var _ = context.PushTransform(Matrix.CreateRotation(turns * Math.Tau) *
-                                            Matrix.CreateTranslation(centre.X, centre.Y));
-        context.DrawImage(bitmap, new Rect(-side / 2, -side / 2, side, side));
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -187,24 +151,17 @@ public sealed class CoverBackdrop : Control
         if (IsActive && ArtworkPath != _shownPath)
         {
             _shownPath = ArtworkPath;
-            _before?.Dispose();
             _before = _picture;
-            _picture = Picture.Load(ArtworkPath);
+            _picture = Load(ArtworkPath);
 
             // A dissolve only from something the person was looking at.
             _fade = _wasActive && HasMotion ? 0 : 1;
-            if (_fade >= 1) DropBefore();
+            if (_fade >= 1) _before = null;
             InvalidateVisual();
         }
 
         _wasActive = IsActive;
         RequestFrame();
-    }
-
-    private void DropBefore()
-    {
-        _before?.Dispose();
-        _before = null;
     }
 
     // Frames come from the display, as for the snow; none are asked for while nothing moves.
@@ -234,7 +191,7 @@ public sealed class CoverBackdrop : Control
                 var seconds = (elapsed < LongestStep ? elapsed : LongestStep).TotalSeconds;
                 if (IsDrifting) _drifted += seconds;
                 _fade = Math.Min(1, _fade + seconds / FadeSeconds);
-                if (_fade >= 1) DropBefore();
+                if (_fade >= 1) _before = null;
                 InvalidateVisual();
             }
         }
@@ -242,32 +199,14 @@ public sealed class CoverBackdrop : Control
         RequestFrame();
     }
 
-    private sealed record Picture(Bitmap Base, Bitmap Patch) : IDisposable
+    private static SKImage? Load(string? path)
     {
-        public static Picture? Load(string? path)
-        {
-            if (ArtworkBitmaps.Load(path, PictureWidth) is not { } cover) return null;
+        using var cover = ArtworkBitmaps.Load(path, PictureWidth);
+        if (cover is null) return null;
 
-            var size = cover.PixelSize;
-            var soft = BackdropPixels.Soften(BitmapPixels.CopyBgra(cover), size.Width, size.Height);
-            return new Picture(ToBitmap(soft, size),
-                ToBitmap(BackdropPixels.Feather(soft, size.Width, size.Height), size));
-        }
-
-        public void Dispose()
-        {
-            Base.Dispose();
-            Patch.Dispose();
-        }
-
-        private static WriteableBitmap ToBitmap(byte[] bgra, PixelSize size)
-        {
-            var bitmap = new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
-            using var frame = bitmap.Lock();
-            for (var row = 0; row < size.Height; row++)
-                Marshal.Copy(bgra, row * size.Width * 4, frame.Address + row * frame.RowBytes, size.Width * 4);
-
-            return bitmap;
-        }
+        var size = cover.PixelSize;
+        var soft = BackdropPixels.Soften(BitmapPixels.CopyBgra(cover), size.Width, size.Height);
+        return SKImage.FromPixelCopy(new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Premul),
+            soft);
     }
 }
