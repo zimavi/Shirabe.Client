@@ -107,7 +107,7 @@
             <!-- A package waits for the user to confirm it -->
             <Border IsVisible="{Binding HasPreview}" Background="{DynamicResource SurfaceBrush}"
                     CornerRadius="{DynamicResource RadiusSmall}" Padding="16">
-                <StackPanel Spacing="10" DataContext="{Binding Preview}" x:DataType="vm:InstallPreviewViewModel">
+                <StackPanel Spacing="10" DataContext="{Binding Preview, x:DataType=vm:PluginsSettingsViewModel}" x:DataType="vm:InstallPreviewViewModel">
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding By}" Foreground="{DynamicResource TextSecondaryBrush}" />
                     <TextBlock Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -139,7 +139,7 @@
             <!-- The permission prompt: all off until the user decides -->
             <Border IsVisible="{Binding HasPrompt}" Background="{DynamicResource SurfaceBrush}"
                     CornerRadius="{DynamicResource RadiusSmall}" Padding="16">
-                <StackPanel Spacing="10" DataContext="{Binding Prompt}" x:DataType="vm:PermissionPromptViewModel">
+                <StackPanel Spacing="10" DataContext="{Binding Prompt, x:DataType=vm:PluginsSettingsViewModel}" x:DataType="vm:PermissionPromptViewModel">
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <TextBlock Text="{loc:T Plugins_PromptHint}" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
