@@ -201,8 +201,8 @@ public sealed class CoverBackdrop : Control
 
     private static SKImage? Load(string? path)
     {
-        using var cover = ArtworkBitmaps.Load(path, PictureWidth);
-        if (cover is null) return null;
+        // Not disposed: the cache owns it and hands the same one out again.
+        if (ArtworkBitmaps.Load(path, PictureWidth) is not { } cover) return null;
 
         var size = cover.PixelSize;
         var soft = BackdropPixels.Soften(BitmapPixels.CopyBgra(cover), size.Width, size.Height);
