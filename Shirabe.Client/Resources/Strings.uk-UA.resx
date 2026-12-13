@@ -1100,7 +1100,7 @@
         <comment>Button that moves a plugin one place down in the list.</comment></data>
   <data name="Plugins_Remove" xml:space="preserve"><value>Видалити</value>
         <comment>Button that removes a plugin.</comment></data>
-  <data name="Plugins_RemoveHint" xml:space="preserve"><value>Плагін видаляється з Shirabe. Сама папка розробника ніколи не видаляється.</value>
+  <data name="Plugins_RemoveHint" xml:space="preserve"><value>Плагін видаляється з Shirabe. Сама тека розробника ніколи не видаляється.</value>
         <comment>Explanation in the question before a plugin is removed.</comment></data>
   <data name="Plugins_DeleteData" xml:space="preserve"><value>Також видалити збережені плагіном дані (файли, секрети та знайдені обкладинки)</value>
         <comment>Option in the question before a plugin is removed.</comment></data>
@@ -1194,7 +1194,7 @@
         <comment>Shown while the search for metadata runs.</comment></data>
   <data name="Properties_NothingFound" xml:space="preserve"><value>Жоден плагін не знайшов відомостей про цю композицію.</value>
         <comment>Shown when the search for metadata has no results.</comment></data>
-  <data name="Properties_NoAnswer" xml:space="preserve"><value>Немає відповіді від {0}. Причину вказано в журналі плагіна в розділі Налаштування &gt; Плагіни.</value>
+  <data name="Properties_NoAnswer" xml:space="preserve"><value>Немає відповіді від {0}. Причину вказано в журналі плагіну в розділі Налаштування > Плагіни.</value>
         <comment>Shown after a search for metadata when a plugin failed. {0} is the name of one or more plugins. "Settings &gt; Plugins" is the settings page.</comment></data>
   <data name="Properties_Preview" xml:space="preserve"><value>Попередній перегляд...</value>
         <comment>Button on a search result: shows what applying it would change, before anything is changed.</comment></data>
