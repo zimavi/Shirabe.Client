@@ -2,6 +2,7 @@
 description: Suggest improvements to existing functionality.
 labels:
   - "triage: pending"
+type: "Improvement"
 
 body:
   - type: checkboxes

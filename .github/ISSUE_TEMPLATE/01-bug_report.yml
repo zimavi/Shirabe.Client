@@ -2,6 +2,7 @@ name: Bug report
 description: Report unexpected behaviour, crashes or other defects.
 labels:
   - "triage: pending"
+type: "Bug"
 
 body:
   - type: markdown

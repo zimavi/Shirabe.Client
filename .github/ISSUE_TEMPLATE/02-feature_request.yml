@@ -2,6 +2,7 @@ name: Feature request
 description: Suggest new functionality for Shirabe.
 labels:
   - "triage: pending"
+type: "Feature"
 
 body:
   - type: checkboxes
