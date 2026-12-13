@@ -87,15 +87,15 @@ downloaded from the page above.
 
 ## Known issues
 
-- **macOS:** with **Playback speed control** on and **Keep pitch** off, lyrics were out of sync with the song almost all
-  the time (seen on one Mac, cause not yet found). Turn Keep pitch on, or turn speed control off.
+- **macOS:** with **Playback speed control** on and **Keep pitch** off, on versions up to 0.5.0, lyrics were out of sync 
+  with the song almost all the time (seen on one Mac, cause not yet found). Turn Keep pitch on, or turn speed control off.
 - **Windows, 0.1.0 to 0.2.0-beta.2:** these versions keep your library in the folder the app is installed in
   (`%LOCALAPPDATA%\Shirabe`). **Installing a newer version over them, or uninstalling them, can delete the library and
   settings**: quit Shirabe (from its tray icon) and copy that folder somewhere else first. After installing the new
   version, quit it too, delete any `library.db*` files in `%LOCALAPPDATA%\ShirabeData`, then copy `library.db*`,
   `settings.json`, `session.json`, `artwork` and `themes` from your copy into that folder.
-- **Linux:** some desktops have no system tray. "Keep running in the tray" is therefore off by default there. Also, FLAC
-  doesn't play here.
+- **Linux:** some desktops have no system tray. "Keep running in the tray" is therefore off by default there. Also, on
+  versions up to 0.5.0 FLAC doesn't play.
 
 ## Build from source
 
