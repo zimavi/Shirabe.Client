@@ -11,19 +11,28 @@ It works fully offline on your own files. No account, no server.
 
 ![Shirabe playing a song, with synced lyrics filling in word by word](screenshots/lyrics.png)
 
+| Home | Album | Immersive mode |
+|---|---|---|
+| ![The start page with recently played and recently added music](screenshots/home.png) | ![An open album with its cover and songs](screenshots/album.png) | ![The cover and synced lyrics filling the window](screenshots/immersive.png) |
+
 | Queue | Song details | Equalizer |
 |---|---|---|
-| ![The play queue beside the song list](screenshots/queue.png) | ![A song's metadata document and file tags](screenshots/details.png) | ![The 10-band equalizer in the audio settings](screenshots/equalizer.png) |
+| ![The play queue beside the song list](screenshots/queue.png) | ![A song's custom fields and file tags](screenshots/details.png) | ![The parametric equalizer in the audio settings](screenshots/equalizer.png) |
 
 <sub>The music, artists and artwork in the screenshots are made up.</sub>
 
 ## What it does today
 
-- **Plays your music.** Add a folder, Shirabe scans it and keeps a library. Queue, shuffle, repeat, volume, keyboard
-  shortcuts you can change, and it remembers where you left off. On Linux it appears in the desktop's media controls
-  (MPRIS).
-- **Albums, artists and playlists.** Browse by album or artist. Make playlists with their own description and cover,
-  order them by dragging or with Alt+Up and Alt+Down, and import or export them as M3U files.
+- **Plays your music.** Add a folder or single songs, or drop them on the window, and Shirabe keeps a library of them
+  where they are. It remembers your folders, so you can rescan them from Settings → General. Queue, shuffle, repeat,
+  volume, keyboard shortcuts you can change, and it remembers where you left off. On Linux it appears in the desktop's
+  media controls (MPRIS).
+- **A home page and a song list.** Carry on where you stopped, and see what you played and added lately. Sort the songs
+  by title, artist, album or the date you added them, and drag the dividers between the headings to resize the columns.
+  The listening history stays on your computer; you can switch it off or clear it.
+- **Albums, artists and playlists.** Browse by album or artist, and sort albums by title, artist, year or when you added
+  them. Make playlists with their own description and cover, order them by dragging or with Alt+Up and Alt+Down, and
+  import or export them as M3U files.
 - **Lyrics.** Open the lyrics panel and follow along. Synced lyrics highlight the current line and fill word by word,
   like karaoke. It reads `.lrc` and `.ttml` files (including the ones
   [Better Lyrics](https://composer.betterlyrics.org/) makes), or lyrics already inside the file's tags. Duets,
@@ -34,8 +43,9 @@ It works fully offline on your own files. No account, no server.
   makes it full screen, and the controls fade away while you only listen. The screen stays on while a song plays there
   (switch it off in Settings → General; not every Linux desktop honours the request, and it is untested on Windows and
   macOS). Esc leaves.
-- **Sound.** Output device, playback speed (slowed or sped up, with or without changing the pitch), reverb, a 10-band
-  equalizer and ReplayGain volume normalization.
+- **Sound.** Output device, gapless playback and crossfade, playback speed (slowed or sped up, with or without changing
+  the pitch), reverb, ReplayGain volume normalization, and a parametric equalizer with presets that can load a headphone
+  correction from [AutoEq](https://github.com/jaakkopasanen/AutoEq).
 - **Song details.** Right-click a song and choose Properties: the tags in the file, and your own custom fields.
 - **Studio.** A place to write and check richer song information in the *Shirabe Metadata Format* (a small open JSON
   format, drafted in this project). Save it as a file next to the song, or into the song's own tags when you ask for it.
@@ -48,6 +58,10 @@ It works fully offline on your own files. No account, no server.
   Hyprland, Sway (untested) and KDE Plasma; other Wayland desktops cannot tell an app where its window is.
 - **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online or linked from a song's
   metadata, and a check for new versions.
+- **Plugins.** Add-ons can supply lyrics, covers and song details, follow or control playback, or add a sound effect. A
+  plugin asks before it gets a permission, and runs in a sandbox on Windows and Linux (on Linux it needs bubblewrap,
+  unless you use the Flatpak). macOS has none yet, so there you have to allow each plugin to run without one. No sandbox
+  is perfect: install only plugins from people you trust.
 
 Not there yet: a backend.
 
@@ -123,6 +137,8 @@ You can tune the text size, background vocals, break markers and timing in **Set
 - Playlists are kept in the library too, and the covers you choose for them in the `artwork` folder beside it. A song
   whose file is moved, renamed or gone stays in its playlists, greyed out, and works again when the file is back where
   it was. An exported `.m3u8` file carries the songs' paths, and for Shirabe also the description and the chosen cover.
+- Removing a song from the library never deletes its file. It does erase the song's places in playlists, your own
+  details about it and its listening history.
 - Shirabe does not change your audio files, with one exception: if you choose **Write into the audio file** in Studio,
   it adds one tag (`SHIRABE_METADATA`) after asking you, keeps a copy while it works, and puts the original back if
   anything looks wrong.
@@ -139,6 +155,8 @@ You can tune the text size, background vocals, break markers and timing in **Set
 | `Shirabe.Core`           | The small interfaces everything else shares (playback, library, lyrics, metadata) |
 | `Shirabe.Audio`          | Playback, using Hibiki.Audio                                                      |
 | `Shirabe.Library`        | The local library: SQLite, scanning, reading tags                                 |
+| `Shirabe.PluginHost`     | Installing and loading plugins, their permissions and the sandbox                 |
+| `Shirabe.PluginRunner`   | The separate program a sandboxed plugin runs in                                   |
 | `Shirabe.Tests`          | Tests                                                                             |
 | `packaging`              | Icons and installer files                                                         |
 
