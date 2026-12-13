@@ -21,7 +21,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ShortcutRowViewModel">
                     <views:SettingRow Title="{Binding Name}" Description="{Binding Message}">
-                        <Button Content="{Binding KeyText}" Command="{Binding StartCaptureCommand}" MinWidth="160"
+                        <Button Classes="quiet" Content="{Binding KeyText}" Command="{Binding StartCaptureCommand}" MinWidth="160"
                                 HorizontalContentAlignment="Center"
                                 AutomationProperties.Name="{Binding Name}" />
                     </views:SettingRow>
@@ -29,6 +29,6 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <Button Content="{loc:T Shortcuts_ResetAll}" Command="{Binding ResetAllCommand}" />
+        <Button Classes="quiet" Content="{loc:T Shortcuts_ResetAll}" Command="{Binding ResetAllCommand}" />
     </StackPanel>
 </UserControl>

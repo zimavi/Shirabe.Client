@@ -78,7 +78,7 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Button Content="{loc:T Audio_PresetDelete}" Command="{Binding DeletePresetCommand}" />
+                        <Button Classes="quiet" Content="{loc:T Audio_PresetDelete}" Command="{Binding DeletePresetCommand}" />
                     </StackPanel>
                 </views:SettingRow>
                 <views:SettingRow Title="{loc:T Audio_PresetSaveAs}">
@@ -86,7 +86,7 @@
                         <TextBox Text="{Binding PresetName}" Width="200" MaxLength="60"
                                  Watermark="{loc:T Audio_PresetName}"
                                  AutomationProperties.Name="{loc:T Audio_PresetName}" />
-                        <Button Content="{Binding PresetSaveText}" Command="{Binding SavePresetCommand}" />
+                        <Button Classes="quiet" Content="{Binding PresetSaveText}" Command="{Binding SavePresetCommand}" />
                     </StackPanel>
                 </views:SettingRow>
                 <TextBlock Text="{Binding PresetMessage}" TextWrapping="Wrap" FontSize="12"
@@ -101,10 +101,10 @@
                                           Stroke="{DynamicResource AccentBrush}"
                                           GridBrush="{DynamicResource TextSecondaryBrush}" />
                     <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8">
-                        <Button Content="{loc:T Audio_BandAdd}" Command="{Binding AddBandCommand}" />
-                        <Button Content="{loc:T Audio_Import}" Command="{Binding ImportCommand}"
+                        <Button Classes="quiet" Content="{loc:T Audio_BandAdd}" Command="{Binding AddBandCommand}" />
+                        <Button Classes="quiet" Content="{loc:T Audio_Import}" Command="{Binding ImportCommand}"
                                 IsVisible="{Binding CanImport}" ToolTip.Tip="{loc:T Audio_ImportHint}" />
-                        <Button Content="{loc:T Audio_EqualizerReset}" Command="{Binding ResetEqualizerCommand}" />
+                        <Button Classes="quiet" Content="{loc:T Audio_EqualizerReset}" Command="{Binding ResetEqualizerCommand}" />
                     </WrapPanel>
                     <TextBlock Text="{Binding ImportMessage}" TextWrapping="Wrap" FontSize="12" TextAlignment="Right"
                                IsVisible="{Binding ImportMessage, Converter={x:Static ObjectConverters.IsNotNull}}"

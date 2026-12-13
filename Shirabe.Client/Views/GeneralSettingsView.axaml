@@ -67,7 +67,7 @@
             </views:SettingRow>
             <views:SettingRow Title="{loc:T General_ClearHistory}" Description="{loc:T General_ClearHistoryDescription}"
                               IsVisible="{Binding HasHistory}">
-                <Button Content="{loc:T General_ClearHistory}" Command="{Binding AskClearCommand}" />
+                <Button Classes="quiet" Content="{loc:T General_ClearHistory}" Command="{Binding AskClearCommand}" />
             </views:SettingRow>
             <StackPanel Spacing="8" Margin="16,0" IsVisible="{Binding IsConfirmingClear}">
                 <TextBlock Text="{loc:T General_ClearHistoryConfirm}" TextWrapping="Wrap" />
@@ -99,7 +99,7 @@
                        Foreground="{DynamicResource TextSecondaryBrush}" />
             <views:SettingRow Title="{loc:T General_HelpTranslate}"
                               Description="{loc:T General_HelpTranslateDescription}">
-                <Button Content="{loc:T About_Open}" Tag="{Binding CrowdinUrl}" Click="OnLinkClick"
+                <Button Classes="quiet" Content="{loc:T About_Open}" Tag="{Binding CrowdinUrl}" Click="OnLinkClick"
                         AutomationProperties.Name="{loc:T General_HelpTranslate}" />
             </views:SettingRow>
         </StackPanel>

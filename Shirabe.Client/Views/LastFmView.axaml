@@ -12,13 +12,13 @@
         <TextBlock Classes="section" Text="{loc:T LastFm_Section}" />
         <views:SettingRow Title="{loc:T LastFm_Account}" Description="{Binding Status}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="{loc:T LastFm_ViewProfile}" Tag="{Binding ProfileUrl}"
+                <Button Classes="quiet" Content="{loc:T LastFm_ViewProfile}" Tag="{Binding ProfileUrl}"
                         IsVisible="{Binding IsSignedIn}" />
-                <Button Content="{loc:T LastFm_Disconnect}" Command="{Binding DisconnectCommand}"
+                <Button Classes="quiet" Content="{loc:T LastFm_Disconnect}" Command="{Binding DisconnectCommand}"
                         IsVisible="{Binding IsSignedIn}" />
-                <Button Content="{loc:T LastFm_Connect}" Command="{Binding ConnectCommand}"
+                <Button Classes="accent" Content="{loc:T LastFm_Connect}" Command="{Binding ConnectCommand}"
                         IsVisible="{Binding ShowConnect}" />
-                <Button Content="{loc:T LastFm_Cancel}" Command="{Binding ConnectCancelCommand}"
+                <Button Classes="quiet" Content="{loc:T LastFm_Cancel}" Command="{Binding ConnectCancelCommand}"
                         IsVisible="{Binding IsWaiting}" />
             </StackPanel>
         </views:SettingRow>
@@ -32,7 +32,7 @@
         <TextBlock Text="{Binding Error}" TextWrapping="Wrap" FontSize="12" Margin="16,2"
                    IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <views:SettingRow Title="{loc:T LastFm_Credit}" Description="{loc:T LastFm_CreditDescription}">
-            <Button Content="{loc:T LastFm_Open}" Tag="{Binding WebsiteUrl}" />
+            <Button Classes="quiet" Content="{loc:T LastFm_Open}" Tag="{Binding WebsiteUrl}" />
         </views:SettingRow>
     </StackPanel>
 </UserControl>

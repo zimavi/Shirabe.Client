@@ -70,7 +70,7 @@
         <DataTemplate DataType="vm:ButtonFieldViewModel">
             <StackPanel Spacing="4">
                 <views:SettingRow Title="{Binding Label}" Description="{Binding Description}">
-                    <Button Content="{Binding Label}" Command="{Binding PressCommand}" />
+                    <Button Classes="quiet" Content="{Binding Label}" Command="{Binding PressCommand}" />
                 </views:SettingRow>
                 <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="12" Foreground="IndianRed"
                            TextWrapping="Wrap" />
@@ -99,7 +99,7 @@
             <WrapPanel>
                 <Button Classes="accent" Content="{loc:T Plugins_Install}" Command="{Binding InstallCommand}"
                         Margin="0,0,8,8" />
-                <Button Content="{loc:T Plugins_AddFolder}" Command="{Binding AddFolderCommand}" Margin="0,0,8,8" />
+                <Button Classes="quiet" Content="{loc:T Plugins_AddFolder}" Command="{Binding AddFolderCommand}" Margin="0,0,8,8" />
             </WrapPanel>
 
             <TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" TextWrapping="Wrap" />
@@ -202,7 +202,7 @@
                                     <TextBlock Text="{Binding SandboxProblemText}" TextWrapping="Wrap" FontSize="12"
                                                Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </StackPanel>
-                                <Button Content="{loc:T Plugins_AllowFullAccess}" Command="{Binding AskFullAccessCommand}"
+                                <Button Classes="quiet" Content="{loc:T Plugins_AllowFullAccess}" Command="{Binding AskFullAccessCommand}"
                                         IsVisible="{Binding CanAllowFullAccess}" />
                                 <Button Classes="quiet" Content="{loc:T Plugins_WithdrawFullAccess}"
                                         Command="{Binding WithdrawFullAccessCommand}" IsVisible="{Binding CanWithdrawFullAccess}" />
@@ -219,7 +219,7 @@
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
-                                <Button Content="{loc:T Plugins_AllowUnsandboxed}" Command="{Binding AskUnsandboxedCommand}"
+                                <Button Classes="quiet" Content="{loc:T Plugins_AllowUnsandboxed}" Command="{Binding AskUnsandboxedCommand}"
                                         IsVisible="{Binding CanAllowUnsandboxed}" />
                                 <Button Classes="quiet" Content="{loc:T Plugins_RequireSandbox}"
                                         Command="{Binding RequireSandboxCommand}" IsVisible="{Binding CanRequireSandbox}" />
@@ -240,7 +240,7 @@
                                 <!-- Permissions the plugin asks for that have not been answered -->
                                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPending}">
                                     <TextBlock Text="{loc:T Plugins_NewPermissions}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                    <Button Content="{loc:T Plugins_Review}" Command="{Binding ReviewCommand}" />
+                                    <Button Classes="quiet" Content="{loc:T Plugins_Review}" Command="{Binding ReviewCommand}" />
                                 </StackPanel>
 
                                 <WrapPanel>

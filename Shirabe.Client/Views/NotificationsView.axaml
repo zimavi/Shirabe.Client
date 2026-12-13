@@ -32,7 +32,7 @@
                                 <WrapPanel>
                                     <Button Classes="accent" Content="{Binding ActionLabel}" Command="{Binding Action}"
                                             IsVisible="{Binding HasAction}" Margin="0,8,8,0" />
-                                    <Button Content="{Binding LinkLabel}" Tag="{Binding Link}"
+                                    <Button Classes="quiet" Padding="16,8" Content="{Binding LinkLabel}" Tag="{Binding Link}"
                                             IsVisible="{Binding HasLink}"
                                             Margin="0,8,0,0" />
                                 </WrapPanel>
