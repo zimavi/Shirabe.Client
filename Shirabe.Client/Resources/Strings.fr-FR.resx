@@ -298,6 +298,18 @@
   <data name="Audio_ScrollStepDescription" xml:space="preserve"><value>Variation du volume à chaque cran de la molette de la souris.</value>
         <comment>Explanation under "Volume scroll step". The wheel is used over the volume slider.</comment></data>
   <!-- Settings: General -->
+  <data name="General_SectionFolders" xml:space="preserve"><value>DOSSIERS DE MUSIQUE</value>
+        <comment>Small heading above the list of added folders. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="General_FoldersHint" xml:space="preserve"><value>Une nouvelle analyse détecte les fichiers nouveaux et modifiés. Retirer un dossier de cette liste conserve ses titres dans la bibliothèque.</value>
+    </data>
+  <data name="General_NoFolders" xml:space="preserve"><value>Aucun dossier pour le moment. Les dossiers ajoutés apparaissent ici.</value>
+    </data>
+  <data name="General_Rescan" xml:space="preserve"><value>Analyser à nouveau</value>
+        <comment>Button beside a folder: look through it again.</comment></data>
+  <data name="General_RemoveFolder" xml:space="preserve"><value>Retirer</value>
+        <comment>Button beside a folder: take it off the list. Its songs stay.</comment></data>
+  <data name="General_FoldersFailed" xml:space="preserve"><value>Impossible de lire la liste des dossiers : {0}</value>
+    </data>
   <data name="General_Title" xml:space="preserve"><value>Général</value>
         <comment>Name of a settings page, in the list of pages. Holds the everyday options.</comment></data>
   <data name="General_Description" xml:space="preserve"><value>Démarrage, fenêtre et langue</value>
@@ -312,12 +324,34 @@
         <comment>Small heading above the settings about the app's window. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_KeepInTray" xml:space="preserve"><value>Rester actif dans la zone de notification</value>
         <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
+  <data name="General_WhiteTrayIcon" xml:space="preserve"><value>Icône blanche dans la zone de notification</value>
+        <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
+  <data name="General_WhiteTrayIconDescription" xml:space="preserve"><value>Utilise une icône blanche plutôt que colorée dans la zone de notification. Adaptée aux panneaux et barres de menus sombres.</value>
+        <comment>Explanation under the "White tray icon" switch.</comment></data>
   <data name="General_KeepInTrayDescription" xml:space="preserve"><value>Fermer la fenêtre la masque et la musique continue. Utilisez l’icône de notification pour la rouvrir. Désactivé : fermer la fenêtre quitte Shirabe. Certains environnements de bureau n’ont pas de zone de notification ; désactivez alors cette option.</value>
         <comment>Explanation under the "Keep running in the tray" switch. "Off" means the switch is turned off. "Tray" is the system tray (notification area).</comment></data>
   <data name="General_KeepAwake" xml:space="preserve"><value>Maintenir l’écran allumé en mode immersif</value>
         <comment>Name of an on/off switch. Also its accessible name. "Immersive mode" is the large "now playing" view.</comment></data>
   <data name="General_KeepAwakeDescription" xml:space="preserve"><value>Lorsque le mode immersif affiche un morceau en cours de lecture, l’écran ne s’assombrit pas, ne se verrouille pas et ne se met pas en veille par inactivité. Certains environnements de bureau ignorent cette option.</value>
         <comment>Explanation under the "Keep the screen on in immersive mode" switch.</comment></data>
+  <data name="General_SectionHistory" xml:space="preserve"><value>HISTORIQUE D’ÉCOUTE</value>
+        <comment>Small heading above the settings about the record of what was listened to. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="General_KeepHistory" xml:space="preserve"><value>Conserver l’historique d’écoute</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+  <data name="General_KeepHistoryDescription" xml:space="preserve"><value>Mémorise vos écoutes uniquement sur cet ordinateur. Désactivé : aucun nouvel enregistrement, les anciens sont conservés.</value>
+        <comment>Explanation under the "Keep listening history" switch. "Off" means the switch is turned off.</comment></data>
+  <data name="General_ClearHistory" xml:space="preserve"><value>Effacer l’historique</value>
+        <comment>Name of a row, and of the buttons that erase the listening history.</comment></data>
+  <data name="General_ClearHistoryDescription" xml:space="preserve"><value>Efface tous les enregistrements précédents. Votre bibliothèque et vos playlists restent intactes.</value>
+        <comment>Explanation under "Clear history".</comment></data>
+  <data name="General_ClearHistoryConfirm" xml:space="preserve"><value>Effacer tout l’historique d’écoute ? Cette action est irréversible.</value>
+        <comment>Question shown before the listening history is erased.</comment></data>
+  <data name="General_Cancel" xml:space="preserve"><value>Annuler</value>
+        <comment>Button that closes the question about erasing the history without erasing it.</comment></data>
+  <data name="General_HistoryCleared" xml:space="preserve"><value>Historique d’écoute effacé.</value>
+        <comment>Shown after the listening history was erased.</comment></data>
+  <data name="General_ClearHistoryFailed" xml:space="preserve"><value>Impossible d’effacer tout l’historique : {0}</value>
+        <comment>Shown when erasing failed. {0} is the error message from the system.</comment></data>
   <data name="General_SectionLanguage" xml:space="preserve"><value>LANGUE</value>
         <comment>Small heading above the language setting. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_Language" xml:space="preserve"><value>Langue</value>
@@ -365,6 +399,16 @@
         <comment>Name of an on/off switch that turns animations off (an accessibility option, like the one in the operating system). Also its accessible name.</comment></data>
   <data name="Appearance_ReduceMotionDescription" xml:space="preserve"><value>Désactive les animations de fondu et de glissement.</value>
         <comment>Explanation under the "Reduce motion" switch.</comment></data>
+  <data name="Appearance_Reaction" xml:space="preserve"><value>Le fond réagit à la musique</value>
+        <comment>Name of the drop-down list that chooses how strongly the background of immersive mode moves with the sound. Also its accessible name.</comment></data>
+  <data name="Appearance_ReactionDescription" xml:space="preserve"><value>En mode immersif, les couleurs de fond pulsent au rythme du son.</value>
+        <comment>Explanation under the "Background moves to the music" drop-down.</comment></data>
+  <data name="Appearance_ReactionOff" xml:space="preserve"><value>Désactivé</value>
+        <comment>Choice in the "Background moves to the music" drop-down: the background does not move with the sound.</comment></data>
+  <data name="Appearance_ReactionSubtle" xml:space="preserve"><value>Subtil</value>
+        <comment>Choice in the "Background moves to the music" drop-down: it moves a little with the sound.</comment></data>
+  <data name="Appearance_ReactionLively" xml:space="preserve"><value>Vif</value>
+        <comment>Choice in the "Background moves to the music" drop-down: it moves strongly with the sound.</comment></data>
   <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>SAISONNIER</value>
         <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Appearance_Christmas" xml:space="preserve"><value>Mode Noël</value>
@@ -585,6 +629,14 @@
         <comment>Shown in place of the artist's name when a song has none (song list, queue, player bar).</comment></data>
   <data name="Songs_Cancel" xml:space="preserve"><value>Annuler</value>
         <comment>Button that stops the scan of a music folder that is in progress.</comment></data>
+  <data name="Songs_AddSongs" xml:space="preserve"><value>Ajouter des titres</value>
+        <comment>Button that opens a dialog for choosing single audio files to add to the library.</comment></data>
+  <data name="Songs_ChooseSongs" xml:space="preserve"><value>Choisir des titres</value>
+        <comment>Title of that file dialog.</comment></data>
+  <data name="Songs_AudioFiles" xml:space="preserve"><value>Fichiers audio</value>
+        <comment>Name of the file type filter in that dialog.</comment></data>
+  <data name="Songs_Busy" xml:space="preserve"><value>L’ajout de musique est en cours. Réessayez une fois terminé.</value>
+    </data>
   <data name="Songs_AddFolder" xml:space="preserve"><value>Ajouter un dossier</value>
         <comment>Button that opens a dialog to choose a folder with music; the app then scans it and adds the songs to the library.</comment></data>
   <data name="Songs_Summary" xml:space="preserve"><value>Dans la bibliothèque : {0:N0}</value>
@@ -597,10 +649,30 @@
         <comment>Column heading of the song list: the album the song is on. Keep it uppercase if the language has letter case. Short.</comment></data>
   <data name="Songs_ColTime" xml:space="preserve"><value>DURÉE</value>
         <comment>Column heading of the song list: the song's length (duration). Keep it uppercase if the language has letter case. Short.</comment></data>
+  <data name="Songs_ColAdded" xml:space="preserve"><value>AJOUTÉ</value>
+        <comment>Column heading of the song list: the date the song was added to the library. Keep it uppercase if the language has letter case. Short.</comment></data>
+  <data name="Songs_SortAscending" xml:space="preserve"><value>Croissant</value>
+        <comment>Read by a screen reader on the column heading the song list is sorted by: A to Z, or oldest first.</comment></data>
+  <data name="Songs_SortDescending" xml:space="preserve"><value>Décroissant</value>
+        <comment>Read by a screen reader on the column heading the song list is sorted by: Z to A, or newest first.</comment></data>
+  <data name="Songs_ResizeHint" xml:space="preserve"><value>Faites glisser ou utilisez les flèches pour redimensionner. Double-cliquez pour réinitialiser les colonnes.</value>
+        <comment>Tooltip of the divider between two column headings of the song list.</comment></data>
   <data name="Songs_PlayNext" xml:space="preserve"><value>Lire ensuite</value>
         <comment>Item of the song context menu: puts the song right after the one that is playing.</comment></data>
   <data name="Songs_AddToQueue" xml:space="preserve"><value>Ajouter à la file d’attente</value>
         <comment>Item of the song context menu: puts the song at the end of the play queue.</comment></data>
+  <data name="Songs_Remove" xml:space="preserve"><value>Retirer de la bibliothèque</value>
+    </data>
+  <data name="Songs_RemoveOne" xml:space="preserve"><value>Retirer « {0} » de la bibliothèque ?</value>
+        <comment>{0} is the title of a song.</comment></data>
+  <data name="Songs_RemoveMany" xml:space="preserve"><value>Retirer {0:N0} titres de la bibliothèque ?</value>
+    </data>
+  <data name="Songs_RemoveHint" xml:space="preserve"><value>Les entrées dans les playlists, les informations modifiées et l’historique d’écoute sont effacés. Les fichiers restent sur votre ordinateur et une nouvelle analyse de leur dossier les ajoute comme nouveaux titres.</value>
+    </data>
+  <data name="Songs_RemoveConfirm" xml:space="preserve"><value>Retirer</value>
+    </data>
+  <data name="Songs_RemoveFailed" xml:space="preserve"><value>Impossible de retirer : {0}</value>
+    </data>
   <data name="Songs_Properties" xml:space="preserve"><value>Propriétés</value>
         <comment>Item of the song context menu: opens a dialog with the song's details, tags and custom fields.</comment></data>
   <data name="Songs_EmptyTitle" xml:space="preserve"><value>Aucun titre pour le moment</value>
@@ -664,6 +736,25 @@
         <comment>Small text on the start page when there is no music yet. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
   <data name="Home_DropHint" xml:space="preserve"><value>pour commencer à écouter</value>
         <comment>Follows Home_DropTitle on the same line and continues its sentence.</comment></data>
+  <data name="Home_HeroTitle" xml:space="preserve"><value>Redécouvrez votre musique.</value>
+        <comment>Large heading of the card at the top of the start page.</comment></data>
+  <data name="Home_HeroText" xml:space="preserve">
+    <value>Reprenez là où vous en étiez ou redécouvrez ce que vous connaissez sous un autre angle.</value>
+  </data>
+  <data name="Home_Continue" xml:space="preserve"><value>Continuer l’écoute</value>
+        <comment>Button: plays on from where the person stopped last time.</comment></data>
+  <data name="Home_Shuffle" xml:space="preserve"><value>Mélanger la bibliothèque</value>
+        <comment>Button: plays every song of the music library in random order.</comment></data>
+  <data name="Home_RecentlyPlayed" xml:space="preserve">
+    <value>Écoutés récemment</value>
+  </data>
+  <data name="Home_RecentlyAdded" xml:space="preserve"><value>Ajoutés récemment</value>
+        <comment>Heading on the start page over the music added to the library last.</comment></data>
+  <data name="Home_YourPlaylists" xml:space="preserve">
+    <value>Vos playlists</value>
+  </data>
+  <data name="Home_ViewAll" xml:space="preserve"><value>Tout afficher</value>
+        <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Aucune lecture en cours</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
@@ -771,6 +862,8 @@ Que votre année soit remplie de bonne musique et de souvenirs encore plus beaux
         <comment>Choice of the album sort drop-down: order by album artist.</comment></data>
   <data name="Albums_SortYear" xml:space="preserve"><value>Année</value>
         <comment>Choice of the album sort drop-down: order by release year, newest first.</comment></data>
+  <data name="Albums_SortAdded" xml:space="preserve"><value>Ajoutés récemment</value>
+        <comment>Choice of the album sort drop-down: order by when the album was added to the library, newest first.</comment></data>
   <data name="Albums_EmptyTitle" xml:space="preserve"><value>Aucun album pour le moment</value>
         <comment>Heading shown on the Albums page when the library has no albums.</comment></data>
   <data name="Albums_EmptyHint" xml:space="preserve"><value>Ajoutez un dossier de musique sur la page Titres. Les morceaux sans album apparaissent uniquement sur cette page.</value>
