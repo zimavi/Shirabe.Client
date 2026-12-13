@@ -93,6 +93,11 @@ public partial class AppSettings : ObservableObject
     [JsonConverter(typeof(JsonStringEnumConverter<ImmersivePanel>))]
     public partial ImmersivePanel ImmersivePanel { get; set; } = ImmersivePanel.Lyrics;
 
+    /// <summary>How strongly the background of immersive mode moves to the sound.</summary>
+    [ObservableProperty]
+    [JsonConverter(typeof(JsonStringEnumConverter<ImmersiveReaction>))]
+    public partial ImmersiveReaction ImmersiveReaction { get; set; } = ImmersiveReaction.Subtle;
+
     /// <summary>Size of the lyrics text in points; the lyrics panel keeps it between 12 and 32.</summary>
     [ObservableProperty]
     public partial double LyricsTextSize { get; set; } = 17;

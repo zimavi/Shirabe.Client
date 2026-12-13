@@ -4,14 +4,15 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 
 using Shirabe.Client.Services;
+using Shirabe.Core.Playback;
 
 using SkiaSharp;
 
 namespace Shirabe.Client.Immersive;
 
 /// <summary>
-/// The background of immersive mode: the colours of the cover, flowing while the song plays, one song's
-/// dissolving into the next one's. Without a cover, a still glow of the accent colour. Nothing moves with "Reduce motion"
+/// The background of immersive mode: the colours of the cover, flowing while the song plays and swelling
+/// with its sound, one song's dissolving into the next one's. Without a cover, a still glow of the accent colour. Nothing moves with "Reduce motion"
 /// on, and no frames are asked for while there is nothing to move.
 /// </summary>
 public sealed class CoverBackdrop : Control
@@ -27,6 +28,12 @@ public sealed class CoverBackdrop : Control
 
     public static readonly StyledProperty<bool> IsDriftingProperty =
         AvaloniaProperty.Register<CoverBackdrop, bool>(nameof(IsDrifting));
+
+    public static readonly StyledProperty<IAudioLevels?> LevelsProperty =
+        AvaloniaProperty.Register<CoverBackdrop, IAudioLevels?>(nameof(Levels));
+
+    public static readonly StyledProperty<ImmersiveReaction> ReactionProperty =
+        AvaloniaProperty.Register<CoverBackdrop, ImmersiveReaction>(nameof(Reaction));
 
     private const int PictureWidth = 64;
     private const double FadeSeconds = 0.8;
@@ -53,6 +60,7 @@ public sealed class CoverBackdrop : Control
     private string? _shownPath;
     private double _fade = 1; // how far the dissolve is
     private double _drifted; // seconds
+    private BackdropReaction _swelling = new();
     private TopLevel? _topLevel;
     private TimeSpan? _lastStep;
     private bool _frameRequested;
@@ -90,11 +98,27 @@ public sealed class CoverBackdrop : Control
         set => SetValue(IsDriftingProperty, value);
     }
 
+    /// <summary>Says how loud the song is. Null: nothing moves to the sound.</summary>
+    public IAudioLevels? Levels
+    {
+        get => GetValue(LevelsProperty);
+        set => SetValue(LevelsProperty, value);
+    }
+
+    public ImmersiveReaction Reaction
+    {
+        get => GetValue(ReactionProperty);
+        set => SetValue(ReactionProperty, value);
+    }
+
+    private bool IsListening => IsDrifting && Levels is not null && Reaction != ImmersiveReaction.Off;
+
     private bool HasMotion => _topLevel?.Classes.Contains("motion") == true;
 
     /// <summary>Something is moving that can be seen.</summary>
     public bool NeedsFrames =>
-        IsActive && HasMotion && (_fade < 1 || (IsDrifting && _picture is not null))
+        IsActive && HasMotion
+        && (_fade < 1 || !_swelling.IsSettled || IsListening || (IsDrifting && _picture is not null))
         && _topLevel is { IsVisible: true } and not Window { WindowState: WindowState.Minimized };
 
     public override void Render(DrawingContext context)
@@ -105,12 +129,12 @@ public sealed class CoverBackdrop : Control
 
         // The glow is behind: it shows where no picture is, or not wholly.
         if (Math.Max(shown, left) < 1 && Accent is { } accent)
-            using (context.PushOpacity((1 - Math.Max(shown, left)) * 0.3))
+            using (context.PushOpacity((1 - Math.Max(shown, left)) * (0.3 + 0.15 * _swelling.Swell.Bass)))
             using (context.PushOpacityMask(Glow, bounds))
                 context.FillRectangle(accent, bounds);
 
-        if (_before is not null) context.Custom(FluidBackdrop.Operation(bounds, _before, _drifted, left));
-        if (_picture is not null) context.Custom(FluidBackdrop.Operation(bounds, _picture, _drifted, shown));
+        if (_before is not null) context.Custom(FluidBackdrop.Operation(bounds, _before, _drifted, _swelling.Swell, left));
+        if (_picture is not null) context.Custom(FluidBackdrop.Operation(bounds, _picture, _drifted, _swelling.Swell, shown));
 
         if (Math.Max(shown, left) is > 0 and var covered)
             using (context.PushOpacity(covered))
@@ -130,14 +154,21 @@ public sealed class CoverBackdrop : Control
         base.OnDetachedFromVisualTree(e);
         if (_topLevel is not null) _topLevel.PropertyChanged -= OnTopLevelChanged;
         _topLevel = null;
+        if (Levels is { } levels) levels.Metering = false;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == ArtworkPathProperty || change.Property == IsActiveProperty
-                                                   || change.Property == IsDriftingProperty)
+                                                   || change.Property == IsDriftingProperty
+                                                   || change.Property == ReactionProperty)
             Update();
+        else if (change.Property == LevelsProperty)
+        {
+            if (change.OldValue is IAudioLevels before) before.Metering = false;
+            Update();
+        }
         else if (change.Property == AccentProperty) InvalidateVisual();
     }
 
@@ -161,13 +192,18 @@ public sealed class CoverBackdrop : Control
         }
 
         _wasActive = IsActive;
+        if (!IsActive) _swelling = new BackdropReaction(); // no old swell when it is seen again
         RequestFrame();
     }
 
     // Frames come from the display, as for the snow; none are asked for while nothing moves.
     private void RequestFrame()
     {
-        if (!NeedsFrames)
+        var needed = NeedsFrames;
+        // Measured only while something moves to it.
+        if (Levels is { } levels) levels.Metering = needed && IsListening;
+
+        if (!needed)
         {
             _lastStep = null;
             return;
@@ -189,7 +225,9 @@ public sealed class CoverBackdrop : Control
             {
                 _lastStep = time;
                 var seconds = (elapsed < LongestStep ? elapsed : LongestStep).TotalSeconds;
-                if (IsDrifting) _drifted += seconds;
+                _swelling.Advance(Levels?.TakeLevels() ?? default, seconds, Reaction);
+                // The middle of the sound hurries the flow; added up, so that a change of pace never jumps.
+                if (IsDrifting) _drifted += seconds * (1 + 1.5 * _swelling.Swell.Mid);
                 _fade = Math.Min(1, _fade + seconds / FadeSeconds);
                 if (_fade >= 1) _before = null;
                 InvalidateVisual();

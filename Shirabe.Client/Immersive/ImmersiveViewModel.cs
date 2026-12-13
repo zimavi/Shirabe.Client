@@ -30,6 +30,7 @@ public partial class ImmersiveViewModel : ViewModelBase
         settings.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppSettings.ImmersivePanel)) OnPanelChanged();
+            if (e.PropertyName == nameof(AppSettings.ImmersiveReaction)) OnPropertyChanged(nameof(Reaction));
         };
         Presentation = Present();
         player.PropertyChanged += (_, e) =>
@@ -45,6 +46,9 @@ public partial class ImmersiveViewModel : ViewModelBase
     }
 
     public PlayerViewModel Player { get; }
+
+    /// <summary>How strongly the background moves to the sound.</summary>
+    public ImmersiveReaction Reaction => _settings.ImmersiveReaction;
 
     /// <summary>The lyrics panel of immersive mode, which scrolls on its own, apart from the side panel's.</summary>
     public LyricsViewModel Lyrics { get; }

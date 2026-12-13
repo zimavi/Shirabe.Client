@@ -418,6 +418,16 @@
         <comment>Name of an on/off switch that turns animations off (an accessibility option, like the one in the operating system). Also its accessible name.</comment></data>
     <data name="Appearance_ReduceMotionDescription" xml:space="preserve"><value>Turns off the fade and slide animations.</value>
         <comment>Explanation under the "Reduce motion" switch.</comment></data>
+    <data name="Appearance_Reaction" xml:space="preserve"><value>Background moves to the music</value>
+        <comment>Name of the drop-down list that chooses how strongly the background of immersive mode moves with the sound. Also its accessible name.</comment></data>
+    <data name="Appearance_ReactionDescription" xml:space="preserve"><value>In immersive mode, the colours behind the song swell with its sound.</value>
+        <comment>Explanation under the "Background moves to the music" drop-down.</comment></data>
+    <data name="Appearance_ReactionOff" xml:space="preserve"><value>Off</value>
+        <comment>Choice in the "Background moves to the music" drop-down: the background does not move with the sound.</comment></data>
+    <data name="Appearance_ReactionSubtle" xml:space="preserve"><value>Subtle</value>
+        <comment>Choice in the "Background moves to the music" drop-down: it moves a little with the sound.</comment></data>
+    <data name="Appearance_ReactionLively" xml:space="preserve"><value>Lively</value>
+        <comment>Choice in the "Background moves to the music" drop-down: it moves strongly with the sound.</comment></data>
     <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>SEASONAL</value>
         <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Appearance_Christmas" xml:space="preserve"><value>Christmas mode</value>
