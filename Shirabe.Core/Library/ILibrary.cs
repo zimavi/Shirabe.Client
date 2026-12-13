@@ -54,6 +54,9 @@ public sealed record AlbumSummary(
 
     /// <summary>The cover of the first song that has one.</summary>
     public string? ArtworkPath => Tracks.Select(t => t.Track.ArtworkPath).FirstOrDefault(path => path is not null);
+
+    /// <summary>When its newest song was added; null when none has a date.</summary>
+    public DateTimeOffset? AddedAt => Tracks.Max(t => t.Track.AddedAt);
 }
 
 public sealed record AlbumTrack(TrackSummary Track, int? DiscNumber, int? TrackNumber);
@@ -81,6 +84,9 @@ public sealed record TrackSummary(
     public int? DiscNumber { get; init; }
 
     public int? TrackNumber { get; init; }
+
+    /// <summary>When the song came into the library; null when that was not stored, or outside the library.</summary>
+    public DateTimeOffset? AddedAt { get; init; }
 
     /// <summary>The artists <see cref="Artist"/> joins, main and featured, one by one; empty for a song outside the library.</summary>
     public IReadOnlyList<CreditedArtist> Artists

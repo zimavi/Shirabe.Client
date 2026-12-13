@@ -7,13 +7,17 @@ namespace Shirabe.Client.Christmas;
 
 /// <summary>
 /// The snow on a ledge. Placed just above the top edge of what it lies on (aligned to the top, with a top margin of
-/// minus its <see cref="Depth"/>), it moves, fades and is clipped along with it. Clicks pass through. It stays bare
+/// minus its <see cref="Depth"/>), it moves, fades and is clipped along with it. On something with rounded corners, set
+/// <see cref="LedgeRadius"/> to match, and the snow lies along the curve. Clicks pass through. It stays bare
 /// unless a <see cref="SnowField"/> is set above it.
 /// </summary>
 public sealed class SnowCap : Control
 {
     public static readonly StyledProperty<double> DepthProperty =
         AvaloniaProperty.Register<SnowCap, double>(nameof(Depth), 10);
+
+    public static readonly StyledProperty<double> LedgeRadiusProperty =
+        AvaloniaProperty.Register<SnowCap, double>(nameof(LedgeRadius));
 
     public static readonly StyledProperty<object?> PileKeyProperty =
         AvaloniaProperty.Register<SnowCap, object?>(nameof(PileKey));
@@ -41,6 +45,13 @@ public sealed class SnowCap : Control
     {
         get => GetValue(DepthProperty);
         set => SetValue(DepthProperty, value);
+    }
+
+    /// <summary>The radius of the rounded top corners of what the snow lies on.</summary>
+    public double LedgeRadius
+    {
+        get => GetValue(LedgeRadiusProperty);
+        set => SetValue(LedgeRadiusProperty, value);
     }
 
     /// <summary>
@@ -83,7 +94,8 @@ public sealed class SnowCap : Control
         foreach (var clump in _fallen)
         {
             var radius = Math.Clamp(Math.Sqrt(clump.Area / Math.PI), 1.5, 4);
-            _field.Dropped?.Invoke(position + new Point(clump.X, Bounds.Height - radius), radius, _slide * 40);
+            var y = Bounds.Height + Drop(clump.X, _pile.Width, LedgeRadius) - radius;
+            _field.Dropped?.Invoke(position + new Point(clump.X, y), radius, _slide * 40);
         }
 
         _fallen.Clear();
@@ -167,17 +179,27 @@ public sealed class SnowCap : Control
         InvalidateVisual();
     }
 
-    // The ledge is the bottom edge of this control.
+    /// <summary>How far below its flat top a ledge is at <paramref name="x"/>: nothing except on a rounded corner.</summary>
+    internal static double Drop(double x, double width, double radius)
+    {
+        radius = Math.Max(0, Math.Min(radius, width / 2));
+        var into = radius - Math.Clamp(Math.Min(x, width - x), 0, radius); // how far into the corner
+        return radius - Math.Sqrt(radius * radius - into * into);
+    }
+
+    // The ledge is the bottom edge of this control, bending down below it at rounded corners.
     private StreamGeometry Shape()
     {
         var shape = new StreamGeometry();
         using var path = shape.Open();
-        var ledge = Bounds.Height;
-        path.BeginFigure(new Point(0, ledge), true);
+        var (width, ledge, radius) = (_pile.Width, Bounds.Height, LedgeRadius);
+        Point Above(double x, double height) => new(x, ledge + Drop(x, width, radius) - height);
+
         var heights = _pile.Heights;
-        for (var i = 0; i < heights.Length; i++)
-            path.LineTo(new Point(_pile.ColumnCenter(i), ledge - heights[i]));
-        path.LineTo(new Point(_pile.Width, ledge));
+        path.BeginFigure(Above(0, 0), true);
+        for (var i = 0; i < heights.Length; i++) path.LineTo(Above(_pile.ColumnCenter(i), heights[i]));
+        path.LineTo(Above(width, 0));
+        for (var i = heights.Length - 1; i >= 0; i--) path.LineTo(Above(_pile.ColumnCenter(i), 0)); // back along the ledge
         path.EndFigure(true);
         return shape;
     }

@@ -48,6 +48,25 @@ public class AlbumsViewModelTests
     }
 
     [Fact]
+    public async Task Recently_added_sorts_by_the_newest_song_and_puts_undated_albums_last()
+    {
+        AlbumSummary Added(string title, params int?[] days) => new(Guid.NewGuid(), title, null, null,
+        [
+            .. days.Select(day => new AlbumTrack(
+                new TrackSummary(Guid.NewGuid(), title, null, null, null, "file:///a.flac")
+                {
+                    AddedAt = day is { } d ? new DateTimeOffset(2026, 12, d, 0, 0, 0, TimeSpan.Zero) : null,
+                }, null, null))
+        ]);
+        _library.Albums = [Added("Old", 1), Added("Before dates", [null]), Added("Grown", null, 1, 5), Added("New", 3)];
+        await _viewModel.LoadAsync();
+
+        _viewModel.SortIndex = (int)AlbumSort.Added;
+
+        Assert.Equal(["Grown", "New", "Old", "Before dates"], Titles());
+    }
+
+    [Fact]
     public async Task Titles_sort_by_alphabet_not_by_character_code()
     {
         _library.Albums =

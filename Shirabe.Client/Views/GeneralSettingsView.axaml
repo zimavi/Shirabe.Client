@@ -9,6 +9,32 @@
              x:Class="Shirabe.Client.Views.GeneralSettingsView"
              x:DataType="vm:GeneralSettingsViewModel">
     <StackPanel Spacing="24">
+        <StackPanel Spacing="6" IsVisible="{Binding HasScanner}">
+            <TextBlock Classes="section" Text="{loc:T General_SectionFolders}" />
+            <TextBlock Text="{loc:T General_FoldersHint}" TextWrapping="Wrap" FontSize="12" Margin="16,0"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{loc:T General_NoFolders}" TextWrapping="Wrap" Margin="16,0"
+                       IsVisible="{Binding HasNoFolders}" />
+            <ItemsControl ItemsSource="{Binding Folders}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <views:SettingRow Title="{Binding}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Classes="quiet" Content="{loc:T General_Rescan}" CommandParameter="{Binding}"
+                                        Command="{Binding $parent[ItemsControl].((vm:GeneralSettingsViewModel)DataContext).RescanCommand}"
+                                        AutomationProperties.HelpText="{Binding}" />
+                                <Button Classes="quiet" Content="{loc:T General_RemoveFolder}" CommandParameter="{Binding}"
+                                        Command="{Binding $parent[ItemsControl].((vm:GeneralSettingsViewModel)DataContext).RemoveFolderCommand}"
+                                        AutomationProperties.HelpText="{Binding}" />
+                            </StackPanel>
+                        </views:SettingRow>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding FolderError}" TextWrapping="Wrap" FontSize="12" Margin="16,0" Foreground="IndianRed"
+                       IsVisible="{Binding FolderError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
         <StackPanel Spacing="6">
             <TextBlock Classes="section" Text="{loc:T General_SectionStartup}" />
             <views:SettingRow Title="{loc:T General_Resume}" Description="{loc:T General_ResumeDescription}">
@@ -23,10 +49,37 @@
                 <ToggleSwitch IsChecked="{Binding Settings.KeepRunningInTray}"
                               AutomationProperties.Name="{loc:T General_KeepInTray}" />
             </views:SettingRow>
+            <views:SettingRow Title="{loc:T General_WhiteTrayIcon}" Description="{loc:T General_WhiteTrayIconDescription}">
+                <ToggleSwitch IsChecked="{Binding Settings.WhiteTrayIcon}"
+                              AutomationProperties.Name="{loc:T General_WhiteTrayIcon}" />
+            </views:SettingRow>
             <views:SettingRow Title="{loc:T General_KeepAwake}" Description="{loc:T General_KeepAwakeDescription}">
                 <ToggleSwitch IsChecked="{Binding Settings.KeepScreenAwake}"
                               AutomationProperties.Name="{loc:T General_KeepAwake}" />
             </views:SettingRow>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+            <TextBlock Classes="section" Text="{loc:T General_SectionHistory}" />
+            <views:SettingRow Title="{loc:T General_KeepHistory}" Description="{loc:T General_KeepHistoryDescription}">
+                <ToggleSwitch IsChecked="{Binding Settings.KeepPlayHistory}"
+                              AutomationProperties.Name="{loc:T General_KeepHistory}" />
+            </views:SettingRow>
+            <views:SettingRow Title="{loc:T General_ClearHistory}" Description="{loc:T General_ClearHistoryDescription}"
+                              IsVisible="{Binding HasHistory}">
+                <Button Content="{loc:T General_ClearHistory}" Command="{Binding AskClearCommand}" />
+            </views:SettingRow>
+            <StackPanel Spacing="8" Margin="16,0" IsVisible="{Binding IsConfirmingClear}">
+                <TextBlock Text="{loc:T General_ClearHistoryConfirm}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Classes="quiet" Content="{loc:T General_Cancel}" Command="{Binding CancelClearCommand}" />
+                    <Button Classes="accent" Content="{loc:T General_ClearHistory}"
+                            Command="{Binding ConfirmClearCommand}" />
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Text="{Binding ClearResult}" TextWrapping="Wrap" FontSize="12" Margin="16,0"
+                       IsVisible="{Binding ClearResult, Converter={x:Static ObjectConverters.IsNotNull}}"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
         </StackPanel>
 
         <StackPanel Spacing="6">

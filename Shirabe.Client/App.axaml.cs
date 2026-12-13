@@ -229,6 +229,14 @@ public partial class App : Application
     {
         if (TrayIcon.GetIcons(this)?.FirstOrDefault() is not { } tray) return;
 
+        void SetIcon() => tray.Icon = new WindowIcon(AssetLoader.Open(
+            new Uri($"avares://Shirabe.Client/Assets/{(settings.WhiteTrayIcon ? "tray-white" : "tray-color")}.png")));
+        SetIcon();
+        settings.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppSettings.WhiteTrayIcon)) SetIcon();
+        };
+
         // Items go into the menu declared in App.axaml; replacing it (tray.Menu = new ...) crashes the macOS backend.
         if (tray.Menu is not { } menu) return;
 
@@ -321,18 +329,25 @@ public partial class App : Application
                 new PropertiesViewModel(library, library, track, new FilePicker(GetMainWindow), library,
                     new PluginMetadataSource(plugins));
             var songs = new SongsViewModel(library, library, new FolderPicker(GetMainWindow), playerViewModel,
-                properties);
+                properties, new FilePicker(GetMainWindow), appSettings);
+            var playlists = new PlaylistsViewModel(library, playerViewModel, properties,
+                new FilePicker(GetMainWindow), library, appSettings);
+            var home = new HomeViewModel(playerViewModel, null, library, library, playlists);
             // Studio writes through the player-aware store: the song that is playing is open, and a file that is open cannot be written to.
             var shell = new MainViewModel(playerViewModel, songs, null, settings: settings,
                 studioFactory: () => studio(library, new PlayerAwareDocumentStore(library, playerViewModel)),
                 lyricsSource: new FirstLyricsSource([new LocalLyricsSource(), new PluginLyricsSource(plugins)]),
                 albums: new AlbumsViewModel(library, playerViewModel, appSettings, properties),
                 artists: new ArtistsViewModel(library, playerViewModel, properties),
-                playlists: new PlaylistsViewModel(library, playerViewModel, properties,
-                    new FilePicker(GetMainWindow), library, appSettings),
-                metadata: library);
+                playlists: playlists,
+                metadata: library,
+                home: home);
+            Dispatcher.UIThread.Post(() => _ = home.LoadAsync()); // the first page shown, once the window is up
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
+            StartRecording(new PlayRecorder(playerViewModel, appSettings, library));
+            settings.General.History = library;
+            settings.General.Scanner = library;
             return shell;
         }
         catch (Exception ex)
@@ -371,6 +386,13 @@ public partial class App : Application
             return true; // for as long as the app runs
         }, TimeSpan.FromSeconds(1));
     }
+
+    private static void StartRecording(PlayRecorder recorder) =>
+        DispatcherTimer.Run(() =>
+        {
+            _ = recorder.TickAsync();
+            return true; // for as long as the app runs
+        }, TimeSpan.FromSeconds(1));
 
     private static void OpenInBrowser(string address)
     {

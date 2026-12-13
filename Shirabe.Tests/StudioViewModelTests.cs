@@ -248,6 +248,14 @@ internal sealed class FakeFilePicker : IFilePicker
         return Task.FromResult(OpenResult);
     }
 
+    public IReadOnlyList<string> OpenManyResult { get; set; } = [];
+
+    public Task<IReadOnlyList<string>> PickOpenManyAsync(string title, string description, params string[] patterns)
+    {
+        LastOpenPattern = string.Join(';', patterns);
+        return Task.FromResult(OpenManyResult);
+    }
+
     public Task<string?> PickSaveAsync(string title, string suggestedName, string description,
         params string[] patterns)
     {

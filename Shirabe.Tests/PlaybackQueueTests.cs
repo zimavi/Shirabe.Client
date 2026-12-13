@@ -20,6 +20,18 @@ public class PlaybackQueueTests
     }
 
     [Fact]
+    public void Removing_all_matches_keeps_the_song_that_is_playing()
+    {
+        _queue.SetQueue(Tracks("A", "B", "C", "D"), 2);
+
+        _queue.RemoveAll(item => item.Track.Title is "A" or "C" or "D");
+
+        Assert.Equal(["B", "C"], Titles(_queue.Items));
+        Assert.Equal(1, _queue.Position);
+        Assert.Equal("C", _queue.Current!.Track.Title);
+    }
+
+    [Fact]
     public void An_empty_queue_has_nothing_to_play()
     {
         Assert.Null(_queue.Current);

@@ -70,6 +70,16 @@
                 <ToggleSwitch IsChecked="{Binding Settings.ReduceMotion}"
                               AutomationProperties.Name="{loc:T Appearance_ReduceMotion}" />
             </views:SettingRow>
+            <views:SettingRow Title="{loc:T Appearance_Reaction}" Description="{loc:T Appearance_ReactionDescription}"
+                              IsEnabled="{Binding !Settings.ReduceMotion}">
+                <ComboBox SelectedIndex="{Binding ImmersiveReactionIndex}" MinWidth="160"
+                          AutomationProperties.Name="{loc:T Appearance_Reaction}">
+                    <!-- In the order of the ImmersiveReaction enum -->
+                    <ComboBoxItem Content="{loc:T Appearance_ReactionOff}" />
+                    <ComboBoxItem Content="{loc:T Appearance_ReactionSubtle}" />
+                    <ComboBoxItem Content="{loc:T Appearance_ReactionLively}" />
+                </ComboBox>
+            </views:SettingRow>
         </StackPanel>
     </StackPanel>
 </UserControl>

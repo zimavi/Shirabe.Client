@@ -8,7 +8,8 @@
              mc:Ignorable="d" d:DesignWidth="232" d:DesignHeight="600"
              x:Class="Shirabe.Client.Views.SidebarView"
              x:DataType="vm:MainViewModel">
-    <Border Background="{DynamicResource SidebarBrush}" Padding="12,0,12,16">
+    <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}"
+            BorderThickness="1" CornerRadius="16" Margin="10,10,0,10" Padding="12,0,12,16">
         <DockPanel>
             <!-- Pinned to the bottom -->
             <Button DockPanel.Dock="Bottom" Classes="nav" Classes.selected="{Binding IsSettingsSelected}"
@@ -21,8 +22,8 @@
             </Button>
             <!-- Level with the window caption buttons -->
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Height="48" Margin="12,0,0,10">
-                <PathIcon Data="{DynamicResource Icon.Note}" Width="22" Height="22" VerticalAlignment="Center"
-                          Foreground="{DynamicResource AccentBrush}" />
+                <Image Source="/Assets/logo.png" Width="40" Height="40" VerticalAlignment="Center"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
                 <TextBlock Text="Shirabe" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
 
@@ -79,19 +80,31 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:SidebarPlaylist">
-                                <!-- Set in under "Playlists", in line with its text -->
-                                <Button Classes="nav" Classes.selected="{Binding IsSelected}" Padding="42,7,12,7"
+                                <!-- The cover sits where the icons above are, the name where their text is -->
+                                <Button Classes="nav" Classes.selected="{Binding IsSelected}" Padding="7,4,12,4"
                                         HorizontalContentAlignment="Stretch"
                                         Command="{Binding $parent[views:SidebarView].((vm:MainViewModel)DataContext).ShowPlaylistCommand}"
                                         CommandParameter="{Binding}" ToolTip.Tip="{Binding Name}"
                                         AutomationProperties.Name="{Binding Name}">
-                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                                        <views:CoverView Width="28" Height="28" ArtworkPath="{Binding ArtworkPath}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
                     <TextBlock Classes="section" Text="{loc:T Nav_SectionCreate}" Margin="12,22,0,6" />
+
+                    <Button Classes="nav" Command="{Binding CreatePlaylistCommand}" IsVisible="{Binding HasPlaylists}"
+                            AutomationProperties.Name="{loc:T Playlists_New}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <PathIcon Data="{DynamicResource Icon.Add}" Width="18" Height="18" />
+                            <TextBlock Text="{loc:T Playlists_New}" />
+                        </StackPanel>
+                    </Button>
 
                     <Button Classes="nav" Classes.selected="{Binding IsStudioSelected}"
                             Command="{Binding ShowStudioCommand}" AutomationProperties.Name="{loc:T Nav_Studio}">

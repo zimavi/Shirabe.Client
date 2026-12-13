@@ -17,10 +17,11 @@ public partial class SettingsViewModel : ViewModelBase
     {
         Settings = settings;
         Christmas = christmas ?? ChristmasState.OutOfSeason(settings);
+        General = new GeneralSettingsViewModel(settings);
         // To add a settings page: write its view model and view, then list it here.
         Pages =
         [
-            new GeneralSettingsViewModel(settings),
+            General,
             new AudioSettingsViewModel(settings, output, player, files, presets),
             new AppearanceSettingsViewModel(settings, themes, Christmas),
             new LyricsSettingsViewModel(settings),
@@ -39,6 +40,9 @@ public partial class SettingsViewModel : ViewModelBase
     public ChristmasState Christmas { get; }
 
     public IReadOnlyList<SettingsPageViewModel> Pages { get; }
+
+    /// <summary>The first page, which is given the listening history once the library is open.</summary>
+    public GeneralSettingsViewModel General { get; }
 
     [ObservableProperty] public partial SettingsPageViewModel SelectedPage { get; set; }
 }

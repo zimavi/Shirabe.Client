@@ -366,4 +366,17 @@ public class PlayerViewModelTests
         Assert.False(_viewModel.IsPlaying);
         Assert.Equal(0, _viewModel.PositionSeconds);
     }
+
+    [Fact]
+    public async Task Only_a_song_of_the_library_can_be_added_to_a_playlist()
+    {
+        var viewModel = new PlayerViewModel(new FakeAudioPlayer());
+        Assert.False(viewModel.CanAddToPlaylist);
+
+        await viewModel.OpenAsync("dropped.flac");
+        Assert.False(viewModel.CanAddToPlaylist);
+
+        await viewModel.PlayAsync(new(Guid.NewGuid(), "One", null, null, null, "file:///one.flac"));
+        Assert.True(viewModel.CanAddToPlaylist);
+    }
 }

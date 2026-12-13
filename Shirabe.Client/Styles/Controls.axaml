@@ -3,13 +3,13 @@
         xmlns:views="using:Shirabe.Client.Views"
         xmlns:immersive="using:Shirabe.Client.Immersive">
     <Styles.Resources>
-        <!-- Horizontal slider: thin track, accent fill. A ControlTheme, because a plain Style cannot replace
+        <!-- Horizontal slider: accent fill, ringed thumb. A ControlTheme, because a plain Style cannot replace
              Fluent's template. Same part names as Fluent's, so seeking and dragging keep working. -->
         <ControlTheme x:Key="ShirabeSlider" TargetType="Slider">
             <Setter Property="Template">
                 <ControlTemplate>
                     <Grid Height="20" Background="Transparent">
-                        <Border Height="4" CornerRadius="2" VerticalAlignment="Center"
+                        <Border Height="6" CornerRadius="3" VerticalAlignment="Center"
                                 Background="{DynamicResource TrackBrush}" />
                         <Track Name="PART_Track" Orientation="Horizontal" VerticalAlignment="Center"
                                Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
@@ -19,7 +19,7 @@
                                               HorizontalAlignment="Stretch" VerticalAlignment="Center" Padding="0">
                                     <RepeatButton.Template>
                                         <ControlTemplate>
-                                            <Border Height="4" CornerRadius="2" Margin="0,0,-6,0"
+                                            <Border Height="6" CornerRadius="3" Margin="0,0,-7,0"
                                                     Background="{DynamicResource AccentBrush}" />
                                         </ControlTemplate>
                                     </RepeatButton.Template>
@@ -30,15 +30,16 @@
                                               HorizontalAlignment="Stretch" VerticalAlignment="Center" Padding="0">
                                     <RepeatButton.Template>
                                         <ControlTemplate>
-                                            <Border Height="4" Background="Transparent" />
+                                            <Border Height="6" Background="Transparent" />
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>
                             </Track.IncreaseButton>
-                            <Thumb Name="thumb" Width="12" Height="12">
+                            <Thumb Name="thumb" Width="14" Height="14">
                                 <Thumb.Template>
                                     <ControlTemplate>
-                                        <Ellipse Fill="{DynamicResource TextPrimaryBrush}" />
+                                        <Ellipse Fill="{DynamicResource TextPrimaryBrush}"
+                                                 Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" />
                                     </ControlTemplate>
                                 </Thumb.Template>
                             </Thumb>
@@ -48,6 +49,13 @@
             </Setter>
         </ControlTheme>
     </Styles.Resources>
+
+    <!-- Every button is a soft pill unless its class says otherwise, so this stays above the classes. The fills are set
+         in Appearance, under Fluent's names. -->
+    <Style Selector="Button">
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="14,6" />
+    </Style>
 
     <!-- Window caption buttons (minimize, maximize, close): <Button Classes="caption"> (+ "close") -->
     <Style Selector="Button.caption">
@@ -101,6 +109,81 @@
         <Setter Property="Opacity" Value="0.4" />
     </Style>
 
+    <!-- An icon with a word beside it, on a pill: <Button Classes="pill"> (add "active" for switched on) -->
+    <Style Selector="Button.pill">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.pill /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Button.pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.pill.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
+    <!-- Over immersive mode's background the buttons are bare -->
+    <Style Selector="immersive|ImmersiveView Button.pill:not(.active):not(:pointerover) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- Popups are cards like the rest of the shell; solid, because they lie over content -->
+    <Style Selector="FlyoutPresenter">
+        <Setter Property="Background" Value="{DynamicResource SidebarBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="ToolTip">
+        <Setter Property="Background" Value="{DynamicResource SidebarBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+
+    <!-- Menus and drop-down lists: their colours are set in Appearance, the shapes here -->
+    <Style Selector="MenuFlyoutPresenter, ContextMenu">
+        <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
+        <Setter Property="Padding" Value="0,3" />
+    </Style>
+    <Style Selector="MenuItem">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Margin" Value="4,1" />
+    </Style>
+    <Style Selector="ComboBox">
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="ComboBoxItem">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Margin" Value="4,1" />
+    </Style>
+
+    <!-- Text boxes: pills like the drop-downs; tall ones are only rounded -->
+    <Style Selector="TextBox">
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="12,6,12,5" />
+    </Style>
+    <Style Selector="TextBox[AcceptsReturn=True]">
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="NumericUpDown">
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Expander">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
     <!-- One choice of a row of choices (the speed menu): <Button Classes="segment"> (add "selected" for the active one) -->
     <Style Selector="Button.segment">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -112,13 +195,13 @@
     <Style Selector="Button.segment /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+        <Setter Property="CornerRadius" Value="16" />
     </Style>
     <Style Selector="Button.segment:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="Button.segment.selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
 
@@ -132,14 +215,14 @@
     <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
     </Style>
     <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="Button.nav.selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="Button.nav:disabled">
@@ -155,8 +238,8 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.play /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource AppBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
         <Setter Property="CornerRadius" Value="20" />
     </Style>
     <Style Selector="Button.play:pointerover">
@@ -166,11 +249,7 @@
         <Setter Property="Opacity" Value="0.4" />
     </Style>
 
-    <!-- Sliders use Theme="{StaticResource ShirabeSlider}" (see Styles.Resources below).
-         The thumb is visible only while hovered. -->
-    <Style Selector="Slider.shirabe:not(:pointerover) /template/ Thumb">
-        <Setter Property="Opacity" Value="0" />
-    </Style>
+    <!-- Sliders use Theme="{StaticResource ShirabeSlider}" (see Styles.Resources below). -->
     <Style Selector="Slider.shirabe:disabled">
         <Setter Property="Opacity" Value="0.5" />
     </Style>
@@ -183,21 +262,86 @@
     <Style Selector="TextBlock.section">
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="0.6" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
 
-    <!-- Drop target: dashed outline, accent while a drag is over the window -->
-    <Style Selector="Panel.dropzone > Rectangle">
-        <Setter Property="Stroke" Value="{DynamicResource SurfaceHoverBrush}" />
-        <Setter Property="StrokeThickness" Value="2" />
-        <Setter Property="StrokeDashArray" Value="6,6" />
-        <Setter Property="RadiusX" Value="16" />
-        <Setter Property="RadiusY" Value="16" />
+    <!-- A column heading that sorts its list: looks like a label until the pointer is on it -->
+    <Style Selector="Button.column">
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="Margin" Value="-6,-4" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <!-- MainView carries the "dragover" class while a drag is over the window -->
-    <Style Selector=".dragover Panel.dropzone > Rectangle">
-        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="Fill" Value="{DynamicResource SurfaceBrush}" />
+    <Style Selector="Button.column /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.column:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+    </Style>
+    <Style Selector="Button.column PathIcon">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.column PathIcon.descending">
+        <Setter Property="RenderTransform" Value="rotate(180deg)" />
+    </Style>
+
+    <!-- The divider to drag between two column headings -->
+    <Style Selector="GridSplitter.column">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="-13,0,0,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="SizeWestEast" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}">
+                    <Rectangle Width="1" Fill="{DynamicResource DividerBrush}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="GridSplitter.column:pointerover /template/ Rectangle, GridSplitter.column:focus-visible /template/ Rectangle">
+        <Setter Property="Width" Value="3" />
+        <Setter Property="Fill" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+
+    <!-- The card at the top of the Home page -->
+    <Style Selector="Border.hero">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <!-- The accent, fading in towards the right of a banner -->
+    <Style Selector="Border.hero-tint">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Opacity" Value="0.35" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="OpacityMask">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0.35" Color="Transparent" />
+                <GradientStop Offset="1" Color="Black" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+    <!-- A page's own banner (BannerTint): without a colourful cover, not the playing song's colour -->
+    <Style Selector="Border.hero-tint.own">
+        <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}" />
+    </Style>
+    <!-- MainView carries the "dragover" class while a drag is over the window; only Home's banner answers -->
+    <Style Selector=".dragover Border.hero.drop">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
+    <!-- A section of the Home page -->
+    <Style Selector="TextBlock.heading">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <!-- Primary action button -->
@@ -209,7 +353,7 @@
     <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         <Setter Property="Foreground" Value="White" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+        <Setter Property="CornerRadius" Value="20" />
     </Style>
     <Style Selector="Button.accent:pointerover">
         <Setter Property="Opacity" Value="0.9" />
@@ -220,9 +364,11 @@
 
     <!-- Secondary button: quiet, for things like Cancel -->
     <Style Selector="Button.quiet /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SurfaceHoverBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+        <Setter Property="CornerRadius" Value="20" />
     </Style>
     <Style Selector="Button.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
@@ -258,6 +404,31 @@
         <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
     </Style>
 
+    <!-- Rows as separate cards, on the pages: <ListBox Classes="songs cards">. A disabled row is a heading, not a card. -->
+    <Style Selector="ListBox.songs.cards ListBoxItem">
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem:disabled">
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="ListBox.songs.cards ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
     <!-- Play button over a song's cover: dark veil, hidden until the row is hovered -->
     <Style Selector="Button.cover-play">
         <Setter Property="Width" Value="36" />
@@ -285,14 +456,16 @@
         <Setter Property="Opacity" Value="1" />
     </Style>
 
-    <!-- Albums grid: a tile is a flat button, with the play button of its cover as a sibling on top -->
+    <!-- Cover grids: a tile is a card-like button, with the play button of its cover as a sibling on top -->
     <Style Selector="Button.album">
-        <Setter Property="BorderThickness" Value="0" /> <!-- the grid counts a tile as its cover and the padding -->
-        <Setter Property="Padding" Value="8" />
+        <!-- Border and padding make 8: the grid counts a tile as its cover and that much around it -->
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="7" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
     <Style Selector="Button.album /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
     </Style>
@@ -364,11 +537,13 @@
     <Style Selector="Border.side-panel">
         <Setter Property="Background" Value="{DynamicResource SidebarBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
-        <Setter Property="BorderThickness" Value="1,0,0,0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
     </Style>
     <Style Selector=":is(UserControl).immersive Border.side-panel">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
     </Style>
     <Style Selector="views|LyricsView.immersive TextBlock.panel-title">
         <Setter Property="IsVisible" Value="False" />
@@ -641,13 +816,6 @@
         <Setter Property="Transitions">
             <Transitions>
                 <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
-            </Transitions>
-        </Setter>
-    </Style>
-    <Style Selector=".motion Slider.shirabe /template/ Thumb">
-        <Setter Property="Transitions">
-            <Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
             </Transitions>
         </Setter>
     </Style>

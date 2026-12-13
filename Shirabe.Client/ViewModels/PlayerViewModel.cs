@@ -27,6 +27,10 @@ public partial class PlayerViewModel : ViewModelBase
     public const string DroppedFileArtist = "Local file";
 
     private readonly IAudioPlayer _player;
+
+    /// <summary>How loud what plays is, or null from a player that cannot say.</summary>
+    public IAudioLevels? Levels => _player as IAudioLevels;
+
     private readonly AppSettings _settings;
     private readonly IReplayGainSource? _replayGain;
     private readonly PlaybackQueue _queue = new();
@@ -82,7 +86,22 @@ public partial class PlayerViewModel : ViewModelBase
 
     /// <summary>The song that is loaded, playing or not; null until the first one.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAddToPlaylist))]
     public partial TrackSummary? CurrentTrack { get; set; }
+
+    /// <summary>Playlists hold songs of the library only; a dropped or removed file is not one.</summary>
+    public bool CanAddToPlaylist => CurrentTrack is { } track && track.Artist != DroppedFileArtist
+                                                             && !_removed.Contains(track.RecordingId);
+
+    private readonly HashSet<Guid> _removed = [];
+
+    /// <summary>Songs that were removed from the library leave the queue. The one playing carries on.</summary>
+    public void Forget(IReadOnlyCollection<Guid> recordingIds)
+    {
+        _removed.UnionWith(recordingIds);
+        _queue.RemoveAll(item => _removed.Contains(item.Track.RecordingId));
+        OnPropertyChanged(nameof(CanAddToPlaylist));
+    }
 
     /// <summary>Songs were put into a queue that already had one; starting playback is not this.</summary>
     public event EventHandler? Queued;
@@ -134,8 +153,11 @@ public partial class PlayerViewModel : ViewModelBase
     public bool IsVolumeHigh => Volume >= 2.0 / 3;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DurationText))]
+    [NotifyPropertyChangedFor(nameof(DurationText), nameof(SeekMaximum))]
     public partial double DurationSeconds { get; set; }
+
+    // An empty slider range would put the thumb at the far end; with nothing loaded it belongs at the start.
+    public double SeekMaximum => DurationSeconds > 0 ? DurationSeconds : 1;
 
     /// <summary>Bound two-way to the seek slider: a change made by the user seeks, see <see cref="RefreshPosition"/>.</summary>
     [ObservableProperty]
@@ -284,7 +306,9 @@ public partial class PlayerViewModel : ViewModelBase
 
     /// <summary>What <see cref="RestoreAsync"/> needs to bring the player back after a restart.</summary>
     public PlayerSession Capture() =>
-        new(Volume, _lastAudibleVolume, IsShuffleOn, Repeat, CurrentTrack, PositionSeconds);
+        new(Volume, _lastAudibleVolume, IsShuffleOn, Repeat,
+            // A removed song does not come back with the next start.
+            CurrentTrack is { } track && _removed.Contains(track.RecordingId) ? null : CurrentTrack, PositionSeconds);
 
     /// <summary>
     /// Brings back volume, shuffle, repeat and the last song, loaded but paused at the position it was left at.

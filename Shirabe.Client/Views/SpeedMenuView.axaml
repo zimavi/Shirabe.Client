@@ -37,7 +37,8 @@
                 <TextBlock Text="{loc:T Audio_Pitch}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Text="{Binding PitchText}" Margin="8,0,0,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextSecondaryBrush}" />
-                <Button Grid.Column="3" Content="{loc:T Audio_PitchReset}" Command="{Binding ResetPitchCommand}"
+                <Button Grid.Column="3" Classes="quiet" Content="{loc:T Audio_PitchReset}" Padding="12,4"
+                        Command="{Binding ResetPitchCommand}"
                         IsVisible="{Binding IsPitchChanged}" />
             </Grid>
             <Slider Theme="{StaticResource ShirabeSlider}" Minimum="-12" Maximum="12" SmallChange="1" LargeChange="3"

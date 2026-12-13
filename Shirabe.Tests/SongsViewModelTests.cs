@@ -46,6 +46,67 @@ public class SongsViewModelTests
     }
 
     [Fact]
+    public async Task Songs_are_removed_only_after_confirming_and_leave_the_queue()
+    {
+        _library.Tracks = [Track("One"), Track("Two"), Track("Three")];
+        await _viewModel.LoadAsync();
+        await _viewModel.PlayCommand.ExecuteAsync(_library.Tracks[0]);
+        TrackSummary[] going = [_library.Tracks[0], _library.Tracks[1]];
+
+        _viewModel.AskRemoveCommand.Execute(going);
+        _viewModel.CancelRemoveCommand.Execute(null);
+        await _viewModel.ConfirmRemoveCommand.ExecuteAsync(null);
+        Assert.Empty(_scanner.Removed);
+
+        _viewModel.AskRemoveCommand.Execute(going);
+        await _viewModel.ConfirmRemoveCommand.ExecuteAsync(null);
+
+        Assert.Equal(going.Select(t => t.RecordingId), _scanner.Removed);
+        Assert.False(_viewModel.IsConfirmingRemoval);
+        // The song that is playing carries on; the other one that was removed leaves the queue.
+        Assert.Equal(["One", "Three"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
+        Assert.False(_playerViewModel.CanAddToPlaylist);
+        Assert.Null(_playerViewModel.Capture().Track);
+    }
+
+    [Fact]
+    public async Task Rescanning_scans_that_folder()
+    {
+        await _viewModel.RescanAsync("music");
+
+        Assert.Equal("music", _scanner.ScannedFolder);
+    }
+
+    [Fact]
+    public async Task Added_songs_are_the_chosen_files()
+    {
+        var picker = new FakeFilePicker { OpenManyResult = ["a.mp3", "b.flac"] };
+        var viewModel = new SongsViewModel(_library, _scanner, _picker, _playerViewModel, filePicker: picker);
+
+        await viewModel.AddSongsCommand.ExecuteAsync(null);
+
+        Assert.Equal(["a.mp3", "b.flac"], _scanner.AddedFiles);
+        Assert.Contains("*.flac", picker.LastOpenPattern!);
+    }
+
+    [Fact]
+    public async Task Dropped_songs_are_added_and_played_in_the_order_dropped()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "shirabe-drop");
+        var first = Path.Combine(folder, "z.mp3");
+        var second = Path.Combine(folder, "a.mp3");
+        static TrackSummary At(string title, string path) => Track(title) with { MediaUri = new Uri(path).AbsoluteUri };
+        _library.Tracks = [At("Second", second), At("Other", Path.Combine(folder, "other.mp3")), At("First", first)];
+
+        await _viewModel.DropAsync([first, second, Path.Combine(folder, "cover.jpg")]);
+
+        Assert.Equal([first, second], _scanner.AddedFiles);
+        Assert.Equal(["First", "Second"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
+        Assert.Equal("First", _playerViewModel.CurrentTrack!.Title);
+        Assert.False(SongsViewModel.CanImport([Path.Combine(folder, "cover.jpg")]));
+    }
+
+    [Fact]
     public async Task An_empty_library_shows_the_empty_state()
     {
         await _viewModel.LoadAsync();
@@ -151,10 +212,11 @@ public class SongsViewModelTests
 
         await _viewModel.PlayCommand.ExecuteAsync(_viewModel.Tracks[1]);
 
-        Assert.Equal(new Uri(Path.Combine(Path.GetTempPath(), "Two.flac")).LocalPath,
+        Assert.Equal(new Uri(Path.Combine(Path.GetTempPath(), "Three.flac")).LocalPath,
             Assert.IsType<LocalFileSource>(_audio.Loaded).Path);
-        Assert.Equal(["One", "Two", "Three"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
-        Assert.Equal("Two",
+        // The queue runs in the order shown, which is by title.
+        Assert.Equal(["One", "Three", "Two"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
+        Assert.Equal("Three",
             _playerViewModel.QueueItems[_playerViewModel.QueueItems.ToList().FindIndex(i => i.IsCurrent)].Track.Title);
     }
 
@@ -173,8 +235,8 @@ public class SongsViewModelTests
         await _viewModel.LoadAsync();
         await _viewModel.PlayCommand.ExecuteAsync(_viewModel.Tracks[0]);
 
-        await _viewModel.AddToQueueCommand.ExecuteAsync(Track("Last"));
-        await _viewModel.PlayNextCommand.ExecuteAsync(Track("Next"));
+        await _viewModel.AddToQueueCommand.ExecuteAsync([Track("Last")]);
+        await _viewModel.PlayNextCommand.ExecuteAsync([Track("Next")]);
 
         Assert.Equal(["One", "Next", "Two", "Last"], _playerViewModel.QueueItems.Select(i => i.Track.Title));
     }

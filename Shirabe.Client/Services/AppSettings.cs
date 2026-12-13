@@ -32,6 +32,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool KeepRunningInTray { get; set; } = !OperatingSystem.IsLinux();
 
+    /// <summary>The white tray icon instead of the coloured one.</summary>
+    [ObservableProperty]
+    public partial bool WhiteTrayIcon { get; set; } = !OperatingSystem.IsWindows();
+
     /// <summary>Keep the screen from dimming or sleeping while immersive mode is open and a song plays.</summary>
     [ObservableProperty]
     public partial bool KeepScreenAwake { get; set; } = true;
@@ -47,6 +51,10 @@ public partial class AppSettings : ObservableObject
     /// <summary>Send what plays to the connected Last.fm account (see <see cref="Scrobbler"/>).</summary>
     [ObservableProperty]
     public partial bool ScrobblingEnabled { get; set; } = true;
+
+    /// <summary>Keep a history of what was listened to, on this computer only (see <see cref="PlayRecorder"/>).</summary>
+    [ObservableProperty]
+    public partial bool KeepPlayHistory { get; set; } = true;
 
     /// <summary>
     /// Download the covers that a song's metadata or an imported playlist file links to (the host of the link sees the
@@ -69,10 +77,26 @@ public partial class AppSettings : ObservableObject
     [JsonConverter(typeof(JsonStringEnumConverter<AlbumSort>))]
     public partial AlbumSort AlbumSort { get; set; }
 
+    /// <summary>The order of the Songs page.</summary>
+    [ObservableProperty]
+    [JsonConverter(typeof(JsonStringEnumConverter<SongSort>))]
+    public partial SongSort SongSort { get; set; }
+
+    [ObservableProperty] public partial bool SongSortDescending { get; set; }
+
+    /// <summary>The shares of the Songs page's title, artist, album and date columns as last dragged; null: as designed.</summary>
+    [ObservableProperty]
+    public partial double[]? SongColumnWidths { get; set; }
+
     /// <summary>The panel immersive mode was last left with.</summary>
     [ObservableProperty]
     [JsonConverter(typeof(JsonStringEnumConverter<ImmersivePanel>))]
     public partial ImmersivePanel ImmersivePanel { get; set; } = ImmersivePanel.Lyrics;
+
+    /// <summary>How strongly the background of immersive mode moves to the sound.</summary>
+    [ObservableProperty]
+    [JsonConverter(typeof(JsonStringEnumConverter<ImmersiveReaction>))]
+    public partial ImmersiveReaction ImmersiveReaction { get; set; } = ImmersiveReaction.Subtle;
 
     /// <summary>Size of the lyrics text in points; the lyrics panel keeps it between 12 and 32.</summary>
     [ObservableProperty]

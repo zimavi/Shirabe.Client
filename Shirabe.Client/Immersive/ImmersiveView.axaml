@@ -25,7 +25,8 @@
         <Panel>
             <immersive:CoverBackdrop ArtworkPath="{Binding Presentation.ArtworkPath}"
                                      Accent="{DynamicResource AccentBrush}" IsActive="{Binding IsOpen}"
-                                     IsDrifting="{Binding Player.IsPlaying}" />
+                                     IsDrifting="{Binding Player.IsPlaying}" Levels="{Binding Player.Levels}"
+                                     Reaction="{Binding Reaction}" />
 
             <!-- The cover and controls on the left, one panel on the right -->
             <Grid>

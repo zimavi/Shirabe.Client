@@ -31,7 +31,7 @@
                        TextWrapping="Wrap" Margin="0,12,0,0"
                        IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-            <Panel Grid.Row="2" Margin="-8,12,-8,0">
+            <Panel Grid.Row="2" Margin="0,12,0,0">
                 <ScrollViewer x:Name="GridScroll" HorizontalScrollBarVisibility="Disabled">
                     <!-- A list of rows: the stack panel builds only the rows in sight, however many playlists there are. -->
                     <ItemsControl x:Name="PlaylistGrid" ItemsSource="{Binding Rows}">
@@ -124,35 +124,40 @@
             <Button Grid.Row="0" Classes="quiet" Content="{Binding BackText}" Command="{Binding BackCommand}"
                     Padding="14,8" />
 
-            <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,16,0,16">
-                <views:CoverView Grid.Column="0" Width="180" Height="180"
-                                 ArtworkPath="{Binding OpenSummary.ArtworkPath}" />
-                <StackPanel Grid.Column="1" Spacing="4" Margin="24,0,0,0" VerticalAlignment="Bottom">
-                    <TextBlock Classes="page-title" Text="{Binding OpenSummary.Name}" TextWrapping="Wrap"
-                               MaxLines="2" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding OpenDetails}" Foreground="{DynamicResource TextSecondaryBrush}"
-                               TextWrapping="Wrap" />
-                    <!-- Cut after a few lines, so that the songs stay in sight; the tooltip has all of it -->
-                    <TextBlock Text="{Binding OpenSummary.Description}" TextWrapping="Wrap" MaxLines="3"
-                               TextTrimming="CharacterEllipsis" Margin="0,4,0,0" Background="Transparent"
-                               ToolTip.Tip="{Binding OpenSummary.Description}"
-                               IsVisible="{Binding OpenSummary.Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <WrapPanel Margin="0,12,0,0">
-                        <Button x:Name="PlayButton" Classes="accent" Content="{loc:T Player_Play}" Margin="0,0,8,0"
-                                IsEnabled="{Binding CanPlayOpen}"
-                                Command="{Binding PlayCommand}" CommandParameter="{Binding OpenSummary}" />
-                        <Button Classes="quiet" Content="{loc:T Playlists_Shuffle}" Padding="16,8" Margin="0,0,8,0"
-                                IsEnabled="{Binding CanPlayOpen}"
-                                Command="{Binding ShuffleCommand}" CommandParameter="{Binding OpenSummary}" />
-                        <Button Classes="quiet" Content="{loc:T Playlists_Edit}" Padding="16,8" Margin="0,0,8,0"
-                                Command="{Binding EditCommand}" />
-                        <Button Classes="quiet" Content="{loc:T Playlists_Export}" Padding="16,8" Margin="0,0,8,0"
-                                IsVisible="{Binding CanUseFiles}" Command="{Binding ExportCommand}" />
-                        <Button Classes="quiet" Content="{loc:T Playlists_Delete}" Padding="16,8"
-                                Command="{Binding DeleteCommand}" />
-                    </WrapPanel>
-                </StackPanel>
-            </Grid>
+            <Border Grid.Row="1" Margin="0,16,0,16" Classes="hero">
+                <Panel>
+                    <views:BannerTint Classes="hero-tint own" ArtworkPath="{Binding OpenSummary.ArtworkPath}" />
+                    <Grid ColumnDefinitions="Auto,*" Margin="20">
+                        <views:CoverView Grid.Column="0" Width="160" Height="160"
+                                         ArtworkPath="{Binding OpenSummary.ArtworkPath}" />
+                        <StackPanel Grid.Column="1" Spacing="4" Margin="24,0,0,0" VerticalAlignment="Bottom">
+                            <TextBlock Classes="page-title" Text="{Binding OpenSummary.Name}" TextWrapping="Wrap"
+                                       MaxLines="2" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding OpenDetails}" Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                            <!-- Cut after a few lines, so that the songs stay in sight; the tooltip has all of it -->
+                            <TextBlock Text="{Binding OpenSummary.Description}" TextWrapping="Wrap" MaxLines="3"
+                                       TextTrimming="CharacterEllipsis" Margin="0,4,0,0" Background="Transparent"
+                                       ToolTip.Tip="{Binding OpenSummary.Description}"
+                                       IsVisible="{Binding OpenSummary.Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button x:Name="PlayButton" Classes="accent" Content="{loc:T Player_Play}" Margin="0,0,8,0"
+                                        IsEnabled="{Binding CanPlayOpen}"
+                                        Command="{Binding PlayCommand}" CommandParameter="{Binding OpenSummary}" />
+                                <Button Classes="quiet" Content="{loc:T Playlists_Shuffle}" Padding="16,8" Margin="0,0,8,0"
+                                        IsEnabled="{Binding CanPlayOpen}"
+                                        Command="{Binding ShuffleCommand}" CommandParameter="{Binding OpenSummary}" />
+                                <Button Classes="quiet" Content="{loc:T Playlists_Edit}" Padding="16,8" Margin="0,0,8,0"
+                                        Command="{Binding EditCommand}" />
+                                <Button Classes="quiet" Content="{loc:T Playlists_Export}" Padding="16,8" Margin="0,0,8,0"
+                                        IsVisible="{Binding CanUseFiles}" Command="{Binding ExportCommand}" />
+                                <Button Classes="quiet" Content="{loc:T Playlists_Delete}" Padding="16,8"
+                                        Command="{Binding DeleteCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                </Panel>
+            </Border>
 
             <StackPanel Grid.Row="2" Spacing="12">
                 <TextBlock Text="{Binding ErrorMessage}" FontSize="12" Foreground="IndianRed" TextWrapping="Wrap"
@@ -175,7 +180,7 @@
             </StackPanel>
 
             <Panel Grid.Row="3">
-                <ListBox x:Name="EntryList" Classes="songs" ItemsSource="{Binding OpenRows}"
+                <ListBox x:Name="EntryList" Classes="songs cards" ItemsSource="{Binding OpenRows}"
                          SelectionMode="Single" SelectedItem="{Binding SelectedRow}"
                          DoubleTapped="OnEntryDoubleTapped">
                     <ListBox.ContextMenu>
