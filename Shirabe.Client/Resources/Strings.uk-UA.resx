@@ -85,12 +85,16 @@
         <comment>Label in the song details: the name of the song.</comment></data>
   <data name="Details_Artists" xml:space="preserve"><value>Виконавці</value>
         <comment>Label in the song details, followed by one or more names.</comment></data>
+  <data name="Details_Featured" xml:space="preserve"><value>За участю</value>
+        <comment>Label in the song details, followed by the names of guest artists.</comment></data>
   <data name="Details_Album" xml:space="preserve"><value>Альбом</value>
         <comment>Label in the song details.</comment></data>
   <data name="Details_Length" xml:space="preserve"><value>Тривалість</value>
         <comment>Label in the song details: how long the song lasts.</comment></data>
   <data name="Details_Link" xml:space="preserve"><value>Посилання</value>
         <comment>Label in the song details: a web page about the song.</comment></data>
+  <data name="Details_YourFields" xml:space="preserve"><value>ВАШІ ПОЛЯ</value>
+        <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Details_Yes" xml:space="preserve"><value>Так</value>
         <comment>Value of a yes/no field in the song details.</comment></data>
   <data name="Details_No" xml:space="preserve"><value>Ні</value>
@@ -110,7 +114,7 @@
         <comment>Name of a settings page, in the list of pages. Keyboard shortcuts.</comment></data>
   <data name="Shortcuts_Description" xml:space="preserve"><value>Клавіші для відтворення і навігації</value>
         <comment>One short line under the page name "Shortcuts" in the list of settings pages. "Keys" means keyboard keys.</comment></data>
-  <data name="Shortcuts_FixedKeys" xml:space="preserve"><value>Виберіть клавішу для зміни. Esc закриває панель тексту або черги, а також медіа кнопки на вашій клавіатурі коли вікно Shirabe активне.</value>
+  <data name="Shortcuts_FixedKeys" xml:space="preserve"><value>Виберіть клавішу для зміни. Esc закриває панель тексту або черги, а також медіа кнопки на вашій клавіатурі працюють коли вікно Shirabe активне.</value>
         <comment>Explanation at the top of the keyboard shortcuts settings page. "Esc" is the Escape key. "Media keys" are the play/pause, next and previous keys some keyboards have.</comment></data>
   <data name="Shortcuts_SeekBack" xml:space="preserve"><value>Перемотати назад на 5 секунд</value>
         <comment>Name of a keyboard shortcut: moves the playing song 5 seconds back.</comment></data>
@@ -159,7 +163,7 @@
         <comment>Audio bit depth. {0} is a number such as 16 or 24.</comment></data>
   <data name="Audio_Bitrate" xml:space="preserve"><value>{0} Кбіт/с</value>
         <comment>Audio bit rate in kilobits per second. {0} is a number.</comment></data>
-  <data name="Audio_SectionPlayback" xml:space="preserve"><value>ПРОГРАВАЧ</value>
+  <data name="Audio_SectionPlayback" xml:space="preserve"><value>ВІДТВОРЕННЯ</value>
         <comment>Small heading above the settings about speed, pitch and reverb. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Speed" xml:space="preserve"><value>Швидкість відтворення</value>
         <comment>Tooltip and accessible name of the speed button in the player bar and of its slider, and the title of the menu it opens.</comment></data>
@@ -177,6 +181,8 @@
         <comment>Tooltip and accessible name of the gear button in the speed menu; it opens the settings page about audio.</comment></data>
   <data name="Audio_Pitch" xml:space="preserve"><value>Висота тону (в півтонах)</value>
         <comment>Label above the pitch slider in the narrow speed menu, with the unit in brackets (a semitone is one piano key). Also its accessible name. Short.</comment></data>
+  <data name="Audio_PitchReset" xml:space="preserve"><value>Скинути</value>
+        <comment>Button in the speed menu that sets the pitch back to normal. One short word.</comment></data>
   <data name="Audio_KeepPitch" xml:space="preserve"><value>Тримати тон</value>
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. Short.</comment></data>
   <data name="Audio_KeepPitchDescription" xml:space="preserve"><value>Змінює швидкість відтворення без зміни висоти тону. Вимкнено: під час прискорення звук стає вищим, а під час уповільнення - нижчим.</value>
@@ -185,6 +191,18 @@
         <comment>Name of an on/off switch, in the settings and in the narrow speed menu. Also its accessible name. The echo of a room. Short.</comment></data>
   <data name="Audio_ReverbDescription" xml:space="preserve"><value>Додає відлуння кімнати до будь-якої пісні що грає.</value>
         <comment>Explanation under the "Reverb" switch.</comment></data>
+  <data name="Audio_Gapless" xml:space="preserve"><value>Безперервне відтворення</value>
+        <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
+  <data name="Audio_GaplessDescription" xml:space="preserve"><value>Наступна композиція починається одразу після завершення поточної, без паузи. Плавний перехід також забезпечує це.</value>
+        <comment>Explanation under the "Gapless playback" switch.</comment></data>
+  <data name="Audio_Crossfade" xml:space="preserve"><value>Плавний перехід</value>
+        <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
+  <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>Плавно переходить між композиціями. Послідовні композиції одного альбому натомість відтворюються без паузи.</value>
+        <comment>Explanation under the "Crossfade" slider.</comment></data>
+  <data name="Audio_CrossfadeOff" xml:space="preserve"><value>Вимкнено</value>
+        <comment>Shown beside the "Crossfade" slider at zero.</comment></data>
+  <data name="Audio_Seconds" xml:space="preserve"><value>{0} с</value>
+        <comment>A length of time in seconds, beside a slider. {0} is a whole number.</comment></data>
   <data name="Audio_SectionEqualizer" xml:space="preserve"><value>ЕКВАЛАЙЗЕР</value>
         <comment>Small heading above the equalizer settings. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Audio_Equalizer" xml:space="preserve"><value>Еквалайзер</value>
@@ -193,6 +211,82 @@
         <comment>Explanation under the "Equalizer" switch.</comment></data>
   <data name="Audio_EqualizerReset" xml:space="preserve"><value>Скинути еквалайзер</value>
         <comment>Button that puts every equalizer slider back to zero.</comment></data>
+  <data name="Audio_BandValues" xml:space="preserve"><value>Параметри смуги</value>
+        <comment>Heading of a fold-out list of the equalizer bands, to edit them by numbers instead of on the graph.</comment></data>
+  <data name="Audio_BandType" xml:space="preserve"><value>Тип</value>
+        <comment>Column heading and part of a control name: the kind of equalizer filter.</comment></data>
+  <data name="Audio_BandFrequency" xml:space="preserve"><value>Частота (Гц)</value>
+        <comment>Column heading and part of a control name. Hz is the unit.</comment></data>
+  <data name="Audio_BandGain" xml:space="preserve"><value>Підсилення</value>
+        <comment>Column heading and part of a control name: how much a band boosts or cuts.</comment></data>
+  <data name="Audio_BandQ" xml:space="preserve"><value>Q</value>
+        <comment>Column heading and part of a control name: the Q factor, the width of an equalizer band.</comment></data>
+  <data name="Audio_BandPeak" xml:space="preserve"><value>Піковий</value>
+        <comment>Kind of equalizer filter: boosts or cuts around one frequency.</comment></data>
+  <data name="Audio_BandLowShelf" xml:space="preserve"><value>Низькочастотний поличний</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything below a frequency.</comment></data>
+  <data name="Audio_BandHighShelf" xml:space="preserve"><value>Високочастотний поличний</value>
+        <comment>Kind of equalizer filter: boosts or cuts everything above a frequency.</comment></data>
+  <data name="Audio_BandLowPass" xml:space="preserve"><value>Фільтр низьких частот</value>
+        <comment>Kind of equalizer filter: lets low frequencies through and cuts everything above a frequency. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandHighPass" xml:space="preserve"><value>Фільтр високих частот</value>
+        <comment>Kind of equalizer filter: lets high frequencies through and cuts everything below a frequency. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandNotch" xml:space="preserve"><value>Режекторний</value>
+        <comment>Kind of equalizer filter: cuts a narrow range around a frequency and leaves the rest. Short: in a narrow drop-down.</comment></data>
+  <data name="Audio_BandSlope" xml:space="preserve"><value>Крутизна</value>
+        <comment>Name of the drop-down that sets how steeply a low-pass or high-pass filter cuts. Used in its accessible name.</comment></data>
+  <data name="Audio_BandSlopeValue" xml:space="preserve"><value>{0} дБ/окт</value>
+        <comment>One choice of that drop-down. {0} is 12, 24, 36 or 48; the unit is decibels per octave. Short.</comment></data>
+  <data name="Audio_BandEnabled" xml:space="preserve"><value>Увімкнено</value>
+        <comment>Label of a check box that switches one equalizer band on or off. One short word. Used in its accessible name.</comment></data>
+  <data name="Audio_BandName" xml:space="preserve"><value>Смуга {0}: {1}</value>
+        <comment>Name of a control for screen readers. {0} is the band number, {1} what the control sets.</comment></data>
+  <data name="Audio_BandAdd" xml:space="preserve"><value>Додати смугу</value>
+        <comment>Button that adds an equalizer band.</comment></data>
+  <data name="Audio_BandRemove" xml:space="preserve"><value>Видалити смугу {0}</value>
+        <comment>Button that removes an equalizer band. {0} is the band number.</comment></data>
+  <data name="Audio_Preamp" xml:space="preserve"><value>Попереднє підсилення</value>
+        <comment>Name of a slider setting the level of the equalized sound.</comment></data>
+  <data name="Audio_PreampDescription" xml:space="preserve"><value>Підвищує або знижує рівень звуку після еквалізації. Вище 0 дБ можливі спотворення.</value>
+        <comment>Explanation under the "Preamp" slider.</comment></data>
+  <data name="Audio_Import" xml:space="preserve"><value>Імпортувати файл…</value>
+        <comment>Button that loads equalizer bands from a file.</comment></data>
+  <data name="Audio_ImportHint" xml:space="preserve"><value>Завантажує корекцію навушників з AutoEq (ParametricEQ.txt). Замінює смуги.</value>
+        <comment>Tooltip of the import button. AutoEq and ParametricEQ.txt are names, do not translate them.</comment></data>
+  <data name="Audio_ImportTitle" xml:space="preserve"><value>Імпорт еквалайзера</value>
+        <comment>Title of the file dialog.</comment></data>
+  <data name="Audio_ImportFiles" xml:space="preserve"><value>Файли еквалайзера</value>
+        <comment>Name of the file kind in the file dialog.</comment></data>
+  <data name="Audio_Imported" xml:space="preserve"><value>Імпортовано смуг: {0}.</value>
+        <comment>Shown after an import. {0} is the number of bands.</comment></data>
+  <data name="Audio_ImportedSome" xml:space="preserve"><value>Імпортовано смуг: {0}. Пропущено фільтрів: {1}.</value>
+        <comment>Shown after an import. {0} is the number of bands, {1} of filters that could not be used.</comment></data>
+  <data name="Audio_ImportNothing" xml:space="preserve"><value>У файлі немає придатних фільтрів. Нічого не змінено.</value>
+        <comment>Shown when the chosen file holds no usable filter.</comment></data>
+  <data name="Audio_ImportFailed" xml:space="preserve"><value>Не вдалося прочитати файл.</value>
+        <comment>Shown when the chosen file cannot be opened.</comment></data>
+  <data name="Audio_Presets" xml:space="preserve"><value>Передустановки</value>
+        <comment>Title of the setting that lists the saved equalizer presets.</comment></data>
+  <data name="Audio_PresetsDescription" xml:space="preserve"><value>Вибір передустановки налаштовує смуги й попереднє підсилення та вмикає еквалайзер.</value>
+        <comment>Explanation under the equalizer presets title.</comment></data>
+  <data name="Audio_PresetSaveAs" xml:space="preserve"><value>Зберегти поточний еквалайзер як</value>
+        <comment>Title of the row where the current equalizer is saved as a preset.</comment></data>
+  <data name="Audio_PresetName" xml:space="preserve"><value>Назва передустановки</value>
+        <comment>Placeholder of the box for the name of a new equalizer preset.</comment></data>
+  <data name="Audio_PresetSave" xml:space="preserve"><value>Зберегти</value>
+        <comment>Button that saves the current equalizer as a preset.</comment></data>
+  <data name="Audio_PresetReplace" xml:space="preserve"><value>Замінити</value>
+        <comment>Button that saves the equalizer over an existing preset of the same name.</comment></data>
+  <data name="Audio_PresetDelete" xml:space="preserve"><value>Видалити</value>
+        <comment>Button that deletes the chosen equalizer preset.</comment></data>
+  <data name="Audio_PresetSaveFailed" xml:space="preserve"><value>Не вдалося зберегти передустановку: {0}</value>
+        <comment>Shown when a preset cannot be written. {0} is the reason.</comment></data>
+  <data name="Preset_NeedsName" xml:space="preserve"><value>потрібне поле "name"</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NeedsBands" xml:space="preserve"><value>потрібен список "bands"</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon.</comment></data>
+  <data name="Preset_NameTaken" xml:space="preserve"><value>передустановка з назвою "{0}" вже існує</value>
+        <comment>Problem listed under the presets. It follows the file name and a colon. {0} is the preset's name.</comment></data>
   <data name="Audio_Decibels" xml:space="preserve"><value>{0} дБ</value>
         <comment>The value of an equalizer slider in decibels. {0} is a signed number such as +3.</comment></data>
   <data name="Audio_SectionVolume" xml:space="preserve"><value>ГУЧНІСТЬ</value>
@@ -216,6 +310,18 @@
   <data name="Audio_ScrollStepDescription" xml:space="preserve"><value>На скільки змінюється гучність за один крок прокручування коліщатка миші.</value>
         <comment>Explanation under "Volume scroll step". The wheel is used over the volume slider.</comment></data>
   <!-- Settings: General -->
+  <data name="General_SectionFolders" xml:space="preserve"><value>ПАПКИ З МУЗИКОЮ</value>
+        <comment>Small heading above the list of added folders. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="General_FoldersHint" xml:space="preserve"><value>Повторне сканування знаходить нові та змінені файли. Видалення теки зі списку залишає її композиції в медіатеці.</value>
+    </data>
+  <data name="General_NoFolders" xml:space="preserve"><value>Тек ще немає. Додані теки з’являться тут.</value>
+    </data>
+  <data name="General_Rescan" xml:space="preserve"><value>Сканувати повторно</value>
+        <comment>Button beside a folder: look through it again.</comment></data>
+  <data name="General_RemoveFolder" xml:space="preserve"><value>Видалити</value>
+        <comment>Button beside a folder: take it off the list. Its songs stay.</comment></data>
+  <data name="General_FoldersFailed" xml:space="preserve"><value>Не вдалося прочитати список тек: {0}</value>
+    </data>
   <data name="General_Title" xml:space="preserve"><value>Загальне</value>
         <comment>Name of a settings page, in the list of pages. Holds the everyday options.</comment></data>
   <data name="General_Description" xml:space="preserve"><value>Запуск, вікно і мова</value>
@@ -230,8 +336,34 @@
         <comment>Small heading above the settings about the app's window. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_KeepInTray" xml:space="preserve"><value>Продовжувати працювати в системному треї</value>
         <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
+  <data name="General_WhiteTrayIcon" xml:space="preserve"><value>Біла піктограма в треї</value>
+        <comment>Name of an on/off switch. Also its accessible name. "Tray" is the system tray (notification area) with the app's small icon.</comment></data>
+  <data name="General_WhiteTrayIconDescription" xml:space="preserve"><value>Використовувати білу піктограму в системному треї замість кольорової. Підходить для темних панелей і рядків меню.</value>
+        <comment>Explanation under the "White tray icon" switch.</comment></data>
   <data name="General_KeepInTrayDescription" xml:space="preserve"><value>Закриття вікна приховує його, а музика продовжує грати; щоб повернути вікно, натисніть на іконку в треї. Вимкнено: закриття вікна завершує роботу Shirabe. Деякі системи не мають системного трею, тому там цей параметр варто вимкнути.</value>
         <comment>Explanation under the "Keep running in the tray" switch. "Off" means the switch is turned off. "Tray" is the system tray (notification area).</comment></data>
+  <data name="General_KeepAwake" xml:space="preserve"><value>Не вимикати екран у режимі занурення</value>
+        <comment>Name of an on/off switch. Also its accessible name. "Immersive mode" is the large "now playing" view.</comment></data>
+  <data name="General_KeepAwakeDescription" xml:space="preserve"><value>Під час відтворення композиції в режимі занурення екран не тьмяніє, не блокується і не переходить у режим сну через бездіяльність. Деякі середовища робочого столу ігнорують це.</value>
+        <comment>Explanation under the "Keep the screen on in immersive mode" switch.</comment></data>
+  <data name="General_SectionHistory" xml:space="preserve"><value>ІСТОРІЯ ПРОСЛУХОВУВАННЯ</value>
+        <comment>Small heading above the settings about the record of what was listened to. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="General_KeepHistory" xml:space="preserve"><value>Зберігати історію прослуховування</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+  <data name="General_KeepHistoryDescription" xml:space="preserve"><value>Запам’ятовує прослухані композиції лише на цьому комп’ютері. Після вимкнення нові записи не створюються, а старі залишаються.</value>
+        <comment>Explanation under the "Keep listening history" switch. "Off" means the switch is turned off.</comment></data>
+  <data name="General_ClearHistory" xml:space="preserve"><value>Очистити історію</value>
+        <comment>Name of a row, and of the buttons that erase the listening history.</comment></data>
+  <data name="General_ClearHistoryDescription" xml:space="preserve"><value>Видаляє всі попередні записи. Медіатека та списки відтворення не змінюються.</value>
+        <comment>Explanation under "Clear history".</comment></data>
+  <data name="General_ClearHistoryConfirm" xml:space="preserve"><value>Видалити всю історію прослуховування? Цю дію неможливо скасувати.</value>
+        <comment>Question shown before the listening history is erased.</comment></data>
+  <data name="General_Cancel" xml:space="preserve"><value>Скасувати</value>
+        <comment>Button that closes the question about erasing the history without erasing it.</comment></data>
+  <data name="General_HistoryCleared" xml:space="preserve"><value>Історію прослуховування очищено.</value>
+        <comment>Shown after the listening history was erased.</comment></data>
+  <data name="General_ClearHistoryFailed" xml:space="preserve"><value>Не вдалося повністю очистити історію: {0}</value>
+        <comment>Shown when erasing failed. {0} is the error message from the system.</comment></data>
   <data name="General_SectionLanguage" xml:space="preserve"><value>МОВА</value>
         <comment>Small heading above the language setting. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_Language" xml:space="preserve"><value>Мова</value>
@@ -279,6 +411,42 @@
         <comment>Name of an on/off switch that turns animations off (an accessibility option, like the one in the operating system). Also its accessible name.</comment></data>
   <data name="Appearance_ReduceMotionDescription" xml:space="preserve"><value>Вимикає більшість анімацій.</value>
         <comment>Explanation under the "Reduce motion" switch.</comment></data>
+  <data name="Appearance_Reaction" xml:space="preserve"><value>Фон реагує на музику</value>
+        <comment>Name of the drop-down list that chooses how strongly the background of immersive mode moves with the sound. Also its accessible name.</comment></data>
+  <data name="Appearance_ReactionDescription" xml:space="preserve"><value>У режимі занурення кольори фону пульсують у такт музиці.</value>
+        <comment>Explanation under the "Background moves to the music" drop-down.</comment></data>
+  <data name="Appearance_ReactionOff" xml:space="preserve"><value>Вимкнено</value>
+        <comment>Choice in the "Background moves to the music" drop-down: the background does not move with the sound.</comment></data>
+  <data name="Appearance_ReactionSubtle" xml:space="preserve"><value>Помірно</value>
+        <comment>Choice in the "Background moves to the music" drop-down: it moves a little with the sound.</comment></data>
+  <data name="Appearance_ReactionLively" xml:space="preserve"><value>Динамічно</value>
+        <comment>Choice in the "Background moves to the music" drop-down: it moves strongly with the sound.</comment></data>
+  <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>СЕЗОННІ НАЛАШТУВАННЯ</value>
+        <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Appearance_Christmas" xml:space="preserve"><value>Різдвяний режим</value>
+        <comment>Name of the setting that chooses when the app looks festive. Also the accessible name of the drop-down list.</comment></data>
+  <data name="Appearance_ChristmasDescription" xml:space="preserve"><value>Святкове оформлення. Автоматичний режим діє з 1 грудня до 7 січня; дата перевіряється під час запуску.</value>
+        <comment>Explanation under the "Christmas mode" drop-down. "Automatic" is the text of Appearance_ChristmasAuto.</comment></data>
+  <data name="Appearance_ChristmasAuto" xml:space="preserve"><value>Автоматично</value>
+        <comment>Choice of the "Christmas mode" drop-down: the mode follows the calendar.</comment></data>
+  <data name="Appearance_ChristmasOn" xml:space="preserve"><value>Завжди ввімкнено</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+  <data name="Appearance_ChristmasOff" xml:space="preserve"><value>Вимкнено</value>
+        <comment>Choice of the "Christmas mode" drop-down.</comment></data>
+  <data name="Appearance_ChristmasColors" xml:space="preserve"><value>Святкові кольори</value>
+        <comment>Name of an on/off switch for the colours of Christmas mode. Also its accessible name. The source uses British spelling.</comment></data>
+  <data name="Appearance_ChristmasColorsDescription" xml:space="preserve"><value>Зелений і червоний замість поточної теми, яка залишається збереженою.</value>
+        <comment>Explanation under the "Festive colours" switch.</comment></data>
+  <data name="Appearance_ChristmasSnow" xml:space="preserve"><value>Сніг</value>
+        <comment>Name of an on/off switch for the falling snow of Christmas mode. Also its accessible name.</comment></data>
+  <data name="Appearance_ChristmasSnowDescription" xml:space="preserve"><value>Сніг падає поверх вікна та накопичується на його частинах. Не відображається, якщо ввімкнено зменшення руху.</value>
+        <comment>Explanation under the "Snow" switch. "Reduce motion" is the text of Appearance_ReduceMotion.</comment></data>
+  <data name="Appearance_ChristmasSounds" xml:space="preserve"><value>Звуки</value>
+        <comment>Name of an on/off switch for the interface sounds of Christmas mode. Also its accessible name.</comment></data>
+  <data name="Appearance_ChristmasSoundsDescription" xml:space="preserve"><value>Тихі дзвіночки під час навігації застосунком. Не звучать під час відтворення музики.</value>
+        <comment>Explanation under the "Sounds" switch. "Chimes" are short bell sounds.</comment></data>
+  <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>Замість цієї теми відображаються святкові кольори.</value>
+        <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
   <!-- Settings: Lyrics -->
   <data name="Lyrics_Title" xml:space="preserve"><value>Текст</value>
         <comment>Name of a settings page, in the list of pages. "Lyrics" means the words of a song.</comment></data>
@@ -304,6 +472,40 @@
         <comment>Name of an on/off switch. The markers are three dots shown in the lyrics while the song has no singing. Also its accessible name.</comment></data>
   <data name="Lyrics_BreakMarkersDescription" xml:space="preserve"><value>Показує три точки, які заповнюються під час інструментальної перерви.</value>
         <comment>Explanation under the "Break markers" switch. An instrumental break is a part of the song without singing.</comment></data>
+  <data name="Lyrics_SectionFollowing" xml:space="preserve"><value>СИНХРОНІЗАЦІЯ З КОМПОЗИЦІЄЮ</value>
+        <comment>Small heading above the settings about how timed lyrics look and scroll while a song plays. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Lyrics_Blur" xml:space="preserve"><value>Розмивати проспівані рядки</value>
+        <comment>Name of a setting (a slider) for how blurred the lines of lyrics already sung look.</comment></data>
+  <data name="Lyrics_BlurDescription" xml:space="preserve"><value>Розмиває рядки, які вже прозвучали.</value>
+        <comment>Explanation under the "Blur sung lines" setting.</comment></data>
+  <data name="Lyrics_BlurName" xml:space="preserve"><value>Інтенсивність розмиття тексту</value>
+        <comment>Accessible name of the "Blur sung lines" slider of the lyrics panel.</comment></data>
+  <data name="Lyrics_BlurOff" xml:space="preserve"><value>Вимкнено</value>
+        <comment>Value shown next to a blur strength slider at zero: nothing is blurred.</comment></data>
+  <data name="Lyrics_PercentValue" xml:space="preserve"><value>{0}%</value>
+        <comment>Value shown next to the blur strength and immersive text size sliders. {0} is a whole number.</comment></data>
+  <data name="Lyrics_SectionImmersive" xml:space="preserve"><value>РЕЖИМ ЗАНУРЕННЯ</value>
+        <comment>Small heading above the lyrics settings of the large "now playing" view. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Lyrics_ImmersiveSizeDescription" xml:space="preserve"><value>Розмір тексту в режимі занурення відносно розміру, що відповідає вікну.</value>
+        <comment>Explanation under the "Text size" setting of immersive mode; 100% fits the window.</comment></data>
+  <data name="Lyrics_ImmersiveSizeName" xml:space="preserve"><value>Розмір тексту в режимі занурення</value>
+        <comment>Accessible name of the slider.</comment></data>
+  <data name="Lyrics_ImmersiveBlurDescription" xml:space="preserve"><value>Розмиває вже проспівані рядки в режимі занурення.</value>
+        <comment>Explanation under the "Blur sung lines" setting of immersive mode.</comment></data>
+  <data name="Lyrics_ImmersiveBlurName" xml:space="preserve"><value>Інтенсивність розмиття тексту в режимі занурення</value>
+        <comment>Accessible name of the slider.</comment></data>
+  <data name="Lyrics_Enlarge" xml:space="preserve"><value>Виділяти поточний рядок</value>
+        <comment>Name of an on/off switch that shows the line of lyrics being sung larger than the others. Also its accessible name.</comment></data>
+  <data name="Lyrics_EnlargeDescription" xml:space="preserve"><value>Показує поточний рядок трохи більшим.</value>
+        <comment>Explanation under the "Emphasize the current line" switch.</comment></data>
+  <data name="Lyrics_Position" xml:space="preserve"><value>Положення поточного рядка</value>
+        <comment>Name of the setting (a slider) for how high in the lyrics panel the line being sung is kept.</comment></data>
+  <data name="Lyrics_PositionDescription" xml:space="preserve"><value>Визначає положення поточного рядка на панелі тексту. Менші значення наближають його до верху.</value>
+        <comment>Explanation under the "Current line position" slider. "Lower numbers" are smaller percentages.</comment></data>
+  <data name="Lyrics_PositionName" xml:space="preserve"><value>Положення поточного рядка тексту</value>
+        <comment>Accessible name of the slider.</comment></data>
+  <data name="Lyrics_PositionValue" xml:space="preserve"><value>{0}%</value>
+        <comment>Value shown next to the "Current line position" slider. {0} is a whole number. Write the percent sign as your language does.</comment></data>
   <data name="Lyrics_SectionTiming" xml:space="preserve"><value>ТАЙМІНГ</value>
         <comment>Small heading above the setting that fine-tunes when lyrics light up. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Lyrics_Delay" xml:space="preserve"><value>Затримка підсвічування</value>
@@ -331,12 +533,16 @@
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_CoverLookup" xml:space="preserve"><value>Шукати обкладинки альбому в мережі</value>
         <comment>Name of an on/off switch. A cover is the album artwork.</comment></data>
+  <data name="Connections_CoverLookupDescription" xml:space="preserve"><value>Запитує обкладинку для картки Discord спочатку в плагінів, потім через Apple iTunes Search. До iTunes надсилаються назви виконавця й альбому. Плагін отримує назву композиції, виконавців, альбом і тривалість.</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "iTunes Search" is Apple's service name: do not translate it. "Plugins" are add-ons made by other people.</comment></data>
   <data name="Connections_CoverLookupName" xml:space="preserve"><value>Пошук обкладинки</value>
         <comment>Accessible name of the switch.</comment></data>
   <data name="Connections_SectionArtwork" xml:space="preserve"><value>ОБКЛАДИНКИ</value>
         <comment>Small heading above the setting about downloading cover images. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Connections_DownloadArtwork" xml:space="preserve"><value>Завантажувати пов'язані обкладинки</value>
         <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
+  <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>Якщо метадані композиції містять посилання на обкладинку, вона завантажується під час показу композиції та зберігається на цьому комп’ютері. Якщо обкладинки немає, її запитують у плагінів. Сайт обкладинки може бачити вашу IP-адресу та факт відтворення композиції. Обкладинка за посиланням у файлі списку відтворення завантажується під час імпорту.</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Plugins" are add-ons made by other people.</comment></data>
   <!-- Settings: Connections, Last.fm -->
   <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
         <comment>Small heading above the Last.fm settings. "Last.fm" is a product name: do not translate it.</comment></data>
@@ -435,6 +641,14 @@
         <comment>Shown in place of the artist's name when a song has none (song list, queue, player bar).</comment></data>
   <data name="Songs_Cancel" xml:space="preserve"><value>Скасувати</value>
         <comment>Button that stops the scan of a music folder that is in progress.</comment></data>
+  <data name="Songs_AddSongs" xml:space="preserve"><value>Додати композиції</value>
+        <comment>Button that opens a dialog for choosing single audio files to add to the library.</comment></data>
+  <data name="Songs_ChooseSongs" xml:space="preserve"><value>Вибрати композиції</value>
+        <comment>Title of that file dialog.</comment></data>
+  <data name="Songs_AudioFiles" xml:space="preserve"><value>Аудіофайли</value>
+        <comment>Name of the file type filter in that dialog.</comment></data>
+  <data name="Songs_Busy" xml:space="preserve"><value>Музика ще додається. Повторіть спробу після завершення.</value>
+    </data>
   <data name="Songs_AddFolder" xml:space="preserve"><value>Додати теку</value>
         <comment>Button that opens a dialog to choose a folder with music; the app then scans it and adds the songs to the library.</comment></data>
   <data name="Songs_Summary" xml:space="preserve"><value>В бібліотеці: {0:N0}</value>
@@ -447,10 +661,30 @@
         <comment>Column heading of the song list: the album the song is on. Keep it uppercase if the language has letter case. Short.</comment></data>
   <data name="Songs_ColTime" xml:space="preserve"><value>ЧАС</value>
         <comment>Column heading of the song list: the song's length (duration). Keep it uppercase if the language has letter case. Short.</comment></data>
+  <data name="Songs_ColAdded" xml:space="preserve"><value>ДОДАНО</value>
+        <comment>Column heading of the song list: the date the song was added to the library. Keep it uppercase if the language has letter case. Short.</comment></data>
+  <data name="Songs_SortAscending" xml:space="preserve"><value>За зростанням</value>
+        <comment>Read by a screen reader on the column heading the song list is sorted by: A to Z, or oldest first.</comment></data>
+  <data name="Songs_SortDescending" xml:space="preserve"><value>За спаданням</value>
+        <comment>Read by a screen reader on the column heading the song list is sorted by: Z to A, or newest first.</comment></data>
+  <data name="Songs_ResizeHint" xml:space="preserve"><value>Перетягніть або використайте клавіші зі стрілками для зміни розміру. Двічі клацніть, щоб скинути розміри стовпців.</value>
+        <comment>Tooltip of the divider between two column headings of the song list.</comment></data>
   <data name="Songs_PlayNext" xml:space="preserve"><value>Відтворити наступною</value>
         <comment>Item of the song context menu: puts the song right after the one that is playing.</comment></data>
   <data name="Songs_AddToQueue" xml:space="preserve"><value>Додати до черги</value>
         <comment>Item of the song context menu: puts the song at the end of the play queue.</comment></data>
+  <data name="Songs_Remove" xml:space="preserve"><value>Видалити з медіатеки</value>
+    </data>
+  <data name="Songs_RemoveOne" xml:space="preserve"><value>Видалити «{0}» з медіатеки?</value>
+        <comment>{0} is the title of a song.</comment></data>
+  <data name="Songs_RemoveMany" xml:space="preserve"><value>Видалити композиції ({0:N0}) з медіатеки?</value>
+    </data>
+  <data name="Songs_RemoveHint" xml:space="preserve"><value>Записи у списках відтворення, змінені відомості та історія прослуховування видаляються. Файли залишаються на комп’ютері, а повторне сканування папки додає їх як нові композиції.</value>
+    </data>
+  <data name="Songs_RemoveConfirm" xml:space="preserve"><value>Видалити</value>
+    </data>
+  <data name="Songs_RemoveFailed" xml:space="preserve"><value>Не вдалося видалити: {0}</value>
+    </data>
   <data name="Songs_Properties" xml:space="preserve"><value>Властивості</value>
         <comment>Item of the song context menu: opens a dialog with the song's details, tags and custom fields.</comment></data>
   <data name="Songs_EmptyTitle" xml:space="preserve"><value>Пісень поки немає</value>
@@ -503,20 +737,51 @@
         <comment>Hint under "Nothing is playing".</comment></data>
   <data name="LyricsPanel_AddHint" xml:space="preserve"><value>Покладіть .lrc або .ttml файл з тим самим ім'ям біля пісні, або додайте текст в теги файлу.</value>
         <comment>Hint under "No lyrics for this song". ".lrc" and ".ttml" are file extensions: keep them. "Tags" are the information stored inside the audio file (title, artist, lyrics...).</comment></data>
+  <data name="LyricsPanel_Translation" xml:space="preserve"><value>Переклад</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides the translation of each line.</comment></data>
+  <data name="LyricsPanel_Romanization" xml:space="preserve"><value>Романізація</value>
+        <comment>Tooltip and accessible name of the button under the lyrics that shows or hides each line written in Latin letters (for example Japanese written as "machikado").</comment></data>
+  <data name="LyricsPanel_ResumeScroll" xml:space="preserve"><value>Відновити автопрокручування</value>
+        <comment>Button over the lyrics, shown after the person scrolls them by hand. Pressing it makes the lyrics scroll along with the song again. Keep it short.</comment></data>
   <!-- Home page -->
   <data name="Home_DropTitle" xml:space="preserve"><value>Перетягніть сюди аудіофайл</value>
         <comment>Small text on the start page when there is no music yet. Read together with Home_DropHint: "Drop an audio file here" + "to start listening".</comment></data>
   <data name="Home_DropHint" xml:space="preserve"><value>щоб почати прослуховувати</value>
         <comment>Follows Home_DropTitle on the same line and continues its sentence.</comment></data>
+  <data name="Home_HeroTitle" xml:space="preserve"><value>Відкрийте свою музику заново.</value>
+        <comment>Large heading of the card at the top of the start page.</comment></data>
+  <data name="Home_HeroText" xml:space="preserve">
+    <value>Продовжте з того місця, де зупинилися, або погляньте на знайоме по-новому.</value>
+  </data>
+  <data name="Home_Continue" xml:space="preserve"><value>Продовжити прослуховування</value>
+        <comment>Button: plays on from where the person stopped last time.</comment></data>
+  <data name="Home_Shuffle" xml:space="preserve"><value>Перемішати медіатеку</value>
+        <comment>Button: plays every song of the music library in random order.</comment></data>
+  <data name="Home_RecentlyPlayed" xml:space="preserve">
+    <value>Нещодавно прослухані</value>
+  </data>
+  <data name="Home_RecentlyAdded" xml:space="preserve"><value>Нещодавно додані</value>
+        <comment>Heading on the start page over the music added to the library last.</comment></data>
+  <data name="Home_YourPlaylists" xml:space="preserve">
+    <value>Ваші списки відтворення</value>
+  </data>
+  <data name="Home_ViewAll" xml:space="preserve"><value>Переглянути всі</value>
+        <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Нічого не відтворюється</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
+  <data name="Player_EngineFailed" xml:space="preserve"><value>Відтворення зупинено: {0}</value>
+        <comment>Error in the player bar when playback stopped because the audio engine or the output failed (a damaged file, a lost device). {0} is the technical reason, often in English.</comment></data>
+  <data name="Player_EngineProblem" xml:space="preserve"><value>Аудіорушій повідомив про проблему: {0}</value>
+        <comment>Error in the player bar when something in the audio engine failed but playback went on (for example an effect was turned off). {0} is the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlay" xml:space="preserve"><value>Не вдалося відтворити {0}: {1}</value>
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>Не вдалося відтворити {0} знову: {1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>Не вдалося відтворити {0}: файл переміщений або видалений. Додайте його в теку ще раз, щоб оновити бібліотеку.</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
+  <data name="Startup_AudioEngine" xml:space="preserve"><value>Не вдалося запустити аудіорушій: {0}</value>
+        <comment>Error shown on the start page when the audio engine cannot start, e.g. one of its libraries cannot be loaded. {0} is the technical reason, often in English.</comment></data>
   <data name="Startup_LibraryOpen" xml:space="preserve"><value>Не вдалося відкрити музичну бібліотеку ({0}): {1}</value>
         <comment>Error shown on the start page. {0} is the path of the library's database file, {1} the technical reason, often in English.</comment></data>
   <!-- Notifications and updates -->
@@ -534,6 +799,18 @@
         <comment>Update channel choice: only finished releases.</comment></data>
   <data name="Connections_UpdateChannelBeta" xml:space="preserve"><value>Бета</value>
         <comment>Update channel choice: test versions as well.</comment></data>
+  <data name="Connections_CheckNow" xml:space="preserve"><value>Перевірити зараз</value>
+        <comment>Name of a button that looks for a new version right away. Also the name of its setting.</comment></data>
+  <data name="Connections_CheckNowDescription" xml:space="preserve"><value>Шукає на GitHub найновішу версію вибраного каналу оновлень, навіть якщо перевірку під час запуску вимкнено.</value>
+        <comment>Explanation next to the "Check now" button. "GitHub" is a product name. Keep it consistent with the update channel names.</comment></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Shirabe оновлено до останньої версії</value>
+        <comment>Title of a notification after the person pressed "Check now" and no newer version exists.</comment></data>
+  <data name="Update_UpToDateMessage" xml:space="preserve"><value>У вас найновіша версія ({0}).</value>
+        <comment>Body of the "up to date" notification. {0} is the version number, for example 0.2.0: keep it as it is.</comment></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>Не вдалося перевірити оновлення</value>
+        <comment>Title of a notification after the person pressed "Check now" and GitHub could not be reached.</comment></data>
+  <data name="Update_CheckFailedMessage" xml:space="preserve"><value>Перевірте підключення до Інтернету та повторіть спробу.</value>
+        <comment>Body of the notification when checking for updates failed.</comment></data>
   <data name="Update_Title" xml:space="preserve"><value>Доступний Shirabe {0}</value>
         <comment>Title of a notification. {0} is the new version number, for example 0.2.0: keep it as it is.</comment></data>
   <data name="Update_Message" xml:space="preserve"><value>Завантажте нову версію з GitHub, або оновлення через менеджер пакетів, з яким ви встановили Shirabe.</value>
@@ -554,6 +831,373 @@
         <comment>Body of the update notification when downloading or installing the new version failed.</comment></data>
   <data name="Update_TryAgain" xml:space="preserve"><value>Спробувати знову</value>
         <comment>Button of the update notification after a failed download: starts the download again. Short.</comment></data>
+  <data name="NewYear_Title" xml:space="preserve"><value>З Новим роком!</value>
+        <comment>Title of a notification shown at midnight on 1 January to people who have the app open.</comment></data>
+  <data name="NewYear_Message" xml:space="preserve"><value>Дякую, що ви є частиною історії Shirabe. Щиро бажаю вам щастя, міцного здоров’я та безлічі чудових моментів у {0} році.
+Нехай ваш рік буде сповнений чудової музики та ще кращих спогадів.</value>
+        <comment>Body of the new year notification, a personal wish from the developer, so written in the first person. {0} is the year that has just begun. Keep the line break and keep "Shirabe" as it is.</comment></data>
+  <data name="NewYear_Signature" xml:space="preserve"><value>zimavi, розробник Shirabe</value>
+        <comment>Signature under the new year message, shown in italics after "— ". Keep the names "zimavi" and "Shirabe" as they are.</comment></data>
   <data name="Notification_Dismiss" xml:space="preserve"><value>Закрити</value>
         <comment>Tooltip and accessible name of the close (X) button of a notification: it removes the notification.</comment></data>
+  <data name="Common_Back" xml:space="preserve"><value>Назад</value>
+        <comment>Button that returns to where the person was before following a link.</comment></data>
+  <data name="Songs_GoToArtist" xml:space="preserve"><value>Перейти до виконавця</value>
+        <comment>Menu entry of a song; opens a submenu with the names of its artists.</comment></data>
+  <data name="Artists_Summary" xml:space="preserve"><value>У медіатеці: {0}</value>
+        <comment>Under the Artists page heading. {0} is the number of artists.</comment></data>
+  <data name="Artists_Search" xml:space="preserve"><value>Пошук виконавців</value>
+        <comment>Placeholder and accessible name of the search box on the Artists page.</comment></data>
+  <data name="Artists_EmptyTitle" xml:space="preserve"><value>Виконавців ще немає</value>
+        <comment>Heading shown on the Artists page when the library has no artists.</comment></data>
+  <data name="Artists_EmptyHint" xml:space="preserve"><value>Додайте папку з музикою на сторінці композицій.</value>
+        <comment>Shown under the heading of the empty Artists page. "Songs" is the name of the page.</comment></data>
+  <data name="Artists_NoMatches" xml:space="preserve"><value>Не знайдено виконавців за вашим запитом.</value>
+        <comment>Shown on the Artists page when the search finds nothing.</comment></data>
+  <data name="Artists_LoadFailed" xml:space="preserve"><value>Не вдалося завантажити виконавців: {0}</value>
+        <comment>Error on the Artists page. {0} is the technical reason.</comment></data>
+  <data name="Artists_Back" xml:space="preserve"><value>Назад до виконавців</value>
+        <comment>Button on an open artist that returns to the list of all artists.</comment></data>
+  <data name="Artists_AlbumCount" xml:space="preserve"><value>Альбоми: {0}</value>
+        <comment>On an open artist: the number of their albums.</comment></data>
+  <data name="Artists_OtherSongs" xml:space="preserve"><value>Інші композиції</value>
+        <comment>Heading on an open artist over the songs that are not on their albums.</comment></data>
+  <data name="Albums_Summary" xml:space="preserve"><value>У медіатеці: {0}</value>
+        <comment>Under the Albums page heading. {0} is the number of albums.</comment></data>
+  <data name="Albums_Search" xml:space="preserve"><value>Пошук альбомів і композицій</value>
+        <comment>Placeholder and accessible name of the search box on the Albums page.</comment></data>
+  <data name="Albums_SortBy" xml:space="preserve"><value>Сортувати за</value>
+        <comment>Accessible name and tooltip of the drop-down that orders the albums.</comment></data>
+  <data name="Albums_SortTitle" xml:space="preserve"><value>Назва</value>
+        <comment>Choice of the album sort drop-down: order by album title.</comment></data>
+  <data name="Albums_SortArtist" xml:space="preserve"><value>Виконавець</value>
+        <comment>Choice of the album sort drop-down: order by album artist.</comment></data>
+  <data name="Albums_SortYear" xml:space="preserve"><value>Рік</value>
+        <comment>Choice of the album sort drop-down: order by release year, newest first.</comment></data>
+  <data name="Albums_SortAdded" xml:space="preserve"><value>Нещодавно додані</value>
+        <comment>Choice of the album sort drop-down: order by when the album was added to the library, newest first.</comment></data>
+  <data name="Albums_EmptyTitle" xml:space="preserve"><value>Альбомів ще немає</value>
+        <comment>Heading shown on the Albums page when the library has no albums.</comment></data>
+  <data name="Albums_EmptyHint" xml:space="preserve"><value>Додайте папку з музикою на сторінці композицій. Композиції без альбому відображаються лише там.</value>
+        <comment>Shown under the heading of the empty Albums page. "Songs" is the name of the page.</comment></data>
+  <data name="Albums_NoMatches" xml:space="preserve"><value>Не знайдено альбомів за вашим запитом.</value>
+        <comment>Shown on the Albums page when the search finds nothing.</comment></data>
+  <data name="Albums_LoadFailed" xml:space="preserve"><value>Не вдалося завантажити альбоми: {0}</value>
+        <comment>Error on the Albums page. {0} is the technical reason.</comment></data>
+  <data name="Albums_Back" xml:space="preserve"><value>Назад до альбомів</value>
+        <comment>Button on an open album that returns to the list of all albums.</comment></data>
+  <data name="Albums_Shuffle" xml:space="preserve"><value>Перемішати</value>
+        <comment>Button on an open album: plays its songs in random order. A verb.</comment></data>
+  <data name="Albums_Disc" xml:space="preserve"><value>Диск {0}</value>
+        <comment>Heading above the songs of one disc of an album with several discs. {0} is the disc number.</comment></data>
+  <data name="Albums_SongCount" xml:space="preserve"><value>Композиції: {0}</value>
+        <comment>Under the title of an open album, next to the year and the total length. {0} is the number of songs.</comment></data>
+  <data name="Albums_NowPlaying" xml:space="preserve"><value>Зараз відтворюється</value>
+        <comment>Accessible name of the icon that marks the song being played in an open album.</comment></data>
+  <data name="Playlists_Summary" xml:space="preserve"><value>Списки відтворення: {0}</value>
+        <comment>Under the Playlists page heading. {0} is the number of playlists.</comment></data>
+  <data name="Playlists_Search" xml:space="preserve"><value>Пошук списків відтворення</value>
+        <comment>Placeholder and accessible name of the search box on the Playlists page.</comment></data>
+  <data name="Playlists_New" xml:space="preserve"><value>Новий список відтворення</value>
+        <comment>Button that creates a playlist, and the title of the dialog it opens.</comment></data>
+  <data name="Playlists_EditTitle" xml:space="preserve"><value>Редагувати список відтворення</value>
+        <comment>Title of the dialog that changes the name, description and picture of a playlist.</comment></data>
+  <data name="Playlists_Name" xml:space="preserve"><value>Назва</value>
+        <comment>Placeholder and accessible name of the box for the name of a playlist.</comment></data>
+  <data name="Playlists_Create" xml:space="preserve"><value>Створити</value>
+        <comment>Button of the dialog that creates a playlist. A verb.</comment></data>
+  <data name="Playlists_Save" xml:space="preserve"><value>Зберегти</value>
+        <comment>Button of the dialog that edits a playlist: stores the changes. A verb.</comment></data>
+  <data name="Playlists_Cancel" xml:space="preserve"><value>Скасувати</value>
+        <comment>Button that closes a playlist dialog or question without changing anything.</comment></data>
+  <data name="Playlists_EmptyTitle" xml:space="preserve"><value>Списків відтворення ще немає</value>
+        <comment>Heading shown on the Playlists page when there are none.</comment></data>
+  <data name="Playlists_EmptyHint" xml:space="preserve"><value>Зберіть композиції в бажаному порядку за допомогою кнопки «Новий список відтворення».</value>
+        <comment>Shown under the heading of the empty Playlists page. “New playlist” is the button of that name.</comment></data>
+  <data name="Playlists_NoMatches" xml:space="preserve"><value>Не знайдено списків відтворення за вашим запитом.</value>
+        <comment>Shown on the Playlists page when the search finds nothing.</comment></data>
+  <data name="Playlists_LoadFailed" xml:space="preserve"><value>Не вдалося завантажити списки відтворення: {0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+  <data name="Playlists_ChangeFailed" xml:space="preserve"><value>Не вдалося змінити список відтворення: {0}</value>
+        <comment>Error when creating, renaming, deleting or editing a playlist fails. {0} is the technical reason.</comment></data>
+  <data name="Playlists_Back" xml:space="preserve"><value>Назад до списків відтворення</value>
+        <comment>Button on an open playlist that returns to the list of all playlists.</comment></data>
+  <data name="Playlists_Shuffle" xml:space="preserve"><value>Перемішати</value>
+        <comment>Button on an open playlist: plays its songs in random order. A verb.</comment></data>
+  <data name="Playlists_Edit" xml:space="preserve"><value>Редагувати</value>
+        <comment>Button on an open playlist that changes its name, description and picture. A verb.</comment></data>
+  <data name="Playlists_Delete" xml:space="preserve"><value>Видалити</value>
+        <comment>Button that deletes the open playlist. A verb.</comment></data>
+  <data name="Playlists_DeleteQuestion" xml:space="preserve"><value>Видалити список відтворення «{0}»?</value>
+        <comment>Question shown before a playlist is deleted. {0} is its name.</comment></data>
+  <data name="Playlists_DeleteHint" xml:space="preserve"><value>Композиції залишаться в медіатеці. Цю дію неможливо скасувати.</value>
+        <comment>Shown under the question that precedes deleting a playlist.</comment></data>
+  <data name="Playlists_NoSongs" xml:space="preserve"><value>У цьому списку відтворення немає композицій.</value>
+        <comment>Shown on an open playlist that is empty.</comment></data>
+  <data name="Playlists_RemoveSong" xml:space="preserve"><value>Видалити зі списку відтворення</value>
+        <comment>Menu entry that takes a song out of the open playlist.</comment></data>
+  <data name="Playlists_Unavailable" xml:space="preserve"><value>Файл не знайдено</value>
+        <comment>Under the title of a song in a playlist whose file is missing, moved or renamed.</comment></data>
+  <data name="Playlists_UnavailableCount" xml:space="preserve"><value>Недоступно: {0}</value>
+        <comment>Under the name of an open playlist. {0} is the number of its songs whose files are missing.</comment></data>
+  <data name="Playlists_AddTo" xml:space="preserve"><value>Додати до списку відтворення</value>
+        <comment>Menu entry on a song or an album; opens a submenu listing the playlists.</comment></data>
+  <data name="Playlists_NewForSongs" xml:space="preserve"><value>Новий список відтворення…</value>
+        <comment>First entry of the “Add to playlist” submenu: creates a playlist holding the chosen songs.</comment></data>
+  <data name="Playlists_AlreadyThere" xml:space="preserve"><value>Композицій, які вже є у списку: {0}</value>
+        <comment>Notification under the name of a playlist, when songs being added are in it already. {0} is their number.</comment></data>
+  <data name="Playlists_AddAnyway" xml:space="preserve"><value>Все одно додати</value>
+        <comment>Button of that notification: adds the songs a second time.</comment></data>
+  <data name="Playlists_MoveUp" xml:space="preserve"><value>Перемістити вгору</value>
+        <comment>Menu entry that moves a song one place earlier in the open playlist.</comment></data>
+  <data name="Playlists_MoveDown" xml:space="preserve"><value>Перемістити вниз</value>
+        <comment>Menu entry that moves a song one place later in the open playlist.</comment></data>
+  <data name="Playlists_MoveToTop" xml:space="preserve"><value>Перемістити на початок</value>
+        <comment>Menu entry that makes a song the first of the open playlist.</comment></data>
+  <data name="Playlists_MoveToBottom" xml:space="preserve"><value>Перемістити в кінець</value>
+        <comment>Menu entry that makes a song the last of the open playlist.</comment></data>
+  <data name="Playlists_Description" xml:space="preserve"><value>Опис (необов’язково)</value>
+        <comment>Placeholder and accessible name of the box for the description of a playlist.</comment></data>
+  <data name="Playlists_ChoosePicture" xml:space="preserve"><value>Вибрати зображення</value>
+        <comment>Button that picks a cover picture for a playlist, and the title of the file dialog it opens.</comment></data>
+  <data name="Playlists_RemovePicture" xml:space="preserve"><value>Видалити зображення</value>
+        <comment>Button that removes the cover picture chosen for a playlist.</comment></data>
+  <data name="Playlists_Pictures" xml:space="preserve"><value>Зображення</value>
+        <comment>Name of the file type in the file dialog that picks a playlist cover.</comment></data>
+  <data name="Playlists_PictureUnusable" xml:space="preserve"><value>Цей файл не можна використати. Виберіть зображення JPEG, PNG, GIF, BMP або WebP розміром до 10 МБ.</value>
+        <comment>Error in the playlist dialog when the chosen cover is not a usable picture.</comment></data>
+  <data name="Playlists_Import" xml:space="preserve"><value>Імпортувати список відтворення</value>
+        <comment>Button on the Playlists page that reads an M3U playlist file, and the title of the file dialog it opens.</comment></data>
+  <data name="Playlists_Export" xml:space="preserve"><value>Експортувати</value>
+        <comment>Button on an open playlist that writes it to an M3U file. A verb.</comment></data>
+  <data name="Playlists_ExportTitle" xml:space="preserve"><value>Експорт списку відтворення</value>
+        <comment>Title of the file dialog that asks where to write a playlist file.</comment></data>
+  <data name="Playlists_FileType" xml:space="preserve"><value>Списки відтворення M3U</value>
+        <comment>Name of the file type in the file dialogs that read and write playlist files.</comment></data>
+  <data name="Playlists_Imported" xml:space="preserve"><value>Імпортовано композицій: {0}</value>
+        <comment>Notification after a playlist file was read. {0} is the number of songs now in the new playlist.</comment></data>
+  <data name="Playlists_ImportedNothing" xml:space="preserve"><value>Список відтворення не створено: жодної композиції з файлу немає у вашій медіатеці.</value>
+        <comment>Notification when a playlist file lists nothing the library has.</comment></data>
+  <data name="Playlists_ImportSkipped" xml:space="preserve"><value>Пропущено через відсутність у медіатеці: {0}</value>
+        <comment>Notification after reading a playlist file. {0} is the number of lines left out; some of them are listed below.</comment></data>
+  <data name="Playlists_ImportFailed" xml:space="preserve"><value>Не вдалося імпортувати список відтворення: {0}</value>
+        <comment>Error on the Playlists page. {0} is the technical reason.</comment></data>
+  <data name="Playlists_Exported" xml:space="preserve"><value>Експортовано композицій: {0}</value>
+        <comment>Notification after a playlist was written to a file. {0} is the number of songs written.</comment></data>
+  <data name="Playlists_ExportSkipped" xml:space="preserve"><value>Пропущено через відсутність файлу на комп’ютері: {0}</value>
+        <comment>Notification after writing a playlist file. {0} is the number of songs left out; some of their titles are listed below.</comment></data>
+  <data name="Playlists_ExportFailed" xml:space="preserve"><value>Не вдалося експортувати список відтворення: {0}</value>
+        <comment>Error on an open playlist. {0} is the technical reason.</comment></data>
+  <data name="Playlists_ImportCoverUnusable" xml:space="preserve"><value>Зображення у файлі не можна використати.</value>
+        <comment>Line of the notification after reading a playlist file whose cover picture is damaged, too large or of an unknown kind.</comment></data>
+  <data name="Playlists_ImportCoverOff" xml:space="preserve"><value>Зображення за посиланням не завантажено, оскільки завантаження таких обкладинок вимкнено в налаштуваннях.</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link. “Linked artwork” is the name of the setting.</comment></data>
+  <data name="Playlists_ImportCoverFailed" xml:space="preserve"><value>Не вдалося завантажити зображення за посиланням у файлі.</value>
+        <comment>Line of the notification after reading a playlist file whose cover is a web link that gave no picture.</comment></data>
+  <data name="Playlists_ExportCoverLeftOut" xml:space="preserve"><value>Не вдалося прочитати обкладинку, тому файл її не містить.</value>
+        <comment>Line of the notification after writing a playlist file without its cover.</comment></data>
+  <data name="Plugins_Title" xml:space="preserve"><value>Плагіни</value>
+        <comment>Name of a settings page, in the list of pages. Plugins are add-ons made by other people that extend Shirabe, for example with lyrics from another website.</comment></data>
+  <data name="Plugins_Description" xml:space="preserve"><value>Доповнення від сторонніх розробників</value>
+        <comment>One line under the name of the Plugins page in the list of settings pages.</comment></data>
+  <data name="Plugins_NotAvailable" xml:space="preserve"><value>Плагіни недоступні в цьому сеансі Shirabe.</value>
+        <comment>Shown on the Plugins page when the plugin system could not be started.</comment></data>
+  <data name="Plugins_IsolationTitle" xml:space="preserve"><value>Як ізолюються плагіни</value>
+        <comment>Heading of an explanation at the top of the Plugins page.</comment></data>
+  <data name="Plugins_Isolation" xml:space="preserve"><value>Кожен плагін працює в пісочниці: доступ до ваших файлів і мережі закрито, окрім власної папки та дозволів нижче. Якщо пісочниця недоступна, Shirabe не запускає плагін без вашого дозволу. Плагін також може запросити запуск усередині Shirabe з повним доступом і запускається лише за вашої згоди. Жодна пісочниця не є досконалою: встановлюйте плагіни лише від розробників, яким довіряєте.</value>
+        <comment>Explanation at the top of the Plugins page. A "sandbox" is a restricted environment the operating system locks a program into.</comment></data>
+  <data name="Plugins_Isolated" xml:space="preserve"><value>Працює в пісочниці.</value>
+        <comment>Shown on a running plugin that the operating system keeps locked into a restricted environment ("sandbox").</comment></data>
+  <data name="Plugins_NotIsolated" xml:space="preserve"><value>Працює без пісочниці: обмеження доступу до файлів і мережі не застосовуються.</value>
+        <comment>Warning on a running plugin that nothing restricts.</comment></data>
+  <data name="Plugins_AllowUnsandboxed" xml:space="preserve"><value>Запустити без пісочниці...</value>
+        <comment>Button shown when a plugin could not be started because there is no sandbox. It asks for confirmation first.</comment></data>
+  <data name="Plugins_AllowUnsandboxedWarning" xml:space="preserve"><value>Без пісочниці цей плагін може читати й змінювати ваші файли та користуватися мережею незалежно від дозволів. Погоджуйтеся лише якщо довіряєте його розробникам.</value>
+        <comment>Warning in the question before a plugin may run without a sandbox.</comment></data>
+  <data name="Plugins_AllowUnsandboxedConfirm" xml:space="preserve"><value>Запустити без пісочниці</value>
+        <comment>Button that confirms a plugin may run without a sandbox.</comment></data>
+  <data name="Plugins_RequireSandbox" xml:space="preserve"><value>Знову вимагати пісочницю</value>
+        <comment>Button that takes back the permission to run a plugin without a sandbox.</comment></data>
+  <data name="Plugins_SafeMode" xml:space="preserve"><value>Shirabe запущено без плагінів (--no-plugins). Нічого не завантажено, а плагіни не можна ввімкнути до наступного звичайного запуску.</value>
+        <comment>Shown on the Plugins page when the app was started in safe mode. "--no-plugins" is a command-line option: do not translate it.</comment></data>
+  <data name="Plugins_SecretsInMemory" xml:space="preserve"><value>У системі немає захищеного сховища, доступного Shirabe, тому секрети плагінів зберігаються лише до закриття Shirabe.</value>
+        <comment>Shown on the Plugins page on systems where passwords and keys cannot be stored securely.</comment></data>
+  <data name="Plugins_Install" xml:space="preserve"><value>Встановити плагін...</value>
+        <comment>Button that lets the user choose a plugin file to install.</comment></data>
+  <data name="Plugins_AddFolder" xml:space="preserve"><value>Додати папку розробника...</value>
+        <comment>Button for plugin developers: loads a plugin straight from its build folder instead of a plugin file.</comment></data>
+  <data name="Plugins_PickPackageTitle" xml:space="preserve"><value>Вибрати плагін</value>
+        <comment>Title of the dialog in which the user picks a plugin file.</comment></data>
+  <data name="Plugins_PackageFilter" xml:space="preserve"><value>Плагіни Shirabe</value>
+        <comment>Name of the file type in the open-file dialog, for files ending in .shplugin.</comment></data>
+  <data name="Plugins_InvalidPackage" xml:space="preserve"><value>Некоректний файл плагіна: {0}</value>
+        <comment>Shown when a chosen file cannot be used as a plugin. {0} is the technical reason, in English.</comment></data>
+  <data name="Plugins_InstallFailed" xml:space="preserve"><value>Не вдалося встановити плагін: {0}</value>
+        <comment>Shown when installing a plugin failed. {0} is the technical reason, in English.</comment></data>
+  <data name="Plugins_Installed" xml:space="preserve"><value>{0} додано. Увімкніть його для використання.</value>
+        <comment>Shown after a plugin was installed. {0} is the plugin name.</comment></data>
+  <data name="Plugins_Updated" xml:space="preserve"><value>{0} оновлено. Перезавантажте його для використання нової версії.</value>
+        <comment>Shown after a newer version of a plugin was installed. {0} is the plugin name. "Reload" is the name of a button on the same page.</comment></data>
+  <data name="Plugins_InstallTitle" xml:space="preserve"><value>Встановити {0} {1}?</value>
+        <comment>Question before installing a plugin. {0} is the plugin name, {1} its version.</comment></data>
+  <data name="Plugins_UpdateTitle" xml:space="preserve"><value>Оновити {0} з {1} до {2}?</value>
+        <comment>Question before updating a plugin. {0} is the plugin name, {1} the installed version, {2} the new version.</comment></data>
+  <data name="Plugins_InstallButton" xml:space="preserve"><value>Встановити</value>
+        <comment>Button that installs the plugin the user picked.</comment></data>
+  <data name="Plugins_UpdateButton" xml:space="preserve"><value>Оновити</value>
+        <comment>Button that updates the plugin the user picked.</comment></data>
+  <data name="Plugins_By" xml:space="preserve"><value>Автор: {0}</value>
+        <comment>Who made a plugin. {0} is one or more names.</comment></data>
+  <data name="Plugins_PreviewAsks" xml:space="preserve"><value>Плагін запитує такі дозволи. Ви визначите кожен із них під час увімкнення плагіна:</value>
+        <comment>Introduces a list of permissions a plugin asks for, shown before installing.</comment></data>
+  <data name="Plugins_Unsigned" xml:space="preserve"><value>Цей плагін не підписано, тому Shirabe не може визначити його автора. Встановлюйте плагіни лише від розробників, яким довіряєте.</value>
+        <comment>Warning in the confirmation before installing a plugin.</comment></data>
+  <data name="Plugins_PreviewFullAccess" xml:space="preserve"><value>Цей плагін запитує запуск усередині Shirabe з повним доступом до ваших файлів і облікового запису. Він запуститься лише після вашого дозволу після встановлення.</value>
+        <comment>Warning in the confirmation before installing such a plugin.</comment></data>
+  <data name="Plugins_NeedsFullAccess" xml:space="preserve"><value>Запитує запуск усередині Shirabe з повним доступом. Запуститься після вашого дозволу.</value>
+        <comment>Shown on a plugin that is switched on but does not start until the user accepts what it asks for.</comment></data>
+  <data name="Plugins_RunsInShirabe" xml:space="preserve"><value>Працює всередині Shirabe з повним доступом: дозволи нижче не можуть його обмежити.</value>
+        <comment>Warning on a running plugin that is part of the app's own process.</comment></data>
+  <data name="Plugins_AllowFullAccess" xml:space="preserve"><value>Дозволити повний доступ...</value>
+        <comment>Button on a plugin that asks to run inside Shirabe. It asks for confirmation first.</comment></data>
+  <data name="Plugins_AllowFullAccessWarning" xml:space="preserve"><value>Усередині Shirabe цей плагін може читати й змінювати ваші файли, користуватися мережею та читати збережені Shirabe облікові дані незалежно від дозволів, а також спричинити аварійне завершення Shirabe. Погоджуйтеся лише якщо довіряєте його розробникам.</value>
+        <comment>Warning in the question before a plugin may run inside Shirabe. "Sign-ins" are the saved sessions and passwords of services such as Last.fm.</comment></data>
+  <data name="Plugins_AllowFullAccessConfirm" xml:space="preserve"><value>Дозволити повний доступ</value>
+        <comment>Button that confirms a plugin may run inside Shirabe with full access.</comment></data>
+  <data name="Plugins_WithdrawFullAccess" xml:space="preserve"><value>Відкликати повний доступ</value>
+        <comment>Button that takes back the permission to run inside Shirabe; the plugin then stops.</comment></data>
+  <data name="Plugins_Checksum" xml:space="preserve"><value>Контрольна сума SHA-256 файлу</value>
+        <comment>Label of a checksum the user can compare with the one the plugin author published.</comment></data>
+  <data name="Plugins_Cancel" xml:space="preserve"><value>Скасувати</value>
+        <comment>Button that closes a question without doing anything.</comment></data>
+  <data name="Plugins_PromptTitle" xml:space="preserve"><value>Що дозволити плагіну {0}?</value>
+        <comment>Heading of the permission question shown when a plugin is switched on. {0} is the plugin name.</comment></data>
+  <data name="Plugins_PromptHint" xml:space="preserve"><value>Усі дозволи вимкнено, доки ви їх не ввімкнете. Кожен дозвіл можна змінити пізніше.</value>
+        <comment>Explanation under the heading of the permission question.</comment></data>
+  <data name="Plugins_PromptEnable" xml:space="preserve"><value>Увімкнути</value>
+        <comment>Button that switches the plugin on with the chosen permissions.</comment></data>
+  <data name="Plugins_PromptSave" xml:space="preserve"><value>Зберегти</value>
+        <comment>Button that saves the chosen permissions of a plugin that is already on.</comment></data>
+  <data name="Plugins_SectionInstalled" xml:space="preserve"><value>Встановлені плагіни</value>
+        <comment>Small heading above the list of installed plugins.</comment></data>
+  <data name="Plugins_Empty" xml:space="preserve"><value>Немає встановлених плагінів.</value>
+        <comment>Shown instead of the list when there are no plugins.</comment></data>
+  <data name="Plugins_Version" xml:space="preserve"><value>Версія {0}</value>
+        <comment>Version of a plugin. {0} is a number such as 1.2.0.</comment></data>
+  <data name="Plugins_DeveloperTag" xml:space="preserve"><value>Папка розробника</value>
+        <comment>Tag on a plugin that is loaded from a developer folder instead of a plugin file.</comment></data>
+  <data name="Plugins_UpdateInstalled" xml:space="preserve"><value>Оновлення встановлено. Перезавантажте плагін для його використання.</value>
+        <comment>Shown on a running plugin when a newer version was installed. "Reload" is the name of a button on the same card.</comment></data>
+  <data name="Plugins_NewPermissions" xml:space="preserve"><value>Нові дозволи потребують перегляду</value>
+        <comment>Shown on a plugin that asks for permissions the user has not answered yet.</comment></data>
+  <data name="Plugins_Review" xml:space="preserve"><value>Переглянути</value>
+        <comment>Button that opens the question about the new permissions.</comment></data>
+  <data name="Plugins_Reload" xml:space="preserve"><value>Перезавантажити</value>
+        <comment>Button that stops a plugin and starts it again, for example to use an updated version.</comment></data>
+  <data name="Plugins_MoveUp" xml:space="preserve"><value>Перемістити вгору</value>
+        <comment>Button that moves a plugin one place up in the list. Plugins higher in the list are asked first.</comment></data>
+  <data name="Plugins_MoveDown" xml:space="preserve"><value>Перемістити вниз</value>
+        <comment>Button that moves a plugin one place down in the list.</comment></data>
+  <data name="Plugins_Remove" xml:space="preserve"><value>Видалити</value>
+        <comment>Button that removes a plugin.</comment></data>
+  <data name="Plugins_RemoveHint" xml:space="preserve"><value>Плагін видаляється з Shirabe. Сама папка розробника ніколи не видаляється.</value>
+        <comment>Explanation in the question before a plugin is removed.</comment></data>
+  <data name="Plugins_DeleteData" xml:space="preserve"><value>Також видалити збережені плагіном дані (файли, секрети та знайдені обкладинки)</value>
+        <comment>Option in the question before a plugin is removed.</comment></data>
+  <data name="Plugins_Permissions" xml:space="preserve"><value>Дозволи</value>
+        <comment>Heading of the list of permissions of a plugin.</comment></data>
+  <data name="Plugins_NetworkNote" xml:space="preserve"><value>Мережевий дозвіл дає плагіну доступ до сервера через Shirabe. У пісочниці іншого доступу до мережі немає.</value>
+        <comment>Explanation above the list of permissions of a plugin.</comment></data>
+  <data name="Plugins_Settings" xml:space="preserve"><value>Налаштування</value>
+        <comment>Heading of the settings a plugin offers.</comment></data>
+  <data name="Plugins_Activity" xml:space="preserve"><value>Активність</value>
+        <comment>Heading of the log of what a plugin and Shirabe reported about it.</comment></data>
+  <data name="Plugins_Status_Disabled" xml:space="preserve"><value>Вимкнено</value>
+        <comment>State of a plugin that is switched off.</comment></data>
+  <data name="Plugins_Status_Starting" xml:space="preserve"><value>Запуск...</value>
+        <comment>State of a plugin that is starting.</comment></data>
+  <data name="Plugins_Status_Running" xml:space="preserve"><value>Працює</value>
+        <comment>State of a plugin that is on and working.</comment></data>
+  <data name="Plugins_Status_Failed" xml:space="preserve"><value>Не вдалося запустити</value>
+        <comment>State of a plugin that failed to start. The reason is shown below it.</comment></data>
+  <data name="Plugins_Status_RestartRequired" xml:space="preserve"><value>Перезапустіть Shirabe для завершення</value>
+        <comment>State of a plugin that was stopped but could not be removed from memory. It can only be started again after Shirabe restarts.</comment></data>
+  <data name="Plugins_Save" xml:space="preserve"><value>Зберегти</value>
+        <comment>Button that saves the value of a plugin setting.</comment></data>
+  <data name="Plugins_Reset" xml:space="preserve"><value>Скинути</value>
+        <comment>Button that puts a plugin setting back to its default (or deletes a saved secret).</comment></data>
+  <data name="Plugins_SecretSaved" xml:space="preserve"><value>Значення збережено. Введіть нове для заміни або натисніть «Скинути» для видалення.</value>
+        <comment>Shown under a plugin setting for a password or key that is already stored.</comment></data>
+  <data name="Plugins_PlainHttpTitle" xml:space="preserve"><value>Ця адреса не використовує шифрування</value>
+        <comment>Heading of a warning about an address that starts with http:// instead of https://.</comment></data>
+  <data name="Plugins_PlainHttpText" xml:space="preserve"><value>Будь-хто в мережі між вами та {0} може прочитати дані, які плагін надсилає й отримує. Використовуйте це лише для сервера у власній мережі.</value>
+        <comment>Warning about an http:// address. {0} is the server name.</comment></data>
+  <data name="Plugins_PlainHttpAccept" xml:space="preserve"><value>Все одно використовувати HTTP</value>
+        <comment>Button that accepts an unencrypted address.</comment></data>
+  <data name="Plugins_InvalidValue" xml:space="preserve"><value>Значення не відповідає цьому налаштуванню.</value>
+        <comment>Shown under a plugin setting when what the user typed is not accepted.</comment></data>
+  <data name="Plugins_SettingFailed" xml:space="preserve"><value>Не вдалося зберегти налаштування.</value>
+        <comment>Shown under a plugin setting when saving failed.</comment></data>
+  <data name="Plugins_Perm_lyrics_provide" xml:space="preserve"><value>Надавати тексти композицій</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_lyrics_provide_description" xml:space="preserve"><value>Дозволяє плагіну надавати тексти для композицій, які їх не мають.</value>
+        <comment>Explains the permission "Provide lyrics".</comment></data>
+  <data name="Plugins_Perm_cover_provide" xml:space="preserve"><value>Надавати обкладинки</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_cover_provide_description" xml:space="preserve"><value>Дозволяє плагіну надавати обкладинки, наприклад для картки Discord та композицій без обкладинки.</value>
+        <comment>Explains the permission "Provide covers". "Discord" is a product name.</comment></data>
+  <data name="Plugins_Perm_metadata_provide" xml:space="preserve"><value>Надавати метадані</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_metadata_provide_description" xml:space="preserve"><value>Дозволяє плагіну пропонувати відомості про композиції, які можна переглянути й застосувати.</value>
+        <comment>Explains the permission "Provide metadata".</comment></data>
+  <data name="Plugins_Perm_playback_observe" xml:space="preserve"><value>Переглядати поточне відтворення</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_playback_observe_description" xml:space="preserve"><value>Дозволяє плагіну читати поточну композицію та стан відтворення й отримувати сповіщення про їх зміни.</value>
+        <comment>Explains the permission "See what is playing".</comment></data>
+  <data name="Plugins_Perm_playback_control" xml:space="preserve"><value>Керувати відтворенням</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_playback_control_description" xml:space="preserve"><value>Дозволяє плагіну запускати, призупиняти, пропускати композиції, перемотувати та змінювати гучність.</value>
+        <comment>Explains the permission "Control playback".</comment></data>
+  <data name="Plugins_Perm_queue_read" xml:space="preserve"><value>Переглядати чергу відтворення</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_queue_read_description" xml:space="preserve"><value>Дозволяє плагіну читати чергу композицій та отримувати сповіщення про її зміни.</value>
+        <comment>Explains the permission "See the play queue".</comment></data>
+  <data name="Plugins_Perm_queue_edit" xml:space="preserve"><value>Змінювати чергу відтворення</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_queue_edit_description" xml:space="preserve"><value>Дозволяє плагіну переходити до композицій у черзі, видаляти й переставляти їх та очищати майбутню чергу.</value>
+        <comment>Explains the permission "Change the play queue".</comment></data>
+  <data name="Plugins_Perm_secrets" xml:space="preserve"><value>Зберігати секрети</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_secrets_description" xml:space="preserve"><value>Дозволяє плагіну зберігати паролі та ключі в захищеному сховищі системи.</value>
+        <comment>Explains the permission "Keep secrets".</comment></data>
+  <data name="Plugins_Perm_notifications" xml:space="preserve"><value>Показувати сповіщення</value>
+        <comment>Name of a permission a plugin can ask for.</comment></data>
+  <data name="Plugins_Perm_notifications_description" xml:space="preserve"><value>Дозволяє плагіну показувати повідомлення всередині Shirabe.</value>
+        <comment>Explains the permission "Show notifications".</comment></data>
+  <data name="Plugins_Perm_audio_dsp" xml:space="preserve"><value>Змінювати звук</value>
+        <comment>Name of a permission a plugin can ask for. The plugin adds a sound effect, such as a filter or reverb, to everything that plays.</comment></data>
+  <data name="Plugins_Perm_audio_dsp_description" xml:space="preserve"><value>Дозволяє плагіну обробляти весь відтворюваний звук у реальному часі та працювати для цього всередині Shirabe. Несправний плагін може спричинити аварійне завершення застосунку або переривання звуку.</value>
+        <comment>Explains the permission "Change the sound". "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Plugins_EffectStopped" xml:space="preserve"><value>Звуковий ефект «{0}» зазнав помилки та був вимкнений: {1}</value>
+        <comment>Shown on a plugin's card. {0} is the name of a sound effect (such as a filter) the plugin adds to the audio, {1} is the technical reason, in English.</comment></data>
+  <data name="Plugins_EffectNotAdded" xml:space="preserve"><value>Не вдалося додати звуковий ефект «{0}»: {1}</value>
+        <comment>Shown on a plugin's card. {0} is the name of a sound effect (such as a filter) the plugin adds to the audio, {1} is the technical reason, in English.</comment></data>
+  <data name="Plugins_Perm_network" xml:space="preserve"><value>Підключатися до {0}</value>
+        <comment>Name of a permission a plugin can ask for. {0} is a server name such as lyrics.example.com.</comment></data>
+  <data name="Plugins_Perm_network_description" xml:space="preserve"><value>Дозволяє плагіну надсилати запити до цього сервера та використовувати обкладинки з нього.</value>
+        <comment>Explains the permission to connect to one server.</comment></data>
+  <data name="Properties_FindMetadata" xml:space="preserve"><value>Знайти метадані...</value>
+        <comment>Button in the properties of a song. "Metadata" is information about the song, such as its title, artists and release.</comment></data>
+  <data name="Properties_FindMetadataHint" xml:space="preserve"><value>Запитує плагіни метаданих. Вони отримують назву композиції, виконавців, альбом і тривалість. Нічого не змінюється, доки ви не застосуєте результат.</value>
+        <comment>Explanation under the "Find metadata..." button: keep the privacy meaning exact. "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Properties_Searching" xml:space="preserve"><value>Запитуємо плагіни...</value>
+        <comment>Shown while the search for metadata runs.</comment></data>
+  <data name="Properties_NothingFound" xml:space="preserve"><value>Жоден плагін не знайшов відомостей про цю композицію.</value>
+        <comment>Shown when the search for metadata has no results.</comment></data>
+  <data name="Properties_NoAnswer" xml:space="preserve"><value>Немає відповіді від {0}. Причину вказано в журналі плагіна в розділі Налаштування &gt; Плагіни.</value>
+        <comment>Shown after a search for metadata when a plugin failed. {0} is the name of one or more plugins. "Settings &gt; Plugins" is the settings page.</comment></data>
+  <data name="Properties_Preview" xml:space="preserve"><value>Попередній перегляд...</value>
+        <comment>Button on a search result: shows what applying it would change, before anything is changed.</comment></data>
+  <data name="Properties_FoundBy" xml:space="preserve"><value>Від {0}</value>
+        <comment>Line under a search result. {0} is the name of the plugin that found it.</comment></data>
 </root>
