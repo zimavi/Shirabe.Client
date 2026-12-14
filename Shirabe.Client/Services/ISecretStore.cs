@@ -20,6 +20,7 @@ public interface ISecretStore
     static ISecretStore? ForThisPlatform()
     {
         if (OperatingSystem.IsWindows()) return new WindowsSecretStore();
+        if (OperatingSystem.IsMacOS()) return new MacSecretStore();
         return OperatingSystem.IsLinux() ? new LinuxSecretStore() : null;
     }
 }

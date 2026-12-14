@@ -143,8 +143,8 @@ You can tune the text size, background vocals, break markers and timing in **Set
   it adds one tag (`SHIRABE_METADATA`) after asking you, keeps a copy while it works, and puts the original back if
   anything looks wrong.
 - Your own notes and fields are never overwritten by a rescan or by anything that comes from outside.
-- A Last.fm sign-in is kept in the system's secure storage (Windows Credential Manager, or the Secret Service on Linux),
-  never in a file. On macOS it is not saved yet, so you sign in again after each start.
+- A Last.fm sign-in is kept in the system's secure storage (Windows Credential Manager, the macOS keychain, or the Secret Service
+  on Linux), never in a file. On macOS you may be asked to allow Shirabe to use it again after an update.
 
 ## How it is put together
 
