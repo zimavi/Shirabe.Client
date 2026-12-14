@@ -383,11 +383,7 @@ public sealed class Mpris : IMprisRoot, IMprisPlayer
         if (_player.DurationSeconds > 0) metadata["mpris:length"] = (long)(_player.DurationSeconds * 1e6);
         if (!string.IsNullOrWhiteSpace(track.Album)) metadata["xesam:album"] = track.Album;
 
-        string[] artists = track.Artists.Count > 0
-            ? [.. track.Artists.Select(artist => artist.Name)]
-            : track.Artist is { } name && name != PlayerViewModel.DroppedFileArtist
-                ? [name]
-                : [];
+        var artists = MediaSession.ArtistNames(track);
         if (artists.Length > 0) metadata["xesam:artist"] = artists;
 
         // The cached picture; without one, the address the song's metadata names, which the desktop may then fetch.

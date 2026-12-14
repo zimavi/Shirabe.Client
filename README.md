@@ -25,8 +25,8 @@ It works fully offline on your own files. No account, no server.
 
 - **Plays your music.** Add a folder or single songs, or drop them on the window, and Shirabe keeps a library of them
   where they are. It remembers your folders, so you can rescan them from Settings → General. Queue, shuffle, repeat,
-  volume, keyboard shortcuts you can change, and it remembers where you left off. On Linux it appears in the desktop's
-  media controls (MPRIS).
+  volume, keyboard shortcuts you can change, and it remembers where you left off. On Linux (MPRIS) and macOS (Now Playing)
+  it appears in the system's media controls, so media keys work while the window is hidden.
 - **A home page and a song list.** Carry on where you stopped, and see what you played and added lately. Sort the songs
   by title, artist, album or the date you added them, and drag the dividers between the headings to resize the columns.
   The listening history stays on your computer; you can switch it off or clear it.

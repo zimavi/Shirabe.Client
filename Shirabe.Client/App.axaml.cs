@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows.Input;
 
 using Avalonia;
@@ -111,6 +112,19 @@ public partial class App : Application
                     // Posted, so that the reply leaves before the app does.
                     () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                     action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background)).StartAsync();
+
+            if (OperatingSystem.IsMacOS() && mainViewModel.Player is { } macPlayer)
+            {
+                try
+                {
+                    _ = new MediaSession(macPlayer, settings, new MacMediaCentre(),
+                        action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background));
+                }
+                catch (Exception ex) // an extra, like MPRIS: the player works without it
+                {
+                    Trace.WriteLine($"The macOS media controls are not available: {ex.Message}");
+                }
+            }
 
             if (mainViewModel is { Immersive: { } immersive, Player: { } shown }
                 && IScreenAwake.ForThisPlatform() is { } screen)
