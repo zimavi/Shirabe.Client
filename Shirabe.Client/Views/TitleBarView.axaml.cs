@@ -12,8 +12,12 @@ public partial class TitleBarView : UserControl
     public TitleBarView()
     {
         InitializeComponent();
-        MinimizeButton.IsVisible = MaximizeButton.IsVisible = !TilingWindowManager.IsActive;
+        CloseButton.IsVisible = !OperatingSystem.IsMacOS();
+        MinimizeButton.IsVisible = MaximizeButton.IsVisible = HasSizeButtons;
     }
+
+    // macOS has its own (see MainWindow), and a tiling window manager decides sizes itself.
+    private static bool HasSizeButtons => !OperatingSystem.IsMacOS() && !TilingWindowManager.IsActive;
 
     private Window? Window => TopLevel.GetTopLevel(this) as Window;
 
@@ -35,7 +39,7 @@ public partial class TitleBarView : UserControl
     {
         var maximized = Window?.WindowState == WindowState.Maximized;
         // Maximizing means nothing while the window covers the screen.
-        MaximizeButton.IsVisible = !TilingWindowManager.IsActive && Window?.WindowState != WindowState.FullScreen;
+        MaximizeButton.IsVisible = HasSizeButtons && Window?.WindowState != WindowState.FullScreen;
         MaximizeIcon.IsVisible = !maximized;
         RestoreIcon.IsVisible = maximized;
         AutomationProperties.SetName(MaximizeButton, Loc.Get(maximized ? "Window_Restore" : "Window_Maximize"));

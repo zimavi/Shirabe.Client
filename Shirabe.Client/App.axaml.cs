@@ -240,7 +240,13 @@ public partial class App : Application
         // Items go into the menu declared in App.axaml; replacing it (tray.Menu = new ...) crashes the macOS backend.
         if (tray.Menu is not { } menu) return;
 
-        void Open() => ShowWindow(window);
+        IDisposable? pendingHide = null;
+
+        void Open()
+        {
+            pendingHide?.Dispose();
+            ShowWindow(window);
+        }
 
         // Each item gets its text from a key, again whenever the language changes.
         void AddItem(string key, Action? click = null, ICommand? command = null)
@@ -276,7 +282,16 @@ public partial class App : Application
         {
             if (e.CloseReason != WindowCloseReason.WindowClosing || !settings.KeepRunningInTray) return;
             e.Cancel = true;
-            window.Hide();
+            if (!OperatingSystem.IsMacOS() || window.WindowState != WindowState.FullScreen)
+            {
+                window.Hide();
+                return;
+            }
+
+            // Hiding a full-screen window on macOS leaves its space behind, black: leave full screen first.
+            window.WindowState = WindowState.Normal;
+            // shortcut: the animation is waited out by time; watch for windowDidExitFullScreen if a slow Mac needs it.
+            pendingHide = DispatcherTimer.RunOnce(window.Hide, TimeSpan.FromSeconds(1.5));
         };
     }
 
