@@ -51,8 +51,7 @@ public abstract class PluginHostTestBase : IAsyncLifetime
         {
             CallTimeout = timeout ?? TimeSpan.FromSeconds(10),
             SafeMode = safeMode,
-            // Where Shirabe has no sandbox yet, the tests run their plugins without one.
-            Sandbox = sandbox ?? (OperatingSystem.IsMacOS() ? PluginSandbox.None : PluginSandbox.ForThisSystem()),
+            Sandbox = sandbox ?? PluginSandbox.ForThisSystem(),
         };
         _managers.Add(manager);
         return manager;

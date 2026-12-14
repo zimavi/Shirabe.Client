@@ -3,9 +3,8 @@ using System.Runtime.Versioning;
 
 namespace Shirabe.PluginRunner;
 
-/// <summary>What the runner does on Linux before it loads any plugin.</summary>
-[SupportedOSPlatform("linux")]
-internal static class Linux
+/// <summary>What the runner does on Linux and macOS before it loads any plugin.</summary>
+internal static class Unix
 {
     private const int SetParentDeathSignal = 1; // PR_SET_PDEATHSIG
     private const int KillSignal = 9;
@@ -17,6 +16,7 @@ internal static class Linux
     /// that started this process ends. For <c>flatpak-spawn</c>, which has no such option.
     /// </summary>
     /// <returns>Only when it failed.</returns>
+    [SupportedOSPlatform("linux")]
     public static int Launch(string[] command)
     {
         if (prctl(SetParentDeathSignal, KillSignal, 0, 0, 0) == 0)
@@ -35,15 +35,21 @@ internal static class Linux
     /// library in it, may hold a file or socket open without close-on-exec, and bubblewrap passes those on: a way out of
     /// the sandbox. The runtime opens its own with close-on-exec, which tells the two apart.
     /// </summary>
+    [SupportedOSPlatform("linux")]
+    [SupportedOSPlatform("macos")]
     public static void CloseInherited(params int[] keep)
     {
-        var open = Directory.GetFileSystemEntries("/proc/self/fd").Select(path => int.Parse(Path.GetFileName(path))).ToList();
+        var mac = OperatingSystem.IsMacOS();
+        var folder = mac ? "/dev/fd" : "/proc/self/fd";
+        var open = Directory.GetFileSystemEntries(folder).Select(path => int.Parse(Path.GetFileName(path))).ToList();
         foreach (var descriptor in open)
         {
             if (descriptor <= 2 || keep.Contains(descriptor)) continue;
 
-            var flags = fcntl(descriptor, GetDescriptorFlags);
-            if (flags >= 0 && (flags & CloseOnExec) == 0) close(descriptor);
+            var flags = mac ? MacFcntl(descriptor, GetDescriptorFlags) : fcntl(descriptor, GetDescriptorFlags);
+            if (flags < 0 || (flags & CloseOnExec) != 0) continue;
+
+            _ = mac ? MacClose(descriptor) : close(descriptor);
         }
     }
 
@@ -58,4 +64,11 @@ internal static class Linux
 
     [DllImport("libc.so.6", SetLastError = true)]
     private static extern int close(int descriptor);
+
+    // F_GETFD takes no third argument, so the variadic fcntl can be declared like this on Apple silicon too.
+    [DllImport("libSystem.B.dylib", EntryPoint = "fcntl", SetLastError = true)]
+    private static extern int MacFcntl(int descriptor, int command);
+
+    [DllImport("libSystem.B.dylib", EntryPoint = "close", SetLastError = true)]
+    private static extern int MacClose(int descriptor);
 }

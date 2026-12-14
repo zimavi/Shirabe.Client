@@ -59,9 +59,8 @@ It works fully offline on your own files. No account, no server.
 - **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online or linked from a song's
   metadata, and a check for new versions.
 - **Plugins.** Add-ons can supply lyrics, covers and song details, follow or control playback, or add a sound effect. A
-  plugin asks before it gets a permission, and runs in a sandbox on Windows and Linux (on Linux it needs bubblewrap,
-  unless you use the Flatpak). macOS has none yet, so there you have to allow each plugin to run without one. No sandbox
-  is perfect: install only plugins from people you trust.
+  plugin asks before it gets a permission, and runs in a sandbox on Windows, Linux (where it needs bubblewrap, unless
+  you use the Flatpak) and macOS. No sandbox is perfect: install only plugins from people you trust.
 
 Not there yet: a backend.
 
