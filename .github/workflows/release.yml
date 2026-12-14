@@ -177,6 +177,9 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/mnt/Shirabe.app"
           hdiutil detach "$RUNNER_TEMP/mnt"
 
+          # A package that signs and verifies can still die on start (a missing library, an entitlement), so start it.
+          bash packaging/macos/smoke.sh dmg/Shirabe.app
+
       # vpk lists every package in dist in the feed. A release's feed must name only the files that release has.
       # The delta's entry also gets the version it was built from: without that the app downloads the full package, see
       # DeltaChain.cs. A delta that vpk did not make fails the build, as nobody would notice otherwise.
