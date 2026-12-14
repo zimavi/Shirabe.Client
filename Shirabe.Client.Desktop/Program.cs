@@ -26,7 +26,12 @@ sealed class Program
         => AppBuilder.Configure(() => new App
         {
             UpdateSource = channel =>
-                (IReleaseSource?)VelopackUpdater.TryCreate(channel) ?? new GitHubReleases(channel)
+                (IReleaseSource?)VelopackUpdater.TryCreate(channel) ?? new GitHubReleases(channel),
+#if WINDOWS
+            MediaCentre = window => window.TryGetPlatformHandle() is { } handle
+                ? new WindowsMediaCentre(handle.Handle)
+                : null,
+#endif
         })
             .UsePlatformDetect()
             .UseWaylandWithFallback()

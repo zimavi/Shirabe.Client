@@ -4,6 +4,10 @@
         <!--If you are willing to use platform-specific APIs, use conditional compilation.
         See https://docs.avaloniaui.net/docs/guides/platforms/platform-specific-code/dotnet for more details.-->
         <TargetFramework>net10.0</TargetFramework>
+        <!-- A build for Windows gets Microsoft's Windows APIs, for the media controls; one for another system must not. -->
+        <TargetFramework Condition="$(RuntimeIdentifier.StartsWith('win')) Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows')))">net10.0-windows10.0.19041.0</TargetFramework>
+        <!-- The oldest Windows it still starts on; the line above would otherwise raise it to the APIs' version. -->
+        <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.17763.0</SupportedOSPlatformVersion>
         <Nullable>enable</Nullable>
         <AssemblyName>Shirabe</AssemblyName>
     </PropertyGroup>

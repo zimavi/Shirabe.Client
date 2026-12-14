@@ -304,6 +304,9 @@ public partial class MainViewModel : ViewModelBase
 
     public bool HasPlaylists => Playlists is not null;
 
+    /// <summary>Set when the media keys arrive through the system's media controls.</summary>
+    public bool SystemHandlesMediaKeys { get; set; }
+
     private const double SeekSeconds = 5;
     private const double VolumeStep = 0.05;
 

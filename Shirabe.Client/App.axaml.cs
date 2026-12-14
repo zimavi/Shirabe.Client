@@ -37,6 +37,12 @@ public partial class App : Application
     /// </summary>
     public Func<UpdateChannel, IReleaseSource>? UpdateSource { get; init; }
 
+    /// <summary>
+    /// The system's media controls for the main window, where the head project has to make them (Windows: its API is
+    /// not there for this project). macOS is handled here, Linux by <see cref="Mpris"/>.
+    /// </summary>
+    public Func<Window, IMediaCentre?>? MediaCentre { get; init; }
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -113,16 +119,20 @@ public partial class App : Application
                     () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                     action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background)).StartAsync();
 
-            if (OperatingSystem.IsMacOS() && mainViewModel.Player is { } macPlayer)
+            if (mainViewModel.Player is { } controlled)
             {
                 try
                 {
-                    _ = new MediaSession(macPlayer, settings, new MacMediaCentre(),
-                        action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background));
+                    if ((OperatingSystem.IsMacOS() ? new MacMediaCentre() : MediaCentre?.Invoke(window)) is { } centre)
+                    {
+                        _ = new MediaSession(controlled, settings, centre,
+                            action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background));
+                        mainViewModel.SystemHandlesMediaKeys = true;
+                    }
                 }
                 catch (Exception ex) // an extra, like MPRIS: the player works without it
                 {
-                    Trace.WriteLine($"The macOS media controls are not available: {ex.Message}");
+                    Trace.WriteLine($"The system's media controls are not available: {ex.Message}");
                 }
             }
 
