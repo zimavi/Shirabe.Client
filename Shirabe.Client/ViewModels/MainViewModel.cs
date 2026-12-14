@@ -431,6 +431,18 @@ public partial class MainViewModel : ViewModelBase
         await _home.LoadAsync();
     }
 
+    /// <summary>
+    /// "Settings" and "About" of the macOS menu bar: leaves immersive mode for the page. An open dialog stays.
+    /// </summary>
+    public void ShowFromMenu(bool about)
+    {
+        if (Dialog is not null) return;
+
+        Immersive?.Close();
+        ShowSettings();
+        if (about) Settings.SelectedPage = Settings.Pages.OfType<AboutViewModel>().Single();
+    }
+
     [RelayCommand]
     private void ShowSettings()
     {

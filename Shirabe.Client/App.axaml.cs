@@ -95,7 +95,7 @@ public partial class App : Application
         {
             var window = new MainWindow { DataContext = mainViewModel };
             desktop.MainWindow = window;
-            SetUpTray(desktop, window, mainViewModel.Player, settings);
+            SetUpTray(desktop, window, mainViewModel.Player, settings, mainViewModel.ShowFromMenu);
 
             // What a plugin says to the user, and starting the enabled plugins once the window is up (never before: a slow
             // plugin must not delay the start). They are stopped when the app closes.
@@ -222,10 +222,11 @@ public partial class App : Application
 
     /// <summary>
     /// Tray icon with Open, media controls and Quit. Closing the window hides it instead of ending the app, unless the
-    /// user turned "Keep running in the tray" off.
+    /// user turned "Keep running in the tray" off. On macOS also the app menu and the Dock icon, which bring the
+    /// window back the same way.
     /// </summary>
     private void SetUpTray(IClassicDesktopStyleApplicationLifetime desktop, Window window, PlayerViewModel? player,
-        AppSettings settings)
+        AppSettings settings, Action<bool> showSettings)
     {
         if (TrayIcon.GetIcons(this)?.FirstOrDefault() is not { } tray) return;
 
@@ -249,14 +250,15 @@ public partial class App : Application
         }
 
         // Each item gets its text from a key, again whenever the language changes.
-        void AddItem(string key, Action? click = null, ICommand? command = null)
+        void AddItem(string key, Action? click = null, ICommand? command = null, NativeMenu? into = null, int at = 0)
         {
             var item = new NativeMenuItem { Command = command };
             if (click is not null) item.Click += (_, _) => click();
             void SetText() => item.Header = Loc.Get(key);
             SetText();
             Loc.Instance.LanguageChanged += (_, _) => SetText();
-            menu.Add(item);
+            if (into is null) menu.Add(item);
+            else into.Items.Insert(at, item);
         }
 
         AddItem("Tray_Open", Open);
@@ -276,6 +278,27 @@ public partial class App : Application
 
         AddItem("Tray_Quit", () => desktop.Shutdown());
         tray.Clicked += (_, _) => Open();
+
+        if (OperatingSystem.IsMacOS() && NativeMenu.GetMenu(this) is { } appMenu)
+        {
+            void OpenSettings(bool about)
+            {
+                Open();
+                showSettings(about);
+            }
+
+            // Inserted at the top: the Hide and Quit items that are there by themselves stay last.
+            AddItem("Menu_About", () => OpenSettings(true), into: appMenu, at: 0);
+            appMenu.Items.Insert(1, new NativeMenuItemSeparator());
+            AddItem("Menu_Settings", () => OpenSettings(false), into: appMenu, at: 2);
+
+            // A click on the Dock icon, also while the window is hidden.
+            if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
+                activation.Activated += (_, e) =>
+                {
+                    if (e.Kind == ActivationKind.Reopen) Open();
+                };
+        }
 
         // Only the user's own close (X, Alt+F4) is intercepted: Quit and OS shutdown must still end the app.
         window.Closing += (_, e) =>

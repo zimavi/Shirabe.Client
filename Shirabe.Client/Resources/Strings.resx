@@ -108,6 +108,10 @@
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
     <data name="Player_Volume" xml:space="preserve"><value>Volume</value>
         <comment>Accessible name of the volume slider (loudness). Not shown as text.</comment></data>
+    <data name="Menu_About" xml:space="preserve"><value>About Shirabe</value>
+        <comment>Item of the macOS menu bar. "Shirabe" is the app's name.</comment></data>
+    <data name="Menu_Settings" xml:space="preserve"><value>Settings…</value>
+        <comment>Item of the macOS menu bar; it opens the settings page.</comment></data>
     <data name="Tray_Open" xml:space="preserve"><value>Open Shirabe</value>
         <comment>Tray icon menu item that shows the main window again. "Shirabe" is the app's name: do not translate it.</comment></data>
     <data name="Tray_Quit" xml:space="preserve"><value>Quit</value>
