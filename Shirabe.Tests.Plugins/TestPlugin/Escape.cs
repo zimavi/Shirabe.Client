@@ -2,6 +2,9 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using System.Text;
+
+using Microsoft.Win32.SafeHandles;
 
 namespace TestPluginFixture;
 
@@ -61,9 +64,17 @@ internal static class Escape
                 return;
             }
 
+            // macOS: the keychain counts too, and writing to it asks nobody, unlike reading another program's item.
+            if (OperatingSystem.IsMacOS() && TryKeychain()) return;
+
             using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
             await socket.ConnectAsync(new UnixDomainSocketEndPoint(targets[3])).ConfigureAwait(false);
         });
+        // No /proc to list: whether any descriptor still reads the held file. Pipes and sockets cannot be read at a place.
+        if (OperatingSystem.IsMacOS())
+            await Try("inherited", () => Enumerable.Range(3, 1021).Any(Holds)
+                ? Task.CompletedTask
+                : throw new FileNotFoundException());
         if (OperatingSystem.IsLinux())
         {
             await Try("inherited", () => Directory.GetFileSystemEntries("/proc/self/fd")
@@ -74,6 +85,39 @@ internal static class Escape
 
         return string.Join('\n', lines);
     }
+
+    private static bool Holds(int descriptor)
+    {
+        try
+        {
+            using var handle = new SafeFileHandle(descriptor, ownsHandle: false);
+            var buffer = new byte[64];
+            var read = RandomAccess.Read(handle, buffer, 0);
+            return Encoding.UTF8.GetString(buffer, 0, read) == "the user's";
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    private static bool TryKeychain()
+    {
+        var name = Encoding.UTF8.GetBytes("shirabe-escape-" + Guid.NewGuid().ToString("N"));
+        if (SecKeychainAddGenericPassword(IntPtr.Zero, (uint)name.Length, name, (uint)name.Length, name,
+                (uint)name.Length, name, out var item) != 0)
+            return false;
+
+        _ = SecKeychainItemDelete(item);
+        return true;
+    }
+
+    [DllImport("/System/Library/Frameworks/Security.framework/Security")]
+    private static extern int SecKeychainAddGenericPassword(IntPtr keychain, uint serviceLength, byte[] service,
+        uint accountLength, byte[] account, uint passwordLength, byte[] password, out IntPtr item);
+
+    [DllImport("/System/Library/Frameworks/Security.framework/Security")]
+    private static extern int SecKeychainItemDelete(IntPtr item);
 
     [DllImport("advapi32.dll", EntryPoint = "CredReadW", CharSet = CharSet.Unicode)]
     private static extern bool CredRead(string target, uint type, uint flags, out IntPtr credential);

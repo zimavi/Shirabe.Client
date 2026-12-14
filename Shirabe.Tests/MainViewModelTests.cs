@@ -212,4 +212,20 @@ public class MainViewModelTests
         Assert.Same(playlists, viewModel.CurrentPage);
         Assert.Null(viewModel.Dialog);
     }
+
+    [Fact]
+    public void The_menu_bar_opens_settings_and_about_but_not_from_under_a_dialog()
+    {
+        var playlists = new PlaylistsViewModel(new FakePlaylistStore(), _player);
+        var viewModel = new MainViewModel(_player, _songs, null, playlists: playlists);
+
+        viewModel.ShowFromMenu(about: true);
+        Assert.Same(viewModel.Settings, viewModel.CurrentPage);
+        Assert.IsType<AboutViewModel>(viewModel.Settings.SelectedPage);
+
+        viewModel.ShowHomeCommand.Execute(null);
+        viewModel.CreatePlaylistCommand.Execute(null);
+        viewModel.ShowFromMenu(about: false);
+        Assert.True(viewModel.IsHomeSelected);
+    }
 }

@@ -108,6 +108,10 @@
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
     <data name="Player_Volume" xml:space="preserve"><value>Volume</value>
         <comment>Accessible name of the volume slider (loudness). Not shown as text.</comment></data>
+    <data name="Menu_About" xml:space="preserve"><value>About Shirabe</value>
+        <comment>Item of the macOS menu bar. "Shirabe" is the app's name.</comment></data>
+    <data name="Menu_Settings" xml:space="preserve"><value>Settings…</value>
+        <comment>Item of the macOS menu bar; it opens the settings page.</comment></data>
     <data name="Tray_Open" xml:space="preserve"><value>Open Shirabe</value>
         <comment>Tray icon menu item that shows the main window again. "Shirabe" is the app's name: do not translate it.</comment></data>
     <data name="Tray_Quit" xml:space="preserve"><value>Quit</value>
@@ -579,7 +583,7 @@
     <data name="LastFm_ScrobbleDescription" xml:space="preserve"><value>While connected, sends Last.fm the artist, title, album, length and start time of the songs you play.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Last.fm" is a product name.</comment></data>
     <data name="LastFm_NoStorage" xml:space="preserve"><value>Shirabe has no secure storage it can use on this computer, so you will need to sign in to Last.fm again every time it starts.</value>
-        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, a Linux keyring).</comment></data>
+        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, the macOS keychain, a Linux keyring).</comment></data>
     <data name="LastFm_NotAllowed" xml:space="preserve"><value>Access was not allowed in time. Try again.</value>
         <comment>Error after the user did not approve the app on the Last.fm website within a few minutes.</comment></data>
     <data name="LastFm_Unreachable" xml:space="preserve"><value>Last.fm could not be reached. Check your connection and try again.</value>

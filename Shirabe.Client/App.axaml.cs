@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows.Input;
 
 using Avalonia;
@@ -35,6 +36,12 @@ public partial class App : Application
     /// Where the newest released version of a channel is asked from; the head provides it. Null: no update check.
     /// </summary>
     public Func<UpdateChannel, IReleaseSource>? UpdateSource { get; init; }
+
+    /// <summary>
+    /// The system's media controls for the main window, where the head project has to make them (Windows: its API is
+    /// not there for this project). macOS is handled here, Linux by <see cref="Mpris"/>.
+    /// </summary>
+    public Func<Window, IMediaCentre?>? MediaCentre { get; init; }
 
     public override void Initialize()
     {
@@ -95,7 +102,7 @@ public partial class App : Application
         {
             var window = new MainWindow { DataContext = mainViewModel };
             desktop.MainWindow = window;
-            SetUpTray(desktop, window, mainViewModel.Player, settings);
+            SetUpTray(desktop, window, mainViewModel.Player, settings, mainViewModel.ShowFromMenu);
 
             // What a plugin says to the user, and starting the enabled plugins once the window is up (never before: a slow
             // plugin must not delay the start). They are stopped when the app closes.
@@ -111,6 +118,23 @@ public partial class App : Application
                     // Posted, so that the reply leaves before the app does.
                     () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                     action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background)).StartAsync();
+
+            if (mainViewModel.Player is { } controlled)
+            {
+                try
+                {
+                    if ((OperatingSystem.IsMacOS() ? new MacMediaCentre() : MediaCentre?.Invoke(window)) is { } centre)
+                    {
+                        _ = new MediaSession(controlled, settings, centre,
+                            action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background));
+                        mainViewModel.SystemHandlesMediaKeys = true;
+                    }
+                }
+                catch (Exception ex) // an extra, like MPRIS: the player works without it
+                {
+                    Trace.WriteLine($"The system's media controls are not available: {ex.Message}");
+                }
+            }
 
             if (mainViewModel is { Immersive: { } immersive, Player: { } shown }
                 && IScreenAwake.ForThisPlatform() is { } screen)
@@ -222,10 +246,11 @@ public partial class App : Application
 
     /// <summary>
     /// Tray icon with Open, media controls and Quit. Closing the window hides it instead of ending the app, unless the
-    /// user turned "Keep running in the tray" off.
+    /// user turned "Keep running in the tray" off. On macOS also the app menu and the Dock icon, which bring the
+    /// window back the same way.
     /// </summary>
     private void SetUpTray(IClassicDesktopStyleApplicationLifetime desktop, Window window, PlayerViewModel? player,
-        AppSettings settings)
+        AppSettings settings, Action<bool> showSettings)
     {
         if (TrayIcon.GetIcons(this)?.FirstOrDefault() is not { } tray) return;
 
@@ -240,17 +265,24 @@ public partial class App : Application
         // Items go into the menu declared in App.axaml; replacing it (tray.Menu = new ...) crashes the macOS backend.
         if (tray.Menu is not { } menu) return;
 
-        void Open() => ShowWindow(window);
+        IDisposable? pendingHide = null;
+
+        void Open()
+        {
+            pendingHide?.Dispose();
+            ShowWindow(window);
+        }
 
         // Each item gets its text from a key, again whenever the language changes.
-        void AddItem(string key, Action? click = null, ICommand? command = null)
+        void AddItem(string key, Action? click = null, ICommand? command = null, NativeMenu? into = null, int at = 0)
         {
             var item = new NativeMenuItem { Command = command };
             if (click is not null) item.Click += (_, _) => click();
             void SetText() => item.Header = Loc.Get(key);
             SetText();
             Loc.Instance.LanguageChanged += (_, _) => SetText();
-            menu.Add(item);
+            if (into is null) menu.Add(item);
+            else into.Items.Insert(at, item);
         }
 
         AddItem("Tray_Open", Open);
@@ -271,12 +303,42 @@ public partial class App : Application
         AddItem("Tray_Quit", () => desktop.Shutdown());
         tray.Clicked += (_, _) => Open();
 
+        if (OperatingSystem.IsMacOS() && NativeMenu.GetMenu(this) is { } appMenu)
+        {
+            void OpenSettings(bool about)
+            {
+                Open();
+                showSettings(about);
+            }
+
+            // Inserted at the top: the Hide and Quit items that are there by themselves stay last.
+            AddItem("Menu_About", () => OpenSettings(true), into: appMenu, at: 0);
+            appMenu.Items.Insert(1, new NativeMenuItemSeparator());
+            AddItem("Menu_Settings", () => OpenSettings(false), into: appMenu, at: 2);
+
+            // A click on the Dock icon, also while the window is hidden.
+            if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
+                activation.Activated += (_, e) =>
+                {
+                    if (e.Kind == ActivationKind.Reopen) Open();
+                };
+        }
+
         // Only the user's own close (X, Alt+F4) is intercepted: Quit and OS shutdown must still end the app.
         window.Closing += (_, e) =>
         {
             if (e.CloseReason != WindowCloseReason.WindowClosing || !settings.KeepRunningInTray) return;
             e.Cancel = true;
-            window.Hide();
+            if (!OperatingSystem.IsMacOS() || window.WindowState != WindowState.FullScreen)
+            {
+                window.Hide();
+                return;
+            }
+
+            // Hiding a full-screen window on macOS leaves its space behind, black: leave full screen first.
+            window.WindowState = WindowState.Normal;
+            // shortcut: the animation is waited out by time; watch for windowDidExitFullScreen if a slow Mac needs it.
+            pendingHide = DispatcherTimer.RunOnce(window.Hide, TimeSpan.FromSeconds(1.5));
         };
     }
 

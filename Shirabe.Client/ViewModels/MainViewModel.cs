@@ -304,6 +304,9 @@ public partial class MainViewModel : ViewModelBase
 
     public bool HasPlaylists => Playlists is not null;
 
+    /// <summary>Set when the media keys arrive through the system's media controls.</summary>
+    public bool SystemHandlesMediaKeys { get; set; }
+
     private const double SeekSeconds = 5;
     private const double VolumeStep = 0.05;
 
@@ -429,6 +432,18 @@ public partial class MainViewModel : ViewModelBase
         _home.ShowsAllAdded = false;
         CurrentPage = _home;
         await _home.LoadAsync();
+    }
+
+    /// <summary>
+    /// "Settings" and "About" of the macOS menu bar: leaves immersive mode for the page. An open dialog stays.
+    /// </summary>
+    public void ShowFromMenu(bool about)
+    {
+        if (Dialog is not null) return;
+
+        Immersive?.Close();
+        ShowSettings();
+        if (about) Settings.SelectedPage = Settings.Pages.OfType<AboutViewModel>().Single();
     }
 
     [RelayCommand]

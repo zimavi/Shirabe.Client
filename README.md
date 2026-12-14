@@ -25,8 +25,8 @@ It works fully offline on your own files. No account, no server.
 
 - **Plays your music.** Add a folder or single songs, or drop them on the window, and Shirabe keeps a library of them
   where they are. It remembers your folders, so you can rescan them from Settings → General. Queue, shuffle, repeat,
-  volume, keyboard shortcuts you can change, and it remembers where you left off. On Linux it appears in the desktop's
-  media controls (MPRIS).
+  volume, keyboard shortcuts you can change, and it remembers where you left off. It appears in the system's media
+  controls on Windows, Linux (MPRIS) and macOS (Now Playing), so media keys work while the window is hidden.
 - **A home page and a song list.** Carry on where you stopped, and see what you played and added lately. Sort the songs
   by title, artist, album or the date you added them, and drag the dividers between the headings to resize the columns.
   The listening history stays on your computer; you can switch it off or clear it.
@@ -59,9 +59,8 @@ It works fully offline on your own files. No account, no server.
 - **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online or linked from a song's
   metadata, and a check for new versions.
 - **Plugins.** Add-ons can supply lyrics, covers and song details, follow or control playback, or add a sound effect. A
-  plugin asks before it gets a permission, and runs in a sandbox on Windows and Linux (on Linux it needs bubblewrap,
-  unless you use the Flatpak). macOS has none yet, so there you have to allow each plugin to run without one. No sandbox
-  is perfect: install only plugins from people you trust.
+  plugin asks before it gets a permission, and runs in a sandbox on Windows, Linux (where it needs bubblewrap, unless
+  you use the Flatpak) and macOS. No sandbox is perfect: install only plugins from people you trust.
 
 Not there yet: a backend.
 
@@ -72,11 +71,11 @@ The [wiki](https://github.com/zimavi/Shirabe.Client/wiki) explains each of these
 Download from [Releases](https://github.com/zimavi/Shirabe.Client/releases). Some of what is described here may be newer
 than the latest release.
 
-| System                | File                                                                              |
-|-----------------------|-----------------------------------------------------------------------------------|
-| Windows (x64)         | `Shirabe-win-Setup.exe` or `Shirabe-win.msi`                                      |
-| Linux (x64)           | `Shirabe.AppImage` (make it executable, then run it), `.deb`, `.rpm` or `.tar.gz` |
-| macOS (Apple silicon) | `Shirabe-osx-arm64.dmg` (drag Shirabe into Applications)                          |
+| System                    | File                                                                              |
+|---------------------------|-----------------------------------------------------------------------------------|
+| Windows (x64)             | `Shirabe-win-Setup.exe` or `Shirabe-win.msi`                                      |
+| Linux (x64)               | `Shirabe.AppImage` (make it executable, then run it), `.deb`, `.rpm` or `.tar.gz` |
+| macOS 15+ (Apple silicon) | `Shirabe-osx-arm64.dmg` (drag Shirabe into Applications)                          |
 
 Nothing is signed with a paid certificate, so your system may warn you.
 
@@ -143,8 +142,8 @@ You can tune the text size, background vocals, break markers and timing in **Set
   it adds one tag (`SHIRABE_METADATA`) after asking you, keeps a copy while it works, and puts the original back if
   anything looks wrong.
 - Your own notes and fields are never overwritten by a rescan or by anything that comes from outside.
-- A Last.fm sign-in is kept in the system's secure storage (Windows Credential Manager, or the Secret Service on Linux),
-  never in a file. On macOS it is not saved yet, so you sign in again after each start.
+- A Last.fm sign-in is kept in the system's secure storage (Windows Credential Manager, the macOS keychain, or the Secret Service
+  on Linux), never in a file. On macOS you may be asked to allow Shirabe to use it again after an update.
 
 ## How it is put together
 

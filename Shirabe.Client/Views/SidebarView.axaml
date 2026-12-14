@@ -8,7 +8,8 @@
              mc:Ignorable="d" d:DesignWidth="232" d:DesignHeight="600"
              x:Class="Shirabe.Client.Views.SidebarView"
              x:DataType="vm:MainViewModel">
-    <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}"
+    <!-- On macOS the card starts lower, under the system's window buttons (see SidebarView.axaml.cs) -->
+    <Border x:Name="Card" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}"
             BorderThickness="1" CornerRadius="16" Margin="10,10,0,10" Padding="12,0,12,16">
         <DockPanel>
             <!-- Pinned to the bottom -->

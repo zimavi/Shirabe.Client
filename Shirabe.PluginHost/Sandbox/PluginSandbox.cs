@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Pipes;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Shirabe.PluginHost.Sandbox;
@@ -35,7 +36,18 @@ internal static class PluginSandbox
     {
         if (OperatingSystem.IsWindows()) return new WindowsSandbox();
         if (OperatingSystem.IsLinux()) return File.Exists("/.flatpak-info") ? new FlatpakSandbox() : new BubblewrapSandbox();
+        if (OperatingSystem.IsMacOS()) return new MacSandbox();
         return new MissingSandbox();
+    }
+
+    /// <summary>Where the installed .NET is, or null for an app that brings its own.</summary>
+    internal static string? DotnetRoot()
+    {
+        if (Environment.GetEnvironmentVariable("DOTNET_ROOT") is { Length: > 0 } set) return set;
+
+        // <root>/shared/Microsoft.NETCore.App/<version>/; a self-contained app has the runtime in its own folder.
+        var runtime = new DirectoryInfo(Path.TrimEndingDirectorySeparator(RuntimeEnvironment.GetRuntimeDirectory()));
+        return runtime.Parent?.Parent is { Name: "shared", Parent: { } root } ? root.FullName : null;
     }
 
     /// <summary>No restrictions at all: what the user may choose for a plugin when there is no sandbox.</summary>

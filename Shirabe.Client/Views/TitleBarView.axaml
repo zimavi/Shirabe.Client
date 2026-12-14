@@ -13,6 +13,7 @@
     <!-- The window has no system title bar (WindowDecorations="BorderOnly" in MainWindow), so this view is it.
          The TitleBar role makes the empty strip drag the window and maximise it on double-click natively.
          The buttons are ordinary buttons drawn above the strip, so their clicks reach the handlers below.
+         macOS keeps its own buttons at the top left, so ours are hidden there.
          Minimize and maximize are hidden under a tiling window manager. -->
     <Panel>
         <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
@@ -29,7 +30,7 @@
                     <PathIcon x:Name="RestoreIcon" Data="{DynamicResource Icon.Restore}" IsVisible="False" />
                 </Panel>
             </Button>
-            <Button Classes="caption close" Click="OnClose" ToolTip.Tip="{loc:T Window_Close}"
+            <Button x:Name="CloseButton" Classes="caption close" Click="OnClose" ToolTip.Tip="{loc:T Window_Close}"
                     AutomationProperties.Name="{loc:T Window_Close}">
                 <PathIcon Data="{DynamicResource Icon.Close}" />
             </Button>

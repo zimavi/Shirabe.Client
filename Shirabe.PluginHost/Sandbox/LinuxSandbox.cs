@@ -69,7 +69,7 @@ internal sealed class BubblewrapSandbox : IPluginSandbox
         arguments.AddRange(["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]);
 
         // A build that does not bring its own .NET (a developer's) needs the installed one.
-        if (DotnetRoot() is { } dotnet) arguments.AddRange(["--ro-bind", dotnet, dotnet, "--setenv", "DOTNET_ROOT", dotnet]);
+        if (PluginSandbox.DotnetRoot() is { } dotnet) arguments.AddRange(["--ro-bind", dotnet, dotnet, "--setenv", "DOTNET_ROOT", dotnet]);
 
         arguments.AddRange(
         [
@@ -84,15 +84,6 @@ internal sealed class BubblewrapSandbox : IPluginSandbox
             if (Environment.GetEnvironmentVariable(name) is { } value) arguments.AddRange(["--setenv", name, value]);
 
         return arguments;
-    }
-
-    private static string? DotnetRoot()
-    {
-        if (Environment.GetEnvironmentVariable("DOTNET_ROOT") is { Length: > 0 } set) return set;
-
-        // <root>/shared/Microsoft.NETCore.App/<version>/; a self-contained app has the runtime in its own folder.
-        var runtime = new DirectoryInfo(Path.TrimEndingDirectorySeparator(RuntimeEnvironment.GetRuntimeDirectory()));
-        return runtime.Parent?.Parent is { Name: "shared", Parent: { } root } ? root.FullName : null;
     }
 
     // Whether bubblewrap can make namespaces here at all, asked until it once could: its own message is the useful one.

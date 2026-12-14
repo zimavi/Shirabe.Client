@@ -2,12 +2,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:Shirabe.Client"
              x:Class="Shirabe.Client.App"
+             Name="Shirabe"
              RequestedThemeVariant="Dark">
     <!-- Dark only for now: the layout is modelled on Cider, which is dark-first. -->
 
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
+
+    <!-- The macOS app menu; filled in App.axaml.cs. Avalonia puts Hide and Quit (Cmd+Q) below. -->
+    <NativeMenu.Menu>
+        <NativeMenu />
+    </NativeMenu.Menu>
 
     <TrayIcon.Icons>
         <TrayIcons>

@@ -93,6 +93,10 @@ public partial class MainView : UserControl
         if (e is { Key: Key.Space, KeyModifiers: KeyModifiers.None }
             && e.Source is Button or ComboBox or ComboBoxItem or MenuItem) return;
 
+        // The window can be given these keys as well; acting on both would undo itself.
+        if (viewModel.SystemHandlesMediaKeys
+            && e.Key is Key.MediaPlayPause or Key.MediaNextTrack or Key.MediaPreviousTrack) return;
+
         var action = e.Key switch
         {
             Key.MediaPlayPause => ShortcutAction.PlayPause,
