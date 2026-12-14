@@ -555,7 +555,7 @@
   <data name="LastFm_ScrobbleDescription" xml:space="preserve"><value>Sendet bei bestehender Verbindung Künstler, Titel, Album, Dauer und Startzeit der abgespielten Songs an Last.fm.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Last.fm" is a product name.</comment></data>
   <data name="LastFm_NoStorage" xml:space="preserve"><value>Shirabe kann auf diesem Computer keinen sicheren Speicher nutzen. Daher musst du dich bei jedem Start erneut bei Last.fm anmelden.</value>
-        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, a Linux keyring).</comment></data>
+        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, the macOS keychain, a Linux keyring).</comment></data>
   <data name="LastFm_NotAllowed" xml:space="preserve"><value>Der Zugriff wurde nicht rechtzeitig erlaubt. Versuche es erneut.</value>
         <comment>Error after the user did not approve the app on the Last.fm website within a few minutes.</comment></data>
   <data name="LastFm_Unreachable" xml:space="preserve"><value>Last.fm konnte nicht erreicht werden. Überprüfe deine Verbindung und versuche es erneut.</value>
