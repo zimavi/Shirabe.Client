@@ -71,11 +71,11 @@ The [wiki](https://github.com/zimavi/Shirabe.Client/wiki) explains each of these
 Download from [Releases](https://github.com/zimavi/Shirabe.Client/releases). Some of what is described here may be newer
 than the latest release.
 
-| System                | File                                                                              |
-|-----------------------|-----------------------------------------------------------------------------------|
-| Windows (x64)         | `Shirabe-win-Setup.exe` or `Shirabe-win.msi`                                      |
-| Linux (x64)           | `Shirabe.AppImage` (make it executable, then run it), `.deb`, `.rpm` or `.tar.gz` |
-| macOS (Apple silicon) | `Shirabe-osx-arm64.dmg` (drag Shirabe into Applications)                          |
+| System                    | File                                                                              |
+|---------------------------|-----------------------------------------------------------------------------------|
+| Windows (x64)             | `Shirabe-win-Setup.exe` or `Shirabe-win.msi`                                      |
+| Linux (x64)               | `Shirabe.AppImage` (make it executable, then run it), `.deb`, `.rpm` or `.tar.gz` |
+| macOS 15+ (Apple silicon) | `Shirabe-osx-arm64.dmg` (drag Shirabe into Applications)                          |
 
 Nothing is signed with a paid certificate, so your system may warn you.
 
