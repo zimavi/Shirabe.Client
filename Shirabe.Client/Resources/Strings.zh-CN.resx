@@ -565,7 +565,7 @@
   <data name="LastFm_ScrobbleDescription" xml:space="preserve"><value>连接后，向 Last.fm 发送所播放歌曲的艺术家、标题、专辑、时长和开始播放时间。</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Last.fm" is a product name.</comment></data>
   <data name="LastFm_NoStorage" xml:space="preserve"><value>Shirabe 在此电脑上没有可用的安全存储，因此每次启动时都需要重新登录 Last.fm。</value>
-        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, a Linux keyring).</comment></data>
+        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, the macOS keychain, a Linux keyring).</comment></data>
   <data name="LastFm_NotAllowed" xml:space="preserve"><value>未在规定时间内完成授权。请重试。</value>
         <comment>Error after the user did not approve the app on the Last.fm website within a few minutes.</comment></data>
   <data name="LastFm_Unreachable" xml:space="preserve"><value>无法连接 Last.fm。请检查网络连接后重试。</value>
