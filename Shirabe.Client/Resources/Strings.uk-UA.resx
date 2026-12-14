@@ -569,7 +569,7 @@
   <data name="LastFm_ScrobbleDescription" xml:space="preserve"><value>За наявності підключення до Last.fm надсилає цьому сервісу ім’я виконавця, назву композиції, альбом, тривалість і час початку відтворення кожної композиції, яку ви слухаєте.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Last.fm" is a product name.</comment></data>
   <data name="LastFm_NoStorage" xml:space="preserve"><value>Shirabe не має доступу до захищеного сховища на цьому комп’ютері, тому вам доведеться повторно входити до Last.fm після кожного запуску застосунку.</value>
-        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, a Linux keyring).</comment></data>
+        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, the macOS keychain, a Linux keyring).</comment></data>
   <data name="LastFm_NotAllowed" xml:space="preserve"><value>Доступ не можна було отримати вчасно. Спробуйте знову.</value>
         <comment>Error after the user did not approve the app on the Last.fm website within a few minutes.</comment></data>
   <data name="LastFm_Unreachable" xml:space="preserve"><value>Last.fm не може бути досягнуто. Перевірте своє з'єднання і спробуйте ще раз.</value>
