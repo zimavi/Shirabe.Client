@@ -98,6 +98,14 @@ public partial class AppSettings : ObservableObject
     [JsonConverter(typeof(JsonStringEnumConverter<ImmersiveReaction>))]
     public partial ImmersiveReaction ImmersiveReaction { get; set; } = ImmersiveReaction.Subtle;
 
+    /// <summary>Immersive mode shows the video of a song that has one, in place of its cover.</summary>
+    [ObservableProperty]
+    public partial bool ImmersiveVideo { get; set; }
+
+    /// <summary>Decode video on the graphics hardware where that can be had.</summary>
+    [ObservableProperty]
+    public partial bool VideoHardwareDecoding { get; set; } = true;
+
     /// <summary>Size of the lyrics text in points; the lyrics panel keeps it between 12 and 32.</summary>
     [ObservableProperty]
     public partial double LyricsTextSize { get; set; } = 17;

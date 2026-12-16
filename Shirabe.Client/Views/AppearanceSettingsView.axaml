@@ -81,5 +81,14 @@
                 </ComboBox>
             </views:SettingRow>
         </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding CanDecodeInHardware}">
+            <TextBlock Classes="section" Text="{loc:T Appearance_SectionVideo}" />
+            <views:SettingRow Title="{loc:T Appearance_HardwareDecoding}"
+                              Description="{loc:T Appearance_HardwareDecodingDescription}">
+                <ToggleSwitch IsChecked="{Binding Settings.VideoHardwareDecoding}"
+                              AutomationProperties.Name="{loc:T Appearance_HardwareDecoding}" />
+            </views:SettingRow>
+        </StackPanel>
     </StackPanel>
 </UserControl>

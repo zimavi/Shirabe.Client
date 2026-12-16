@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -6,6 +8,7 @@ using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Lyrics;
 using Shirabe.Core.Metadata;
+using Shirabe.Core.Playback;
 
 namespace Shirabe.Client.Immersive;
 
@@ -13,6 +16,7 @@ namespace Shirabe.Client.Immersive;
 public partial class ImmersiveViewModel : ViewModelBase
 {
     private readonly AppSettings _settings;
+    private bool _videoFailed; // the loaded song's video could not be read, so it counts as having none
 
     /// <param name="lyricsSource">Where lyrics come from. Null: there are none.</param>
     /// <param name="metadata">Where the person's own fields come from. Null: the details panel shows none.</param>
@@ -26,12 +30,27 @@ public partial class ImmersiveViewModel : ViewModelBase
         Lyrics.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(LyricsViewModel.IsMissing)) OnPanelChanged();
+            if (e.PropertyName == nameof(LyricsViewModel.Caption))
+                OnPropertyChanged(nameof(Caption));
         };
         settings.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppSettings.ImmersivePanel)) OnPanelChanged();
             if (e.PropertyName == nameof(AppSettings.ImmersiveReaction)) OnPropertyChanged(nameof(Reaction));
+            if (e.PropertyName == nameof(AppSettings.ImmersiveVideo)) OnPanelChanged();
+            if (e.PropertyName == nameof(AppSettings.VideoHardwareDecoding) && Video is not null)
+                Video.HardwareDecoding = settings.VideoHardwareDecoding; // from the next time a video is opened
         };
+        if (Video is not null)
+        {
+            Video.HardwareDecoding = settings.VideoHardwareDecoding;
+            Video.VideoChanged += (_, _) => OnUiThread(() => SetVideoFailed(false));
+            Video.Failed += (_, reason) => OnUiThread(() =>
+            {
+                Trace.WriteLine($"The video cannot be shown: {reason}");
+                SetVideoFailed(true);
+            });
+        }
         Presentation = Present();
         player.PropertyChanged += (_, e) =>
         {
@@ -55,6 +74,23 @@ public partial class ImmersiveViewModel : ViewModelBase
 
     public SongDetailsViewModel Details { get; }
 
+    public IVideoPlayer? Video => Player.Video;
+
+    /// <summary>The song has a video, so there is a choice between it and the cover.</summary>
+    public bool HasVideo => !_videoFailed && Video?.Video is not null;
+
+    /// <summary>The video is chosen and there is one: it fills the view in place of the cover.</summary>
+    public bool IsVideoShown => HasVideo && _settings.ImmersiveVideo;
+
+    /// <summary>Pictures are being drawn: not while immersive mode is closed.</summary>
+    public bool IsVideoRunning => IsOpen && IsVideoShown;
+
+    /// <summary>The moving background is only drawn where no video covers it.</summary>
+    public bool IsBackdropShown => IsOpen && !IsVideoShown;
+
+    /// <summary>What is drawn over the video while lyrics are chosen; null for none.</summary>
+    public LyricCaption? Caption => IsVideoShown && IsLyricsChosen ? Lyrics.Caption : null;
+
     /// <summary>Nothing has been done for a while, so the controls are out of sight. The view says so.</summary>
     [ObservableProperty]
     public partial bool IsIdle { get; set; }
@@ -66,8 +102,12 @@ public partial class ImmersiveViewModel : ViewModelBase
         private set => _settings.ImmersivePanel = value;
     }
 
-    /// <summary>The panel that is shown: none in place of lyrics a song does not have, so that the cover is centred.</summary>
-    public ImmersivePanel EffectivePanel => IsLyricsMissing ? ImmersivePanel.None : Panel;
+    /// <summary>
+    /// The panel that is shown: none in place of lyrics a song does not have, so that the cover is centred, and none for
+    /// lyrics over a video, which shows them as a <see cref="Caption"/>.
+    /// </summary>
+    public ImmersivePanel EffectivePanel =>
+        IsLyricsChosen && (Lyrics.IsMissing || IsVideoShown) ? ImmersivePanel.None : Panel;
 
     public bool HasPanel => EffectivePanel != ImmersivePanel.None;
 
@@ -97,6 +137,19 @@ public partial class ImmersiveViewModel : ViewModelBase
 
     private void Toggle(ImmersivePanel panel) => Panel = Panel == panel ? ImmersivePanel.None : panel;
 
+    [RelayCommand]
+    private void ShowSong() => _settings.ImmersiveVideo = false;
+
+    [RelayCommand]
+    private void ShowVideo() => _settings.ImmersiveVideo = true;
+
+    private void SetVideoFailed(bool failed)
+    {
+        _videoFailed = failed;
+        OnPanelChanged();
+    }
+
+    // What is shown: the panel, and whether a video stands where the cover does.
     private void OnPanelChanged()
     {
         ActivatePanels();
@@ -104,18 +157,26 @@ public partial class ImmersiveViewModel : ViewModelBase
                  [
                      nameof(Panel), nameof(EffectivePanel), nameof(HasPanel), nameof(IsLyricsShown),
                      nameof(IsQueueShown), nameof(IsDetailsShown),
-                     nameof(IsLyricsChosen), nameof(IsLyricsMissing), nameof(LyricsText)
+                     nameof(IsLyricsChosen), nameof(IsLyricsMissing), nameof(LyricsText), nameof(HasVideo),
+                     nameof(IsVideoShown), nameof(IsVideoRunning), nameof(IsBackdropShown), nameof(Caption)
                  ])
             OnPropertyChanged(property);
     }
 
-    partial void OnIsOpenChanged(bool value) => ActivatePanels();
+    partial void OnIsOpenChanged(bool value)
+    {
+        ActivatePanels();
+        OnPropertyChanged(nameof(IsVideoRunning));
+        OnPropertyChanged(nameof(IsBackdropShown));
+    }
 
     // Only the panel that can be seen looks anything up.
     private void ActivatePanels()
     {
         Lyrics.IsActive = IsOpen && IsLyricsChosen;
         Details.IsActive = IsOpen && Panel == ImmersivePanel.Details;
+        // Nothing is decoded unless it can be seen; a paused song only holds the few pictures already decoded.
+        _ = Video?.SetActiveAsync(IsOpen && _settings.ImmersiveVideo);
     }
 
     [ObservableProperty]

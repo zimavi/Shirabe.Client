@@ -98,47 +98,4 @@ public class PlayerVideoTests
 
         public void Advance() => Advanced?.Invoke(this, Next!);
     }
-
-    private sealed class FakeVideoPlayer : IVideoPlayer
-    {
-        public List<IMediaSource?> Loads { get; } = [];
-
-        public VideoDetails? Video => null;
-
-        public bool Active => false;
-
-        public int MaxWidth { get; set; }
-
-        public int MaxHeight { get; set; }
-
-        public TimeSpan Offset { get; set; }
-
-        public bool HardwareDecoding { get; set; }
-
-        public event EventHandler? VideoChanged
-        {
-            add { }
-            remove { }
-        }
-
-        public event EventHandler<string>? Failed
-        {
-            add { }
-            remove { }
-        }
-
-        public Task LoadAsync(IMediaSource? source, CancellationToken cancellationToken = default)
-        {
-            Loads.Add(source);
-            return Task.CompletedTask;
-        }
-
-        public Task SetActiveAsync(bool active) => Task.CompletedTask;
-
-        public IVideoFrame? TryGetFrame() => null;
-
-        public void Dispose()
-        {
-        }
-    }
 }

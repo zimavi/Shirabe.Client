@@ -3,6 +3,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace Shirabe.Client.Immersive;
@@ -20,7 +21,7 @@ public partial class ImmersiveView : UserControl
     {
         InitializeComponent();
         WatchInput();
-        SizeChanged += (_, e) => NowPlaying.MaxWidth = ImmersiveLayout.NowPlayingWidth(e.NewSize.Height);
+        SizeChanged += (_, _) => FitNowPlaying();
         Panels.SizeChanged += (_, _) => FitLyrics();
         DataContextChanged += (_, _) =>
         {
@@ -36,7 +37,19 @@ public partial class ImmersiveView : UserControl
             _model.PropertyChanging += OnModelChanging;
             _model.PropertyChanged += OnModelChanged;
             FitLyrics();
+            FitNowPlaying();
         };
+    }
+
+    // Over a video the column has the whole width, for the caption; the title and controls keep theirs.
+    private void FitNowPlaying()
+    {
+        var width = ImmersiveLayout.NowPlayingWidth(Bounds.Height);
+        Info.MaxWidth = width;
+        NowPlaying.MaxWidth = _model is { IsVideoShown: true } ? double.PositiveInfinity : width;
+
+        var scale = ImmersiveLayout.CaptionScale(Bounds.Height);
+        CaptionScale.LayoutTransform = new ScaleTransform(scale, scale);
     }
 
     private void FitLyrics()
@@ -72,6 +85,11 @@ public partial class ImmersiveView : UserControl
         if (_model is not { } model) return;
 
         if (e.PropertyName == nameof(ImmersiveViewModel.IsFullScreen)) ApplyFullScreen(model.IsFullScreen);
+        if (e.PropertyName == nameof(ImmersiveViewModel.IsVideoShown))
+        {
+            FitNowPlaying();
+            Centre(model.IsIdle);
+        }
         if (e.PropertyName != nameof(ImmersiveViewModel.IsOpen)) return;
 
         StartOrStopIdle(model.IsOpen);

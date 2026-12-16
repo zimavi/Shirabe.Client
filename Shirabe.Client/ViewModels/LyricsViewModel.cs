@@ -72,6 +72,17 @@ public sealed partial class LyricWordViewModel(LyricWord word) : ObservableObjec
     }
 }
 
+/// <summary>
+/// What a caption shows of timed lyrics at one moment. A break before the next line is one pause line; after the last
+/// line there is nothing.
+/// </summary>
+public sealed record LyricCaption(IReadOnlyList<LyricLineViewModel> Lines)
+{
+    public bool HasLines => Lines.Count > 0;
+
+    public bool IsBreak => Lines is [{ IsPause: true }];
+}
+
 /// <summary>One row of the lyrics panel.</summary>
 public sealed partial class LyricLineViewModel : ObservableObject
 {
@@ -220,6 +231,8 @@ public partial class LyricsViewModel : ViewModelBase
     private IReadOnlyList<LyricLine> _timeline = [];
     private readonly HashSet<int> _active = []; // rows being sung now (see LyricsTimeline.Active)
     private readonly List<int> _sungNow = [];
+    private readonly List<int> _captioned = [];
+    private List<int> _captionRows = [];
     private readonly AppSettings _settings;
 
     private readonly bool _immersive;
@@ -386,6 +399,10 @@ public partial class LyricsViewModel : ViewModelBase
     [ObservableProperty]
     public partial int LatestIndex { get; set; } = -1;
 
+    /// <summary>For a caption over a video; null without timed lyrics.</summary>
+    [ObservableProperty]
+    public partial LyricCaption? Caption { get; private set; }
+
     /// <summary>Timed lyrics follow the song; plain ones are only text.</summary>
     [ObservableProperty]
     public partial bool IsSynced { get; set; }
@@ -464,6 +481,7 @@ public partial class LyricsViewModel : ViewModelBase
         LatestIndex = -1;
         _timeline = [];
         _active.Clear();
+        Caption = null;
         Lines = [];
         IsMissing = false; // not "no lyrics": the answer is not in yet
     }
@@ -485,6 +503,7 @@ public partial class LyricsViewModel : ViewModelBase
                     new LyricLineViewModel(l, i + 1 < lyrics.Lines.Count ? lyrics.Lines[i + 1].Start : null))
             ];
         ApplyDisplaySettings();
+        Caption = null;
         IsMissing = lyrics is null;
         OnPropertyChanged(nameof(NoLyricsText));
         OnPropertyChanged(nameof(NoLyricsHint));
@@ -520,6 +539,38 @@ public partial class LyricsViewModel : ViewModelBase
 
         for (var row = 0; row < Lines.Count; row++)
             Lines[row].IsPassed = row < LatestIndex && !_active.Contains(row);
+
+        // A new one only when other lines are shown: the view fades from one to the next.
+        LyricsTimeline.Captioned(_timeline, _sungNow, position, _captioned);
+        var current = LatestIndex;
+        // A break is known by the line it leads up to, kept as its complement among the rows.
+        if (_captioned.Count == 0 && NextWithText(current) is { } next) _captioned.Add(~next);
+        if (Caption is null || !_captioned.SequenceEqual(_captionRows))
+        {
+            _captionRows = [.. _captioned];
+            Caption = new LyricCaption([.. _captioned.Select(row => row >= 0 ? Lines[row] : Break(current, ~row))]);
+        }
+
+        if (Caption.IsBreak) Caption.Lines[0].UpdateWords(position); // fills the dots
+    }
+
+    private int? NextWithText(int after)
+    {
+        for (var row = after + 1; row < _timeline.Count; row++)
+            if (_timeline[row].Text.Length > 0) return row;
+        return null;
+    }
+
+    // The dots of a caption: from when the line before has left it until the next one is put up.
+    private LyricLineViewModel Break(int current, int next)
+    {
+        var line = current < 0 ? null : _timeline[current];
+        var from = line is null ? TimeSpan.Zero
+            : line is { Text.Length: > 0, End: { } end } ? end + LyricsTimeline.CaptionHold
+            : line.Start ?? TimeSpan.Zero;
+        var until = _timeline[next].Start - LyricsTimeline.CaptionLead;
+        return new LyricLineViewModel(new LyricLine(from, null, ""), until)
+        { IsShown = _settings.ShowPauseMarkers };
     }
 
     /// <summary>Moves playback to the start of a line. Plain lyrics have no times and gaps are not lines, so nothing happens.</summary>

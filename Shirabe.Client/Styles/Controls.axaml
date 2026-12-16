@@ -545,6 +545,11 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="0" />
     </Style>
+    <Style Selector="Grid.video :is(UserControl).immersive Border.side-panel">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
     <Style Selector="views|LyricsView.immersive TextBlock.panel-title">
         <Setter Property="IsVisible" Value="False" />
     </Style>
@@ -567,6 +572,33 @@
 
     <!-- Immersive mode: the cover and controls take the whole width while no panel stands beside them. The panels keep
          their place also while hidden, so that lyrics are laid out and scrolled when they show. -->
+    <Style Selector="Grid.now-playing">
+        <Setter Property="Margin" Value="32,48,32,24" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Panel.immersive-panels">
+        <Setter Property="Margin" Value="0,48,32,24" />
+    </Style>
+    <!-- A song with a video: the Song | Video switch takes room at the top -->
+    <Style Selector="Grid.switchable > Grid.now-playing">
+        <Setter Property="Margin" Value="32,88,32,24" />
+    </Style>
+    <Style Selector="Grid.switchable > Panel.immersive-panels">
+        <Setter Property="Margin" Value="0,88,32,24" />
+    </Style>
+    <!-- Over a video the controls stand at the foot, and a panel needs a ground to be read on -->
+    <Style Selector="Grid.video > Grid.now-playing">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <!-- Over a video the queue and the details are panels again, against the right edge -->
+    <Style Selector="Grid.video > Panel.immersive-panels">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Width" Value="360" />
+    </Style>
+    <Style Selector="Grid.video > Grid.now-playing:not(.solo)">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="32,88,408,24" />
+    </Style>
     <Style Selector="Grid.now-playing.solo">
         <Setter Property="Grid.ColumnSpan" Value="2" />
     </Style>
@@ -722,11 +754,11 @@
     <Style Selector="ItemsControl.timed.enlarge Button.lyric-line.current">
         <Setter Property="RenderTransform" Value="scale(1.05)" />
     </Style>
-    <Style Selector="ItemsControl.timed Button.lyric-line.current TextBlock.word">
+    <Style Selector="ItemsControl.timed Button.lyric-line.current TextBlock.word, ItemsControl.caption TextBlock.word">
         <Setter Property="Opacity" Value="0.45" />
     </Style>
     <!-- The bright copy of a word (see LyricsView): fully opaque, masked to the part that has been sung. -->
-    <Style Selector="ItemsControl.timed Button.lyric-line.current TextBlock.word.overlay">
+    <Style Selector="ItemsControl.timed Button.lyric-line.current TextBlock.word.overlay, ItemsControl.caption TextBlock.word.overlay">
         <Setter Property="Opacity" Value="1" />
     </Style>
     <!-- A soft white glow around the word being sung in the current line (lead words only); it fades after the word
@@ -734,12 +766,59 @@
     <Style Selector="Panel.glow > TextBlock">
         <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="ItemsControl.timed Button.lyric-line.current ItemsControl.lead Panel.glow">
+    <Style Selector="ItemsControl.timed Button.lyric-line.current ItemsControl.lead Panel.glow, ItemsControl.caption ItemsControl.lead Panel.glow">
         <Setter Property="Effect" Value="drop-shadow(0 0 10 #C0FFFFFF)" />
     </Style>
-    <Style Selector="ItemsControl.timed Button.lyric-line.current ItemsControl.lead Panel.glow > TextBlock">
+    <Style Selector="ItemsControl.timed Button.lyric-line.current ItemsControl.lead Panel.glow > TextBlock, ItemsControl.caption ItemsControl.lead Panel.glow > TextBlock">
         <Setter Property="IsVisible" Value="True" />
     </Style>
+    <!-- The caption over a video: a small dark pill, the background vocal smaller under the line -->
+    <Style Selector="Border.caption-pill">
+        <Setter Property="Background" Value="#A6101012" />
+        <Setter Property="BorderBrush" Value="#1AFFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="Margin" Value="12" />
+        <Setter Property="MaxWidth" Value="840" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="BoxShadow" Value="0 4 16 0 #66000000" />
+        <Setter Property="TextElement.FontSize" Value="20" />
+    </Style>
+    <Style Selector="StackPanel.caption-line">
+        <Setter Property="Margin" Value="0,2" />
+    </Style>
+    <Style Selector="StackPanel.caption-line > TextBlock.lyric">
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.caption-line:not(.current) > TextBlock.lyric">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="StackPanel.caption-line > ItemsControl">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.caption-line > TextBlock.aside, StackPanel.caption-line > ItemsControl.aside">
+        <Setter Property="TextElement.FontSize" Value="15" />
+    </Style>
+    <!-- A break is only the dots, without a pill -->
+    <Style Selector="Border.caption-pill.break">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BoxShadow" Value="none" />
+        <Setter Property="Effect" Value="drop-shadow(0 0 8 #CC000000)" />
+    </Style>
+    <Style Selector="Border.caption-pill StackPanel.pause TextBlock.lyric">
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="Border.caption-pill StackPanel.pause">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector=".motion TransitioningContentControl.caption">
+        <Setter Property="PageTransition">
+            <CrossFade Duration="0:0:0.18" />
+        </Setter>
+    </Style>
+
     <!-- Shown over the top of the lyrics while they are scrolled by hand -->
     <Style Selector="Button.resume">
         <Setter Property="Margin" Value="0,8" />

@@ -34,6 +34,9 @@ public sealed class AppearanceSettingsViewModel : SettingsPageViewModel
         }
     }
 
+    /// <summary>The video decoder has no hardware path on Linux, so there is nothing to switch there.</summary>
+    public bool CanDecodeInHardware => !OperatingSystem.IsLinux();
+
     /// <summary><see cref="AppSettings.ImmersiveReaction"/> as the index of the drop-down list.</summary>
     public int ImmersiveReactionIndex
     {
