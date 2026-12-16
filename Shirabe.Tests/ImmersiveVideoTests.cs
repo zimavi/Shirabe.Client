@@ -128,6 +128,22 @@ public class ImmersiveVideoTests
     }
 
     [Fact]
+    public async Task A_video_file_that_cannot_be_played_is_named_in_the_details()
+    {
+        await OpenASongAsync(withVideo: false);
+        _immersive.ToggleDetailsCommand.Execute(null);
+        Assert.DoesNotContain(_immersive.Details.Rows, row => row.Label == "Video");
+
+        _video.Show(null, "A.mp4");
+
+        var row = Assert.Single(_immersive.Details.Rows, row => row.Label == "Video");
+        Assert.Contains("A.mp4", row.Values[0].Text);
+
+        _video.Show(null);
+        Assert.DoesNotContain(_immersive.Details.Rows, row => row.Label == "Video");
+    }
+
+    [Fact]
     public async Task A_video_that_cannot_be_read_gives_way_to_the_cover_until_the_next_one()
     {
         _settings.ImmersiveVideo = true;

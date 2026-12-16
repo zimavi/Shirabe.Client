@@ -370,7 +370,7 @@ public partial class App : Application
         }
 
         var playerViewModel = new PlayerViewModel(player, appSettings, new ReplayGainReader(),
-            new HibikiVideoPlayer(player));
+            new HibikiVideoPlayer(player, LocalVideoSource.Beside));
         // A build made without a Last.fm API key has no client, and so no account to sign in to.
         var lastFm = LastFmClient.FromBuild();
         var account = lastFm is null ? null : CreateLastFmAccount(lastFm);

@@ -30,6 +30,9 @@ public interface IVideoPlayer : IDisposable
     /// <summary>The video of the loaded source; null when it has none, or nothing is loaded.</summary>
     VideoDetails? Video { get; }
 
+    /// <summary>The name of a video file beside the source that has nothing that can be shown; null when there is none.</summary>
+    string? UnplayableFile { get; }
+
     /// <summary>Pictures are wanted. While false nothing is decoded.</summary>
     bool Active { get; }
 
@@ -47,7 +50,7 @@ public interface IVideoPlayer : IDisposable
     /// <summary>Decode on the graphics hardware where that can be had. Takes effect when the video is next opened.</summary>
     bool HardwareDecoding { get; set; }
 
-    /// <summary>Raised when <see cref="Video"/> changes. May be raised on a non-UI thread.</summary>
+    /// <summary>Raised when <see cref="Video"/> or <see cref="UnplayableFile"/> changes. May be raised on a non-UI thread.</summary>
     event EventHandler? VideoChanged;
 
     /// <summary>Raised, with the reason, when a video could not be read. The audio is not affected. May be raised on a non-UI thread.</summary>

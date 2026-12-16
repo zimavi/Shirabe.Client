@@ -100,6 +100,10 @@
         <comment>Label in the song details: how long the song lasts.</comment></data>
     <data name="Details_Link" xml:space="preserve"><value>Link</value>
         <comment>Label in the song details: a web page about the song.</comment></data>
+    <data name="Details_Video" xml:space="preserve"><value>Video</value>
+        <comment>Label in the song details, beside a note about the song's music video.</comment></data>
+    <data name="Details_VideoUnplayable" xml:space="preserve"><value>{0} has no video that can be played (VP8, VP9, AV1 or Theora).</value>
+        <comment>Shown in the song details when a video file beside the song cannot be played. {0} is the file's name; the names in brackets are video formats.</comment></data>
     <data name="Details_YourFields" xml:space="preserve"><value>YOUR FIELDS</value>
         <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Details_Yes" xml:space="preserve"><value>Yes</value>
