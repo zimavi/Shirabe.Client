@@ -31,6 +31,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Shirabe.Client/Styles/Theme.axaml" />
                 <ResourceInclude Source="avares://Shirabe.Client/Styles/Icons.axaml" />
+                <ResourceInclude Source="avares://Shirabe.Client/Styles/LyricWord.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

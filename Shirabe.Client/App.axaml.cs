@@ -208,6 +208,7 @@ public partial class App : Application
                 gcMode?.Dispose();
                 presence?.Dispose();
                 plugins.StopAllAsync().Wait(TimeSpan.FromSeconds(5)); // the plugins' own stop calls are cut off after ten seconds each
+                mainViewModel.Player?.Video?.Dispose(); // before the player whose position it reads
                 player?.Dispose();
             };
 
@@ -368,7 +369,8 @@ public partial class App : Application
                 Loc.Get("Startup_AudioEngine", ex.Message));
         }
 
-        var playerViewModel = new PlayerViewModel(player, appSettings, new ReplayGainReader());
+        var playerViewModel = new PlayerViewModel(player, appSettings, new ReplayGainReader(),
+            new HibikiVideoPlayer(player));
         // A build made without a Last.fm API key has no client, and so no account to sign in to.
         var lastFm = LastFmClient.FromBuild();
         var account = lastFm is null ? null : CreateLastFmAccount(lastFm);

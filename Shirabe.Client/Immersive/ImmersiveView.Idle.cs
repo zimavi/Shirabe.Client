@@ -12,7 +12,7 @@ using Avalonia.VisualTree;
 namespace Shirabe.Client.Immersive;
 
 // The controls and the pointer go out of sight while nothing is done (see IdleFade and ".idle" in Controls.axaml),
-// and the cover and title move to the middle.
+// and the cover and title move to the middle. Over a video the title goes too, and the caption moves to the foot.
 public partial class ImmersiveView
 {
     private const double TitleBarHeight = 40;
@@ -100,10 +100,12 @@ public partial class ImmersiveView
         _model is not { Player.IsPlaying: true }
         || _pressed // dragging a slider, say
         || Controls.IsPointerOver
+        || ViewSwitch.IsPointerOver
         || (_input?.IsPointerOver == true && _pointer is { Y: < TitleBarHeight })
         || Controls.GetVisualDescendants().OfType<Button>().Any(b => b.Flyout is FlyoutBase { IsOpen: true })
         || (_input?.FocusManager?.GetFocusedElement() is Control focused
-            && focused.Classes.Contains(":focus-visible") && Controls.IsVisualAncestorOf(focused));
+            && focused.Classes.Contains(":focus-visible")
+            && (Controls.IsVisualAncestorOf(focused) || ViewSwitch.IsVisualAncestorOf(focused)));
 
     private void SetIdle(bool idle)
     {
@@ -116,9 +118,9 @@ public partial class ImmersiveView
     private void Centre(bool idle)
     {
         var margin = NowPlaying.Margin;
-        var shift = idle
-            ? ImmersiveLayout.IdleShift(Controls.Bounds.Height, (margin.Top - margin.Bottom) / 2)
-            : 0;
+        var shift = !idle ? 0
+            : _model is { IsVideoShown: true } ? Info.Bounds.Height // all of it is out of sight
+            : ImmersiveLayout.IdleShift(Controls.Bounds.Height, (margin.Top - margin.Bottom) / 2);
         if (shift == _shift) return; // setting it again would restart the transition
 
         _shift = shift;

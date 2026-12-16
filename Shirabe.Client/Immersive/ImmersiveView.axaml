@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:immersive="using:Shirabe.Client.Immersive"
              xmlns:views="using:Shirabe.Client.Views"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
              xmlns:loc="using:Shirabe.Client.Localization"
              xmlns:services="using:Shirabe.Client.Services"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
@@ -24,12 +25,27 @@
     <Border Background="{DynamicResource AppBackgroundBrush}" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
         <Panel>
             <immersive:CoverBackdrop ArtworkPath="{Binding Presentation.ArtworkPath}"
-                                     Accent="{DynamicResource AccentBrush}" IsActive="{Binding IsOpen}"
+                                     Accent="{DynamicResource AccentBrush}" IsActive="{Binding IsBackdropShown}"
                                      IsDrifting="{Binding Player.IsPlaying}" Levels="{Binding Player.Levels}"
                                      Reaction="{Binding Reaction}" />
 
+            <!-- The video, under everything, shaded at the head and the foot while something is written there -->
+            <Panel IsVisible="{Binding IsVideoShown}">
+                <views:VideoView Player="{Binding Video}" IsRunning="{Binding IsVideoRunning}" />
+                <Border Classes="idle-fades" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Offset="0" Color="#99000000" />
+                            <GradientStop Offset="0.2" Color="#00000000" />
+                            <GradientStop Offset="0.45" Color="#00000000" />
+                            <GradientStop Offset="1" Color="#E6000000" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+            </Panel>
+
             <!-- The cover and controls on the left, one panel on the right -->
-            <Grid>
+            <Grid Classes.switchable="{Binding HasVideo}" Classes.video="{Binding IsVideoShown}">
                 <Grid.ColumnDefinitions>
                     <!-- Never narrower than the row of buttons under the seek bar -->
                     <ColumnDefinition Width="9*" MinWidth="448" />
@@ -38,13 +54,54 @@
                 <!-- Centred; the cover takes what height the rest leaves. The top margin clears the title bar. -->
                 <!-- Its MaxWidth follows the view's height, see ImmersiveLayout -->
                 <Grid x:Name="NowPlaying" Classes="now-playing" Classes.solo="{Binding !HasPanel}" RowDefinitions="*,Auto"
-                      Margin="32,48,32,24" VerticalAlignment="Center" RenderTransform="translateY(0px)">
-                    <Viewbox Grid.Row="0">
+                      RenderTransform="translateY(0px)">
+                    <Viewbox Grid.Row="0" IsVisible="{Binding !IsVideoShown}">
                         <views:CoverView Width="512" Height="512" DecodeWidth="1024"
                                          ArtworkPath="{Binding Presentation.ArtworkPath}" />
                     </Viewbox>
 
-                    <StackPanel Grid.Row="1" Margin="0,20,0,0" Spacing="4">
+                    <!-- Where the cover was: the lyrics being sung, over the video. Scaled with the window, see the code. -->
+                    <LayoutTransformControl x:Name="CaptionScale" Grid.Row="0" HorizontalAlignment="Center"
+                                            VerticalAlignment="Bottom">
+                        <TransitioningContentControl Classes="caption" Content="{Binding Caption}">
+                            <TransitioningContentControl.ContentTemplate>
+                                <DataTemplate x:DataType="vm:LyricCaption">
+                                    <Border Classes="caption-pill" Classes.break="{Binding IsBreak}"
+                                            IsVisible="{Binding HasLines}">
+                                            <ItemsControl Classes="caption" ItemsSource="{Binding Lines}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:LyricLineViewModel">
+                                                        <StackPanel Classes="caption-line" Classes.current="{Binding IsCurrent}"
+                                                                    IsVisible="{Binding IsShown}">
+                                                            <ContentControl Content="{Binding}"
+                                                                            ContentTemplate="{StaticResource LyricDots}"
+                                                                            IsVisible="{Binding IsPause}" />
+                                                            <TextBlock Classes="lyric" Text="{Binding Text}" TextWrapping="Wrap"
+                                                                       IsVisible="{Binding ShowsText}" />
+                                                            <ItemsControl Classes="lead" ItemsSource="{Binding Words}"
+                                                                          IsVisible="{Binding HasWords}"
+                                                                          ItemsPanel="{StaticResource LyricWords}"
+                                                                          ItemTemplate="{StaticResource LyricWord}" />
+                                                            <TextBlock Classes="lyric aside" Text="{Binding Background}"
+                                                                       TextWrapping="Wrap"
+                                                                       IsVisible="{Binding BackgroundTextVisible}" />
+                                                            <ItemsControl Classes="aside" ItemsSource="{Binding BackgroundWords}"
+                                                                          IsVisible="{Binding BackgroundWordsVisible}"
+                                                                          ItemsPanel="{StaticResource LyricWords}"
+                                                                          ItemTemplate="{StaticResource LyricWord}" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                    </Border>
+                                </DataTemplate>
+                            </TransitioningContentControl.ContentTemplate>
+                        </TransitioningContentControl>
+                    </LayoutTransformControl>
+
+                    <!-- Over a video the title goes out of sight with the controls -->
+                    <StackPanel x:Name="Info" Grid.Row="1" Margin="0,20,0,0" Spacing="4"
+                                Classes.idle-fades="{Binding IsVideoShown}">
                         <TextBlock Text="{Binding Presentation.Title}" FontSize="24" FontWeight="SemiBold"
                                    TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"
                                    TextTrimming="CharacterEllipsis" />
@@ -122,7 +179,7 @@
                     </StackPanel>
                 </Grid>
 
-                <Panel x:Name="Panels" Grid.Column="1" Margin="0,48,32,24">
+                <Panel x:Name="Panels" Classes="immersive-panels" Grid.Column="1">
                     <Panel Classes="immersive-panel" Classes.open="{Binding IsLyricsShown}"
                            IsEnabled="{Binding IsLyricsShown}">
                         <views:LyricsView Classes="immersive" DataContext="{Binding Lyrics}" />
@@ -134,10 +191,21 @@
                     </Panel>
                     <Panel Classes="immersive-panel" Classes.open="{Binding IsDetailsShown}"
                            IsEnabled="{Binding IsDetailsShown}" MaxWidth="720">
-                        <immersive:SongDetailsView DataContext="{Binding Details}" />
+                        <immersive:SongDetailsView Classes="immersive" DataContext="{Binding Details}" />
                     </Panel>
                 </Panel>
             </Grid>
+
+            <!-- Under the title bar, which takes the clicks of the strip above -->
+            <Border x:Name="ViewSwitch" Classes="idle-fades" IsVisible="{Binding HasVideo}" HorizontalAlignment="Center"
+                    VerticalAlignment="Top" Margin="0,44,0,0" Padding="4" CornerRadius="20" Background="#99101012">
+                <UniformGrid Rows="1" MinWidth="200">
+                    <Button Classes="segment" Classes.selected="{Binding !IsVideoShown}" Command="{Binding ShowSongCommand}"
+                            Content="{loc:T Immersive_ViewSong}" />
+                    <Button Classes="segment" Classes.selected="{Binding IsVideoShown}" Command="{Binding ShowVideoCommand}"
+                            Content="{loc:T Immersive_ViewVideo}" />
+                </UniformGrid>
+            </Border>
         </Panel>
     </Border>
 </UserControl>

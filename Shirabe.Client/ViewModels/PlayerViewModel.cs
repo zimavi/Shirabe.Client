@@ -36,6 +36,9 @@ public partial class PlayerViewModel : ViewModelBase
     private readonly PlaybackQueue _queue = new();
     private readonly IPreloadingPlayer? _preloader;
     private readonly IVideoPlayer? _video;
+
+    /// <summary>The pictures of what plays, for a view that shows them; null without video.</summary>
+    public IVideoPlayer? Video => _video;
     private readonly ConditionalWeakTable<IMediaSource, QueueItem> _preloaded = [];
     private (QueueItem Item, int Seconds, NormalizationMode Normalization)? _planned; // what the player was told follows
     private Guid? _beingWritten;

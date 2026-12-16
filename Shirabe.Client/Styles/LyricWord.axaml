@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:Shirabe.Client.ViewModels"
+                    xmlns:conv="using:Shirabe.Client.Converters"
+                    xmlns:views="using:Shirabe.Client.Views">
+    <!-- Timed lyrics word by word, for the lyrics panel and the caption over a video -->
+    <!-- One word of a timed line, background vocal or romanization: two copies, dim below and bright above, and the bright
+         one is masked to the part that has been sung. Size and slant are inherited from the list of words. The panel around
+         the glow's copy carries the effect, so the mask does not cut the glow off. -->
+    <DataTemplate x:Key="LyricWord" x:DataType="vm:LyricWordViewModel">
+        <Grid Classes="word" Classes.spaced="{Binding SpaceAfter}">
+            <TextBlock Classes="lyric word" Text="{Binding Text}" IsVisible="{Binding !IsComplete}" />
+            <!-- A third copy under the bright one carries the glow, so the glow can fade while the word stays bright -->
+            <Panel Classes="glow" IsVisible="{Binding IsGlowing}" Opacity="{Binding Glow}">
+                <TextBlock Classes="lyric word overlay" Text="{Binding Text}"
+                           OpacityMask="{Binding Progress, Converter={x:Static conv:WordFillConverter.Instance}}" />
+            </Panel>
+            <TextBlock Classes="lyric word overlay" Text="{Binding Text}" IsVisible="{Binding HasStarted}"
+                       OpacityMask="{Binding Progress, Converter={x:Static conv:WordFillConverter.Instance}}" />
+        </Grid>
+    </DataTemplate>
+    <!-- An instrumental break: three dots that fill in over its length -->
+    <DataTemplate x:Key="LyricDots" x:DataType="vm:LyricLineViewModel">
+        <StackPanel Classes="pause" Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="lyric" Text="●" Opacity="{Binding Dot1}" />
+            <TextBlock Classes="lyric" Text="●" Opacity="{Binding Dot2}" />
+            <TextBlock Classes="lyric" Text="●" Opacity="{Binding Dot3}" />
+        </StackPanel>
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="LyricWords">
+        <views:BaselineWrapPanel />
+    </ItemsPanelTemplate>
+</ResourceDictionary>

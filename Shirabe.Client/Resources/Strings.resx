@@ -82,6 +82,10 @@
         <comment>Tooltip of the button in immersive mode that makes the window cover the whole screen. Also the name of its keyboard shortcut.</comment></data>
     <data name="Immersive_ExitFullScreen" xml:space="preserve"><value>Leave full screen</value>
         <comment>Tooltip of the same button while the window covers the whole screen: it goes back to a window.</comment></data>
+    <data name="Immersive_ViewSong" xml:space="preserve"><value>Song</value>
+        <comment>One half of a two-part switch at the top of immersive mode: show the cover of the song. Shown only for songs that have a video.</comment></data>
+    <data name="Immersive_ViewVideo" xml:space="preserve"><value>Video</value>
+        <comment>The other half of the same switch: show the music video in place of the cover.</comment></data>
     <data name="Details_Heading" xml:space="preserve"><value>Song details</value>
         <comment>Heading of the panel in immersive mode with what is known about the song that is playing. Also tooltip and accessible name of its button.</comment></data>
     <data name="Details_Title" xml:space="preserve"><value>Title</value>
@@ -432,6 +436,12 @@
         <comment>Choice in the "Background moves to the music" drop-down: it moves a little with the sound.</comment></data>
     <data name="Appearance_ReactionLively" xml:space="preserve"><value>Lively</value>
         <comment>Choice in the "Background moves to the music" drop-down: it moves strongly with the sound.</comment></data>
+    <data name="Appearance_SectionVideo" xml:space="preserve"><value>VIDEO</value>
+        <comment>Small heading above the video setting. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Appearance_HardwareDecoding" xml:space="preserve"><value>Decode video on the graphics card</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+    <data name="Appearance_HardwareDecodingDescription" xml:space="preserve"><value>Uses less processor where the card can do it. Turn off if a video looks wrong; takes effect from the next video.</value>
+        <comment>Explanation under the "Decode video on the graphics card" switch.</comment></data>
     <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>SEASONAL</value>
         <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Appearance_Christmas" xml:space="preserve"><value>Christmas mode</value>
