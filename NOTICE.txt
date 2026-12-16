@@ -39,25 +39,38 @@ https://github.com/zimavi/Hibiki.Audio
 Licensed under the Apache License 2.0 (see LICENSE.txt). Its native libraries
 contain the components below.
 
-3. FFmpeg 9.0.3 (libavcodec, libavformat, libavutil, libswresample)
+3. FFmpeg 9.0.3 (libavcodec, libavformat, libavutil, libswresample, libswscale)
 https://ffmpeg.org/
 
 This software uses libraries from the FFmpeg project under the LGPLv2.1 or
 later (licenses/FFmpeg-LGPL-2.1.txt). FFmpeg is unmodified and is shipped as
-separate shared libraries, which may be replaced. The exact source and the
-build instructions are with the Hibiki Audio release of the native packages:
+separate shared libraries, which may be replaced. There are two builds of it.
+The exact source and the build instructions of each are with a Hibiki Audio
+release of the native packages.
+
+For sound (libraries with "hibiki" in their names):
 https://github.com/zimavi/Hibiki.Audio/releases/tag/v0.1.0-alpha.1
 
-4. miniaudio
+For video (libraries with "hbkv" in their names):
+https://github.com/zimavi/Hibiki.Audio/releases/tag/v0.1.0-alpha.7
+
+4. dav1d 1.5.5 (inside the video build of libavcodec)
+Copyright (c) 2018-2025, VideoLAN and dav1d authors
+https://code.videolan.org/videolan/dav1d
+
+Licensed under the BSD 2-Clause License (licenses/dav1d-BSD-2-Clause.txt).
+Its source is with the video build above.
+
+5. miniaudio
 Copyright (c) David Reid
 https://miniaud.io/ - MIT No Attribution (MIT-0)
 
-5. Signalsmith Stretch and Signalsmith Linear
+6. Signalsmith Stretch and Signalsmith Linear
 Copyright (c) Geraint Luff / Signalsmith Audio Ltd.
 https://github.com/Signalsmith-Audio/signalsmith-stretch
 
 Licensed under the MIT License, whose text is given above for Tmds.DBus.
 
-6. Freeverb
+7. Freeverb
 Copyright (c) 2000 Jezar at Dreampoint - public domain
 The room reverb algorithm of Hibiki Audio.

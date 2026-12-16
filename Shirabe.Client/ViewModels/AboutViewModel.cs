@@ -38,6 +38,8 @@ public sealed class AboutViewModel : SettingsPageViewModel
         new("Material Design Icons", "Apache License 2.0", "https://github.com/google/material-design-icons"),
         new("Hibiki Audio", "Apache License 2.0", "https://github.com/zimavi/Hibiki.Audio"),
         new("FFmpeg (in Hibiki Audio)", "LGPL 2.1 or later", "https://ffmpeg.org/"),
+        new("dav1d (in Hibiki Audio), VideoLAN and dav1d authors", "BSD 2-Clause",
+            "https://code.videolan.org/videolan/dav1d"),
         new("miniaudio (in Hibiki Audio), David Reid", "MIT-0", "https://miniaud.io/"),
         new("Signalsmith Stretch (in Hibiki Audio)", "MIT", "https://github.com/Signalsmith-Audio/signalsmith-stretch"),
         new("Freeverb (in Hibiki Audio), Jezar at Dreampoint", "Public domain",
