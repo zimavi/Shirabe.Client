@@ -1,4 +1,5 @@
 using Shirabe.Core.Media;
+using Shirabe.Metadata;
 
 namespace Shirabe.Core.Playback;
 
@@ -30,8 +31,23 @@ public interface IVideoPlayer : IDisposable
     /// <summary>The video of the loaded source; null when it has none, or nothing is loaded.</summary>
     VideoDetails? Video { get; }
 
-    /// <summary>The name of a video file beside the source that has nothing that can be shown; null when there is none.</summary>
+    /// <summary>
+    /// The name of a video file beside the source, or the label of a linked video, that has nothing that can be shown;
+    /// null when there is none.
+    /// </summary>
     string? UnplayableFile { get; }
+
+    /// <summary>The source has no video on this computer, and a linked one can be downloaded, or is being.</summary>
+    bool Downloadable { get; }
+
+    /// <summary>How much of a linked video has arrived, 0 to 1 (0 while that is not known); null when none is on its way.</summary>
+    double? Downloading { get; }
+
+    /// <summary>A linked video was wanted and could not be downloaded.</summary>
+    bool DownloadFailed { get; }
+
+    /// <summary>Linked videos may be downloaded. One that was downloaded before is shown either way.</summary>
+    bool DownloadLinks { get; set; }
 
     /// <summary>Pictures are wanted. While false nothing is decoded.</summary>
     bool Active { get; }
@@ -50,17 +66,25 @@ public interface IVideoPlayer : IDisposable
     /// <summary>Decode on the graphics hardware where that can be had. Takes effect when the video is next opened.</summary>
     bool HardwareDecoding { get; set; }
 
-    /// <summary>Raised when <see cref="Video"/> or <see cref="UnplayableFile"/> changes. May be raised on a non-UI thread.</summary>
+    /// <summary>
+    /// Raised when <see cref="Video"/>, <see cref="UnplayableFile"/>, <see cref="Downloadable"/> or
+    /// <see cref="DownloadFailed"/> changes. May be raised on a non-UI thread.
+    /// </summary>
     event EventHandler? VideoChanged;
+
+    /// <summary>Raised when <see cref="Downloading"/> changes. May be raised on a non-UI thread.</summary>
+    event EventHandler? DownloadChanged;
 
     /// <summary>Raised, with the reason, when a video could not be read. The audio is not affected. May be raised on a non-UI thread.</summary>
     event EventHandler<string>? Failed;
 
     /// <summary>
     /// Replaces the source; null for nothing. When the task completes the previous source's file is closed. A later call
-    /// takes over from an earlier one still under way.
+    /// takes over from an earlier one still under way, and stops the download of its video.
     /// </summary>
-    Task LoadAsync(IMediaSource? source, CancellationToken cancellationToken = default);
+    /// <param name="links">Videos to download when the source has none on this computer, once pictures are wanted.</param>
+    Task LoadAsync(IMediaSource? source, IReadOnlyList<VideoLink>? links = null,
+        CancellationToken cancellationToken = default);
 
     Task SetActiveAsync(bool active);
 

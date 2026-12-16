@@ -106,7 +106,8 @@ public sealed class FileDocumentsTests : IDisposable
     [Fact]
     public async Task A_canonical_document_found_by_the_scan_decides_what_the_song_shows_and_the_tags_fill_the_rest()
     {
-        Sidecar(Song("a1.flac", "a1.flac"), Doc("canonical", title: "Doc Title", field: $"{ArtistA}, {Cover}, {Link}"));
+        const string video = """ "video": [ { "url": "https://example.com/v.webm", "label": "Music video" } ] """;
+        Sidecar(Song("a1.flac", "a1.flac"), Doc("canonical", title: "Doc Title", field: $"{ArtistA}, {Cover}, {Link}, {video}"));
 
         await Scan();
 
@@ -115,6 +116,7 @@ public sealed class FileDocumentsTests : IDisposable
         Assert.Equal("Album X", track.Album); // no releases in the document: the tag stays
         Assert.Equal(("https://example.com/front.jpg", "https://example.com/story", "The story"),
             (track.CoverUrl, track.LinkUrl, track.LinkLabel));
+        Assert.Equal([new VideoLink("https://example.com/v.webm", "Music video")], track.Videos);
     }
 
     [Fact]

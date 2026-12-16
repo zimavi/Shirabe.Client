@@ -105,6 +105,8 @@ public partial class SongDetailsViewModel : ViewModelBase
         Rows = track is null ? [] : [.. Describe(track)];
         if (track is not null && _player.Video?.UnplayableFile is { } file)
             Rows = [.. Rows, Row("Details_Video", Loc.Get("Details_VideoUnplayable", file))];
+        if (track is not null && _player.Video?.DownloadFailed == true)
+            Rows = [.. Rows, Row("Details_Video", Loc.Get("Details_VideoNotDownloaded"))];
         Fields =
         [
             .. _fields.OrderBy(f => f.Definition.DisplayName, StringComparer.CurrentCultureIgnoreCase)

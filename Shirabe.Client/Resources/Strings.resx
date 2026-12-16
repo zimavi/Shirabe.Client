@@ -86,6 +86,10 @@
         <comment>One half of a two-part switch at the top of immersive mode: show the cover of the song. Shown only for songs that have a video.</comment></data>
     <data name="Immersive_ViewVideo" xml:space="preserve"><value>Video</value>
         <comment>The other half of the same switch: show the music video in place of the cover.</comment></data>
+    <data name="Immersive_VideoDownloading" xml:space="preserve"><value>Downloading video…</value>
+        <comment>Shown under the Song / Video switch while a linked music video is being downloaded and its size is not yet known.</comment></data>
+    <data name="Immersive_VideoDownloadingPercent" xml:space="preserve"><value>Downloading video… {0}%</value>
+        <comment>Shown under the Song / Video switch while a linked music video is being downloaded. {0} is how much has arrived, a whole number from 1 to 100.</comment></data>
     <data name="Details_Heading" xml:space="preserve"><value>Song details</value>
         <comment>Heading of the panel in immersive mode with what is known about the song that is playing. Also tooltip and accessible name of its button.</comment></data>
     <data name="Details_Title" xml:space="preserve"><value>Title</value>
@@ -103,7 +107,9 @@
     <data name="Details_Video" xml:space="preserve"><value>Video</value>
         <comment>Label in the song details, beside a note about the song's music video.</comment></data>
     <data name="Details_VideoUnplayable" xml:space="preserve"><value>{0} has no video that can be played (VP8, VP9, AV1 or Theora).</value>
-        <comment>Shown in the song details when a video file beside the song cannot be played. {0} is the file's name; the names in brackets are video formats.</comment></data>
+        <comment>Shown in the song details when a video for the song cannot be played. {0} is the file's name, or the name a link gives the video; the names in brackets are video formats.</comment></data>
+    <data name="Details_VideoNotDownloaded" xml:space="preserve"><value>The linked video could not be downloaded.</value>
+        <comment>Shown in the song details when a music video the song's metadata links to could not be fetched.</comment></data>
     <data name="Details_YourFields" xml:space="preserve"><value>YOUR FIELDS</value>
         <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Details_Yes" xml:space="preserve"><value>Yes</value>
@@ -570,6 +576,13 @@
         <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
     <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>When a song's metadata links to a cover, it is downloaded as the song is shown and kept on this computer. For a song with no cover, your cover plugins are asked for one. The website a cover comes from can see your address and that you played this song. A cover linked by a playlist file is downloaded when you import the file.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Plugins" are add-ons made by other people.</comment></data>
+
+    <data name="Connections_SectionVideo" xml:space="preserve"><value>VIDEO</value>
+        <comment>Small heading above the setting about downloading music videos. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Connections_DownloadVideos" xml:space="preserve"><value>Download linked videos</value>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to a music video. Also its accessible name.</comment></data>
+    <data name="Connections_DownloadVideosDescription" xml:space="preserve"><value>When a song's metadata links to a video and you choose Video for it, the video is downloaded and kept on this computer: at most 500 MB each and 2 GB in all, removing those watched longest ago. The website a video comes from can see your address and that you played this song.</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Video" is the same word as on the Song / Video switch.</comment></data>
 
     <!-- Settings: Connections, Last.fm -->
     <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>

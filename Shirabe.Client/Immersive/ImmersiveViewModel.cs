@@ -40,10 +40,21 @@ public partial class ImmersiveViewModel : ViewModelBase
             if (e.PropertyName == nameof(AppSettings.ImmersiveVideo)) OnPanelChanged();
             if (e.PropertyName == nameof(AppSettings.VideoHardwareDecoding) && Video is not null)
                 Video.HardwareDecoding = settings.VideoHardwareDecoding; // from the next time a video is opened
+            if (e.PropertyName == nameof(AppSettings.DownloadVideosEnabled) && Video is not null)
+            {
+                Video.DownloadLinks = settings.DownloadVideosEnabled;
+                OnPanelChanged();
+            }
         };
         if (Video is not null)
         {
             Video.HardwareDecoding = settings.VideoHardwareDecoding;
+            Video.DownloadLinks = settings.DownloadVideosEnabled;
+            Video.DownloadChanged += (_, _) => OnUiThread(() =>
+            {
+                OnPropertyChanged(nameof(DownloadText));
+                OnPropertyChanged(nameof(IsDownloadShown));
+            });
             Video.VideoChanged += (_, _) => OnUiThread(() => SetVideoFailed(false));
             Video.Failed += (_, reason) => OnUiThread(() =>
             {
@@ -61,7 +72,7 @@ public partial class ImmersiveViewModel : ViewModelBase
                 or nameof(PlayerViewModel.CurrentTrack))
                 Presentation = Present();
         };
-        RefreshOnLanguageChange(nameof(FullScreenText), nameof(LyricsText));
+        RefreshOnLanguageChange(nameof(FullScreenText), nameof(LyricsText), nameof(DownloadText));
     }
 
     public PlayerViewModel Player { get; }
@@ -76,11 +87,23 @@ public partial class ImmersiveViewModel : ViewModelBase
 
     public IVideoPlayer? Video => Player.Video;
 
-    /// <summary>The song has a video, so there is a choice between it and the cover.</summary>
-    public bool HasVideo => !_videoFailed && Video?.Video is not null;
+    /// <summary>The song has a video, or one to download, so there is a choice between it and the cover.</summary>
+    public bool HasVideo => !_videoFailed && (Video?.Video is not null || Video?.Downloadable == true);
 
-    /// <summary>The video is chosen and there is one: it fills the view in place of the cover.</summary>
-    public bool IsVideoShown => HasVideo && _settings.ImmersiveVideo;
+    /// <summary>Video is the chosen half of the switch.</summary>
+    public bool IsVideoChosen => HasVideo && _settings.ImmersiveVideo;
+
+    /// <summary>The video is chosen and on this computer: it fills the view in place of the cover.</summary>
+    public bool IsVideoShown => IsVideoChosen && Video?.Video is not null;
+
+    /// <summary>What is said while the chosen video is on its way; null when none is.</summary>
+    public string? DownloadText => IsVideoChosen && Video?.Downloading is { } done
+        ? done > 0
+            ? Loc.Get("Immersive_VideoDownloadingPercent", (int)Math.Round(done * 100))
+            : Loc.Get("Immersive_VideoDownloading")
+        : null;
+
+    public bool IsDownloadShown => DownloadText is not null;
 
     /// <summary>Pictures are being drawn: not while immersive mode is closed.</summary>
     public bool IsVideoRunning => IsOpen && IsVideoShown;
@@ -158,7 +181,8 @@ public partial class ImmersiveViewModel : ViewModelBase
                      nameof(Panel), nameof(EffectivePanel), nameof(HasPanel), nameof(IsLyricsShown),
                      nameof(IsQueueShown), nameof(IsDetailsShown),
                      nameof(IsLyricsChosen), nameof(IsLyricsMissing), nameof(LyricsText), nameof(HasVideo),
-                     nameof(IsVideoShown), nameof(IsVideoRunning), nameof(IsBackdropShown), nameof(Caption)
+                     nameof(IsVideoShown), nameof(IsVideoRunning), nameof(IsBackdropShown), nameof(Caption),
+                     nameof(IsVideoChosen), nameof(DownloadText), nameof(IsDownloadShown)
                  ])
             OnPropertyChanged(property);
     }

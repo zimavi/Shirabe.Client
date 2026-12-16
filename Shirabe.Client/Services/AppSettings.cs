@@ -63,6 +63,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool DownloadArtworkEnabled { get; set; } = true;
 
+    /// <summary>Download the video that a song's metadata links to, when Video is chosen for it (the host sees the user's address).</summary>
+    [ObservableProperty]
+    public partial bool DownloadVideosEnabled { get; set; } = true;
+
     /// <summary>Ask GitHub, once at startup, whether a newer version has been released (see <see cref="UpdateNotifier"/>).</summary>
     [ObservableProperty]
     public partial bool CheckForUpdatesEnabled { get; set; } = true;
