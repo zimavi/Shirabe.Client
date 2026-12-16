@@ -39,6 +39,12 @@ public partial class SongDetailsViewModel : ViewModelBase
         _player = player;
         _store = store;
         player.TrackLoaded += (_, _) => _ = RefreshAsync();
+        if (player.Video is not null)
+            player.Video.VideoChanged += (_, _) => OnUiThread(() =>
+            {
+                // Not while the fields are still those of the song before.
+                if (_player.CurrentTrack?.RecordingId == _fieldsOf) Show();
+            });
         Loc.Instance.LanguageChanged += (_, _) => OnUiThread(Show);
     }
 
@@ -97,6 +103,8 @@ public partial class SongDetailsViewModel : ViewModelBase
     {
         var track = _player.CurrentTrack;
         Rows = track is null ? [] : [.. Describe(track)];
+        if (track is not null && _player.Video?.UnplayableFile is { } file)
+            Rows = [.. Rows, Row("Details_Video", Loc.Get("Details_VideoUnplayable", file))];
         Fields =
         [
             .. _fields.OrderBy(f => f.Definition.DisplayName, StringComparer.CurrentCultureIgnoreCase)

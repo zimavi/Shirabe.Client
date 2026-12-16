@@ -9,6 +9,8 @@ internal sealed class FakeVideoPlayer : IVideoPlayer
 
     public VideoDetails? Video { get; private set; }
 
+    public string? UnplayableFile { get; private set; }
+
     public bool Active { get; private set; }
 
     public int MaxWidth { get; set; }
@@ -27,9 +29,9 @@ internal sealed class FakeVideoPlayer : IVideoPlayer
     public event EventHandler<string>? Failed;
 
     /// <summary>Says that the loaded source turned out to have this video, or none.</summary>
-    public void Show(VideoDetails? video)
+    public void Show(VideoDetails? video, string? unplayable = null)
     {
-        Video = video;
+        (Video, UnplayableFile) = (video, unplayable);
         VideoChanged?.Invoke(this, EventArgs.Empty);
     }
 

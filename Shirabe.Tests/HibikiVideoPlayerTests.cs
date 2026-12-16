@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Shirabe.Audio;
 using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
+using Shirabe.Library;
 
 using Xunit;
 
@@ -15,6 +16,7 @@ namespace Shirabe.Tests;
 public class HibikiVideoPlayerTests : IDisposable
 {
     private readonly List<string> _files = [];
+    private readonly List<string> _folders = [];
     private readonly FakeAudioPlayer _audio = new();
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -26,6 +28,7 @@ public class HibikiVideoPlayerTests : IDisposable
     public void Dispose()
     {
         foreach (var file in _files) File.Delete(file);
+        foreach (var folder in _folders) Directory.Delete(folder, recursive: true);
     }
 
     [Fact]
@@ -156,6 +159,68 @@ public class HibikiVideoPlayerTests : IDisposable
         Assert.NotNull(video.Video);
         using var frame = await NextAsync(video, TimeSpan.Zero);
         Assert.True(IsRed(frame));
+    }
+
+    // A song in a folder of its own: "good" is the clip, "bad" a file with no picture to be had.
+    private string Song(params (string Name, bool Good)[] files)
+    {
+        var folder = Directory.CreateTempSubdirectory("shirabe-video-").FullName;
+        _folders.Add(folder);
+        foreach (var (name, good) in files)
+            File.Copy(Fixture(good ? "video.webm" : "a1.flac"), Path.Combine(folder, name));
+        return Path.Combine(folder, "song.flac");
+    }
+
+    [Fact]
+    public void The_video_files_of_a_song_bear_its_name_and_come_in_a_fixed_order()
+    {
+        var song = Song(("song.flac", false), ("song.ogv", true), ("song.mp4", true), ("song.webm", true),
+            ("song.mkv", true), ("song.mov", true), ("song.m4v", true), ("other.webm", true), ("song.avi", true));
+
+        var found = LocalVideoSource.Beside(new LocalFileSource(song));
+
+        Assert.Equal(["song.webm", "song.mkv", "song.mp4", "song.m4v", "song.mov", "song.ogv"],
+            found.Select(file => Path.GetFileName(file.Path)));
+    }
+
+    [Fact]
+    public async Task A_video_beside_the_song_is_shown_in_place_of_the_one_inside()
+    {
+        // The song has a video of its own: which one is decoded shows in which file is held.
+        var song = Song(("song.flac", true), ("song.mkv", true));
+        using var video = new HibikiVideoPlayer(_audio, LocalVideoSource.Beside);
+        await video.SetActiveAsync(true);
+
+        await video.LoadAsync(new LocalFileSource(song), Token);
+
+        Assert.NotNull(video.Video);
+        Assert.Null(video.UnplayableFile);
+        Assert.False(CanBeWritten(Path.ChangeExtension(song, ".mkv")));
+        Assert.True(CanBeWritten(song));
+    }
+
+    [Fact]
+    public async Task A_file_beside_that_cannot_be_played_is_named_and_the_next_one_tried()
+    {
+        using var video = new HibikiVideoPlayer(_audio, LocalVideoSource.Beside);
+
+        await video.LoadAsync(new LocalFileSource(Song(("song.flac", false), ("song.webm", false))), Token);
+        Assert.Null(video.Video);
+        Assert.Equal("song.webm", video.UnplayableFile);
+
+        // The one inside the song stands in, and the file is still named.
+        await video.LoadAsync(new LocalFileSource(Song(("song.flac", true), ("song.webm", false))), Token);
+        Assert.NotNull(video.Video);
+        Assert.Equal("song.webm", video.UnplayableFile);
+
+        // Another file beside that works: nothing to complain of.
+        await video.LoadAsync(
+            new LocalFileSource(Song(("song.flac", false), ("song.webm", false), ("song.mkv", true))), Token);
+        Assert.NotNull(video.Video);
+        Assert.Null(video.UnplayableFile);
+
+        await video.LoadAsync(null, Token);
+        Assert.Null(video.Video);
     }
 
     private static bool CanBeWritten(string path)

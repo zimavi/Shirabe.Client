@@ -9,7 +9,10 @@ namespace Shirabe.Audio;
 /// <see cref="IVideoPlayer"/> over Hibiki's video decoder, on the audio player's clock. A source is probed when loaded and
 /// opened only while <see cref="Active"/>; each takes a stream of its own, beside the one the audio reads.
 /// </summary>
-public sealed class HibikiVideoPlayer(IAudioPlayer audio) : IVideoPlayer
+/// <param name="beside">The files that may hold a source's video in its place, most preferred first. Null: none.</param>
+public sealed class HibikiVideoPlayer(
+    IAudioPlayer audio,
+    Func<IMediaSource, IReadOnlyList<LocalFileSource>>? beside = null) : IVideoPlayer
 {
     private readonly SemaphoreSlim _gate = new(1, 1); // one load or switch at a time
     private readonly Lock _decoderLock = new();
@@ -19,6 +22,8 @@ public sealed class HibikiVideoPlayer(IAudioPlayer audio) : IVideoPlayer
     private bool _disposed;
 
     public VideoDetails? Video { get; private set; }
+
+    public string? UnplayableFile { get; private set; }
 
     public bool Active { get; private set; }
 
@@ -50,12 +55,12 @@ public sealed class HibikiVideoPlayer(IAudioPlayer audio) : IVideoPlayer
             SetVideo(null);
             if (source is null || loading.IsCancellationRequested) return;
 
-            var info = await Task.Run(() => ProbeAsync(source, loading.Token), loading.Token).ConfigureAwait(false);
-            if (info is null) return;
+            var (shown, video, unplayable) =
+                await Task.Run(() => FindAsync(source, loading.Token), loading.Token).ConfigureAwait(false);
 
-            _source = source;
-            SetVideo(new VideoDetails(info.Width, info.Height, info.PixelAspect));
-            if (Active) await OpenDecoderAsync(source, loading.Token).ConfigureAwait(false);
+            _source = shown;
+            SetVideo(video, unplayable);
+            if (Active && shown is not null) await OpenDecoderAsync(shown, loading.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (loading.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
@@ -115,6 +120,33 @@ public sealed class HibikiVideoPlayer(IAudioPlayer audio) : IVideoPlayer
         }
     }
 
+    // The files beside the source in their order, then the source itself: the first that has pictures.
+    private async Task<(IMediaSource? Shown, VideoDetails? Video, string? Unplayable)> FindAsync(IMediaSource source,
+        CancellationToken cancellationToken)
+    {
+        string? unplayable = null;
+        foreach (var file in beside?.Invoke(source) ?? [])
+        {
+            try
+            {
+                if (await ProbeAsync(file, cancellationToken).ConfigureAwait(false) is { } found)
+                    return (file, Details(found), null);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or VideoException)
+            {
+                // Counts as unplayable, like a file with no picture the decoder knows.
+            }
+
+            unplayable ??= Path.GetFileName(file.Path);
+        }
+
+        return await ProbeAsync(source, cancellationToken).ConfigureAwait(false) is { } own
+            ? (source, Details(own), unplayable)
+            : (null, null, unplayable);
+    }
+
+    private static VideoDetails Details(VideoInfo info) => new(info.Width, info.Height, info.PixelAspect);
+
     private static async Task<VideoInfo?> ProbeAsync(IMediaSource source, CancellationToken cancellationToken)
     {
         var stream = await source.OpenReadAsync(cancellationToken).ConfigureAwait(false);
@@ -155,11 +187,11 @@ public sealed class HibikiVideoPlayer(IAudioPlayer audio) : IVideoPlayer
         decoder?.Dispose();
     }
 
-    private void SetVideo(VideoDetails? video)
+    private void SetVideo(VideoDetails? video, string? unplayable = null)
     {
-        if (Video == video) return;
+        if (Video == video && UnplayableFile == unplayable) return;
 
-        Video = video;
+        (Video, UnplayableFile) = (video, unplayable);
         VideoChanged?.Invoke(this, EventArgs.Empty);
     }
 
