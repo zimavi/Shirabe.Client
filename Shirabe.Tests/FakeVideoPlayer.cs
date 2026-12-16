@@ -1,5 +1,6 @@
 using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
+using Shirabe.Metadata;
 
 namespace Shirabe.Tests;
 
@@ -10,6 +11,17 @@ internal sealed class FakeVideoPlayer : IVideoPlayer
     public VideoDetails? Video { get; private set; }
 
     public string? UnplayableFile { get; private set; }
+
+    public bool Downloadable { get; private set; }
+
+    public double? Downloading { get; private set; }
+
+    public bool DownloadFailed { get; private set; }
+
+    public bool DownloadLinks { get; set; }
+
+    /// <summary>The links given with the last load.</summary>
+    public IReadOnlyList<VideoLink> Links { get; private set; } = [];
 
     public bool Active { get; private set; }
 
@@ -26,20 +38,30 @@ internal sealed class FakeVideoPlayer : IVideoPlayer
 
     public event EventHandler? VideoChanged;
 
+    public event EventHandler? DownloadChanged;
+
     public event EventHandler<string>? Failed;
 
     /// <summary>Says that the loaded source turned out to have this video, or none.</summary>
-    public void Show(VideoDetails? video, string? unplayable = null)
+    public void Show(VideoDetails? video, string? unplayable = null, bool downloadable = false, bool failed = false)
     {
-        (Video, UnplayableFile) = (video, unplayable);
+        (Video, UnplayableFile, Downloadable, DownloadFailed) = (video, unplayable, downloadable, failed);
         VideoChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Download(double? done)
+    {
+        Downloading = done;
+        DownloadChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Fail(string reason) => Failed?.Invoke(this, reason);
 
-    public Task LoadAsync(IMediaSource? source, CancellationToken cancellationToken = default)
+    public Task LoadAsync(IMediaSource? source, IReadOnlyList<VideoLink>? links = null,
+        CancellationToken cancellationToken = default)
     {
         Loads.Add(source);
+        Links = links ?? [];
         return Task.CompletedTask;
     }
 

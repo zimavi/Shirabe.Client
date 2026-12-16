@@ -197,15 +197,22 @@
             </Grid>
 
             <!-- Under the title bar, which takes the clicks of the strip above -->
-            <Border x:Name="ViewSwitch" Classes="idle-fades" IsVisible="{Binding HasVideo}" HorizontalAlignment="Center"
-                    VerticalAlignment="Top" Margin="0,44,0,0" Padding="4" CornerRadius="20" Background="#99101012">
-                <UniformGrid Rows="1" MinWidth="200">
-                    <Button Classes="segment" Classes.selected="{Binding !IsVideoShown}" Command="{Binding ShowSongCommand}"
-                            Content="{loc:T Immersive_ViewSong}" />
-                    <Button Classes="segment" Classes.selected="{Binding IsVideoShown}" Command="{Binding ShowVideoCommand}"
-                            Content="{loc:T Immersive_ViewVideo}" />
-                </UniformGrid>
-            </Border>
+            <!-- The switch stays centred; what is said about a download sits to its right -->
+            <Grid x:Name="ViewSwitch" Classes="idle-fades" ColumnDefinitions="*,Auto,*" VerticalAlignment="Top"
+                  Margin="0,44,0,0">
+                <Border Grid.Column="1" IsVisible="{Binding HasVideo}" Padding="4" CornerRadius="20" Background="#99101012">
+                    <UniformGrid Rows="1" MinWidth="200">
+                        <Button Classes="segment" Classes.selected="{Binding !IsVideoChosen}" Command="{Binding ShowSongCommand}"
+                                Content="{loc:T Immersive_ViewSong}" />
+                        <Button Classes="segment" Classes.selected="{Binding IsVideoChosen}" Command="{Binding ShowVideoCommand}"
+                                Content="{loc:T Immersive_ViewVideo}" />
+                    </UniformGrid>
+                </Border>
+                <Border Grid.Column="2" IsVisible="{Binding IsDownloadShown}" HorizontalAlignment="Left"
+                        VerticalAlignment="Center" Margin="8,0" Padding="12,6" CornerRadius="14" Background="#99101012">
+                    <TextBlock Text="{Binding DownloadText}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                </Border>
+            </Grid>
         </Panel>
     </Border>
 </UserControl>

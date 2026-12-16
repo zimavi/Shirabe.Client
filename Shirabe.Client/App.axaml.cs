@@ -369,8 +369,10 @@ public partial class App : Application
                 Loc.Get("Startup_AudioEngine", ex.Message));
         }
 
+        // Downloaded videos are kept beside the library, like artwork.
+        var videos = new VideoCache(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(GetLibraryPath()))!, "video"));
         var playerViewModel = new PlayerViewModel(player, appSettings, new ReplayGainReader(),
-            new HibikiVideoPlayer(player, LocalVideoSource.Beside));
+            new HibikiVideoPlayer(player, LocalVideoSource.Beside, videos));
         // A build made without a Last.fm API key has no client, and so no account to sign in to.
         var lastFm = LastFmClient.FromBuild();
         var account = lastFm is null ? null : CreateLastFmAccount(lastFm);

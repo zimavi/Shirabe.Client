@@ -384,7 +384,7 @@ public partial class PlayerViewModel : ViewModelBase
                 await _player.LoadAsync(source);
                 _planned = null; // releasing dropped it
                 _player.Seek(position);
-                LoadVideo(source);
+                LoadVideo(source, track);
                 SetPosition(position.TotalSeconds);
                 if (wasPlaying) _player.Play();
             }
@@ -729,7 +729,7 @@ public partial class PlayerViewModel : ViewModelBase
         }
 
         Show(item.Track);
-        LoadVideo(source);
+        LoadVideo(source, item.Track);
         TrackLoaded?.Invoke(this, EventArgs.Empty);
         _ = PreloadNextAsync();
     }
@@ -793,7 +793,7 @@ public partial class PlayerViewModel : ViewModelBase
         }
 
         Show(track);
-        LoadVideo(source);
+        LoadVideo(source, track);
         if (play) _player.Play();
         TrackLoaded?.Invoke(this, EventArgs.Empty);
         _ = PreloadNextAsync();
@@ -801,7 +801,7 @@ public partial class PlayerViewModel : ViewModelBase
     }
 
     // Not waited for: the song starts without it, and the video player says itself what goes wrong.
-    private void LoadVideo(IMediaSource source) => _ = _video?.LoadAsync(source);
+    private void LoadVideo(IMediaSource source, TrackSummary track) => _ = _video?.LoadAsync(source, track.Videos);
 
     partial void OnVolumeChanged(double value)
     {

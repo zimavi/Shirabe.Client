@@ -1,8 +1,11 @@
+using System.Text.Json;
+
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
+using Shirabe.Metadata;
 
 using Xunit;
 
@@ -29,6 +32,21 @@ public class PlayerVideoTests
         await player.PlayAsync(Track("B"));
 
         Assert.Equal([null, "A", null, "B"], video.Loads.Select(Name));
+    }
+
+    [Fact]
+    public async Task The_video_is_given_the_links_of_the_song_and_they_outlive_a_restart()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        var video = new FakeVideoPlayer();
+        var player = new PlayerViewModel(new FakeAudioPlayer(), video: video);
+        var track = Track("A") with { Videos = [new VideoLink("https://example.com/a.webm", "Music video")] };
+
+        await player.PlayAsync(track);
+
+        Assert.Equal(track.Videos, video.Links);
+        // The last session is kept as JSON.
+        Assert.Equal(track, JsonSerializer.Deserialize<TrackSummary>(JsonSerializer.Serialize(track)));
     }
 
     [Fact]

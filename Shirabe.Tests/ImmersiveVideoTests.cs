@@ -51,6 +51,38 @@ public class ImmersiveVideoTests
     }
 
     [Fact]
+    public async Task A_linked_video_keeps_the_cover_until_it_has_arrived()
+    {
+        _settings.ImmersiveVideo = true;
+        await OpenASongAsync(withVideo: false);
+        Assert.True(_video.DownloadLinks);
+
+        _video.Show(null, downloadable: true);
+        _video.Download(0);
+        Assert.True(_immersive.HasVideo);
+        Assert.True(_immersive.IsVideoChosen);
+        Assert.False(_immersive.IsVideoShown);
+        Assert.True(_immersive.IsBackdropShown);
+        Assert.Equal("Downloading video…", _immersive.DownloadText);
+
+        _video.Download(0.42);
+        Assert.Equal("Downloading video… 42%", _immersive.DownloadText);
+
+        // On Song nothing is said; the download is left to finish.
+        _immersive.ShowSongCommand.Execute(null);
+        Assert.False(_immersive.IsDownloadShown);
+        _immersive.ShowVideoCommand.Execute(null);
+
+        _video.Download(null);
+        _video.Show(new VideoDetails(640, 360, 1));
+        Assert.True(_immersive.IsVideoShown);
+        Assert.False(_immersive.IsDownloadShown);
+
+        _settings.DownloadVideosEnabled = false;
+        Assert.False(_video.DownloadLinks);
+    }
+
+    [Fact]
     public async Task The_choice_is_kept_in_the_settings_and_decides_what_is_decoded()
     {
         await OpenASongAsync();

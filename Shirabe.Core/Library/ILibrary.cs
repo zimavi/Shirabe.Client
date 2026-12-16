@@ -78,7 +78,8 @@ public sealed record TrackSummary(
     string? LinkLabel = null,
     string? CoverSha256 = null)
 {
-    private readonly ArtistList _artists = new([]);
+    private readonly ValueList<CreditedArtist> _artists = new([]);
+    private readonly ValueList<VideoLink> _videos = new([]);
 
     /// <summary>The place on <see cref="Album"/>, if known.</summary>
     public int? DiscNumber { get; init; }
@@ -92,19 +93,40 @@ public sealed record TrackSummary(
     public IReadOnlyList<CreditedArtist> Artists
     {
         get => _artists;
-        init => _artists = new ArtistList(value);
+        init => _artists = new ValueList<CreditedArtist>(value);
     }
 
-    // Equal when the names are: an ordinary list would make two reads of one song differ.
-    private sealed class ArtistList(IReadOnlyList<CreditedArtist> artists)
-        : ReadOnlyCollection<CreditedArtist>([.. artists]), IEquatable<ArtistList>
+    /// <summary>The <c>https</c> videos a metadata document links to, best first.</summary>
+    public IReadOnlyList<VideoLink> Videos
     {
-        public bool Equals(ArtistList? other) => other is not null && this.SequenceEqual(other);
+        get => _videos;
+        init => _videos = new ValueList<VideoLink>(value);
+    }
 
-        public override bool Equals(object? obj) => Equals(obj as ArtistList);
+    // Equal when the items are: an ordinary list would make two reads of one song differ.
+    private sealed class ValueList<T>(IReadOnlyList<T> items) : ReadOnlyCollection<T>([.. items]), IEquatable<ValueList<T>>
+    {
+        public bool Equals(ValueList<T>? other) => other is not null && this.SequenceEqual(other);
+
+        public override bool Equals(object? obj) => Equals(obj as ValueList<T>);
 
         public override int GetHashCode() => Count;
     }
+}
+
+/// <summary>Videos that metadata documents link to (standard, section 7). Downloading is always the caller's decision.</summary>
+public interface IVideoLinks
+{
+    /// <summary>The path of the video at <paramref name="url"/> if it was downloaded before, else null. Nothing is fetched.</summary>
+    string? Find(string url, string? sha256);
+
+    /// <summary>
+    /// The path of the video, downloading it first unless it was downloaded before; null when it cannot be had (no https,
+    /// a failed or oversized download, a hash that does not match). Whether it can be played is not checked.
+    /// </summary>
+    /// <param name="progress">Told how much has arrived, 0 to 1, when the server says how much there is.</param>
+    Task<string?> FetchAsync(string url, string? sha256, IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default);
 }
 
 /// <summary>

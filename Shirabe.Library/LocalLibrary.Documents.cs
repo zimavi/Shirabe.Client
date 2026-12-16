@@ -85,6 +85,7 @@ public sealed partial class LocalLibrary : IDocumentStore
                 CoverSha256 = said.CoverSha256,
                 LinkUrl = said.LinkUrl,
                 LinkLabel = said.LinkLabel,
+                Videos = said.Videos,
                 // The linked cover wins over the file's own (tags come last), but only once it has been downloaded: listing never fetches.
                 ArtworkPath = said.CoverUrl is { } url && _artwork.Find(CoverKey(url, said.CoverSha256)) is { } cached
                     ? _artwork.PathOf(cached)

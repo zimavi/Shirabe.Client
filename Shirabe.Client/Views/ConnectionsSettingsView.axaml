@@ -30,6 +30,13 @@
                           AutomationProperties.Name="{loc:T Connections_DownloadArtwork}" />
         </views:SettingRow>
 
+        <TextBlock Classes="section" Text="{loc:T Connections_SectionVideo}" Margin="0,12,0,0" />
+        <views:SettingRow Title="{loc:T Connections_DownloadVideos}"
+                          Description="{loc:T Connections_DownloadVideosDescription}">
+            <ToggleSwitch IsChecked="{Binding Settings.DownloadVideosEnabled}"
+                          AutomationProperties.Name="{loc:T Connections_DownloadVideos}" />
+        </views:SettingRow>
+
         <TextBlock Classes="section" Text="{loc:T Connections_SectionUpdates}" Margin="0,12,0,0" />
         <views:SettingRow Title="{loc:T Connections_CheckForUpdates}"
                           Description="{loc:T Connections_CheckForUpdatesDescription}">
