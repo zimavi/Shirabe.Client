@@ -43,6 +43,11 @@ It works fully offline on your own files. No account, no server.
   makes it full screen, and the controls fade away while you only listen. The screen stays on while a song plays there
   (switch it off in Settings → General; not every Linux desktop honours the request, and it is untested on Windows and
   macOS). Esc leaves.
+- **Video.** In immersive mode, a song with a video gets a **Song | Video** switch. Shirabe takes a file with the
+  song's name beside it (`.webm`, `.mkv`, `.mp4`, `.m4v`, `.mov`, `.ogv`), else video inside the song's own file, else a
+  link in its metadata, which it downloads when you choose Video. Only royalty-free formats play (VP8, VP9, AV1 and
+  Theora), so **most `.mp4` music videos, which are H.264, show no picture**. You hear your audio file, not the video's
+  sound, and the two start together. The graphics card does the decoding on Windows and macOS only.
 - **Sound.** Output device, gapless playback and crossfade, playback speed (slowed or sped up, with or without changing
   the pitch), reverb, ReplayGain volume normalization, and a parametric equalizer with presets that can load a headphone
   correction from [AutoEq](https://github.com/jaakkopasanen/AutoEq).
@@ -56,8 +61,8 @@ It works fully offline on your own files. No account, no server.
   off when they move fast. Quiet interface sounds are there too, off until you switch them on and silent while music
   plays. Reduce motion turns the snow off. The snow also reacts to moving the window on Windows, macOS and X11, and under
   Hyprland, Sway (untested) and KDE Plasma; other Wayland desktops cannot tell an app where its window is.
-- **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online or linked from a song's
-  metadata, and a check for new versions.
+- **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online, covers and videos linked
+  from a song's metadata, and a check for new versions.
 - **Plugins.** Add-ons can supply lyrics, covers and song details, follow or control playback, or add a sound effect. A
   plugin asks before it gets a permission, and runs in a sandbox on Windows, Linux (where it needs bubblewrap, unless
   you use the Flatpak) and macOS. No sandbox is perfect: install only plugins from people you trust.
@@ -136,6 +141,8 @@ You can tune the text size, background vocals, break markers and timing in **Set
 - Playlists are kept in the library too, and the covers you choose for them in the `artwork` folder beside it. A song
   whose file is moved, renamed or gone stays in its playlists, greyed out, and works again when the file is back where
   it was. An exported `.m3u8` file carries the songs' paths, and for Shirabe also the description and the chosen cover.
+- Videos downloaded from links are in the `video` folder beside the library, 2 GB at most; those watched longest ago
+  make room.
 - Removing a song from the library never deletes its file. It does erase the song's places in playlists, your own
   details about it and its listening history.
 - Shirabe does not change your audio files, with one exception: if you choose **Write into the audio file** in Studio,
@@ -152,7 +159,7 @@ You can tune the text size, background vocals, break markers and timing in **Set
 | `Shirabe.Client`         | The app's screens and view models (Avalonia)                                      |
 | `Shirabe.Client.Desktop` | The desktop program that starts it, and self-update                               |
 | `Shirabe.Core`           | The small interfaces everything else shares (playback, library, lyrics, metadata) |
-| `Shirabe.Audio`          | Playback, using Hibiki.Audio                                                      |
+| `Shirabe.Audio`          | Playback of sound and video, using Hibiki.Audio                                   |
 | `Shirabe.Library`        | The local library: SQLite, scanning, reading tags                                 |
 | `Shirabe.PluginHost`     | Installing and loading plugins, their permissions and the sandbox                 |
 | `Shirabe.PluginRunner`   | The separate program a sandboxed plugin runs in                                   |
@@ -169,7 +176,8 @@ The metadata format (reading, checking and writing documents) is a package of it
 Shirabe is under the [Apache License 2.0](LICENSE.txt).
 
 Playback uses [Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio), whose native libraries include FFmpeg
-(LGPL 2.1 or later), miniaudio, Signalsmith Stretch and Freeverb. Their notices are in [NOTICE.txt](NOTICE.txt).
+(LGPL 2.1 or later; one build for sound and one for video), dav1d (BSD 2-Clause), miniaudio, Signalsmith Stretch and
+Freeverb. Their notices are in [NOTICE.txt](NOTICE.txt).
 
 Built with [Avalonia](https://avaloniaui.net/), [Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio),
 [ATL](https://github.com/Zeugma440/atldotnet), [Entity Framework Core](https://learn.microsoft.com/ef/core/) and
