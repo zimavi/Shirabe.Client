@@ -35,6 +35,7 @@ public partial class PlayerViewModel : ViewModelBase
     private readonly IReplayGainSource? _replayGain;
     private readonly PlaybackQueue _queue = new();
     private readonly IPreloadingPlayer? _preloader;
+    private readonly IVideoPlayer? _video;
     private readonly ConditionalWeakTable<IMediaSource, QueueItem> _preloaded = [];
     private (QueueItem Item, int Seconds, NormalizationMode Normalization)? _planned; // what the player was told follows
     private Guid? _beingWritten;
@@ -44,9 +45,12 @@ public partial class PlayerViewModel : ViewModelBase
 
     /// <param name="settings">The sound settings to follow. Null (tests): the defaults.</param>
     /// <param name="replayGain">Where normalisation gets its values. Null: songs play as they are.</param>
-    public PlayerViewModel(IAudioPlayer player, AppSettings? settings = null, IReplayGainSource? replayGain = null)
+    /// <param name="video">Kept loaded with whatever the audio has. Null: no video.</param>
+    public PlayerViewModel(IAudioPlayer player, AppSettings? settings = null, IReplayGainSource? replayGain = null,
+        IVideoPlayer? video = null)
     {
         _player = player;
+        _video = video;
         _settings = settings ?? new AppSettings();
         _replayGain = replayGain;
         Volume = player.Volume;
@@ -364,6 +368,7 @@ public partial class PlayerViewModel : ViewModelBase
         var position = _player.Position;
         var wasPlaying = _player.State == PlaybackState.Playing;
         _player.Release();
+        if (_video is not null) await _video.LoadAsync(null); // its file handle, too
         try
         {
             return await action();
@@ -372,9 +377,11 @@ public partial class PlayerViewModel : ViewModelBase
         {
             try
             {
-                await _player.LoadAsync(MediaSources.FromUri(track.MediaUri));
+                var source = MediaSources.FromUri(track.MediaUri);
+                await _player.LoadAsync(source);
                 _planned = null; // releasing dropped it
                 _player.Seek(position);
+                LoadVideo(source);
                 SetPosition(position.TotalSeconds);
                 if (wasPlaying) _player.Play();
             }
@@ -719,6 +726,7 @@ public partial class PlayerViewModel : ViewModelBase
         }
 
         Show(item.Track);
+        LoadVideo(source);
         TrackLoaded?.Invoke(this, EventArgs.Empty);
         _ = PreloadNextAsync();
     }
@@ -756,15 +764,18 @@ public partial class PlayerViewModel : ViewModelBase
         _preloaded.Clear();
         _planned = null;
         if (_preloader is not null) await _preloader.SetNextAsync(null);
+        if (_video is not null) await _video.LoadAsync(null); // the old picture must not follow the new song
 
         float gain;
+        IMediaSource source;
         try
         {
             gain = await GainOfAsync(track);
             // Before loading: a player that changes the gain after it has started decoding ramps to it from the
             // previous song's, so the start of the song would be at the wrong level for a moment.
             _player.Gain = gain;
-            await _player.LoadAsync(MediaSources.FromUri(track.MediaUri));
+            source = MediaSources.FromUri(track.MediaUri);
+            await _player.LoadAsync(source);
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -779,11 +790,15 @@ public partial class PlayerViewModel : ViewModelBase
         }
 
         Show(track);
+        LoadVideo(source);
         if (play) _player.Play();
         TrackLoaded?.Invoke(this, EventArgs.Empty);
         _ = PreloadNextAsync();
         return true;
     }
+
+    // Not waited for: the song starts without it, and the video player says itself what goes wrong.
+    private void LoadVideo(IMediaSource source) => _ = _video?.LoadAsync(source);
 
     partial void OnVolumeChanged(double value)
     {

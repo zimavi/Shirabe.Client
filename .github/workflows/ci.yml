@@ -50,9 +50,9 @@ jobs:
       fail-fast: false # one platform failing must not hide the others
       matrix:
         include:
-          - { os: windows-latest, rid: win-x64, audio: "hibiki_miniaudio.dll hibiki_ffmpeg.dll hibiki_stretch.dll", sandbox: WindowsSandboxTests }
-          - { os: ubuntu-latest, rid: linux-x64, audio: "libhibiki_miniaudio.so libhibiki_ffmpeg.so libhibiki_stretch.so", sandbox: LinuxSandboxTests }
-          - { os: macos-latest, rid: osx-arm64, audio: "libhibiki_miniaudio.dylib libhibiki_ffmpeg.dylib libhibiki_stretch.dylib", sandbox: MacSandboxTests }
+          - { os: windows-latest, rid: win-x64, audio: "hibiki_miniaudio.dll hibiki_ffmpeg.dll hibiki_stretch.dll hibiki_video.dll", sandbox: WindowsSandboxTests }
+          - { os: ubuntu-latest, rid: linux-x64, audio: "libhibiki_miniaudio.so libhibiki_ffmpeg.so libhibiki_stretch.so libhibiki_video.so", sandbox: LinuxSandboxTests }
+          - { os: macos-latest, rid: osx-arm64, audio: "libhibiki_miniaudio.dylib libhibiki_ffmpeg.dylib libhibiki_stretch.dylib libhibiki_video.dylib", sandbox: MacSandboxTests }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:

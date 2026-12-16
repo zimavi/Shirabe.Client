@@ -36,9 +36,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: windows-latest, rid: win-x64, platform: win, audio: "hibiki_miniaudio.dll hibiki_ffmpeg.dll hibiki_stretch.dll" }
-          - { os: ubuntu-latest, rid: linux-x64, platform: linux, audio: "libhibiki_miniaudio.so libhibiki_ffmpeg.so libhibiki_stretch.so" }
-          - { os: macos-latest, rid: osx-arm64, platform: osx, audio: "libhibiki_miniaudio.dylib libhibiki_ffmpeg.dylib libhibiki_stretch.dylib" }
+          - { os: windows-latest, rid: win-x64, platform: win, audio: "hibiki_miniaudio.dll hibiki_ffmpeg.dll hibiki_stretch.dll hibiki_video.dll" }
+          - { os: ubuntu-latest, rid: linux-x64, platform: linux, audio: "libhibiki_miniaudio.so libhibiki_ffmpeg.so libhibiki_stretch.so libhibiki_video.so" }
+          - { os: macos-latest, rid: osx-arm64, platform: osx, audio: "libhibiki_miniaudio.dylib libhibiki_ffmpeg.dylib libhibiki_stretch.dylib libhibiki_video.dylib" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20 # a few minutes is normal; without a limit a hung step holds the runner for six hours
     defaults:
