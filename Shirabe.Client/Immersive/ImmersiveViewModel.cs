@@ -40,6 +40,8 @@ public partial class ImmersiveViewModel : ViewModelBase
             if (e.PropertyName == nameof(AppSettings.ImmersiveVideo)) OnPanelChanged();
             if (e.PropertyName == nameof(AppSettings.VideoHardwareDecoding) && Video is not null)
                 Video.HardwareDecoding = settings.VideoHardwareDecoding; // from the next time a video is opened
+            if (e.PropertyName == nameof(AppSettings.VideoCodecs) && Video is not null)
+                Video.SystemCodecs = settings.VideoCodecs == VideoCodecSource.System; // from the next song
             if (e.PropertyName == nameof(AppSettings.DownloadVideosEnabled) && Video is not null)
             {
                 Video.DownloadLinks = settings.DownloadVideosEnabled;
@@ -49,6 +51,7 @@ public partial class ImmersiveViewModel : ViewModelBase
         if (Video is not null)
         {
             Video.HardwareDecoding = settings.VideoHardwareDecoding;
+            Video.SystemCodecs = settings.VideoCodecs == VideoCodecSource.System;
             Video.DownloadLinks = settings.DownloadVideosEnabled;
             Video.DownloadChanged += (_, _) => OnUiThread(() =>
             {

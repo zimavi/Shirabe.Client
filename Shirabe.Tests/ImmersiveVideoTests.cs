@@ -199,6 +199,16 @@ public class ImmersiveVideoTests
         Assert.False(_video.HardwareDecoding);
     }
 
+    [Fact]
+    public void The_systems_codecs_are_used_unless_only_the_bundled_ones_are_asked_for()
+    {
+        Assert.True(_video.SystemCodecs);
+
+        _settings.VideoCodecs = VideoCodecSource.Bundled;
+
+        Assert.False(_video.SystemCodecs);
+    }
+
     [Theory]
     [InlineData(1600, 900, 0, 0, 1600, 900)] // the same shape
     [InlineData(1000, 900, 0, 168.75, 1000, 562.5)] // bars above and below
