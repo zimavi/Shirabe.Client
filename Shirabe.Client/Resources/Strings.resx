@@ -1274,4 +1274,10 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Button on a search result: shows what applying it would change, before anything is changed.</comment></data>
     <data name="Properties_FoundBy" xml:space="preserve"><value>From {0}</value>
         <comment>Line under a search result. {0} is the name of the plugin that found it.</comment></data>
+    <data name="Changelog_Title" xml:space="preserve"><value>What's new</value>
+        <comment>Title of the dialog that lists the changes of new versions, shown after an update. The list itself is in English.</comment></data>
+    <data name="Changelog_ReleasePage" xml:space="preserve"><value>Open release page</value>
+        <comment>Button of the "What's new" dialog: opens the web page of the newest release in the browser.</comment></data>
+    <data name="Changelog_Close" xml:space="preserve"><value>Close</value>
+        <comment>Button that closes the "What's new" dialog. A verb.</comment></data>
 </root>

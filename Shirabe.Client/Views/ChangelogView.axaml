@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:services="using:Shirabe.Client.Services"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="600"
+             x:Class="Shirabe.Client.Views.ChangelogView"
+             x:DataType="vm:ChangelogViewModel">
+    <!-- Shown over the whole shell (see MainView), like the playlist dialog. Escape closes it there. -->
+    <Border Width="560" MaxHeight="600" Margin="0,48" Background="{DynamicResource SidebarBrush}"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusMedium}" Padding="24,20">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{loc:T Changelog_Title}" FontSize="20" FontWeight="SemiBold"
+                       Margin="0,0,0,12" />
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
+                        Margin="0,16,0,0">
+                <Button Classes="quiet" Content="{loc:T Changelog_ReleasePage}" Padding="14,8"
+                        Click="OnOpenReleasePage" />
+                <Button x:Name="CloseButton" Classes="accent" Content="{loc:T Changelog_Close}"
+                        Command="{Binding CancelCommand}" />
+            </StackPanel>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Releases}" Margin="0,0,16,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="services:ChangelogRelease">
+                            <StackPanel Margin="0,0,0,16">
+                                <TextBlock Text="{Binding Version}" FontSize="16" FontWeight="SemiBold" />
+                                <ItemsControl ItemsSource="{Binding Lines}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="services:ChangelogLine">
+                                            <Panel>
+                                                <TextBlock Text="{Binding Text}" IsVisible="{Binding IsHeading}"
+                                                           FontWeight="SemiBold" Margin="0,10,0,4"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <Grid ColumnDefinitions="16,*" IsVisible="{Binding IsChange}"
+                                                      Margin="0,2">
+                                                    <TextBlock Text="•" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Text}"
+                                                               TextWrapping="Wrap" />
+                                                </Grid>
+                                            </Panel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -10,7 +10,7 @@ namespace Shirabe.Client.ViewModels;
 /// <summary>
 /// The dialog that creates a playlist or edits its name, description and cover. Nothing is stored until Save.
 /// </summary>
-public partial class PlaylistEditorViewModel : ViewModelBase
+public partial class PlaylistEditorViewModel : DialogViewModel
 {
     private static readonly string[] PicturePatterns = ["*.jpg", "*.jpeg", "*.png", "*.gif", "*.bmp", "*.webp"];
 
@@ -63,11 +63,8 @@ public partial class PlaylistEditorViewModel : ViewModelBase
     private bool CanRemovePicture() =>
         _chosenPicture is not null || (!_removePicture && _playlist?.HasCustomCover == true);
 
-    /// <summary>The playlist was stored; carries its id. Raised after <see cref="Closed"/>.</summary>
+    /// <summary>The playlist was stored; carries its id. Raised after <see cref="DialogViewModel.Closed"/>.</summary>
     public event EventHandler<Guid>? Saved;
-
-    /// <summary>The dialog is done, saved or not.</summary>
-    public event EventHandler? Closed;
 
     [RelayCommand]
     private async Task ChoosePictureAsync()
@@ -123,14 +120,13 @@ public partial class PlaylistEditorViewModel : ViewModelBase
             return;
         }
 
-        Closed?.Invoke(this, EventArgs.Empty);
+        Close();
         Saved?.Invoke(this, id);
     }
 
-    [RelayCommand]
-    private void Cancel()
+    protected override void Cancel()
     {
-        Closed?.Invoke(this, EventArgs.Empty);
+        Close();
         // A new playlist whose picture or description failed is there all the same, and the pages have to show it.
         if (_createdId is { } id) Saved?.Invoke(this, id);
     }

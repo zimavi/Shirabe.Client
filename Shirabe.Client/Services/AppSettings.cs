@@ -76,6 +76,14 @@ public partial class AppSettings : ObservableObject
     [JsonConverter(typeof(JsonStringEnumConverter<UpdateChannel>))]
     public partial UpdateChannel UpdateChannel { get; set; }
 
+    /// <summary>Show what changed on the first start after an update (see <see cref="Changelog"/>).</summary>
+    [ObservableProperty]
+    public partial bool ShowChangelogAfterUpdate { get; set; } = true;
+
+    /// <summary>The version that ran last; null before this was remembered.</summary>
+    [ObservableProperty]
+    public partial string? LastRunVersion { get; set; }
+
     /// <summary>The order of the Albums page.</summary>
     [ObservableProperty]
     [JsonConverter(typeof(JsonStringEnumConverter<AlbumSort>))]
