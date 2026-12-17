@@ -25,9 +25,12 @@ public partial class StudioEditorViewModel : ViewModelBase
     /// <param name="store">Where documents are written for a song. Null: documents can only be saved as files.</param>
     /// <param name="library">The songs a target can be chosen from. Null: the target cannot be changed.</param>
     /// <param name="heading">What is being edited, in a few words.</param>
+    /// <param name="file">The file that holds this document and nothing else, with its content as it was read.</param>
     public StudioEditorViewModel(
-        IFilePicker picker, IDocumentStore? store, ILibrary? library, string heading, string json, TrackSummary? target)
+        IFilePicker picker, IDocumentStore? store, ILibrary? library, string heading, string json, TrackSummary? target,
+        (string Path, string Content)? file = null)
     {
+        (_filePath, _onDisk) = (file?.Path, file?.Content);
         _picker = picker;
         _store = store;
         _library = library;
@@ -35,7 +38,23 @@ public partial class StudioEditorViewModel : ViewModelBase
         Target = target;
         Text = json; // validated at once
         IsAdvanced = Form is null; // what the form cannot show can still be fixed as JSON
+        _saved = Normalized();
     }
+
+    private readonly string? _filePath;
+    private string? _onDisk;
+    private string _saved;
+
+    /// <summary>Whether there is a file for "Save" to write back to.</summary>
+    public bool HasFile => _filePath is not null;
+
+    /// <summary>Something was changed that no save has written yet.</summary>
+    public bool HasUnsavedChanges => Normalized() != _saved;
+
+    /// <summary>The file was written back, with this content.</summary>
+    public event EventHandler<string>? SavedBack;
+
+    private string Normalized() => TryGetDocument(out var document) ? document.ToJson() : Text;
 
     /// <summary>The same document as fields. Null while the text is not one document.</summary>
     [ObservableProperty]
@@ -95,8 +114,8 @@ public partial class StudioEditorViewModel : ViewModelBase
 
     /// <summary>The text is one document and breaks no rule of the standard: it can be saved.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveAsFileCommand), nameof(SaveAsSidecarCommand), nameof(StartEmbedCommand),
-        nameof(ApplyToLibraryCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsFileCommand), nameof(SaveAsSidecarCommand),
+        nameof(StartEmbedCommand), nameof(ApplyToLibraryCommand))]
     public partial bool IsValid { get; set; }
 
     [ObservableProperty]
@@ -199,6 +218,40 @@ public partial class StudioEditorViewModel : ViewModelBase
         if (TryGetDocument(out var document)) Text = document.ToJson();
     }
 
+    private bool CanSaveBack() => IsValid && _filePath is not null;
+
+    /// <summary>Writes the document back to the file it was opened from.</summary>
+    [RelayCommand(CanExecute = nameof(CanSaveBack))]
+    private async Task SaveAsync()
+    {
+        if (!TryGetDocument(out var document) || _filePath is null) return;
+
+        Notice = null;
+        Error = null;
+        var temp = $"{_filePath}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            // Written since it was read (another layer merged into a sidecar, say): overwriting would lose that.
+            if (File.Exists(_filePath) && await File.ReadAllTextAsync(_filePath) != _onDisk)
+            {
+                Error = Loc.Get("Studio_FileChanged");
+                return;
+            }
+
+            var json = document.ToJson();
+            await File.WriteAllTextAsync(temp, json); // whole, or the old file stays
+            File.Move(temp, _filePath, overwrite: true);
+            (_onDisk, _saved) = (json, json);
+            Notice = Loc.Get("Studio_Saved", _filePath);
+            SavedBack?.Invoke(this, json);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            File.Delete(temp);
+            Error = Loc.Get("Studio_SaveFailed", _filePath, ex.Message);
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(IsValid))]
     private async Task SaveAsFileAsync()
     {
@@ -215,12 +268,20 @@ public partial class StudioEditorViewModel : ViewModelBase
         Error = null;
         try
         {
-            await File.WriteAllTextAsync(path, document.ToJson());
-            Notice = $"Saved to {path}";
+            var json = document.ToJson();
+            await File.WriteAllTextAsync(path, json);
+            _saved = json;
+            if (_filePath is not null && Path.GetFullPath(path) == Path.GetFullPath(_filePath))
+            {
+                _onDisk = json;
+                SavedBack?.Invoke(this, json);
+            }
+
+            Notice = Loc.Get("Studio_Saved", path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Error = $"Could not write {path}: {ex.Message}";
+            Error = Loc.Get("Studio_SaveFailed", path, ex.Message);
         }
     }
 
@@ -257,6 +318,7 @@ public partial class StudioEditorViewModel : ViewModelBase
         try
         {
             Notice = await _store.WriteToFileAsync(Target.RecordingId, document, origin);
+            _saved = document.ToJson();
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FileNotFoundException
                                        or IOException or UnauthorizedAccessException)

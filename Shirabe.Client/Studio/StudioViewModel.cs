@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
@@ -67,6 +68,8 @@ public partial class StudioViewModel(IFilePicker filePicker, ILibrary? library =
     /// <summary>Opens and checks the documents in a file. A file that cannot be read is reported, never thrown.</summary>
     public async Task OpenPathAsync(string path)
     {
+        if (HasUnsavedWork()) return;
+
         Error = null;
         try
         {
@@ -84,9 +87,11 @@ public partial class StudioViewModel(IFilePicker filePicker, ILibrary? library =
                 return;
             }
 
+            Editor = null;
             FilePath = path;
-            var canApply = library is not null && documents is not null;
-            Documents = [.. found.Select(d => new StudioDocumentViewModel(d, canApply))];
+            _fileText = json;
+            Documents = [.. found.Select(Card)];
+            if (Documents.Count == 1) EditDocument(Documents[0]); // nothing to choose from
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -101,6 +106,8 @@ public partial class StudioViewModel(IFilePicker filePicker, ILibrary? library =
     [RelayCommand]
     private async Task NewDocumentAsync()
     {
+        if (HasUnsavedWork()) return;
+
         if (library is null)
         {
             OpenEditor(DocumentTemplates.New(Guid.NewGuid(), "personal", DateTime.UtcNow).ToJson(), null,
@@ -133,18 +140,51 @@ public partial class StudioViewModel(IFilePicker filePicker, ILibrary? library =
         Picking = picker;
     }
 
-    /// <summary>Edits an opened document in the editor. (Saving it does not change the file it was opened from.)</summary>
+    /// <summary>
+    /// Edits an opened document in the editor. "Save" writes back to the file only when this is all the file holds.
+    /// </summary>
     [RelayCommand]
     private void EditDocument(StudioDocumentViewModel? document)
     {
-        if (document is not null) OpenEditor(document.Json, null, $"Editing: {document.Heading}");
+        if (document is null) return;
+
+        (string, string)? file = Documents is [var only] && ReferenceEquals(only, document) && FilePath is { } path
+            ? (path, _fileText)
+            : null;
+        OpenEditor(document.Json, null, Loc.Get("Studio_Editing", document.Heading), file);
+    }
+
+    private string _fileText = "";
+
+    private StudioDocumentViewModel Card(MetadataDocument document) =>
+        new(document, library is not null && documents is not null);
+
+    private bool HasUnsavedWork()
+    {
+        if (Editor is not { HasUnsavedChanges: true }) return false;
+
+        Error = Loc.Get("Studio_Unsaved");
+        return true;
     }
 
     /// <summary>Opens the editor on a document. Also how the properties dialog hands over a document of a song.</summary>
-    public void OpenEditor(string json, TrackSummary? target, string heading)
+    public void OpenEditor(string json, TrackSummary? target, string heading, (string Path, string Content)? file = null)
     {
-        var editor = new StudioEditorViewModel(filePicker, documents, library, heading, json, target);
-        editor.Closed += (_, _) => Editor = null;
+        if (HasUnsavedWork()) return;
+
+        var editor = new StudioEditorViewModel(filePicker, documents, library, heading, json, target, file);
+        editor.Closed += (_, _) =>
+        {
+            Editor = null;
+            Error = null;
+            if (!HasDocuments) FilePath = null;
+        };
+        // The card behind the editor shows what the file holds now.
+        editor.SavedBack += (_, content) =>
+        {
+            _fileText = content;
+            if (MetadataDocument.TryParseFile(content, out var saved, out string? _)) Documents = [.. saved.Select(Card)];
+        };
         Editor = editor;
     }
 

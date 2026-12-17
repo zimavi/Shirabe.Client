@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="using:Shirabe.Client.Localization"
              xmlns:studio="using:Shirabe.Client.Studio"
              xmlns:meta="using:Shirabe.Metadata"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="500"
@@ -17,14 +18,18 @@
     <Grid RowDefinitions="Auto,Auto,*" Margin="32,16,32,0">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
             <StackPanel Grid.Column="0" Spacing="2">
-                <TextBlock Classes="page-title" Text="Studio" />
-                <TextBlock Text="Check and read Shirabe metadata. Everything stays on this computer."
+                <TextBlock Classes="page-title" Text="{loc:T Nav_Studio}" />
+                <TextBlock Text="{loc:T Studio_Subtitle}" TextWrapping="Wrap"
                            Foreground="{DynamicResource TextSecondaryBrush}" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button Classes="quiet" Content="New document..." Padding="14,8" Command="{Binding NewDocumentCommand}" />
-                <Button Classes="accent" Content="Open a document..." Command="{Binding OpenCommand}" />
-            </StackPanel>
+            <Button Grid.Column="1" Classes="accent" Content="{loc:T Studio_FileMenu}" VerticalAlignment="Center">
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem Header="{loc:T Studio_NewDocument}" Command="{Binding NewDocumentCommand}" />
+                        <MenuItem Header="{loc:T Studio_OpenDocument}" Command="{Binding OpenCommand}" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
         </Grid>
 
         <StackPanel Grid.Row="1" Spacing="4" Margin="0,12,0,0">
@@ -57,13 +62,13 @@
                                     </ItemsControl>
 
                                     <StackPanel Spacing="6" IsVisible="{Binding HasProblems}">
-                                        <TextBlock Classes="section" Text="PROBLEMS" />
+                                        <TextBlock Classes="section" Text="{loc:T Studio_Problems}" />
                                         <ItemsControl ItemsSource="{Binding Problems}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="meta:DocumentProblem">
                                                     <Grid ColumnDefinitions="70,*" Margin="0,3">
-                                                        <TextBlock Classes="status-bad" Text="Error" FontWeight="SemiBold" IsVisible="{Binding IsError}" />
-                                                        <TextBlock Classes="severity-warning" Text="Warning" FontWeight="SemiBold" IsVisible="{Binding !IsError}" />
+                                                        <TextBlock Classes="status-bad" Text="{loc:T Studio_Error}" FontWeight="SemiBold" IsVisible="{Binding IsError}" />
+                                                        <TextBlock Classes="severity-warning" Text="{loc:T Studio_Warning}" FontWeight="SemiBold" IsVisible="{Binding !IsError}" />
                                                         <StackPanel Grid.Column="1" Spacing="1">
                                                             <SelectableTextBlock Text="{Binding Path}" FontFamily="Consolas, Menlo, monospace" FontSize="12" />
                                                             <SelectableTextBlock Text="{Binding Message}" TextWrapping="Wrap"
@@ -75,16 +80,16 @@
                                         </ItemsControl>
                                     </StackPanel>
 
-                                    <Button Classes="accent" Content="Apply to a song..." HorizontalAlignment="Left"
+                                    <Button Classes="accent" Content="{loc:T Studio_ApplyToSong}" HorizontalAlignment="Left"
                                             IsVisible="{Binding CanApply}"
                                             Command="{Binding $parent[ItemsControl].((studio:StudioViewModel)DataContext).ApplyToSongCommand}"
                                             CommandParameter="{Binding}" />
 
-                                    <Button Classes="quiet" Content="Edit..." HorizontalAlignment="Left" Padding="14,8"
+                                    <Button Classes="quiet" Content="{loc:T Studio_Edit}" HorizontalAlignment="Left" Padding="14,8"
                                             Command="{Binding $parent[ItemsControl].((studio:StudioViewModel)DataContext).EditDocumentCommand}"
                                             CommandParameter="{Binding}" />
 
-                                    <Expander Header="The document (JSON)">
+                                    <Expander Header="{loc:T Studio_Json}">
                                         <ScrollViewer MaxHeight="360" HorizontalScrollBarVisibility="Auto">
                                             <SelectableTextBlock Text="{Binding Json}" FontFamily="Consolas, Menlo, monospace" FontSize="12"
                                                                  Margin="0,8,0,0" />
@@ -102,8 +107,8 @@
             <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowEmptyState}">
                 <PathIcon Data="{DynamicResource Icon.Studio}" Width="40" Height="40"
                           Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
-                <TextBlock Text="Open a metadata document" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                <TextBlock Text="Studio checks a .shirabe.json file against the Shirabe Metadata Format and shows what is in it."
+                <TextBlock Text="{loc:T Studio_EmptyTitle}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:T Studio_EmptyText}"
                            Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="460"
                            TextAlignment="Center" />
             </StackPanel>

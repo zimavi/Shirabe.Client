@@ -1440,4 +1440,38 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Studio: error when adding a custom field without a name.</comment></data>
     <data name="Studio_FieldExists" xml:space="preserve"><value>A field called "{0}" already exists.</value>
         <comment>Studio: error when adding a custom field. {0} is the name typed.</comment></data>
+    <data name="Studio_Subtitle" xml:space="preserve"><value>Write and check Shirabe metadata. Everything stays on this computer.</value>
+        <comment>Studio: line under the page title.</comment></data>
+    <data name="Studio_FileMenu" xml:space="preserve"><value>File ▾</value>
+        <comment>Studio: button that opens the menu with New and Open. Keep the small triangle.</comment></data>
+    <data name="Studio_NewDocument" xml:space="preserve"><value>New document...</value>
+        <comment>Studio: menu entry that starts a new metadata document.</comment></data>
+    <data name="Studio_OpenDocument" xml:space="preserve"><value>Open a document...</value>
+        <comment>Studio: menu entry that opens a metadata file.</comment></data>
+    <data name="Studio_Problems" xml:space="preserve"><value>PROBLEMS</value>
+        <comment>Studio: small heading above the list of mistakes in a document, in capitals.</comment></data>
+    <data name="Studio_ApplyToSong" xml:space="preserve"><value>Apply to a song...</value>
+        <comment>Studio: button that adds the document to a song of the library.</comment></data>
+    <data name="Studio_Edit" xml:space="preserve"><value>Edit...</value>
+        <comment>Studio: button that opens a document in the editor. A verb.</comment></data>
+    <data name="Studio_Json" xml:space="preserve"><value>The document (JSON)</value>
+        <comment>Studio: heading of a part that unfolds with the raw text of the document.</comment></data>
+    <data name="Studio_EmptyTitle" xml:space="preserve"><value>Open a metadata document</value>
+        <comment>Studio: title shown while nothing is open.</comment></data>
+    <data name="Studio_EmptyText" xml:space="preserve"><value>Studio edits .shirabe.json files and checks them against the Shirabe Metadata Format.</value>
+        <comment>Studio: text shown while nothing is open. Keep ".shirabe.json" as written.</comment></data>
+    <data name="Studio_Editing" xml:space="preserve"><value>Editing: {0}</value>
+        <comment>Studio: heading of the editor. {0} is the title of the document.</comment></data>
+    <data name="Studio_Unsaved" xml:space="preserve"><value>Save or close the document you are editing first: it has changes that are not saved.</value>
+        <comment>Studio: error when the person opens or creates another document while the current one has unsaved changes.</comment></data>
+    <data name="Studio_SaveMenu" xml:space="preserve"><value>Save ▾</value>
+        <comment>Studio: button that opens the menu of ways to save. Keep the small triangle.</comment></data>
+    <data name="Studio_Save" xml:space="preserve"><value>Save</value>
+        <comment>Studio: menu entry that writes the document back to the file it was opened from. A verb.</comment></data>
+    <data name="Studio_Saved" xml:space="preserve"><value>Saved to {0}</value>
+        <comment>Studio: shown after saving. {0} is the file path.</comment></data>
+    <data name="Studio_SaveFailed" xml:space="preserve"><value>Could not write {0}: {1}</value>
+        <comment>Studio: error. {0} is the file path, {1} is the reason from the system.</comment></data>
+    <data name="Studio_FileChanged" xml:space="preserve"><value>The file has changed since it was opened, so it was not overwritten. Use "Save as file..." or open it again.</value>
+        <comment>Studio: error when saving back to a file that something else has written. "Save as file..." is the menu entry.</comment></data>
 </root>

@@ -9,8 +9,9 @@
              x:Class="Shirabe.Client.Studio.StudioEditorView"
              x:DataType="studio:StudioEditorViewModel">
     <Panel>
+        <Grid RowDefinitions="*,Auto">
         <ScrollViewer>
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,12,12,16">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,12,12,8">
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                 <TextBlock Text="{Binding Heading}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 <Button Grid.Column="1" Classes="quiet" Content="{loc:T Studio_CloseEditor}" Padding="14,8" Command="{Binding CloseCommand}" />
@@ -63,7 +64,12 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <StackPanel Grid.Row="5" Spacing="8" Margin="0,12,0,0">
+        </Grid>
+        </ScrollViewer>
+
+        <!-- Always in sight, however long the form is -->
+        <ScrollViewer Grid.Row="1" MaxHeight="360" Margin="0,0,12,0">
+            <StackPanel Spacing="8" Margin="0,8,0,12">
                 <!-- Writing into the audio file changes the audio file itself: ask first -->
                 <Border IsVisible="{Binding ConfirmingEmbed}" Background="{DynamicResource SurfaceBrush}"
                         CornerRadius="{DynamicResource RadiusSmall}" Padding="16">
@@ -82,19 +88,25 @@
                 <TextBlock Text="{Binding Notice}" Foreground="#6CC38A" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding HasNotice}" />
                 <TextBlock Text="{Binding Error}" Foreground="IndianRed" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
 
-                <WrapPanel>
-                    <Button Classes="accent" Content="{loc:T Studio_SaveAsFile}" Margin="0,0,8,8" Command="{Binding SaveAsFileCommand}"
-                            ToolTip.Tip="{loc:T Studio_SaveAsFileTip}" />
-                    <Button Classes="quiet" Content="{loc:T Studio_SaveSidecar}" Padding="14,8" Margin="0,0,8,8" Command="{Binding SaveAsSidecarCommand}"
-                            ToolTip.Tip="{loc:T Studio_SaveSidecarTip}" />
-                    <Button Classes="quiet" Content="{loc:T Studio_Embed}" Padding="14,8" Margin="0,0,8,8" Command="{Binding StartEmbedCommand}"
-                            ToolTip.Tip="{loc:T Studio_EmbedTip}" />
-                    <Button Classes="quiet" Content="{loc:T Studio_Apply}" Padding="14,8" Margin="0,0,8,8" Command="{Binding ApplyToLibraryCommand}"
-                            ToolTip.Tip="{loc:T Studio_ApplyTip}" />
-                </WrapPanel>
+                <Button Classes="accent" Content="{loc:T Studio_SaveMenu}" HorizontalAlignment="Right">
+                    <Button.Flyout>
+                        <MenuFlyout Placement="TopEdgeAlignedRight">
+                            <MenuItem Header="{loc:T Studio_Save}" Command="{Binding SaveCommand}" IsVisible="{Binding HasFile}" />
+                            <MenuItem Header="{loc:T Studio_SaveAsFile}" Command="{Binding SaveAsFileCommand}"
+                                      ToolTip.Tip="{loc:T Studio_SaveAsFileTip}" />
+                            <MenuItem Header="{loc:T Studio_SaveSidecar}" Command="{Binding SaveAsSidecarCommand}"
+                                      ToolTip.Tip="{loc:T Studio_SaveSidecarTip}" />
+                            <MenuItem Header="{loc:T Studio_Embed}" Command="{Binding StartEmbedCommand}"
+                                      ToolTip.Tip="{loc:T Studio_EmbedTip}" />
+                            <Separator />
+                            <MenuItem Header="{loc:T Studio_Apply}" Command="{Binding ApplyToLibraryCommand}"
+                                      ToolTip.Tip="{loc:T Studio_ApplyTip}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
             </StackPanel>
-        </Grid>
         </ScrollViewer>
+        </Grid>
 
         <!-- Choosing the song, over the editor -->
         <Border Background="#B0000000" IsVisible="{Binding Picking, Converter={x:Static ObjectConverters.IsNotNull}}">
