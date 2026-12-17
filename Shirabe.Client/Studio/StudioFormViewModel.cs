@@ -52,9 +52,14 @@ public sealed class StudioFormViewModel : ViewModelBase
     public static IReadOnlyList<string> Licenses { get; } =
         ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "all-rights-reserved", "unknown"];
 
-    public string Layer { get => Get("layer"); set => Set(value, "layer"); }
+    // A drop-down with a fixed list writes null when the document has a value it does not offer: that is not an edit.
+    public string Layer { get => Get("layer"); set { if (value is not null) Set(value, "layer"); } }
 
-    public string SourceKind { get => Get("source", "kind"); set => Set(value, "source", "kind"); }
+    public string SourceKind
+    {
+        get => Get("source", "kind");
+        set { if (value is not null) Set(value, "source", "kind"); }
+    }
 
     public string SourceName { get => Get("source", "name"); set => Set(value, "source", "name"); }
 
@@ -115,6 +120,8 @@ public sealed partial class FormSection : ViewModelBase
     }
 
     internal Action Changed { get; }
+
+    internal string Member => _member;
 
     /// <summary>False when the document has something else under this name: it can only be fixed as JSON.</summary>
     public bool IsEditable { get; }
@@ -237,6 +244,8 @@ public sealed class ReleaseRow(JsonObject node, FormSection section) : FormRow(n
 /// <summary>A link of <c>artwork</c>, <c>video</c> or <c>links</c>; only artwork shows the role.</summary>
 public sealed class LinkRow(JsonObject node, FormSection section) : FormRow(node, section)
 {
+    public bool HasRole { get; } = section.Member == "artwork";
+
     public string Url { get => Get("url"); set => Set(value, ["url"]); }
     public string Role { get => Get("role"); set => Set(value, ["role"]); }
     public string Label { get => Get("label"); set => Set(value, ["label"]); }

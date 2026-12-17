@@ -1,0 +1,278 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:studio="using:Shirabe.Client.Studio"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="900"
+             x:Class="Shirabe.Client.Studio.StudioFormView"
+             x:DataType="studio:StudioFormViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+            <Setter Property="Padding" Value="16,14" />
+        </Style>
+        <Style Selector="StackPanel.field">
+            <Setter Property="Spacing" Value="3" />
+        </Style>
+        <Style Selector="StackPanel.field > TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+        <Style Selector="StackPanel.field > ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <!-- One list of the document: its rows and the button that adds one -->
+        <DataTemplate DataType="studio:FormSection">
+            <StackPanel Spacing="8">
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <!-- What every row has around its fields -->
+                        <DataTemplate x:DataType="studio:FormRow">
+                            <Border Background="Transparent" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource RadiusMedium}" Padding="12" Margin="0,0,0,8">
+                                <Border.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="{loc:T Studio_MoveUp}" Command="{Binding MoveUpCommand}" />
+                                        <MenuItem Header="{loc:T Studio_MoveDown}" Command="{Binding MoveDownCommand}" />
+                                        <MenuItem Header="{loc:T Studio_Duplicate}" Command="{Binding DuplicateCommand}" />
+                                        <MenuItem Header="{loc:T Studio_Remove}" Command="{Binding RemoveCommand}" />
+                                    </ContextMenu>
+                                </Border.ContextMenu>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <StackPanel Spacing="6">
+                                        <ContentControl Content="{Binding}" />
+                                        <TextBlock Text="{Binding Problem}" Foreground="IndianRed" FontSize="12" TextWrapping="Wrap"
+                                                   IsVisible="{Binding HasProblem}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <Button Classes="icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T Studio_Remove}"
+                                                AutomationProperties.Name="{loc:T Studio_Remove}">
+                                            <PathIcon Data="{DynamicResource Icon.Close}" Width="12" Height="12" />
+                                        </Button>
+                                        <!-- The same menu as a right click, reachable from the keyboard -->
+                                        <Button Classes="icon" Content="⋯" Click="OnRowMenuClick" ToolTip.Tip="{loc:T Studio_RowMenu}"
+                                                AutomationProperties.Name="{loc:T Studio_RowMenu}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="{loc:T Studio_OnlyAdvanced}" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding !IsEditable}" />
+                <Button Classes="quiet" Content="{loc:T Studio_Add}" Padding="14,8" Command="{Binding AddCommand}"
+                        IsVisible="{Binding IsEditable}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="studio:IdentifierRow">
+            <Grid x:DataType="studio:IdentifierRow" ColumnDefinitions="*,*" ColumnSpacing="10">
+                <StackPanel Classes="field">
+                    <TextBlock Text="{loc:T Studio_Scheme}" />
+                    <ComboBox IsEditable="True" ItemsSource="{x:Static studio:StudioFormViewModel.Schemes}"
+                              Text="{Binding Scheme, Mode=TwoWay}" AutomationProperties.Name="{loc:T Studio_Scheme}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Classes="field">
+                    <TextBlock Text="{loc:T Studio_Value}" />
+                    <TextBox Text="{Binding Value}" AutomationProperties.Name="{loc:T Studio_Value}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="studio:CreditRow">
+            <Grid x:DataType="studio:CreditRow" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10"
+                  RowSpacing="8">
+                <StackPanel Classes="field">
+                    <TextBlock Text="{loc:T Studio_Role}" />
+                    <ComboBox IsEditable="True" ItemsSource="{x:Static studio:StudioFormViewModel.Roles}"
+                              Text="{Binding Role, Mode=TwoWay}" AutomationProperties.Name="{loc:T Studio_Role}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Classes="field">
+                    <TextBlock Text="{loc:T Studio_ArtistName}" />
+                    <TextBox Text="{Binding ArtistName}" AutomationProperties.Name="{loc:T Studio_ArtistName}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Classes="field">
+                    <TextBlock Text="{loc:T Studio_Note}" />
+                    <TextBox Text="{Binding Note}" AutomationProperties.Name="{loc:T Studio_Note}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                    <TextBlock Text="{loc:T Studio_ArtistId}" />
+                    <TextBox Text="{Binding ArtistId}" AutomationProperties.Name="{loc:T Studio_ArtistId}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="studio:ReleaseRow">
+            <Grid x:DataType="studio:ReleaseRow" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10"
+                  RowSpacing="8">
+                <StackPanel Grid.ColumnSpan="4" Classes="field">
+                    <TextBlock Text="{loc:T Studio_Title}" />
+                    <TextBox Text="{Binding Title}" AutomationProperties.Name="{loc:T Studio_Title}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Classes="field">
+                    <TextBlock Text="{loc:T Studio_Date}" />
+                    <TextBox Text="{Binding Date}" PlaceholderText="1998-07-14"
+                             AutomationProperties.Name="{loc:T Studio_Date}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                    <TextBlock Text="{loc:T Studio_Disc}" />
+                    <TextBox Text="{Binding Disc}" AutomationProperties.Name="{loc:T Studio_Disc}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="2" Classes="field">
+                    <TextBlock Text="{loc:T Studio_Track}" />
+                    <TextBox Text="{Binding Track}" AutomationProperties.Name="{loc:T Studio_Track}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="3" Classes="field">
+                    <TextBlock Text="{loc:T Studio_ReleaseId}" />
+                    <TextBox Text="{Binding Id}" AutomationProperties.Name="{loc:T Studio_ReleaseId}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="studio:LinkRow">
+            <StackPanel x:DataType="studio:LinkRow" Spacing="8">
+                <StackPanel Classes="field">
+                    <TextBlock Text="{loc:T Studio_Url}" />
+                    <TextBox Text="{Binding Url}" PlaceholderText="https://"
+                             AutomationProperties.Name="{loc:T Studio_Url}" />
+                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*">
+                    <StackPanel Classes="field" Width="180" Margin="0,0,10,0" IsVisible="{Binding HasRole}">
+                        <TextBlock Text="{loc:T Studio_Role}" />
+                        <ComboBox IsEditable="True" ItemsSource="{x:Static studio:StudioFormViewModel.ArtworkRoles}"
+                                  Text="{Binding Role, Mode=TwoWay}" AutomationProperties.Name="{loc:T Studio_Role}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="field">
+                        <TextBlock Text="{loc:T Studio_Label}" />
+                        <TextBox Text="{Binding Label}" AutomationProperties.Name="{loc:T Studio_Label}" />
+                    </StackPanel>
+                </Grid>
+                <Expander Header="{loc:T Studio_More}">
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                        <StackPanel Classes="field">
+                            <TextBlock Text="{loc:T Studio_Mime}" />
+                            <TextBox Text="{Binding Mime}" PlaceholderText="image/jpeg"
+                                     AutomationProperties.Name="{loc:T Studio_Mime}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Classes="field">
+                            <TextBlock Text="SHA-256" />
+                            <TextBox Text="{Binding Sha256}" AutomationProperties.Name="SHA-256" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Classes="field">
+                            <TextBlock Text="{loc:T Studio_Width}" />
+                            <TextBox Text="{Binding Width}" AutomationProperties.Name="{loc:T Studio_Width}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                            <TextBlock Text="{loc:T Studio_Height}" />
+                            <TextBox Text="{Binding Height}" AutomationProperties.Name="{loc:T Studio_Height}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Classes="field">
+                            <TextBlock Text="{loc:T Studio_License}" />
+                            <ComboBox IsEditable="True" ItemsSource="{x:Static studio:StudioFormViewModel.Licenses}"
+                                      Text="{Binding License, Mode=TwoWay}"
+                                      AutomationProperties.Name="{loc:T Studio_License}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="1" Classes="field">
+                            <TextBlock Text="{loc:T Studio_Holder}" />
+                            <TextBox Text="{Binding Holder}" AutomationProperties.Name="{loc:T Studio_Holder}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Classes="field">
+                            <TextBlock Text="{loc:T Studio_Evidence}" />
+                            <TextBox Text="{Binding Evidence}" PlaceholderText="https://"
+                                     AutomationProperties.Name="{loc:T Studio_Evidence}" />
+                        </StackPanel>
+                    </Grid>
+                </Expander>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <StackPanel Spacing="12">
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="{loc:T Studio_Basics}" />
+                <StackPanel Classes="field">
+                    <TextBlock Text="{loc:T Studio_Title}" />
+                    <TextBox Text="{Binding Title}" AutomationProperties.Name="{loc:T Studio_Title}" />
+                </StackPanel>
+                <StackPanel Classes="field">
+                    <TextBlock Text="{loc:T Studio_Description}" />
+                    <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72"
+                             AutomationProperties.Name="{loc:T Studio_Description}" />
+                </StackPanel>
+                <TextBlock Text="{loc:T Studio_HasTimeline}" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding HasPresentation}" />
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="{loc:T Studio_Credits}" />
+                <ContentControl Content="{Binding Credits}" />
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="{loc:T Studio_Releases}" />
+                <ContentControl Content="{Binding Releases}" />
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="{loc:T Studio_Artwork}" />
+                <ContentControl Content="{Binding Artwork}" />
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="{loc:T Studio_Video}" />
+                <ContentControl Content="{Binding Video}" />
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="{loc:T Studio_Links}" />
+                <ContentControl Content="{Binding Links}" />
+            </StackPanel>
+        </Border>
+
+        <!-- About the document itself: rarely changed, so last -->
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="{loc:T Studio_Document}" />
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <StackPanel Classes="field">
+                        <TextBlock Text="{loc:T Studio_Layer}" />
+                        <ComboBox ItemsSource="{x:Static studio:StudioFormViewModel.Layers}" SelectedItem="{Binding Layer}"
+                                  AutomationProperties.Name="{loc:T Studio_Layer}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="field">
+                        <TextBlock Text="{loc:T Studio_SourceKind}" />
+                        <ComboBox ItemsSource="{x:Static studio:StudioFormViewModel.SourceKinds}"
+                                  SelectedItem="{Binding SourceKind}" AutomationProperties.Name="{loc:T Studio_SourceKind}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Classes="field">
+                        <TextBlock Text="{loc:T Studio_SourceName}" />
+                        <TextBox Text="{Binding SourceName}" AutomationProperties.Name="{loc:T Studio_SourceName}" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Classes="field">
+                    <TextBlock Text="{loc:T Studio_SubjectId}" />
+                    <SelectableTextBlock Text="{Binding SubjectId}" FontSize="12" />
+                </StackPanel>
+                <TextBlock Text="{loc:T Studio_Identifiers}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ContentControl Content="{Binding Identifiers}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

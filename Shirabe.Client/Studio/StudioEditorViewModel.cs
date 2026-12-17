@@ -39,6 +39,7 @@ public partial class StudioEditorViewModel : ViewModelBase
 
     /// <summary>The same document as fields. Null while the text is not one document.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VisibleForm))]
     public partial StudioFormViewModel? Form { get; private set; }
 
     /// <summary>Editing the JSON itself. It cannot be left while there is no form to go back to.</summary>
@@ -54,9 +55,18 @@ public partial class StudioEditorViewModel : ViewModelBase
                 return;
             }
 
-            SetProperty(ref field, value);
+            if (SetProperty(ref field, value)) OnPropertyChanged(nameof(VisibleForm));
         }
     }
+
+    /// <summary>The form while it is shown. Hidden controls would still write into a document being typed.</summary>
+    public StudioFormViewModel? VisibleForm => IsAdvanced ? null : Form;
+
+    [RelayCommand]
+    private void ShowForm() => IsAdvanced = false;
+
+    [RelayCommand]
+    private void ShowAdvanced() => IsAdvanced = true;
 
     private bool _fromForm;
 
@@ -73,7 +83,7 @@ public partial class StudioEditorViewModel : ViewModelBase
     public partial TrackSummary? Target { get; set; }
 
     public string TargetText =>
-        Target is { } song ? $"Song: {song.Title}" : "No song chosen: it can still be saved as a file.";
+        Target is { } song ? Loc.Get("Studio_Song", song.Title) : Loc.Get("Studio_NoSong");
 
     public bool CanChooseSong => _library is not null && _store is not null;
 
