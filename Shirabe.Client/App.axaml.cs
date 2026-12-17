@@ -104,8 +104,12 @@ public partial class App : Application
             var window = new MainWindow { DataContext = mainViewModel };
             desktop.MainWindow = window;
             SetUpTray(desktop, window, mainViewModel.Player, settings, mainViewModel.ShowFromMenu);
+            var releases = Changelog.Embedded();
+            if (releases.Count > 0
+                && mainViewModel.Settings.Pages.OfType<AboutViewModel>().FirstOrDefault() is { } about)
+                about.ShowWhatsNew = () => mainViewModel.ShowChangelog(releases);
             mainViewModel.ShowChangelog(
-                Changelog.OnStart(settings, Changelog.Embedded(), AppVersion.Current.Version, usedBefore));
+                Changelog.OnStart(settings, releases, AppVersion.Current.Version, usedBefore));
 
             // What a plugin says to the user, and starting the enabled plugins once the window is up (never before: a slow
             // plugin must not delay the start). They are stopped when the app closes.

@@ -22,6 +22,10 @@
                 <Button Classes="quiet copy" Content="{Binding Commit}" Tag="{Binding Commit}"
                         ToolTip.Tip="{loc:T About_CopyHint}" />
             </views:SettingRow>
+            <views:SettingRow Title="{loc:T Changelog_Title}" Description="{loc:T About_WhatsNewDescription}"
+                              IsVisible="{Binding HasWhatsNew}">
+                <Button Classes="quiet" Content="{loc:T About_Show}" Command="{Binding WhatsNewCommand}" />
+            </views:SettingRow>
             <views:SettingRow Title="{loc:T About_License}" Description="{loc:T About_LicenseDescription}">
                 <Button Classes="quiet" Content="{loc:T About_Open}" Tag="{Binding LicenseUrl}" />
             </views:SettingRow>

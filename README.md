@@ -65,6 +65,8 @@ It works fully offline on your own files. No account, no server.
   Hyprland, Sway (untested) and KDE Plasma; other Wayland desktops cannot tell an app where its window is.
 - **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online, covers and videos linked
   from a song's metadata, and a check for new versions.
+- **What's new.** The first start after an update lists what changed, in English, including the releases you skipped.
+  Switch it off in Settings → General; Settings → About shows the list at any time. Builds from source have none.
 - **Plugins.** Add-ons can supply lyrics, covers and song details, follow or control playback, or add a sound effect. A
   plugin asks before it gets a permission, and runs in a sandbox on Windows, Linux (where it needs bubblewrap, unless
   you use the Flatpak) and macOS. No sandbox is perfect: install only plugins from people you trust.

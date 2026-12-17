@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.Input;
+
 using Shirabe.Client.Services;
 
 namespace Shirabe.Client.ViewModels;
@@ -6,7 +8,7 @@ namespace Shirabe.Client.ViewModels;
 public sealed record ThirdPartyComponent(string Name, string License, string Url);
 
 /// <summary>Version, license, credits and the notices the licenses of what we ship ask for.</summary>
-public sealed class AboutViewModel : SettingsPageViewModel
+public sealed partial class AboutViewModel : SettingsPageViewModel
 {
     public AboutViewModel() : this(AppVersion.Current)
     {
@@ -23,6 +25,16 @@ public sealed class AboutViewModel : SettingsPageViewModel
     public string? Commit { get; }
 
     public bool HasCommit => Commit is not null;
+
+    /// <summary>
+    /// Opens "What's new" with every release the build knows of; set by the app. Null: it knows none, so no button.
+    /// </summary>
+    public Action? ShowWhatsNew { get; set; }
+
+    public bool HasWhatsNew => ShowWhatsNew is not null;
+
+    [RelayCommand]
+    private void WhatsNew() => ShowWhatsNew?.Invoke();
 
     // The view opens these through one Click handler that only accepts https addresses.
     public string RepositoryUrl => GitHubReleases.RepositoryUrl;

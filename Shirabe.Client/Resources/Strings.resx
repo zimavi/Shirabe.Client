@@ -356,6 +356,10 @@
         <comment>Name of an on/off switch. Also its accessible name.</comment></data>
     <data name="General_ResumeDescription" xml:space="preserve"><value>Brings back the last song (paused, where you left it), the volume, shuffle and repeat when Shirabe starts. Off forgets them.</value>
         <comment>Explanation under the "Resume last session" switch. "Off" means the switch is turned off.</comment></data>
+    <data name="General_ShowChangelog" xml:space="preserve"><value>Show what's new after an update</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+    <data name="General_ShowChangelogDescription" xml:space="preserve"><value>Lists the changes the first time a new version starts. Settings → About can show them at any time.</value>
+        <comment>Explanation under the "Show what's new after an update" switch. "Settings" and "About" are the names of the app's pages.</comment></data>
     <data name="General_SectionWindow" xml:space="preserve"><value>WINDOW</value>
         <comment>Small heading above the settings about the app's window. Keep it uppercase if the language has letter case.</comment></data>
     <data name="General_KeepInTray" xml:space="preserve"><value>Keep running in the tray</value>
@@ -697,6 +701,10 @@
         <comment>Hint under "Report a problem". An "issue" is a report on GitHub's issue tracker.</comment></data>
     <data name="About_Open" xml:space="preserve"><value>Open</value>
         <comment>Button that opens a web page in the browser. Short: it sits at the right end of a row.</comment></data>
+    <data name="About_WhatsNewDescription" xml:space="preserve"><value>The changes in this version and the ones before it, in English.</value>
+        <comment>Short hint under "What's new" on the About page. The list of changes is not translated.</comment></data>
+    <data name="About_Show" xml:space="preserve"><value>Show</value>
+        <comment>Button that opens the "What's new" list. A verb, short: it sits at the right end of a row.</comment></data>
     <data name="About_SectionCredits" xml:space="preserve"><value>CREDITS</value>
         <comment>Small heading above the list of people. Keep it uppercase if the language has letter case.</comment></data>
     <data name="About_Author" xml:space="preserve"><value>Author and maintainer</value>
