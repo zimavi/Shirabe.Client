@@ -2,9 +2,13 @@
 # Prints the Markdown changelog of a git range: its Conventional Commits (breaking changes, feat, fix and perf, each
 # section ordered by scope), then the languages whose translations changed. Other commits (other types, merges,
 # subjects without a type) are left out; prints nothing if there is nothing to report.
-# Usage: changelog.sh <range>, e.g. v0.2.0..HEAD; a single revision means its whole history.
+# Usage: changelog.sh [--plain] <range>, e.g. v0.2.0..HEAD; a single revision means its whole history.
+# --plain is for the app's "What's new": only the text, without Markdown emphasis, links, emoji or translations.
 # Commit links point at the repository GitHub Actions names, or this project's own when run elsewhere.
 set -euo pipefail
+
+plain=''
+if [[ ${1:-} == --plain ]]; then plain=1; shift; fi
 
 commit_url=${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-zimavi/Shirabe.Client}/commit
 resources=Shirabe.Client/Resources
@@ -16,6 +20,7 @@ breaking='' features='' fixes='' performance=''
 # Sets $escaped to $1 with "<" made literal, or GitHub drops the likes of List<T> as an HTML tag. Code spans stay as is.
 escape() {
   local rest=$1
+  if [[ -n $plain ]]; then escaped=$1; return; fi
   escaped=''
   while [[ $rest =~ $code_pattern ]]; do
     escaped+=${BASH_REMATCH[1]//</'&lt;'}${BASH_REMATCH[2]}
@@ -34,7 +39,11 @@ while IFS= read -r -d '' commit; do
   escape "$text"
   # One line per entry: the sort key (scoped entries first, by scope), a separator, the Markdown.
   if [[ -n $scope ]]; then key=0$scope; else key=1; fi
-  entry="$key"$'\x1f'"- ${scope:+**$scope:** }$escaped ([\`$hash\`]($commit_url/$full_hash))"
+  if [[ -n $plain ]]; then
+    entry="$key"$'\x1f'"- ${scope:+$scope: }$escaped"
+  else
+    entry="$key"$'\x1f'"- ${scope:+**$scope:** }$escaped ([\`$hash\`]($commit_url/$full_hash))"
+  fi
 
   if [[ $body =~ $footer_pattern ]]; then
     note=${BASH_REMATCH[2]%%$'\n\n'*} # the footer's first paragraph
@@ -54,7 +63,9 @@ done < <(git log --no-merges -z --format='%h%x1f%H%x1f%s%x1f%b' "$1" --)
 
 section() {
   [[ -n $2 ]] || return 0
-  printf '## %s\n\n' "$1"
+  local title=$1
+  [[ -z $plain ]] || title=${title#* } # without the emoji
+  printf '## %s\n\n' "$title"
   # -s keeps the newest first within a scope.
   printf '%s' "$2" | LC_ALL=C sort -s -f -t $'\x1f' -k1,1 | cut -d $'\x1f' -f2- | tr '\036' '\n'
   echo
@@ -113,6 +124,8 @@ section "💥 Breaking changes" "$breaking"
 section "✨ Features" "$features"
 section "🐛 Bug fixes" "$fixes"
 section "⚡ Performance" "$performance"
+
+[[ -z $plain ]] || exit 0
 
 rows=$(translation_rows "$1" | LC_ALL=C sort)
 [[ -z $rows ]] || printf '## 🌐 Translations\n\n| Language | New | Updated | Translated |\n|---|---:|---:|---:|\n%s\n' "$rows"

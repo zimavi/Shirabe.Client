@@ -10,5 +10,7 @@ riderModule.iml
 publish/
 # API keys for local builds, see build/Secrets.local.props.example
 build/*.local.props
+# The app's "What's new", written by the release workflow (packaging/whatsnew.sh).
+Shirabe.Client/Assets/whatsnew.md
 Releases/
 Shirabe.Client.sln.DotSettings.user

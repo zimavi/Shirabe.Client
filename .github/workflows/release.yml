@@ -19,6 +19,8 @@ jobs:
       version: ${{ steps.read.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the in-app changelog needs the history and the tags
       - id: read
         run: |
           version=$(tr -d '[:space:]' < version.txt)
@@ -27,6 +29,20 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # The app's "What's new", made once here: changelog.sh needs a newer bash than the macOS runner has.
+      - name: Write the in-app changelog
+        env:
+          VERSION: ${{ steps.read.outputs.version }}
+        run: |
+          bash packaging/whatsnew.sh "$VERSION" > whatsnew.md
+          [[ "$GITHUB_REF_TYPE" != tag || -s whatsnew.md ]] || { echo "::error::whatsnew.md is empty"; exit 1; }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: whatsnew
+          path: whatsnew.md
+          if-no-files-found: error
 
   test:
     uses: ./.github/workflows/ci.yml
@@ -58,6 +74,12 @@ jobs:
         run: |
           velopack=$(sed -n 's/.*Include="Velopack" Version="\([^"]*\)".*/\1/p' Directory.Packages.props)
           dotnet tool install -g vpk --version "$velopack"
+
+      # Built into the app with the other assets.
+      - uses: actions/download-artifact@v8
+        with:
+          name: whatsnew
+          path: Shirabe.Client/Assets
 
       - name: Publish (self-contained)
         env: # the build puts them into the app, see Shirabe.Client.csproj

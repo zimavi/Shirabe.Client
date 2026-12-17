@@ -84,4 +84,47 @@ diff <(echo "$expected") <(echo "$actual")
 grep -qF '| German | 1 | 0 | 25% |' <<< "$(bash "$script" HEAD)" || { echo "wrong whole-history translations" >&2; exit 1; }
 [[ -z $(bash "$script" HEAD..HEAD) ]]
 ! bash "$script" no-such-tag..HEAD > /dev/null 2>&1 || { echo "a bad range must fail" >&2; exit 1; }
+
+plain='## Breaking changes
+
+- move the data
+  the <data> folder is new.
+- drop the old format
+
+## Features
+
+- audio: handle List<T> & keep `Map<K>` <b>
+- ui: add a newer page
+- ui: add $(a) *page*
+- add an unscoped one
+
+## Bug fixes
+
+- repair seeking
+
+## Performance
+
+- scan faster'
+diff <(echo "$plain") <(echo "$(bash "$script" --plain "$base..HEAD")")
 echo "changelog.sh: ok"
+
+# whatsnew.sh: a stable version has the sections of stable releases, a pre-release also its own pre-releases.
+whatsnew=${script%/*}/whatsnew.sh
+tag() { git -c tag.gpgsign=false -c tag.forcesignannotated=false tag "$1"; }
+release() { commit "feat: $1"; tag "v$1"; }
+git checkout -q --orphan releases
+release 1.0.0
+release 1.1.0-beta.1
+commit "chore: nothing to tell"
+tag v1.1.0-beta.2
+release 1.1.0
+commit "fix: after"
+headings() { bash "$whatsnew" "$1" | grep '^# ' | tr '\n' ' '; }
+[[ $(headings 1.1.1) == '# 1.1.1 # 1.1.0 # 1.0.0 ' ]] || { echo "wrong stable releases" >&2; exit 1; }
+[[ $(headings 1.2.0-beta.1) == '# 1.2.0-beta.1 # 1.1.0 # 1.0.0 ' ]] || { echo "wrong beta releases" >&2; exit 1; }
+[[ $(headings 1.1.0) == '# 1.1.0 # 1.0.0 ' ]] || { echo "a version already tagged must be listed once" >&2; exit 1; }
+git checkout -q v1.1.0-beta.2
+[[ $(headings 1.1.0-beta.2) == '# 1.1.0-beta.1 # 1.0.0 ' ]] || { echo "an empty release must be left out" >&2; exit 1; }
+[[ $(bash "$whatsnew" 1.1.0-beta.2 | head -5) == $'# 1.1.0-beta.1\n\n## Features\n\n- 1.1.0-beta.1' ]] ||
+  { echo "wrong layout" >&2; exit 1; }
+echo "whatsnew.sh: ok"
