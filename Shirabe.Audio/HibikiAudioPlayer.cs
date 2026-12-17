@@ -24,8 +24,9 @@ namespace Shirabe.Audio;
 /// can block the UI thread on them. Any <c>await</c> of ours inside one of those must use <c>ConfigureAwait(false)</c>.
 /// </remarks>
 public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffects, IPreloadingPlayer, IAudioDiagnostics,
-    IAudioLevels
+    IAudioLevels, ICodecSupport
 {
+    private FFmpegDecoderBackend? _codecs;
     private readonly Func<IAudioOutputBackend>? _output;
     private readonly AudioEngine _engine;
     private readonly ConditionalWeakTable<AudioSource, IMediaSource> _following = [];
@@ -430,6 +431,9 @@ public sealed class HibikiAudioPlayer : IAudioPlayer, IAudioOutput, ISoundEffect
         _equalizerProcessor = new ParametricEqualizer { Bands = bands, PreampDb = _preamp };
         _equalizer = _engine.Pipeline.Register(AudioPipelineStage.Character, _equalizerProcessor);
     }
+
+    public CodecSupport Supports(string codec) =>
+        (_codecs ??= FFmpegDecoderBackend.Create()).CanDecode(codec) ? CodecSupport.Bundled : CodecSupport.None;
 
     private bool HasMedia => !_disposed && _engine.SourceInfo is not null;
 

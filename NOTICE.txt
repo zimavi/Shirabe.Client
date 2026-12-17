@@ -49,10 +49,10 @@ The exact source and the build instructions of each are with a Hibiki Audio
 release of the native packages.
 
 For sound (libraries with "hibiki" in their names):
-https://github.com/zimavi/Hibiki.Audio/releases/tag/v0.1.0-alpha.1
+https://github.com/zimavi/Hibiki.Audio/releases/tag/v0.1.0-alpha.8
 
 For video (libraries with "hbkv" in their names):
-https://github.com/zimavi/Hibiki.Audio/releases/tag/v0.1.0-alpha.7
+https://github.com/zimavi/Hibiki.Audio/releases/tag/v0.1.0-alpha.8
 
 4. dav1d 1.5.5 (inside the video build of libavcodec)
 Copyright (c) 2018-2025, VideoLAN and dav1d authors

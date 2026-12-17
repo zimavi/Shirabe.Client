@@ -110,6 +110,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool VideoHardwareDecoding { get; set; } = true;
 
+    [ObservableProperty]
+    [JsonConverter(typeof(JsonStringEnumConverter<VideoCodecSource>))]
+    public partial VideoCodecSource VideoCodecs { get; set; } = VideoCodecSource.System;
+
     /// <summary>Size of the lyrics text in points; the lyrics panel keeps it between 12 and 32.</summary>
     [ObservableProperty]
     public partial double LyricsTextSize { get; set; } = 17;

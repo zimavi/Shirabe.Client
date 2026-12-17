@@ -1,5 +1,7 @@
 using System.Diagnostics;
 
+using Hibiki.Audio.Video;
+
 using Shirabe.Audio;
 using Shirabe.Core.Library;
 using Shirabe.Core.Media;
@@ -50,6 +52,33 @@ public class HibikiVideoPlayerTests : IDisposable
         await video.SetActiveAsync(true);
         using var frame = await NextAsync(video, TimeSpan.Zero);
         Assert.True(IsRed(frame));
+    }
+
+    // Runs where the operating system has the decoder: Windows and macOS, not Linux.
+    [Theory]
+    [InlineData("h264", "h264.mp4", "avc1.64001f")]
+    [InlineData("hevc", "hevc.mp4", "hvc1")]
+    public async Task H264_and_HEVC_are_shown_only_with_the_systems_codecs(string decoder, string clip, string named)
+    {
+        if (VideoSupport.DecoderFor(decoder) != VideoDecoderKind.System)
+            Assert.Skip($"This system has no {decoder} decoder.");
+
+        var source = new LocalFileSource(Fixture(clip));
+        using var video = new HibikiVideoPlayer(_audio);
+        await video.LoadAsync(source, cancellationToken: Token);
+        Assert.Null(video.Video);
+
+        video.SystemCodecs = true;
+        await video.SetActiveAsync(true);
+        await video.LoadAsync(source, cancellationToken: Token);
+        Assert.Equal((320, 180), (video.Video!.Width, video.Video.Height));
+        using var frame = await NextAsync(video, TimeSpan.Zero);
+
+        // A link that names the codec is now worth downloading.
+        var links = new FakeLinks();
+        using var linked = new HibikiVideoPlayer(_audio, videoLinks: links) { DownloadLinks = true, SystemCodecs = true };
+        await linked.LoadAsync(Silent, [Link("a", $"video/mp4; codecs=\"{named}\"")], Token);
+        Assert.True(linked.Downloadable);
     }
 
     [Fact]

@@ -14,7 +14,7 @@ public class SettingsViewModelTests
         var viewModel = new SettingsViewModel(new AppSettings(), new ThemeCatalog([], []));
 
         Assert.Same(viewModel.Pages[0], viewModel.SelectedPage);
-        Assert.Equal(["General", "Audio", "Appearance", "Lyrics", "Shortcuts", "Connections", "Plugins", "About"],
+        Assert.Equal(["General", "Audio", "Codecs", "Appearance", "Lyrics", "Shortcuts", "Connections", "Plugins", "About"],
             viewModel.Pages.Select(page => page.Title));
     }
 

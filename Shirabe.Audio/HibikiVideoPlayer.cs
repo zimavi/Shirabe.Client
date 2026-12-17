@@ -16,10 +16,14 @@ namespace Shirabe.Audio;
 public sealed class HibikiVideoPlayer(
     IAudioPlayer audio,
     Func<IMediaSource, IReadOnlyList<LocalFileSource>>? beside = null,
-    IVideoLinks? videoLinks = null) : IVideoPlayer
+    IVideoLinks? videoLinks = null) : IVideoPlayer, ICodecSupport
 {
     private const int MaxLinksTried = 2; // each may be a large download
     private static readonly string[] Codecs = ["vp8", "vp08", "vp9", "vp09", "av1", "av01", "theora"];
+
+    // What a link's type calls the codecs that only the operating system can decode.
+    private static readonly (string Decoder, string[] Names)[] SystemOnly =
+        [("h264", ["avc1", "avc3"]), ("hevc", ["hvc1", "hev1"])];
 
     private readonly SemaphoreSlim _gate = new(1, 1); // one load or switch at a time
     private readonly Lock _decoderLock = new();
@@ -51,6 +55,15 @@ public sealed class HibikiVideoPlayer(
     public TimeSpan Offset { get; set; }
 
     public bool HardwareDecoding { get; set; }
+
+    public bool SystemCodecs { get; set; }
+
+    public CodecSupport Supports(string codec) => VideoSupport.DecoderFor(codec) switch
+    {
+        VideoDecoderKind.Bundled => CodecSupport.Bundled,
+        VideoDecoderKind.System => CodecSupport.System,
+        _ => CodecSupport.None,
+    };
 
     public event EventHandler? VideoChanged;
 
@@ -186,12 +199,20 @@ public sealed class HibikiVideoPlayer(
         return new Found(null, null, unplayable, toDownload);
     }
 
-    // A link whose type names codecs is only worth downloading when one of them is a picture codec the decoder has.
-    private static bool MayPlay(string? mime)
+    // A link whose type names codecs is only worth downloading when one of them is a picture codec that can be decoded.
+    // shortcut: a profile the system cannot decode (10-bit H.264) is downloaded and then refused; read the profile from
+    // the name if such links turn up.
+    private bool MayPlay(string? mime)
     {
         var at = mime?.IndexOf("codecs=", StringComparison.OrdinalIgnoreCase) ?? -1;
-        return at < 0 || mime![(at + "codecs=".Length)..].Split(';')[0].Trim().Trim('"').Split(',')
-            .Any(codec => Codecs.Any(c => codec.Trim().StartsWith(c, StringComparison.OrdinalIgnoreCase)));
+        if (at < 0) return true;
+
+        var playable = !SystemCodecs
+            ? Codecs
+            : [.. Codecs, .. SystemOnly.Where(c => VideoSupport.DecoderFor(c.Decoder) == VideoDecoderKind.System)
+                .SelectMany(c => c.Names)];
+        return mime![(at + "codecs=".Length)..].Split(';')[0].Trim().Trim('"').Split(',')
+            .Any(codec => playable.Any(c => codec.Trim().StartsWith(c, StringComparison.OrdinalIgnoreCase)));
     }
 
     // Under the gate. Not waited for: a download must not hold up a load or a switch.
@@ -275,7 +296,7 @@ public sealed class HibikiVideoPlayer(
     private static VideoDetails Details(VideoInfo info) => new(info.Width, info.Height, info.PixelAspect);
 
     // For a file that stands in for the source: one that cannot be read is like one with no picture the decoder knows.
-    private static async Task<VideoInfo?> TryProbeAsync(IMediaSource source, CancellationToken cancellationToken)
+    private async Task<VideoInfo?> TryProbeAsync(IMediaSource source, CancellationToken cancellationToken)
     {
         try
         {
@@ -287,16 +308,23 @@ public sealed class HibikiVideoPlayer(
         }
     }
 
-    private static async Task<VideoInfo?> ProbeAsync(IMediaSource source, CancellationToken cancellationToken)
+    private async Task<VideoInfo?> ProbeAsync(IMediaSource source, CancellationToken cancellationToken)
     {
         var stream = await source.OpenReadAsync(cancellationToken).ConfigureAwait(false);
         await using (stream.ConfigureAwait(false))
-            return VideoProbe.Probe(VideoSource.FromStream(stream, leaveOpen: true), cancellationToken);
+            return VideoProbe.Probe(VideoSource.FromStream(stream, leaveOpen: true),
+                new VideoOptions { SystemCodecs = SystemCodecs }, cancellationToken);
     }
 
     private async Task OpenDecoderAsync(IMediaSource source, CancellationToken cancellationToken)
     {
-        var options = new VideoOptions { MaxWidth = MaxWidth, MaxHeight = MaxHeight, HardwareDecoding = HardwareDecoding };
+        var options = new VideoOptions
+        {
+            MaxWidth = MaxWidth,
+            MaxHeight = MaxHeight,
+            HardwareDecoding = HardwareDecoding,
+            SystemCodecs = SystemCodecs,
+        };
         var decoder = await Task.Run(async () =>
         {
             var stream = await source.OpenReadAsync(cancellationToken).ConfigureAwait(false);

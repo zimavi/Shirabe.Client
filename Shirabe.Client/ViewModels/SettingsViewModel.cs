@@ -11,9 +11,12 @@ public partial class SettingsViewModel : ViewModelBase
 {
     /// <param name="output">Where the sound goes, for the Audio page; null when there is no player that can tell.</param>
     /// <param name="christmas">The seasonal mode; null counts as outside the season.</param>
+    /// <param name="videoCodecs">What the Codecs page asks about pictures; null when nothing shows them.</param>
+    /// <param name="audioCodecs">The same about sound.</param>
     public SettingsViewModel(AppSettings settings, ThemeCatalog themes, IAudioOutput? output = null,
         PlayerViewModel? player = null, LastFmViewModel? lastFm = null, ChristmasState? christmas = null,
-        PluginsSettingsViewModel? plugins = null, IFilePicker? files = null, EqualizerPresetStore? presets = null)
+        PluginsSettingsViewModel? plugins = null, IFilePicker? files = null, EqualizerPresetStore? presets = null,
+        ICodecSupport? videoCodecs = null, ICodecSupport? audioCodecs = null)
     {
         Settings = settings;
         Christmas = christmas ?? ChristmasState.OutOfSeason(settings);
@@ -23,6 +26,7 @@ public partial class SettingsViewModel : ViewModelBase
         [
             General,
             new AudioSettingsViewModel(settings, output, player, files, presets),
+            new CodecsSettingsViewModel(settings, videoCodecs, audioCodecs),
             new AppearanceSettingsViewModel(settings, themes, Christmas),
             new LyricsSettingsViewModel(settings),
             new ShortcutsSettingsViewModel(settings),

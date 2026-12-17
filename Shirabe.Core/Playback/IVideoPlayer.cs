@@ -67,6 +67,11 @@ public interface IVideoPlayer : IDisposable
     bool HardwareDecoding { get; set; }
 
     /// <summary>
+    /// Decode H.264 and HEVC with the operating system's decoders, where it has them. Takes effect from the next load.
+    /// </summary>
+    bool SystemCodecs { get; set; }
+
+    /// <summary>
     /// Raised when <see cref="Video"/>, <see cref="UnplayableFile"/>, <see cref="Downloadable"/> or
     /// <see cref="DownloadFailed"/> changes. May be raised on a non-UI thread.
     /// </summary>
