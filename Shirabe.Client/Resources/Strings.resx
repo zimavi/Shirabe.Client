@@ -446,12 +446,6 @@
         <comment>Choice in the "Background moves to the music" drop-down: it moves a little with the sound.</comment></data>
     <data name="Appearance_ReactionLively" xml:space="preserve"><value>Lively</value>
         <comment>Choice in the "Background moves to the music" drop-down: it moves strongly with the sound.</comment></data>
-    <data name="Appearance_SectionVideo" xml:space="preserve"><value>VIDEO</value>
-        <comment>Small heading above the video setting. Keep it uppercase if the language has letter case.</comment></data>
-    <data name="Appearance_HardwareDecoding" xml:space="preserve"><value>Decode video on the graphics card</value>
-        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
-    <data name="Appearance_HardwareDecodingDescription" xml:space="preserve"><value>Uses less processor where the card can do it. Turn off if a video looks wrong; takes effect from the next video.</value>
-        <comment>Explanation under the "Decode video on the graphics card" switch.</comment></data>
     <data name="Appearance_SectionSeasonal" xml:space="preserve"><value>SEASONAL</value>
         <comment>Small heading above the settings of Christmas mode. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Appearance_Christmas" xml:space="preserve"><value>Christmas mode</value>
@@ -480,6 +474,42 @@
         <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
 
     <!-- Settings: Lyrics -->
+    <data name="Codecs_Title" xml:space="preserve"><value>Codecs</value>
+        <comment>Name of a settings page, in the list of pages. Codecs are the decoders of video and audio formats.</comment></data>
+    <data name="Codecs_Description" xml:space="preserve"><value>Video and audio formats</value>
+        <comment>One short line under the page name "Codecs" in the list of settings pages. Lists what is on the page.</comment></data>
+    <data name="Codecs_SectionVideo" xml:space="preserve"><value>VIDEO</value>
+        <comment>Small heading above the video settings and codecs. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Codecs_SectionAudio" xml:space="preserve"><value>AUDIO</value>
+        <comment>Small heading above the list of audio codecs. Keep it uppercase if the language has letter case.</comment></data>
+    <data name="Codecs_Source" xml:space="preserve"><value>H.264 and H.265 video</value>
+        <comment>Name of a drop-down list: which decoders play these two video formats. Also its accessible name.</comment></data>
+    <data name="Codecs_SourceDescription" xml:space="preserve"><value>Shirabe does not include decoders for these. Takes effect from the next song.</value>
+        <comment>Explanation under "H.264 and H.265 video".</comment></data>
+    <data name="Codecs_SourceSystem" xml:space="preserve"><value>Use the system's</value>
+        <comment>A choice of "H.264 and H.265 video": play them with the decoders of the operating system.</comment></data>
+    <data name="Codecs_SourceBundled" xml:space="preserve"><value>Don't play them</value>
+        <comment>A choice of "H.264 and H.265 video": use only what ships with Shirabe, so these do not play.</comment></data>
+    <data name="Codecs_HardwareDecoding" xml:space="preserve"><value>Decode video on the graphics card</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+    <data name="Codecs_HardwareDecodingDescription" xml:space="preserve"><value>Uses less processor where the card can do it. Turn off if a video looks wrong; takes effect from the next video.</value>
+        <comment>Explanation under the "Decode video on the graphics card" switch.</comment></data>
+    <data name="Codecs_Included" xml:space="preserve"><value>Included</value>
+        <comment>Beside a codec in a list: its decoder ships with Shirabe.</comment></data>
+    <data name="Codecs_FromSystem" xml:space="preserve"><value>From the system</value>
+        <comment>Beside a codec in a list: the decoder of the operating system is used.</comment></data>
+    <data name="Codecs_TurnedOff" xml:space="preserve"><value>Turned off</value>
+        <comment>Beside a codec in a list: the system has a decoder, but the user chose not to use it.</comment></data>
+    <data name="Codecs_Missing" xml:space="preserve"><value>Not available</value>
+        <comment>Beside a codec in a list: it cannot be played.</comment></data>
+    <data name="Codecs_HintWindowsH264" xml:space="preserve"><value>Windows N editions need the Media Feature Pack.</value>
+        <comment>Under a missing H.264 codec, on Windows. "Media Feature Pack" is what Microsoft calls it.</comment></data>
+    <data name="Codecs_HintWindowsHevc" xml:space="preserve"><value>Install "HEVC Video Extensions" from the Microsoft Store. Windows N editions also need the Media Feature Pack.</value>
+        <comment>Under a missing H.265 codec, on Windows. Both quoted names are what Microsoft calls them.</comment></data>
+    <data name="Codecs_HintLinux" xml:space="preserve"><value>Not supported on Linux yet.</value>
+        <comment>Under a missing H.264 or H.265 codec, on Linux.</comment></data>
+    <data name="Codecs_VideoNote" xml:space="preserve"><value>A listed codec can still refuse a video: the system decodes H.264 in 8 bit only.</value>
+        <comment>Small text under the list of video codecs.</comment></data>
     <data name="Lyrics_Title" xml:space="preserve"><value>Lyrics</value>
         <comment>Name of a settings page, in the list of pages. "Lyrics" means the words of a song.</comment></data>
     <data name="Lyrics_Description" xml:space="preserve"><value>Text size, vocals and timing</value>

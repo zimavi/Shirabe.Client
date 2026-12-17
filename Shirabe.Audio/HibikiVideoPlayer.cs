@@ -16,7 +16,7 @@ namespace Shirabe.Audio;
 public sealed class HibikiVideoPlayer(
     IAudioPlayer audio,
     Func<IMediaSource, IReadOnlyList<LocalFileSource>>? beside = null,
-    IVideoLinks? videoLinks = null) : IVideoPlayer
+    IVideoLinks? videoLinks = null) : IVideoPlayer, ICodecSupport
 {
     private const int MaxLinksTried = 2; // each may be a large download
     private static readonly string[] Codecs = ["vp8", "vp08", "vp9", "vp09", "av1", "av01", "theora"];
@@ -57,6 +57,13 @@ public sealed class HibikiVideoPlayer(
     public bool HardwareDecoding { get; set; }
 
     public bool SystemCodecs { get; set; }
+
+    public CodecSupport Supports(string codec) => VideoSupport.DecoderFor(codec) switch
+    {
+        VideoDecoderKind.Bundled => CodecSupport.Bundled,
+        VideoDecoderKind.System => CodecSupport.System,
+        _ => CodecSupport.None,
+    };
 
     public event EventHandler? VideoChanged;
 

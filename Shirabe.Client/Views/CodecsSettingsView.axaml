@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:views="using:Shirabe.Client.Views"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+             x:Class="Shirabe.Client.Views.CodecsSettingsView"
+             x:DataType="vm:CodecsSettingsViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Codec" x:DataType="vm:CodecRow">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Margin="0,5">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Text="{Binding Hint}" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               IsVisible="{Binding Hint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding Status}"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel Spacing="24">
+        <StackPanel Spacing="6">
+            <TextBlock Classes="section" Text="{loc:T Codecs_SectionVideo}" />
+            <views:SettingRow Title="{loc:T Codecs_Source}" Description="{loc:T Codecs_SourceDescription}"
+                              IsVisible="{Binding CanChooseDecoders}">
+                <ComboBox SelectedIndex="{Binding VideoCodecsIndex}" MinWidth="160"
+                          AutomationProperties.Name="{loc:T Codecs_Source}">
+                    <!-- In the order of the VideoCodecSource enum -->
+                    <ComboBoxItem Content="{loc:T Codecs_SourceSystem}" />
+                    <ComboBoxItem Content="{loc:T Codecs_SourceBundled}" />
+                </ComboBox>
+            </views:SettingRow>
+            <views:SettingRow Title="{loc:T Codecs_HardwareDecoding}"
+                              Description="{loc:T Codecs_HardwareDecodingDescription}"
+                              IsVisible="{Binding CanChooseDecoders}">
+                <ToggleSwitch IsChecked="{Binding Settings.VideoHardwareDecoding}"
+                              AutomationProperties.Name="{loc:T Codecs_HardwareDecoding}" />
+            </views:SettingRow>
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource RadiusMedium}"
+                    Padding="16,7" IsVisible="{Binding HasVideo}">
+                <ItemsControl ItemsSource="{Binding Video}" ItemTemplate="{StaticResource Codec}" />
+            </Border>
+            <TextBlock Text="{loc:T Codecs_VideoNote}" FontSize="12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding CanChooseDecoders}" />
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding HasAudio}">
+            <TextBlock Classes="section" Text="{loc:T Codecs_SectionAudio}" />
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource RadiusMedium}"
+                    Padding="16,7">
+                <ItemsControl ItemsSource="{Binding Audio}" ItemTemplate="{StaticResource Codec}" />
+            </Border>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

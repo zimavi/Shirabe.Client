@@ -371,8 +371,8 @@ public partial class App : Application
 
         // Downloaded videos are kept beside the library, like artwork.
         var videos = new VideoCache(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(GetLibraryPath()))!, "video"));
-        var playerViewModel = new PlayerViewModel(player, appSettings, new ReplayGainReader(),
-            new HibikiVideoPlayer(player, LocalVideoSource.Beside, videos));
+        var videoPlayer = new HibikiVideoPlayer(player, LocalVideoSource.Beside, videos);
+        var playerViewModel = new PlayerViewModel(player, appSettings, new ReplayGainReader(), videoPlayer);
         // A build made without a Last.fm API key has no client, and so no account to sign in to.
         var lastFm = LastFmClient.FromBuild();
         var account = lastFm is null ? null : CreateLastFmAccount(lastFm);
@@ -380,7 +380,7 @@ public partial class App : Application
         // Made now, not when first shown: it moves the player to the saved output device.
         var settings = new SettingsViewModel(appSettings, themes, player as IAudioOutput, playerViewModel,
             new LastFmViewModel(account, OpenInBrowser, appSettings), christmas, pluginsPage,
-            new FilePicker(GetMainWindow), presets);
+            new FilePicker(GetMainWindow), presets, videoPlayer, player as ICodecSupport);
 
         var libraryPath = GetLibraryPath();
 
