@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
@@ -10,7 +11,8 @@ using Shirabe.Metadata;
 namespace Shirabe.Client.Studio;
 
 /// <summary>
-/// Edits one metadata document as JSON, checked against the standard on every keystroke. It can be saved as a file anywhere, as
+/// Edits one metadata document, as a form or as its JSON, checked against the standard on every keystroke. The JSON
+/// <see cref="Text"/> is what is saved; the <see cref="Form"/> writes into it. It can be saved as a file anywhere, as
 /// the sidecar of a song, or into the audio file's own tag (after an explicit confirmation); the song is the one chosen as the
 /// <see cref="Target"/>. Only a document that has no errors can be saved: a half-written one stays in the editor.
 /// </summary>
@@ -32,7 +34,31 @@ public partial class StudioEditorViewModel : ViewModelBase
         Heading = heading;
         Target = target;
         Text = json; // validated at once
+        IsAdvanced = Form is null; // what the form cannot show can still be fixed as JSON
     }
+
+    /// <summary>The same document as fields. Null while the text is not one document.</summary>
+    [ObservableProperty]
+    public partial StudioFormViewModel? Form { get; private set; }
+
+    /// <summary>Editing the JSON itself. It cannot be left while there is no form to go back to.</summary>
+    public bool IsAdvanced
+    {
+        get;
+        set
+        {
+            if (!value && Form is null)
+            {
+                Error = Loc.Get("Studio_FixJsonFirst");
+                OnPropertyChanged(); // puts the switch back
+                return;
+            }
+
+            SetProperty(ref field, value);
+        }
+    }
+
+    private bool _fromForm;
 
     public string Heading { get; }
 
@@ -105,7 +131,12 @@ public partial class StudioEditorViewModel : ViewModelBase
         Error = null;
         ConfirmingEmbed = false; // what was confirmed is no longer what is in the editor
 
-        if (!MetadataDocument.TryParseFile(Text, out var documents, out var parseError))
+        var parsed = MetadataDocument.TryParseFile(Text, out var documents, out var parseError);
+
+        // A change made in the form must not rebuild it: the box being typed in would be replaced.
+        if (!_fromForm) Form = parsed && documents.Count == 1 ? new StudioFormViewModel(documents[0], OnFormChanged) : null;
+
+        if (!parsed)
         {
             Problems = [];
             Status = parseError!;
@@ -125,7 +156,21 @@ public partial class StudioEditorViewModel : ViewModelBase
             IsValid = errors == 0;
         }
 
+        Form?.ShowProblems(Problems);
         OnPropertyChanged(nameof(HasProblems));
+    }
+
+    private void OnFormChanged()
+    {
+        _fromForm = true;
+        try
+        {
+            Text = Form!.Document.ToJson();
+        }
+        finally
+        {
+            _fromForm = false;
+        }
     }
 
     /// <summary>A fresh copy of the document in the editor: writing changes the copy (a revision goes up), never the text.</summary>

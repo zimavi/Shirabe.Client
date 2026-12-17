@@ -1288,4 +1288,6 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Button of the "What's new" dialog: opens the web page of the newest release in the browser.</comment></data>
     <data name="Changelog_Close" xml:space="preserve"><value>Close</value>
         <comment>Button that closes the "What's new" dialog. A verb.</comment></data>
+    <data name="Studio_FixJsonFirst" xml:space="preserve"><value>Fix the JSON first: the form can only show one document that can be read.</value>
+        <comment>Error in Studio, the metadata editor, when the person tries to switch from editing the raw JSON text back to the form while the text is broken. "JSON" is a file format name.</comment></data>
 </root>
