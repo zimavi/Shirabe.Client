@@ -152,6 +152,29 @@ public partial class FieldEditorViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Whether the boxes can show this value, also one that does not fit the type yet (a half-typed number). Anything
+    /// else would be lost or changed by editing it here.
+    /// </summary>
+    public static bool CanShow(FieldDefinition definition, JsonElement value)
+    {
+        if (definition is { Type: FieldType.Boolean, Multiple: false })
+            return value.ValueKind is JsonValueKind.True or JsonValueKind.False;
+        if (definition.Multiple)
+            return value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(Shows);
+        return Shows(value);
+
+        bool Shows(JsonElement item) => item.ValueKind switch
+        {
+            JsonValueKind.String => true,
+            JsonValueKind.Number => definition.Type == FieldType.Number,
+            JsonValueKind.True or JsonValueKind.False => definition.Type == FieldType.Boolean,
+            JsonValueKind.Object => definition.Type == FieldType.Link &&
+                                    item.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String,
+            _ => false,
+        };
+    }
+
     private static string ToText(FieldDefinition definition, JsonElement value)
     {
         if (!definition.Multiple) return ItemToText(definition, value);
@@ -160,6 +183,7 @@ public partial class FieldEditorViewModel : ViewModelBase
 
     private static string ItemToText(FieldDefinition definition, JsonElement item) => definition.Type switch
     {
+        _ when item.ValueKind == JsonValueKind.String => item.GetString()!,
         FieldType.Link => item.TryGetProperty("url", out var url) ? url.GetString() ?? "" : "",
         FieldType.Number => item.GetRawText(),
         FieldType.Boolean => item.ValueKind == JsonValueKind.True ? "yes" : "no",

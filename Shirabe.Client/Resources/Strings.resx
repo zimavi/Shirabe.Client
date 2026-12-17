@@ -1416,4 +1416,28 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Studio: button that previews and then adds the document to the song in the library.</comment></data>
     <data name="Studio_ApplyTip" xml:space="preserve"><value>Preview, then add the document to this song in your library</value>
         <comment>Studio: tooltip of "Apply to the library...".</comment></data>
+    <data name="Studio_CustomFields" xml:space="preserve"><value>Custom fields</value>
+        <comment>Studio: heading of the list of fields the author added, beyond the standard ones.</comment></data>
+    <data name="Studio_FieldName" xml:space="preserve"><value>New field name</value>
+        <comment>Studio: placeholder of the box for the name of a custom field to add.</comment></data>
+    <data name="Studio_FieldType" xml:space="preserve"><value>Field type</value>
+        <comment>Studio: accessible name of the list of value types of a custom field.</comment></data>
+    <data name="Studio_TypeText" xml:space="preserve"><value>Text</value>
+        <comment>Studio: a value type of a custom field. A noun.</comment></data>
+    <data name="Studio_TypeNumber" xml:space="preserve"><value>Number</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+    <data name="Studio_TypeBoolean" xml:space="preserve"><value>Yes or no</value>
+        <comment>Studio: a value type of a custom field, shown as a switch.</comment></data>
+    <data name="Studio_TypeDate" xml:space="preserve"><value>Date</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+    <data name="Studio_TypeLink" xml:space="preserve"><value>Link</value>
+        <comment>Studio: a value type of a custom field, a web address. A noun.</comment></data>
+    <data name="Studio_FieldList" xml:space="preserve"><value>Several values</value>
+        <comment>Studio: check box: the custom field holds a list, one value per line.</comment></data>
+    <data name="Studio_AddField" xml:space="preserve"><value>Add field</value>
+        <comment>Studio: button that adds the custom field.</comment></data>
+    <data name="Studio_FieldNameMissing" xml:space="preserve"><value>Give the field a name.</value>
+        <comment>Studio: error when adding a custom field without a name.</comment></data>
+    <data name="Studio_FieldExists" xml:space="preserve"><value>A field called "{0}" already exists.</value>
+        <comment>Studio: error when adding a custom field. {0} is the name typed.</comment></data>
 </root>

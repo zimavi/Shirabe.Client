@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:loc="using:Shirabe.Client.Localization"
              xmlns:studio="using:Shirabe.Client.Studio"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="900"
              x:Class="Shirabe.Client.Studio.StudioFormView"
              x:DataType="studio:StudioFormViewModel">
@@ -243,6 +244,70 @@
             <StackPanel Spacing="10">
                 <TextBlock Classes="section" Text="{loc:T Studio_Links}" />
                 <ContentControl Content="{Binding Links}" />
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card" DataContext="{Binding Custom}" x:DataType="studio:CustomFieldsViewModel">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="{loc:T Studio_CustomFields}" />
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="studio:CustomFieldRow">
+                            <Grid ColumnDefinitions="150,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" Margin="0,0,0,8">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,7,0,0" />
+                                <Panel Grid.Column="1">
+                                    <ContentControl Content="{Binding Editor}">
+                                        <ContentControl.ContentTemplate>
+                                            <DataTemplate x:DataType="vm:FieldEditorViewModel">
+                                                <Panel>
+                                                    <TextBox Text="{Binding Text}" PlaceholderText="{Binding Hint}"
+                                                             AcceptsReturn="{Binding IsMultiline}" TextWrapping="Wrap"
+                                                             IsVisible="{Binding !IsBoolean}"
+                                                             AutomationProperties.Name="{Binding Name}" />
+                                                    <ToggleSwitch IsChecked="{Binding Flag}" IsVisible="{Binding IsBoolean}"
+                                                                  AutomationProperties.Name="{Binding Name}" />
+                                                </Panel>
+                                            </DataTemplate>
+                                        </ContentControl.ContentTemplate>
+                                    </ContentControl>
+                                    <StackPanel Spacing="2" IsVisible="{Binding !HasEditor}">
+                                        <SelectableTextBlock Text="{Binding Raw}" FontFamily="Consolas, Menlo, monospace"
+                                                             FontSize="12" TextWrapping="Wrap" />
+                                        <TextBlock Text="{loc:T Studio_OnlyAdvanced}" FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Panel>
+                                <Button Grid.Column="2" Classes="icon" VerticalAlignment="Top" Command="{Binding RemoveCommand}"
+                                        ToolTip.Tip="{loc:T Studio_Remove}" AutomationProperties.Name="{loc:T Studio_Remove}">
+                                    <PathIcon Data="{DynamicResource Icon.Close}" Width="12" Height="12" />
+                                </Button>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Problem}" Foreground="IndianRed" FontSize="12"
+                                           TextWrapping="Wrap" IsVisible="{Binding HasProblem}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid ColumnDefinitions="*,150,Auto,Auto" ColumnSpacing="10" IsVisible="{Binding IsEditable}">
+                    <TextBox Text="{Binding NewName}" PlaceholderText="{loc:T Studio_FieldName}"
+                             AutomationProperties.Name="{loc:T Studio_FieldName}" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="{Binding NewTypeIndex}"
+                              AutomationProperties.Name="{loc:T Studio_FieldType}">
+                        <ComboBoxItem Content="{loc:T Studio_TypeText}" />
+                        <ComboBoxItem Content="{loc:T Studio_TypeNumber}" />
+                        <ComboBoxItem Content="{loc:T Studio_TypeBoolean}" />
+                        <ComboBoxItem Content="{loc:T Studio_TypeDate}" />
+                        <ComboBoxItem Content="{loc:T Studio_TypeLink}" />
+                    </ComboBox>
+                    <CheckBox Grid.Column="2" Content="{loc:T Studio_FieldList}" IsChecked="{Binding NewIsList}"
+                              IsEnabled="{Binding CanBeList}" />
+                    <Button Grid.Column="3" Classes="quiet" Content="{loc:T Studio_AddField}" Padding="14,8"
+                            Command="{Binding AddCommand}" />
+                </Grid>
+                <TextBlock Text="{Binding NewError}" Foreground="IndianRed" FontSize="12" TextWrapping="Wrap"
+                           IsVisible="{Binding HasNewError}" />
+                <TextBlock Text="{loc:T Studio_OnlyAdvanced}" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding !IsEditable}" />
             </StackPanel>
         </Border>
 

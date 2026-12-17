@@ -35,6 +35,7 @@ public sealed class StudioFormViewModel : ViewModelBase
             () => new JsonObject { ["role"] = "front" }, changed);
         Video = new FormSection(root, "fields", "video", (n, s) => new LinkRow(n, s), () => new JsonObject(), changed);
         Links = new FormSection(root, "fields", "links", (n, s) => new LinkRow(n, s), () => new JsonObject(), changed);
+        Custom = new CustomFieldsViewModel(document, changed);
     }
 
     public MetadataDocument Document { get; }
@@ -78,12 +79,14 @@ public sealed class StudioFormViewModel : ViewModelBase
     public FormSection Artwork { get; }
     public FormSection Video { get; }
     public FormSection Links { get; }
+    public CustomFieldsViewModel Custom { get; }
 
     /// <summary>Puts each problem on the row it is about.</summary>
     public void ShowProblems(IReadOnlyList<DocumentProblem> problems)
     {
         foreach (var section in new[] { Identifiers, Credits, Releases, Artwork, Video, Links })
             section.ShowProblems(problems);
+        Custom.ShowProblems(problems);
     }
 
     private string Get(params string[] path) => FormJson.Get(Document.Root, path);
