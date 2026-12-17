@@ -41,6 +41,11 @@
                 <ToggleSwitch IsChecked="{Binding Settings.ResumeLastSession}"
                               AutomationProperties.Name="{loc:T General_Resume}" />
             </views:SettingRow>
+            <views:SettingRow Title="{loc:T General_ShowChangelog}"
+                              Description="{loc:T General_ShowChangelogDescription}">
+                <ToggleSwitch IsChecked="{Binding Settings.ShowChangelogAfterUpdate}"
+                              AutomationProperties.Name="{loc:T General_ShowChangelog}" />
+            </views:SettingRow>
         </StackPanel>
 
         <StackPanel Spacing="6">

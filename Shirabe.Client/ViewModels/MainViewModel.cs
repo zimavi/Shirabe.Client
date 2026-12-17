@@ -134,6 +134,12 @@ public partial class MainViewModel : ViewModelBase
             player.ArtistRequested += async (_, name) => await ShowArtistAsync(name);
     }
 
+    /// <summary>Shows what changed in these releases, newest first, in a dialog. Nothing happens for none.</summary>
+    public void ShowChangelog(IReadOnlyList<ChangelogRelease> releases)
+    {
+        if (releases.Count > 0) OpenDialog(new ChangelogViewModel(releases));
+    }
+
     /// <summary>Shows an artist whose name was pressed. Nothing happens without a library.</summary>
     public async Task ShowArtistAsync(string name)
     {
@@ -183,7 +189,7 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnCurrentPageChanged(ViewModelBase value) => MarkSidebar();
 
-    private void OpenDialog(PlaylistEditorViewModel dialog)
+    private void OpenDialog(DialogViewModel dialog)
     {
         dialog.Closed += (_, _) => Dialog = null;
         Dialog = dialog;
@@ -252,7 +258,7 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>The dialog shown over the whole shell, or null.</summary>
     [ObservableProperty]
-    public partial PlaylistEditorViewModel? Dialog { get; private set; }
+    public partial DialogViewModel? Dialog { get; private set; }
 
     /// <summary>The lyrics panel's content; null when there is no player.</summary>
     public LyricsViewModel? Lyrics { get; }
@@ -509,7 +515,7 @@ public partial class MainViewModel : ViewModelBase
     private void CreatePlaylist()
     {
         Playlists!.NewCommand.Execute(null); // opens the dialog, and remembers what to open once it is saved
-        if (Dialog is { } dialog)
+        if (Dialog is PlaylistEditorViewModel dialog)
             dialog.Saved += (_, _) =>
             {
                 ForgetHistory();

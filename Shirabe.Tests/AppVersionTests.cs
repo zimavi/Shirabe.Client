@@ -41,4 +41,18 @@ public class AppVersionTests
         Assert.All(links, link => Assert.StartsWith("https://", link));
         Assert.False(page.HasCommit);
     }
+
+    [Fact]
+    public void The_about_page_offers_whats_new_only_when_the_build_has_it()
+    {
+        var page = new AboutViewModel(new AppVersion("1.0.0", null));
+        Assert.False(page.HasWhatsNew);
+
+        var shown = 0;
+        page.ShowWhatsNew = () => shown++;
+        page.WhatsNewCommand.Execute(null);
+
+        Assert.True(page.HasWhatsNew);
+        Assert.Equal(1, shown);
+    }
 }

@@ -1,3 +1,4 @@
+using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 
@@ -206,10 +207,26 @@ public class MainViewModelTests
 
         viewModel.CreatePlaylistCommand.Execute(null);
         Assert.True(viewModel.IsHomeSelected);
-        viewModel.Dialog!.Name = "Mix";
-        await viewModel.Dialog.SaveCommand.ExecuteAsync(null);
+        var dialog = Assert.IsType<PlaylistEditorViewModel>(viewModel.Dialog);
+        dialog.Name = "Mix";
+        await dialog.SaveCommand.ExecuteAsync(null);
 
         Assert.Same(playlists, viewModel.CurrentPage);
+        Assert.Null(viewModel.Dialog);
+    }
+
+    [Fact]
+    public void Whats_new_is_a_dialog_that_escape_closes_and_no_releases_open_none()
+    {
+        var viewModel = new MainViewModel(_player, _songs, null);
+        viewModel.ShowChangelog([]);
+        Assert.Null(viewModel.Dialog);
+
+        viewModel.ShowChangelog([new ChangelogRelease("1.2.0", [])]);
+        var dialog = Assert.IsType<ChangelogViewModel>(viewModel.Dialog);
+        Assert.EndsWith("/releases/tag/v1.2.0", dialog.ReleasePage);
+
+        Assert.True(viewModel.GoBack());
         Assert.Null(viewModel.Dialog);
     }
 
