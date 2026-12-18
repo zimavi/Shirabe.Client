@@ -16,7 +16,7 @@ namespace Shirabe.Audio;
 public sealed class HibikiVideoPlayer(
     IAudioPlayer audio,
     Func<IMediaSource, IReadOnlyList<LocalFileSource>>? beside = null,
-    IVideoLinks? videoLinks = null) : IVideoPlayer, ICodecSupport
+    IVideoLinks? videoLinks = null) : IVideoPlayer, ICodecSupport, IFFmpegCheck
 {
     private const int MaxLinksTried = 2; // each may be a large download
     private static readonly string[] Codecs = ["vp8", "vp08", "vp9", "vp09", "av1", "av01", "theora"];
@@ -58,12 +58,24 @@ public sealed class HibikiVideoPlayer(
 
     public bool SystemCodecs { get; set; }
 
-    public CodecSupport Supports(string codec) => VideoSupport.DecoderFor(codec) switch
+    public string? FFmpegFolder { get; set; }
+
+    public CodecSupport Supports(string codec) => VideoSupport.DecoderFor(codec, Decoding()) switch
     {
         VideoDecoderKind.Bundled => CodecSupport.Bundled,
         VideoDecoderKind.System => CodecSupport.System,
+        VideoDecoderKind.External => CodecSupport.Custom,
         _ => CodecSupport.None,
     };
+
+    public FFmpegCheck Check(string folder)
+    {
+        var status = VideoSupport.LoadExternalFFmpeg(folder);
+        return new((FFmpegState)status.State, status.Version);
+    }
+
+    // What decides who decodes: the states match the library's.
+    private VideoOptions Decoding() => new() { SystemCodecs = SystemCodecs, FFmpegFolder = FFmpegFolder };
 
     public event EventHandler? VideoChanged;
 
@@ -207,10 +219,10 @@ public sealed class HibikiVideoPlayer(
         var at = mime?.IndexOf("codecs=", StringComparison.OrdinalIgnoreCase) ?? -1;
         if (at < 0) return true;
 
-        var playable = !SystemCodecs
+        var playable = !SystemCodecs && FFmpegFolder is null
             ? Codecs
-            : [.. Codecs, .. SystemOnly.Where(c => VideoSupport.DecoderFor(c.Decoder) == VideoDecoderKind.System)
-                .SelectMany(c => c.Names)];
+            : [.. Codecs, .. SystemOnly.Where(c => VideoSupport.DecoderFor(c.Decoder, Decoding()) is
+                VideoDecoderKind.System or VideoDecoderKind.External).SelectMany(c => c.Names)];
         return mime![(at + "codecs=".Length)..].Split(';')[0].Trim().Trim('"').Split(',')
             .Any(codec => playable.Any(c => codec.Trim().StartsWith(c, StringComparison.OrdinalIgnoreCase)));
     }
@@ -313,7 +325,7 @@ public sealed class HibikiVideoPlayer(
         var stream = await source.OpenReadAsync(cancellationToken).ConfigureAwait(false);
         await using (stream.ConfigureAwait(false))
             return VideoProbe.Probe(VideoSource.FromStream(stream, leaveOpen: true),
-                new VideoOptions { SystemCodecs = SystemCodecs }, cancellationToken);
+                Decoding(), cancellationToken);
     }
 
     private async Task OpenDecoderAsync(IMediaSource source, CancellationToken cancellationToken)
@@ -324,6 +336,7 @@ public sealed class HibikiVideoPlayer(
             MaxHeight = MaxHeight,
             HardwareDecoding = HardwareDecoding,
             SystemCodecs = SystemCodecs,
+            FFmpegFolder = FFmpegFolder,
         };
         var decoder = await Task.Run(async () =>
         {

@@ -209,6 +209,24 @@ public class ImmersiveVideoTests
         Assert.False(_video.SystemCodecs);
     }
 
+    [Fact]
+    public void The_chosen_folder_of_FFmpeg_is_used_only_while_it_is_the_source()
+    {
+        _settings.FFmpegFolder = "/ffmpeg";
+        Assert.Null(_video.FFmpegFolder);
+
+        _settings.VideoCodecs = VideoCodecSource.Custom;
+        Assert.Equal("/ffmpeg", _video.FFmpegFolder);
+        Assert.False(_video.SystemCodecs);
+
+        _settings.FFmpegFolder = "/other";
+        Assert.Equal("/other", _video.FFmpegFolder);
+
+        _settings.VideoCodecs = VideoCodecSource.System;
+        Assert.Null(_video.FFmpegFolder);
+        Assert.True(_video.SystemCodecs);
+    }
+
     [Theory]
     [InlineData(1600, 900, 0, 0, 1600, 900)] // the same shape
     [InlineData(1000, 900, 0, 168.75, 1000, 562.5)] // bars above and below

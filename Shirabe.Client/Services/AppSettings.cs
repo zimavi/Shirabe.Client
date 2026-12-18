@@ -122,6 +122,13 @@ public partial class AppSettings : ObservableObject
     [JsonConverter(typeof(JsonStringEnumConverter<VideoCodecSource>))]
     public partial VideoCodecSource VideoCodecs { get; set; } = VideoCodecSource.System;
 
+    /// <summary>
+    /// The folder of FFmpeg's libraries that <see cref="VideoCodecSource.Custom"/> uses; a full path. Only the settings page
+    /// sets it: loading a folder's libraries runs their code.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? FFmpegFolder { get; set; }
+
     /// <summary>Size of the lyrics text in points; the lyrics panel keeps it between 12 and 32.</summary>
     [ObservableProperty]
     public partial double LyricsTextSize { get; set; } = 17;

@@ -11,6 +11,9 @@ public enum CodecSupport
 
     /// <summary>It is the operating system's.</summary>
     System,
+
+    /// <summary>It is in the FFmpeg folder the user picked.</summary>
+    Custom,
 }
 
 /// <summary>What a player can decode.</summary>

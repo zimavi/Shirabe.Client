@@ -82,6 +82,25 @@ public class HibikiVideoPlayerTests : IDisposable
     }
 
     [Fact]
+    public void An_empty_folder_is_no_FFmpeg_and_its_codecs_are_not_available()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(folder);
+        try
+        {
+            using var video = new HibikiVideoPlayer(_audio) { FFmpegFolder = folder };
+
+            Assert.Equal(FFmpegState.NotFound, video.Check(folder).State);
+            Assert.Equal(CodecSupport.None, video.Supports("hevc"));
+            Assert.Equal(CodecSupport.Bundled, video.Supports("vp9"));
+        }
+        finally
+        {
+            Directory.Delete(folder);
+        }
+    }
+
+    [Fact]
     public async Task The_pictures_follow_the_audio_position_through_jumps()
     {
         using var video = new HibikiVideoPlayer(_audio);
