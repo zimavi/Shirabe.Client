@@ -138,6 +138,10 @@ public sealed class Appearance
         Set("ExpanderHeaderBorderBrushPressed", theme.Divider);
         Set("ExpanderContentBackground", theme.Sidebar);
         Set("ExpanderContentBorderBrush", theme.Divider);
+        // Fields on Surface cards (Studio) are sunk below the card; colours, so a brush can be made from them in XAML.
+        _app.Resources["FieldColor"] = theme.Background;
+        _app.Resources["FieldHoverColor"] = theme.Sidebar;
+        _app.Resources["OutlineColor"] = theme.Track;
         _palette.RegionColor = theme.Background;
 
         var accent = (_settings.FollowCoverAccent ? _coverAccent : null) ?? theme.Accent;

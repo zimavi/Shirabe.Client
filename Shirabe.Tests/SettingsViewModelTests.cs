@@ -25,7 +25,7 @@ public class SettingsViewModelTests
 
         var page = new AppearanceSettingsViewModel(new AppSettings(), catalog);
 
-        Assert.Equal(["Dark", "OLED", "Custom"], page.ThemeNames);
+        Assert.Equal(["Dark", "OLED", "Tokyo Night", "Nord", "Dracula", "Catppuccin Mocha", "Custom"], page.ThemeNames);
         Assert.True(page.HasThemeProblems);
         Assert.Contains("bad.json", page.ThemeProblems);
     }

@@ -7,7 +7,7 @@ using Shirabe.Client.Localization;
 namespace Shirabe.Client.Services;
 
 /// <summary>
-/// The colours of the UI. A theme is only data: two are built in, more come from .json files (see <see cref="Parse"/>).
+/// The colours of the UI. A theme is only data: six are built in, more come from .json files (see <see cref="Parse"/>).
 /// The accent is the default one; it can be replaced by the cover's colour (<see cref="AppSettings.FollowCoverAccent"/>).
 /// </summary>
 public sealed record Theme(
@@ -39,6 +39,27 @@ public sealed record Theme(
         Divider = Color.Parse("#1E1E22"),
         Track = Color.Parse("#2E2E33"),
     };
+
+    // Accents stay mid-tone: accent buttons carry white text.
+    public static readonly Theme TokyoNight = new(
+        "Tokyo Night", Color.Parse("#6B8CE6"), Color.Parse("#1A1B26"), Color.Parse("#16161E"), Color.Parse("#24283B"),
+        Color.Parse("#2F334D"), Color.Parse("#292E42"), Color.Parse("#C0CAF5"), Color.Parse("#9AA5CE"),
+        Color.Parse("#3B4261"));
+
+    public static readonly Theme Nord = new(
+        "Nord", Color.Parse("#5E81AC"), Color.Parse("#2E3440"), Color.Parse("#272C36"), Color.Parse("#3B4252"),
+        Color.Parse("#434C5E"), Color.Parse("#40495A"), Color.Parse("#ECEFF4"), Color.Parse("#B4BECF"),
+        Color.Parse("#4C566A"));
+
+    public static readonly Theme Dracula = new(
+        "Dracula", Color.Parse("#C0489A"), Color.Parse("#282A36"), Color.Parse("#21222C"), Color.Parse("#343746"),
+        Color.Parse("#44475A"), Color.Parse("#3B3E50"), Color.Parse("#F8F8F2"), Color.Parse("#9DA3C4"),
+        Color.Parse("#505370"));
+
+    public static readonly Theme CatppuccinMocha = new(
+        "Catppuccin Mocha", Color.Parse("#9C73D9"), Color.Parse("#1E1E2E"), Color.Parse("#181825"),
+        Color.Parse("#313244"), Color.Parse("#45475A"), Color.Parse("#383A4D"), Color.Parse("#CDD6F4"),
+        Color.Parse("#A6ADC8"), Color.Parse("#585B70"));
 
     /// <summary>
     /// The colours of Christmas mode. Not one to pick, so not in <see cref="ThemeCatalog"/>: it stands in for the
@@ -95,9 +116,12 @@ public sealed record Theme(
 /// <summary>The built-in themes plus the ones found in a folder. Files that cannot be used are listed in <see cref="Problems"/>.</summary>
 public sealed class ThemeCatalog
 {
+    private static readonly Theme[] BuiltIn =
+        [Theme.Dark, Theme.Oled, Theme.TokyoNight, Theme.Nord, Theme.Dracula, Theme.CatppuccinMocha];
+
     public ThemeCatalog(IEnumerable<Theme> custom, IEnumerable<string> problems, string? folder = null)
     {
-        Themes = [Theme.Dark, Theme.Oled, .. custom];
+        Themes = [.. BuiltIn, .. custom];
         Problems = [.. problems];
         Folder = folder;
     }
@@ -120,7 +144,7 @@ public sealed class ThemeCatalog
     {
         var custom = new List<Theme>();
         var problems = new List<string>();
-        var taken = new HashSet<string>([Theme.Dark.Name, Theme.Oled.Name], StringComparer.OrdinalIgnoreCase);
+        var taken = new HashSet<string>(BuiltIn.Select(theme => theme.Name), StringComparer.OrdinalIgnoreCase);
 
         if (Directory.Exists(folder))
         {
