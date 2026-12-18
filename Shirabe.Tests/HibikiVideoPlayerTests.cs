@@ -60,9 +60,11 @@ public class HibikiVideoPlayerTests : IDisposable
     [InlineData("hevc", "hevc.mp4", "hvc1")]
     public async Task H264_and_HEVC_are_shown_only_with_the_systems_codecs(string decoder, string clip, string named)
     {
-        // Not VideoSupport.DecoderFor: asking it settles FFmpeg for the whole process,
-        // and An_empty_folder_is_no_FFmpeg... can no longer choose a folder after that.
+        // Linux has none, and asking VideoSupport.DecoderFor there would settle FFmpeg for the whole
+        // process before An_empty_folder_is_no_FFmpeg... can choose a folder.
         if (!OperatingSystem.IsWindows() && !OperatingSystem.IsMacOS())
+            Assert.Skip($"This system has no {decoder} decoder.");
+        if (VideoSupport.DecoderFor(decoder) != VideoDecoderKind.System)
             Assert.Skip($"This system has no {decoder} decoder.");
 
         var source = new LocalFileSource(Fixture(clip));
