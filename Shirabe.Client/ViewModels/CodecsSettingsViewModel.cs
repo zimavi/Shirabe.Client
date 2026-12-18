@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.Input;
+
 using Shirabe.Client.Immersive;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
@@ -11,7 +13,7 @@ namespace Shirabe.Client.ViewModels;
 public sealed record CodecRow(string Name, string Status, string? Hint = null);
 
 /// <summary>How video is decoded, and which codecs can be played.</summary>
-public sealed class CodecsSettingsViewModel : SettingsPageViewModel
+public sealed partial class CodecsSettingsViewModel : SettingsPageViewModel
 {
     // Codecs go by their own names in every language; beside each, FFmpeg's name for it.
     private static readonly (string Name, string Codec)[] VideoNames =
@@ -30,26 +32,59 @@ public sealed class CodecsSettingsViewModel : SettingsPageViewModel
 
     private readonly ICodecSupport? _video;
     private readonly ICodecSupport? _audio;
+    private readonly IFolderPicker? _folders;
+    private readonly IFFmpegCheck? _ffmpeg;
+    private FFmpegCheck? _check; // of the picked folder, while it is the chosen source
 
     /// <param name="video">What can decode pictures; null leaves their list out.</param>
     /// <param name="audio">What can decode sound; null leaves its list out.</param>
-    public CodecsSettingsViewModel(AppSettings settings, ICodecSupport? video = null, ICodecSupport? audio = null)
+    /// <param name="folders">Lets the user pick FFmpeg's folder; null leaves that out.</param>
+    /// <param name="ffmpeg">Tries a picked folder; null cannot say how it went.</param>
+    public CodecsSettingsViewModel(AppSettings settings, ICodecSupport? video = null, ICodecSupport? audio = null,
+        IFolderPicker? folders = null, IFFmpegCheck? ffmpeg = null)
         : base("Codecs_Title", "Codecs_Description", "Icon.Settings.Codecs")
     {
         Settings = settings;
         _video = video;
         _audio = audio;
+        _folders = folders;
+        _ffmpeg = ffmpeg;
+        Check();
         settings.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(AppSettings.VideoCodecs)) OnPropertyChanged(nameof(Video));
+            if (e.PropertyName is not (nameof(AppSettings.VideoCodecs) or nameof(AppSettings.FFmpegFolder))) return;
+
+            Check();
+            OnPropertyChanged(nameof(Video));
+            OnPropertyChanged(nameof(IsCustom));
+            OnPropertyChanged(nameof(FFmpegStatus));
+            // The player learns of the change in a handler of its own, which may come after this one.
+            OnUiThread(() => OnPropertyChanged(nameof(Video)));
         };
-        RefreshOnLanguageChange(nameof(Video), nameof(Audio));
+        RefreshOnLanguageChange(nameof(Video), nameof(Audio), nameof(FFmpegStatus));
     }
 
     public AppSettings Settings { get; }
 
-    /// <summary>On Linux there are neither system codecs nor decoding on the graphics card to choose.</summary>
-    public bool CanChooseDecoders => !OperatingSystem.IsLinux();
+    /// <summary>On Linux there is no decoding on the graphics card to choose.</summary>
+    public bool CanChooseHardware => !OperatingSystem.IsLinux();
+
+    /// <summary>A user's FFmpeg has wrappers for Linux and Windows; macOS has its own decoders.</summary>
+    public bool CanUseFolder => OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
+
+    public bool IsCustom => Settings.VideoCodecs == VideoCodecSource.Custom;
+
+    /// <summary>How the picked FFmpeg is doing, or what to do first; null when it is not the chosen source.</summary>
+    public string? FFmpegStatus => !IsCustom ? null : Settings.FFmpegFolder is null ? Loc.Get("Codecs_FolderNone")
+        : _check is null ? null : _check.State switch
+        {
+            FFmpegState.Loaded => Loc.Get("Codecs_FolderLoaded", _check.Version ?? ""),
+            FFmpegState.NotFound => Loc.Get("Codecs_FolderNotFound"),
+            FFmpegState.UnsupportedVersion => Loc.Get("Codecs_FolderTooOld"),
+            FFmpegState.NoDecoder => Loc.Get("Codecs_FolderNoDecoder"),
+            FFmpegState.RestartNeeded => Loc.Get("Codecs_FolderRestart"),
+            _ => Loc.Get("Codecs_FolderLoadFailed"),
+        };
 
     /// <summary><see cref="AppSettings.VideoCodecs"/> as the index of the drop-down list.</summary>
     public int VideoCodecsIndex
@@ -70,6 +105,19 @@ public sealed class CodecsSettingsViewModel : SettingsPageViewModel
 
     public IReadOnlyList<CodecRow> Audio => Rows(_audio, AudioNames);
 
+    [RelayCommand]
+    private async Task ChooseFolderAsync()
+    {
+        if (_folders is null) return;
+
+        var folder = await _folders.PickFolderAsync();
+        if (folder is not null) Settings.FFmpegFolder = folder;
+    }
+
+    // Loading runs the folder's libraries: only when the user has picked it and chosen it.
+    private void Check() =>
+        _check = IsCustom && Settings.FFmpegFolder is { } folder ? _ffmpeg?.Check(folder) : null;
+
     private IReadOnlyList<CodecRow> Rows(ICodecSupport? support, (string Name, string Codec)[] codecs) =>
         support is null ? [] : [.. codecs.Select(c => Row(c.Name, c.Codec, support.Supports(c.Codec)))];
 
@@ -78,12 +126,14 @@ public sealed class CodecsSettingsViewModel : SettingsPageViewModel
         CodecSupport.Bundled => new(name, Loc.Get("Codecs_Included")),
         CodecSupport.System => new(name, Loc.Get(
             Settings.VideoCodecs == VideoCodecSource.System ? "Codecs_FromSystem" : "Codecs_TurnedOff")),
+        CodecSupport.Custom => new(name, Loc.Get("Codecs_FromFolder")),
         _ => new(name, Loc.Get("Codecs_Missing"), Hint(codec)),
     };
 
-    private static string? Hint(string codec) => codec switch
+    private string? Hint(string codec) => codec switch
     {
-        "h264" or "hevc" when OperatingSystem.IsLinux() => Loc.Get("Codecs_HintLinux"),
+        "h264" or "hevc" when OperatingSystem.IsLinux() && Settings.VideoCodecs == VideoCodecSource.System =>
+            Loc.Get("Codecs_HintLinux"),
         "h264" when OperatingSystem.IsWindows() => Loc.Get("Codecs_HintWindowsH264"),
         "hevc" when OperatingSystem.IsWindows() => Loc.Get("Codecs_HintWindowsHevc"),
         _ => null,
