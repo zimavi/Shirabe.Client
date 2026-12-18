@@ -72,6 +72,12 @@ public interface IVideoPlayer : IDisposable
     bool SystemCodecs { get; set; }
 
     /// <summary>
+    /// The folder of a user's FFmpeg that decodes H.264 and HEVC, in place of the system's codecs; null for none. A full
+    /// path. Takes effect from the next load.
+    /// </summary>
+    string? FFmpegFolder { get; set; }
+
+    /// <summary>
     /// Raised when <see cref="Video"/>, <see cref="UnplayableFile"/>, <see cref="Downloadable"/> or
     /// <see cref="DownloadFailed"/> changes. May be raised on a non-UI thread.
     /// </summary>

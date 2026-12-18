@@ -40,8 +40,8 @@ public partial class ImmersiveViewModel : ViewModelBase
             if (e.PropertyName == nameof(AppSettings.ImmersiveVideo)) OnPanelChanged();
             if (e.PropertyName == nameof(AppSettings.VideoHardwareDecoding) && Video is not null)
                 Video.HardwareDecoding = settings.VideoHardwareDecoding; // from the next time a video is opened
-            if (e.PropertyName == nameof(AppSettings.VideoCodecs) && Video is not null)
-                Video.SystemCodecs = settings.VideoCodecs == VideoCodecSource.System; // from the next song
+            if (e.PropertyName is nameof(AppSettings.VideoCodecs) or nameof(AppSettings.FFmpegFolder) && Video is not null)
+                SetVideoCodecs(); // from the next song
             if (e.PropertyName == nameof(AppSettings.DownloadVideosEnabled) && Video is not null)
             {
                 Video.DownloadLinks = settings.DownloadVideosEnabled;
@@ -51,7 +51,7 @@ public partial class ImmersiveViewModel : ViewModelBase
         if (Video is not null)
         {
             Video.HardwareDecoding = settings.VideoHardwareDecoding;
-            Video.SystemCodecs = settings.VideoCodecs == VideoCodecSource.System;
+            SetVideoCodecs();
             Video.DownloadLinks = settings.DownloadVideosEnabled;
             Video.DownloadChanged += (_, _) => OnUiThread(() =>
             {
@@ -168,6 +168,13 @@ public partial class ImmersiveViewModel : ViewModelBase
 
     [RelayCommand]
     private void ShowVideo() => _settings.ImmersiveVideo = true;
+
+    // The folder only counts while it is the chosen source.
+    private void SetVideoCodecs()
+    {
+        Video!.SystemCodecs = _settings.VideoCodecs == VideoCodecSource.System;
+        Video.FFmpegFolder = _settings.VideoCodecs == VideoCodecSource.Custom ? _settings.FFmpegFolder : null;
+    }
 
     private void SetVideoFailed(bool failed)
     {

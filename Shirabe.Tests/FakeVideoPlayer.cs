@@ -35,6 +35,8 @@ internal sealed class FakeVideoPlayer : IVideoPlayer
 
     public bool SystemCodecs { get; set; }
 
+    public string? FFmpegFolder { get; set; }
+
     /// <summary>The picture the next <see cref="TryGetFrame"/> hands out, once.</summary>
     public IVideoFrame? Frame { get; set; }
 

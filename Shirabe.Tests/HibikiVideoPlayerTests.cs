@@ -60,6 +60,10 @@ public class HibikiVideoPlayerTests : IDisposable
     [InlineData("hevc", "hevc.mp4", "hvc1")]
     public async Task H264_and_HEVC_are_shown_only_with_the_systems_codecs(string decoder, string clip, string named)
     {
+        // Linux has none, and asking VideoSupport.DecoderFor there would settle FFmpeg for the whole
+        // process before An_empty_folder_is_no_FFmpeg... can choose a folder.
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsMacOS())
+            Assert.Skip($"This system has no {decoder} decoder.");
         if (VideoSupport.DecoderFor(decoder) != VideoDecoderKind.System)
             Assert.Skip($"This system has no {decoder} decoder.");
 
@@ -79,6 +83,29 @@ public class HibikiVideoPlayerTests : IDisposable
         using var linked = new HibikiVideoPlayer(_audio, videoLinks: links) { DownloadLinks = true, SystemCodecs = true };
         await linked.LoadAsync(Silent, [Link("a", $"video/mp4; codecs=\"{named}\"")], Token);
         Assert.True(linked.Downloadable);
+    }
+
+    [Fact]
+    public void An_empty_folder_is_no_FFmpeg_and_its_codecs_are_not_available()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(folder);
+        try
+        {
+            using var video = new HibikiVideoPlayer(_audio) { FFmpegFolder = folder };
+
+            var state = video.Check(folder).State;
+            // The library takes one FFmpeg per process; a test that decoded before this one has settled it.
+            if (state == FFmpegState.RestartNeeded)
+                Assert.Skip("FFmpeg was already settled by an earlier test in this process.");
+            Assert.Equal(FFmpegState.NotFound, state);
+            Assert.Equal(CodecSupport.None, video.Supports("hevc"));
+            Assert.Equal(CodecSupport.Bundled, video.Supports("vp9"));
+        }
+        finally
+        {
+            Directory.Delete(folder);
+        }
     }
 
     [Fact]

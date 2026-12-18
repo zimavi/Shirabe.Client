@@ -494,6 +494,28 @@
         <comment>A choice of "H.264 and H.265 video": play them with the decoders of the operating system.</comment></data>
     <data name="Codecs_SourceBundled" xml:space="preserve"><value>Don't play them</value>
         <comment>A choice of "H.264 and H.265 video": use only what ships with Shirabe, so these do not play.</comment></data>
+    <data name="Codecs_SourceCustom" xml:space="preserve"><value>Use my own FFmpeg</value>
+        <comment>A choice of "H.264 and H.265 video": play them with the FFmpeg libraries in a folder the user picks.</comment></data>
+    <data name="Codecs_Folder" xml:space="preserve"><value>FFmpeg folder</value>
+        <comment>Name of a setting: the folder that holds the libraries of the user's own FFmpeg. Also the accessible name of its button.</comment></data>
+    <data name="Codecs_FolderChoose" xml:space="preserve"><value>Choose...</value>
+        <comment>Button that lets the user choose a folder.</comment></data>
+    <data name="Codecs_FolderNone" xml:space="preserve"><value>Choose the folder with the libraries of FFmpeg 6.1 or newer. Until then these videos do not play.</value>
+        <comment>Under "FFmpeg folder" while no folder is chosen.</comment></data>
+    <data name="Codecs_FolderLoaded" xml:space="preserve"><value>Ready: {0}</value>
+        <comment>Under "FFmpeg folder" when it works. {0} is the version text of FFmpeg, such as "7.1.1".</comment></data>
+    <data name="Codecs_FolderNotFound" xml:space="preserve"><value>This folder has no FFmpeg libraries of version 6.1 or newer.</value>
+        <comment>Under "FFmpeg folder" when the chosen folder is not the right one.</comment></data>
+    <data name="Codecs_FolderTooOld" xml:space="preserve"><value>This FFmpeg is older than 6.1.</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+    <data name="Codecs_FolderNoDecoder" xml:space="preserve"><value>This FFmpeg was built without H.264 and H.265 decoders.</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+    <data name="Codecs_FolderRestart" xml:space="preserve"><value>Restart Shirabe to use a different FFmpeg.</value>
+        <comment>Under "FFmpeg folder": one FFmpeg is loaded already and cannot be replaced while the program runs.</comment></data>
+    <data name="Codecs_FolderLoadFailed" xml:space="preserve"><value>This FFmpeg could not be loaded. A library may be missing, or built for another kind of processor.</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+    <data name="Codecs_FromFolder" xml:space="preserve"><value>From your FFmpeg</value>
+        <comment>Beside a codec in a list: the decoder of the FFmpeg the user chose is used.</comment></data>
     <data name="Codecs_HardwareDecoding" xml:space="preserve"><value>Decode video on the graphics card</value>
         <comment>Name of an on/off switch. Also its accessible name.</comment></data>
     <data name="Codecs_HardwareDecodingDescription" xml:space="preserve"><value>Uses less processor where the card can do it. Turn off if a video looks wrong; takes effect from the next video.</value>
@@ -510,7 +532,7 @@
         <comment>Under a missing H.264 codec, on Windows. "Media Feature Pack" is what Microsoft calls it.</comment></data>
     <data name="Codecs_HintWindowsHevc" xml:space="preserve"><value>Install "HEVC Video Extensions" from the Microsoft Store. Windows N editions also need the Media Feature Pack.</value>
         <comment>Under a missing H.265 codec, on Windows. Both quoted names are what Microsoft calls them.</comment></data>
-    <data name="Codecs_HintLinux" xml:space="preserve"><value>Not supported on Linux yet.</value>
+    <data name="Codecs_HintLinux" xml:space="preserve"><value>Install your distribution's FFmpeg libraries, or choose your own FFmpeg above.</value>
         <comment>Under a missing H.264 or H.265 codec, on Linux.</comment></data>
     <data name="Codecs_VideoNote" xml:space="preserve"><value>A listed codec can still refuse a video: the system decodes H.264 in 8 bit only.</value>
         <comment>Small text under the list of video codecs.</comment></data>

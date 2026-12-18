@@ -26,18 +26,25 @@
     <StackPanel Spacing="24">
         <StackPanel Spacing="6">
             <TextBlock Classes="section" Text="{loc:T Codecs_SectionVideo}" />
-            <views:SettingRow Title="{loc:T Codecs_Source}" Description="{loc:T Codecs_SourceDescription}"
-                              IsVisible="{Binding CanChooseDecoders}">
+            <views:SettingRow Title="{loc:T Codecs_Source}" Description="{loc:T Codecs_SourceDescription}">
                 <ComboBox SelectedIndex="{Binding VideoCodecsIndex}" MinWidth="160"
                           AutomationProperties.Name="{loc:T Codecs_Source}">
                     <!-- In the order of the VideoCodecSource enum -->
                     <ComboBoxItem Content="{loc:T Codecs_SourceSystem}" />
                     <ComboBoxItem Content="{loc:T Codecs_SourceBundled}" />
+                    <ComboBoxItem Content="{loc:T Codecs_SourceCustom}" IsVisible="{Binding CanUseFolder}" />
                 </ComboBox>
             </views:SettingRow>
+            <views:SettingRow Title="{loc:T Codecs_Folder}" Description="{Binding FFmpegStatus}"
+                              IsVisible="{Binding IsCustom}">
+                <Button Classes="quiet" Content="{loc:T Codecs_FolderChoose}" Command="{Binding ChooseFolderCommand}"
+                        AutomationProperties.Name="{loc:T Codecs_Folder}" />
+            </views:SettingRow>
+            <TextBlock Text="{Binding Settings.FFmpegFolder}" FontSize="12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding IsCustom}" />
             <views:SettingRow Title="{loc:T Codecs_HardwareDecoding}"
                               Description="{loc:T Codecs_HardwareDecodingDescription}"
-                              IsVisible="{Binding CanChooseDecoders}">
+                              IsVisible="{Binding CanChooseHardware}">
                 <ToggleSwitch IsChecked="{Binding Settings.VideoHardwareDecoding}"
                               AutomationProperties.Name="{loc:T Codecs_HardwareDecoding}" />
             </views:SettingRow>
@@ -46,7 +53,7 @@
                 <ItemsControl ItemsSource="{Binding Video}" ItemTemplate="{StaticResource Codec}" />
             </Border>
             <TextBlock Text="{loc:T Codecs_VideoNote}" FontSize="12" TextWrapping="Wrap"
-                       Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding CanChooseDecoders}" />
+                       Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding CanChooseHardware}" />
         </StackPanel>
 
         <StackPanel Spacing="6" IsVisible="{Binding HasAudio}">
