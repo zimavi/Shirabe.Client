@@ -47,8 +47,10 @@ It works fully offline on your own files. No account, no server.
   song's name beside it (`.webm`, `.mkv`, `.mp4`, `.m4v`, `.mov`, `.ogv`), else video inside the song's own file, else a
   link in its metadata, which it downloads when you choose Video. Shirabe ships royalty-free decoders only (VP8, VP9,
   AV1 and Theora). H.264 and HEVC, which most `.mp4` music videos are, play on Windows and macOS with the system's own
-  decoders (H.264 in 8 bit only; on Windows HEVC needs Microsoft's "HEVC Video Extensions") and **show no picture on
-  Linux**. *Settings → Codecs* lists what plays on your computer. You hear your audio file, not the video's sound, and
+  decoders (H.264 in 8 bit only; on Windows HEVC needs Microsoft's "HEVC Video Extensions"). On Linux they play with the
+  FFmpeg libraries your distribution has installed (FFmpeg 6.1 to 9; Fedora's and some other builds leave H.264 or HEVC
+  out), and on Linux and Windows you can pick the folder of your own FFmpeg instead; Shirabe does not ship one.
+  *Settings → Codecs* lists what plays on your computer. You hear your audio file, not the video's sound, and
   the two start together. The graphics card decodes VP9 and AV1 on Windows and macOS only.
 - **Sound.** Output device, gapless playback and crossfade, playback speed (slowed or sped up, with or without changing
   the pitch), reverb, ReplayGain volume normalization, and a parametric equalizer with presets that can load a headphone
