@@ -1288,4 +1288,190 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Button of the "What's new" dialog: opens the web page of the newest release in the browser.</comment></data>
     <data name="Changelog_Close" xml:space="preserve"><value>Close</value>
         <comment>Button that closes the "What's new" dialog. A verb.</comment></data>
+    <data name="Studio_FixJsonFirst" xml:space="preserve"><value>Fix the JSON first: the form can only show one document that can be read.</value>
+        <comment>Error in Studio, the metadata editor, when the person tries to switch from editing the raw JSON text back to the form while the text is broken. "JSON" is a file format name.</comment></data>
+    <data name="Studio_Form" xml:space="preserve"><value>Form</value>
+        <comment>Studio (the metadata editor): button that shows the document as fields to fill in. A noun.</comment></data>
+    <data name="Studio_Advanced" xml:space="preserve"><value>Advanced</value>
+        <comment>Studio: button next to "Form" that shows the raw JSON text of the document instead.</comment></data>
+    <data name="Studio_Basics" xml:space="preserve"><value>Basics</value>
+        <comment>Studio: heading of the card with the title and description.</comment></data>
+    <data name="Studio_Title" xml:space="preserve"><value>Title</value>
+        <comment>Studio: label of a box for the title of a recording or a release.</comment></data>
+    <data name="Studio_Description" xml:space="preserve"><value>Description</value>
+        <comment>Studio: label of a box for free text about the recording, in the author's own words.</comment></data>
+    <data name="Studio_HasTimeline" xml:space="preserve"><value>This document has a presentation timeline. It is kept as it is, and can be edited in Advanced.</value>
+        <comment>Studio: note. A presentation timeline changes what the player shows while a song plays.</comment></data>
+    <data name="Studio_Credits" xml:space="preserve"><value>Credits</value>
+        <comment>Studio: heading of the list of people who worked on the recording.</comment></data>
+    <data name="Studio_Releases" xml:space="preserve"><value>Releases</value>
+        <comment>Studio: heading of the list of albums or singles the recording appears on.</comment></data>
+    <data name="Studio_Artwork" xml:space="preserve"><value>Artwork</value>
+        <comment>Studio: heading of the list of links to cover pictures.</comment></data>
+    <data name="Studio_Video" xml:space="preserve"><value>Video</value>
+        <comment>Studio: heading of the list of links to videos of the recording.</comment></data>
+    <data name="Studio_Links" xml:space="preserve"><value>Links</value>
+        <comment>Studio: heading of the list of links to web pages about the recording.</comment></data>
+    <data name="Studio_Document" xml:space="preserve"><value>Document</value>
+        <comment>Studio: heading of the card about the metadata document itself, and the name of the JSON text box.</comment></data>
+    <data name="Studio_Layer" xml:space="preserve"><value>Layer</value>
+        <comment>Studio: label of a list (canonical, community, personal): whose statements the document holds.</comment></data>
+    <data name="Studio_SourceKind" xml:space="preserve"><value>Written by</value>
+        <comment>Studio: label of a list (user, artist, instance, import): who wrote the document.</comment></data>
+    <data name="Studio_SourceName" xml:space="preserve"><value>Author name</value>
+        <comment>Studio: label of a box for the name of whoever wrote the document.</comment></data>
+    <data name="Studio_SubjectId" xml:space="preserve"><value>Recording ID</value>
+        <comment>Studio: label of the identifier of the recording the document is about. Read only.</comment></data>
+    <data name="Studio_Identifiers" xml:space="preserve"><value>Other identifiers</value>
+        <comment>Studio: heading of a list of codes (ISRC, MusicBrainz) that name the same recording elsewhere.</comment></data>
+    <data name="Studio_Scheme" xml:space="preserve"><value>Scheme</value>
+        <comment>Studio: label of a list naming which kind of code an identifier is, for example ISRC.</comment></data>
+    <data name="Studio_Value" xml:space="preserve"><value>Value</value>
+        <comment>Studio: label of the box for the code of an identifier.</comment></data>
+    <data name="Studio_Role" xml:space="preserve"><value>Role</value>
+        <comment>Studio: label of a list: what a person did (vocals, producer), or what a picture shows (front, back).</comment></data>
+    <data name="Studio_ArtistName" xml:space="preserve"><value>Artist name</value>
+        <comment>Studio: label of a box in a credit.</comment></data>
+    <data name="Studio_Note" xml:space="preserve"><value>Note</value>
+        <comment>Studio: label of a box for a short remark on a credit, for example "backing vocals".</comment></data>
+    <data name="Studio_ArtistId" xml:space="preserve"><value>Artist ID (optional)</value>
+        <comment>Studio: label of a box for the stable identifier of an artist.</comment></data>
+    <data name="Studio_Date" xml:space="preserve"><value>Date</value>
+        <comment>Studio: label of a box for a release date.</comment></data>
+    <data name="Studio_Disc" xml:space="preserve"><value>Disc</value>
+        <comment>Studio: label of a box for the disc number of a release.</comment></data>
+    <data name="Studio_Track" xml:space="preserve"><value>Track</value>
+        <comment>Studio: label of a box for the track number on a release.</comment></data>
+    <data name="Studio_ReleaseId" xml:space="preserve"><value>Release ID</value>
+        <comment>Studio: label of a box for the stable identifier of a release.</comment></data>
+    <data name="Studio_Url" xml:space="preserve"><value>Address</value>
+        <comment>Studio: label of a box for a web address (URL).</comment></data>
+    <data name="Studio_Label" xml:space="preserve"><value>Label</value>
+        <comment>Studio: label of a box for the text people see for a link.</comment></data>
+    <data name="Studio_More" xml:space="preserve"><value>More</value>
+        <comment>Studio: heading of a part that unfolds with rarely used fields of a link.</comment></data>
+    <data name="Studio_Mime" xml:space="preserve"><value>Media type</value>
+        <comment>Studio: label of a box for a MIME type such as image/jpeg.</comment></data>
+    <data name="Studio_Width" xml:space="preserve"><value>Width in pixels</value>
+        <comment>Studio: label of a box for the width of a picture or video.</comment></data>
+    <data name="Studio_Height" xml:space="preserve"><value>Height in pixels</value>
+        <comment>Studio: label of a box for the height of a picture or video.</comment></data>
+    <data name="Studio_License" xml:space="preserve"><value>License</value>
+        <comment>Studio: label of a list of licences under which a picture or video may be used.</comment></data>
+    <data name="Studio_Holder" xml:space="preserve"><value>Rights holder</value>
+        <comment>Studio: label of a box for who owns the rights to a picture or video.</comment></data>
+    <data name="Studio_Evidence" xml:space="preserve"><value>Proof of permission</value>
+        <comment>Studio: label of a box for a web address that shows the permission to use a picture.</comment></data>
+    <data name="Studio_Add" xml:space="preserve"><value>Add</value>
+        <comment>Studio: button under a list that adds an empty entry. A verb.</comment></data>
+    <data name="Studio_Remove" xml:space="preserve"><value>Remove</value>
+        <comment>Studio: removes an entry from a list. A verb.</comment></data>
+    <data name="Studio_MoveUp" xml:space="preserve"><value>Move up</value>
+        <comment>Studio: menu entry that moves a list entry one place up.</comment></data>
+    <data name="Studio_MoveDown" xml:space="preserve"><value>Move down</value>
+        <comment>Studio: menu entry that moves a list entry one place down.</comment></data>
+    <data name="Studio_Duplicate" xml:space="preserve"><value>Duplicate</value>
+        <comment>Studio: menu entry that makes a copy of a list entry. A verb.</comment></data>
+    <data name="Studio_RowMenu" xml:space="preserve"><value>More actions</value>
+        <comment>Studio: button that opens the menu of a list entry (move, duplicate, remove).</comment></data>
+    <data name="Studio_OnlyAdvanced" xml:space="preserve"><value>This part of the document cannot be shown as fields. Edit it in Advanced.</value>
+        <comment>Studio: shown in place of a list the form cannot read.</comment></data>
+    <data name="Studio_CloseEditor" xml:space="preserve"><value>Close editor</value>
+        <comment>Studio: button that leaves the editor.</comment></data>
+    <data name="Studio_ChooseSong" xml:space="preserve"><value>Choose song...</value>
+        <comment>Studio: button that opens a list to choose which song the document belongs to.</comment></data>
+    <data name="Studio_Song" xml:space="preserve"><value>Song: {0}</value>
+        <comment>Studio: line showing the chosen song. {0} is its title.</comment></data>
+    <data name="Studio_NoSong" xml:space="preserve"><value>No song chosen: it can still be saved as a file.</value>
+        <comment>Studio: line shown when the document is not tied to a song.</comment></data>
+    <data name="Studio_Format" xml:space="preserve"><value>Format</value>
+        <comment>Studio: button that tidies the indentation of the JSON text. A verb.</comment></data>
+    <data name="Studio_FormatTip" xml:space="preserve"><value>Tidy the indentation</value>
+        <comment>Studio: tooltip of the Format button.</comment></data>
+    <data name="Studio_Error" xml:space="preserve"><value>Error</value>
+        <comment>Studio: marks a problem that keeps the document from being saved.</comment></data>
+    <data name="Studio_Warning" xml:space="preserve"><value>Warning</value>
+        <comment>Studio: marks a problem that does not keep the document from being saved.</comment></data>
+    <data name="Studio_EmbedTitle" xml:space="preserve"><value>Write this document into the audio file?</value>
+        <comment>Studio: title of a confirmation.</comment></data>
+    <data name="Studio_EmbedBody" xml:space="preserve"><value>This changes the audio file itself: its tags are rewritten with the document added. A copy is kept while it is written, and put back if anything about the song other than the new tag turns out different. Anyone you share the file with receives the document.</value>
+        <comment>Studio: explains the confirmation before writing into an audio file.</comment></data>
+    <data name="Studio_Cancel" xml:space="preserve"><value>Cancel</value>
+        <comment>Studio: button that leaves the confirmation without writing.</comment></data>
+    <data name="Studio_EmbedConfirm" xml:space="preserve"><value>Write into the file</value>
+        <comment>Studio: button that confirms writing into the audio file.</comment></data>
+    <data name="Studio_SaveAsFile" xml:space="preserve"><value>Save as file...</value>
+        <comment>Studio: button that saves the document to a file the person chooses.</comment></data>
+    <data name="Studio_SaveAsFileTip" xml:space="preserve"><value>Save the document anywhere you choose</value>
+        <comment>Studio: tooltip of "Save as file...".</comment></data>
+    <data name="Studio_SaveSidecar" xml:space="preserve"><value>Save as sidecar</value>
+        <comment>Studio: button. A sidecar is a file saved next to the audio file.</comment></data>
+    <data name="Studio_SaveSidecarTip" xml:space="preserve"><value>Write .shirabe.json beside the song's audio file. Anyone you share the folder with can read it.</value>
+        <comment>Studio: tooltip of "Save as sidecar". Keep ".shirabe.json" as written.</comment></data>
+    <data name="Studio_Embed" xml:space="preserve"><value>Write into the audio file...</value>
+        <comment>Studio: button that stores the document in the tags of the audio file, after a confirmation.</comment></data>
+    <data name="Studio_EmbedTip" xml:space="preserve"><value>Put the document into the tags of the audio file itself</value>
+        <comment>Studio: tooltip of "Write into the audio file...".</comment></data>
+    <data name="Studio_Apply" xml:space="preserve"><value>Apply to the library...</value>
+        <comment>Studio: button that previews and then adds the document to the song in the library.</comment></data>
+    <data name="Studio_ApplyTip" xml:space="preserve"><value>Preview, then add the document to this song in your library</value>
+        <comment>Studio: tooltip of "Apply to the library...".</comment></data>
+    <data name="Studio_CustomFields" xml:space="preserve"><value>Custom fields</value>
+        <comment>Studio: heading of the list of fields the author added, beyond the standard ones.</comment></data>
+    <data name="Studio_FieldName" xml:space="preserve"><value>New field name</value>
+        <comment>Studio: placeholder of the box for the name of a custom field to add.</comment></data>
+    <data name="Studio_FieldType" xml:space="preserve"><value>Field type</value>
+        <comment>Studio: accessible name of the list of value types of a custom field.</comment></data>
+    <data name="Studio_TypeText" xml:space="preserve"><value>Text</value>
+        <comment>Studio: a value type of a custom field. A noun.</comment></data>
+    <data name="Studio_TypeNumber" xml:space="preserve"><value>Number</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+    <data name="Studio_TypeBoolean" xml:space="preserve"><value>Yes or no</value>
+        <comment>Studio: a value type of a custom field, shown as a switch.</comment></data>
+    <data name="Studio_TypeDate" xml:space="preserve"><value>Date</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+    <data name="Studio_TypeLink" xml:space="preserve"><value>Link</value>
+        <comment>Studio: a value type of a custom field, a web address. A noun.</comment></data>
+    <data name="Studio_FieldList" xml:space="preserve"><value>Several values</value>
+        <comment>Studio: check box: the custom field holds a list, one value per line.</comment></data>
+    <data name="Studio_AddField" xml:space="preserve"><value>Add field</value>
+        <comment>Studio: button that adds the custom field.</comment></data>
+    <data name="Studio_FieldNameMissing" xml:space="preserve"><value>Give the field a name.</value>
+        <comment>Studio: error when adding a custom field without a name.</comment></data>
+    <data name="Studio_FieldExists" xml:space="preserve"><value>A field called "{0}" already exists.</value>
+        <comment>Studio: error when adding a custom field. {0} is the name typed.</comment></data>
+    <data name="Studio_Subtitle" xml:space="preserve"><value>Write and check Shirabe metadata. Everything stays on this computer.</value>
+        <comment>Studio: line under the page title.</comment></data>
+    <data name="Studio_FileMenu" xml:space="preserve"><value>File ▾</value>
+        <comment>Studio: button that opens the menu with New and Open. Keep the small triangle.</comment></data>
+    <data name="Studio_NewDocument" xml:space="preserve"><value>New document...</value>
+        <comment>Studio: menu entry that starts a new metadata document.</comment></data>
+    <data name="Studio_OpenDocument" xml:space="preserve"><value>Open a document...</value>
+        <comment>Studio: menu entry that opens a metadata file.</comment></data>
+    <data name="Studio_Problems" xml:space="preserve"><value>PROBLEMS</value>
+        <comment>Studio: small heading above the list of mistakes in a document, in capitals.</comment></data>
+    <data name="Studio_ApplyToSong" xml:space="preserve"><value>Apply to a song...</value>
+        <comment>Studio: button that adds the document to a song of the library.</comment></data>
+    <data name="Studio_Edit" xml:space="preserve"><value>Edit...</value>
+        <comment>Studio: button that opens a document in the editor. A verb.</comment></data>
+    <data name="Studio_Json" xml:space="preserve"><value>The document (JSON)</value>
+        <comment>Studio: heading of a part that unfolds with the raw text of the document.</comment></data>
+    <data name="Studio_EmptyTitle" xml:space="preserve"><value>Open a metadata document</value>
+        <comment>Studio: title shown while nothing is open.</comment></data>
+    <data name="Studio_EmptyText" xml:space="preserve"><value>Studio edits .shirabe.json files and checks them against the Shirabe Metadata Format.</value>
+        <comment>Studio: text shown while nothing is open. Keep ".shirabe.json" as written.</comment></data>
+    <data name="Studio_Editing" xml:space="preserve"><value>Editing: {0}</value>
+        <comment>Studio: heading of the editor. {0} is the title of the document.</comment></data>
+    <data name="Studio_Unsaved" xml:space="preserve"><value>Save or close the document you are editing first: it has changes that are not saved.</value>
+        <comment>Studio: error when the person opens or creates another document while the current one has unsaved changes.</comment></data>
+    <data name="Studio_SaveMenu" xml:space="preserve"><value>Save ▾</value>
+        <comment>Studio: button that opens the menu of ways to save. Keep the small triangle.</comment></data>
+    <data name="Studio_Save" xml:space="preserve"><value>Save</value>
+        <comment>Studio: menu entry that writes the document back to the file it was opened from. A verb.</comment></data>
+    <data name="Studio_Saved" xml:space="preserve"><value>Saved to {0}</value>
+        <comment>Studio: shown after saving. {0} is the file path.</comment></data>
+    <data name="Studio_SaveFailed" xml:space="preserve"><value>Could not write {0}: {1}</value>
+        <comment>Studio: error. {0} is the file path, {1} is the reason from the system.</comment></data>
+    <data name="Studio_FileChanged" xml:space="preserve"><value>The file has changed since it was opened, so it was not overwritten. Use "Save as file..." or open it again.</value>
+        <comment>Studio: error when saving back to a file that something else has written. "Save as file..." is the menu entry.</comment></data>
 </root>

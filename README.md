@@ -55,7 +55,8 @@ It works fully offline on your own files. No account, no server.
   correction from [AutoEq](https://github.com/jaakkopasanen/AutoEq).
 - **Song details.** Right-click a song and choose Properties: the tags in the file, and your own custom fields.
 - **Studio.** A place to write and check richer song information in the *Shirabe Metadata Format* (a small open JSON
-  format, drafted in this project). Save it as a file next to the song, or into the song's own tags when you ask for it.
+  format, drafted in this project): fill in credits, releases, links and your own fields in a form, or edit the JSON
+  under Advanced. Save it as a file next to the song, or into the song's own tags when you ask for it.
 - **Looks and language.** Themes (you can add your own), an accent colour that follows the cover, a reduce-motion
   switch, and a partly translated interface.
 - **Christmas mode.** From 1 December to 7 January (or whenever you choose, in Settings → Appearance) the app gets

@@ -482,6 +482,7 @@ public sealed class StudioNewAndEditTests : IDisposable
         File.WriteAllText(path, DocumentTemplates.New(Guid.NewGuid(), "personal", DateTime.UtcNow).ToJson());
         var studio = new StudioViewModel(_picker, _library, _store);
         await studio.OpenPathAsync(path);
+        studio.Editor!.CloseCommand.Execute(null); // one document opens straight in the editor
         Assert.True(studio.ShowDocuments);
 
         studio.EditDocumentCommand.Execute(studio.Documents[0]);
