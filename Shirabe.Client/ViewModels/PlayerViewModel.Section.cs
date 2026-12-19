@@ -131,6 +131,9 @@ public partial class PlayerViewModel
         if (!await (start ? SetSectionStartAsync(at) : SetSectionEndAsync(at))) ErrorMessage = Loc.Get("Section_NotUsable");
     }
 
+    /// <summary>Marks the start or the end of the section at the position now; see <see cref="MarkSectionAsync"/>.</summary>
+    public Task MarkSectionHereAsync(bool start) => MarkSectionAsync(start, Rounded(_player.Position));
+
     [RelayCommand]
     private async Task SetSectionStartHereAsync() =>
         SectionMessage = await SetSectionStartAsync(Rounded(_player.Position)) ? null : Loc.Get("Section_NotUsable");

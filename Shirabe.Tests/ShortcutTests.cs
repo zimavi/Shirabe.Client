@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
+using Shirabe.Core.Playback;
 
 using Xunit;
 
@@ -173,6 +174,35 @@ public class ShortcutTests
         Assert.True(shell.ClosePanel());
         Assert.False(player.IsQueueOpen);
         Assert.False(shell.ClosePanel());
+    }
+
+    [Fact]
+    public async Task The_section_shortcuts_are_unbound_and_mark_and_switch_the_section()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        Assert.All([ShortcutAction.SectionStart, ShortcutAction.SectionEnd, ShortcutAction.SectionToggle],
+            action => Assert.Equal("", Shortcuts.Default(action)));
+
+        var engine = new FakeAudioPlayer();
+        var shell = new MainViewModel(new PlayerViewModel(engine) { SectionStore = new FakeSectionStore() }, null, null);
+        var player = shell.Player!;
+        await player.PlayAsync(new(Guid.NewGuid(), "A", "Artist", null, null,
+            new Uri(Path.Combine(Path.GetTempPath(), "a.mp3")).AbsoluteUri));
+
+        engine.Position = TimeSpan.FromSeconds(30);
+        Assert.True(shell.Run(ShortcutAction.SectionStart));
+        engine.Position = TimeSpan.FromSeconds(60);
+        Assert.True(shell.Run(ShortcutAction.SectionEnd));
+        Assert.Equal(new PlaybackSection(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(60)), player.Section);
+
+        Assert.True(shell.Run(ShortcutAction.SectionToggle));
+        Assert.False(player.IsSectionOn);
+        Assert.True(player.HasSection);
+
+        engine.Position = TimeSpan.FromSeconds(10); // an end before the start: refused, and the bar says so
+        shell.Run(ShortcutAction.SectionEnd);
+        Assert.NotNull(player.ErrorMessage);
+        Assert.Equal(TimeSpan.FromSeconds(60), player.Section?.End);
     }
 
     private (ShortcutsSettingsViewModel Page, ShortcutRowViewModel Row) Capture(ShortcutAction action)
