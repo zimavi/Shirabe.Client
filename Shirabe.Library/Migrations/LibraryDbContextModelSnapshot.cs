@@ -15,7 +15,7 @@ namespace Shirabe.Library.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Shirabe.Library.Model.Artist", b =>
                 {
@@ -326,6 +326,31 @@ namespace Shirabe.Library.Migrations
                     b.ToTable("Recordings");
                 });
 
+            modelBuilder.Entity("Shirabe.Library.Model.RecordingSection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("EndMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("RecordingId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("StartMs")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordingId")
+                        .IsUnique();
+
+                    b.ToTable("RecordingSections");
+                });
+
             modelBuilder.Entity("Shirabe.Library.Model.Release", b =>
                 {
                     b.Property<Guid>("Id")
@@ -482,6 +507,17 @@ namespace Shirabe.Library.Migrations
                         .HasForeignKey("RecordingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Shirabe.Library.Model.RecordingSection", b =>
+                {
+                    b.HasOne("Shirabe.Library.Model.Recording", "Recording")
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Recording");
                 });
 
             modelBuilder.Entity("Shirabe.Library.Model.ReleaseTrack", b =>
