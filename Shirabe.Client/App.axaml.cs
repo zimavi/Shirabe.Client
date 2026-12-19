@@ -396,6 +396,7 @@ public partial class App : Application
         try
         {
             var library = LocalLibrary.Open(libraryPath);
+            playerViewModel.SectionStore = library;
             var covers = new LinkedCovers(playerViewModel, appSettings, library, library, new PluginCoverSource(plugins));
             plugins.Changed += (_, _) => Dispatcher.UIThread.Post(covers.PluginsChanged);
             pluginServices.UseCovers(library);

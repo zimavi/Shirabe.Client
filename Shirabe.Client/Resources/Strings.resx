@@ -881,6 +881,8 @@
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
     <data name="Player_CannotPlayAgain" xml:space="preserve"><value>Cannot play {0} again: {1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
+    <data name="Section_CouldNotSave" xml:space="preserve"><value>Could not save the section: {0}</value>
+        <comment>Error in the player bar when the part of a song chosen to play on its own could not be stored. {0} is the technical reason, often in English.</comment></data>
     <data name="Player_FileGone" xml:space="preserve"><value>Cannot play {0}: the file was moved or deleted. Add its folder again to update the library.</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
     <data name="Startup_AudioEngine" xml:space="preserve"><value>Could not start the audio engine: {0}</value>

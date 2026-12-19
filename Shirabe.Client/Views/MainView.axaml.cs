@@ -15,6 +15,9 @@ namespace Shirabe.Client.Views;
 public partial class MainView : UserControl
 {
     private readonly DispatcherTimer _positionTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+
+    // Finer than the position timer, so that the end of a section is not overshot by up to 100 ms. Runs only while one is on.
+    private readonly DispatcherTimer _sectionTimer = new() { Interval = TimeSpan.FromMilliseconds(20) };
     private TopLevel? _topLevel;
 
     public MainView()
@@ -29,14 +32,28 @@ public partial class MainView : UserControl
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
         _positionTimer.Tick += (_, _) => Player?.RefreshPosition();
+        _sectionTimer.Tick += (_, _) => Player?.CheckSection();
     }
 
     private PlayerViewModel? Player => (DataContext as MainViewModel)?.Player;
+
+    private void OnPlayerChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(PlayerViewModel.IsSectionOn) or nameof(PlayerViewModel.IsPlaying))
+            UpdateSectionTimer();
+    }
+
+    private void UpdateSectionTimer() => _sectionTimer.IsEnabled = Player is { IsSectionOn: true, IsPlaying: true };
 
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
         _positionTimer.Start();
+        if (Player is { } player)
+        {
+            player.PropertyChanged += OnPlayerChanged;
+            UpdateSectionTimer();
+        }
 
         // On the window, not on this view: with nothing focused, key presses never reach the view.
         _topLevel = TopLevel.GetTopLevel(this);
@@ -49,6 +66,8 @@ public partial class MainView : UserControl
     {
         base.OnUnloaded(e);
         _positionTimer.Stop();
+        _sectionTimer.Stop();
+        if (Player is { } player) player.PropertyChanged -= OnPlayerChanged;
         _topLevel?.RemoveHandler(KeyDownEvent, OnKeyDownFirst);
         _topLevel?.RemoveHandler(KeyDownEvent, OnKeyDownLast);
         _topLevel?.RemoveHandler(Button.ClickEvent, OnAnyClick);
