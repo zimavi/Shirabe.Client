@@ -16,6 +16,25 @@ namespace Shirabe.Client.Views;
 
 public partial class LyricsView : UserControl
 {
+    // The menu of a line is only for a timed line of a song that can have a section. Stopped here, on the way down: the
+    // menu itself cannot say, as it does not know its line yet when it opens.
+    private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not { DataContext: LyricLineViewModel line } button
+            || !button.Classes.Contains("lyric-line"))
+            return;
+
+        if (line is not { IsGap: false, Line.Start: not null } || DataContext is not LyricsViewModel { CanMarkSection: true })
+            e.Handled = true;
+    }
+
+    // Not command bindings: a menu is not under this view, so it cannot reach the view model through it.
+    private void OnStartSectionHere(object? sender, RoutedEventArgs e) =>
+        (DataContext as LyricsViewModel)?.StartSectionAtLineCommand.Execute((sender as MenuItem)?.DataContext);
+
+    private void OnEndSectionHere(object? sender, RoutedEventArgs e) =>
+        (DataContext as LyricsViewModel)?.EndSectionAtLineCommand.Execute((sender as MenuItem)?.DataContext);
+
     private LyricsViewModel? _model;
     private bool _frameRequested;
     private bool _attached;
@@ -29,6 +48,7 @@ public partial class LyricsView : UserControl
     public LyricsView()
     {
         InitializeComponent();
+        AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) =>
         {
             if (_model is not null) _model.PropertyChanged -= OnModelChanged;

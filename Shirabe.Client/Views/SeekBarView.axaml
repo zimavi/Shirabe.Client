@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:views="using:Shirabe.Client.Views"
              mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="20"
              x:Class="Shirabe.Client.Views.SeekBarView"
              x:DataType="vm:PlayerViewModel">
@@ -14,6 +15,9 @@
                 Maximum="{Binding SeekMaximum}"
                 Value="{Binding PositionSeconds, Mode=TwoWay}"
                 IsEnabled="{Binding HasMedia}" Margin="8,0" VerticalAlignment="Center" />
+        <!-- The section, over the slider: grips to drag, and Shift + drag makes a new one. -->
+        <views:SectionRange x:Name="SectionBar" Grid.Column="1" Margin="8,0" Section="{Binding Section}"
+                            Length="{Binding DurationSeconds}" />
         <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="12" MinWidth="36"
                    TextAlignment="Right" VerticalAlignment="Center"
                    Foreground="{DynamicResource TextSecondaryBrush}" />

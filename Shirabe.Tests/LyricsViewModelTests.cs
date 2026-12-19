@@ -7,6 +7,7 @@ using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Lyrics;
+using Shirabe.Core.Playback;
 
 using Xunit;
 
@@ -344,6 +345,114 @@ public class LyricsViewModelTests
         public bool Equals(double x, double y) => Math.Abs(x - y) <= tolerance;
 
         public int GetHashCode(double value) => 0;
+    }
+
+    [Fact]
+    public async Task A_line_can_start_and_end_a_section_the_end_being_where_the_next_line_starts()
+    {
+        var store = new FakeSectionStore();
+        _player.SectionStore = store;
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _lyrics.IsActive = true;
+        _source.Answer(a, Timed((5, "one"), (10, "two"), (20, "three"), (30, "four")));
+        await Settle();
+
+        await _lyrics.StartSectionAtLineCommand.ExecuteAsync(_lyrics.Lines[1]);
+        await _lyrics.EndSectionAtLineCommand.ExecuteAsync(_lyrics.Lines[2]);
+
+        Assert.Equal(new PlaybackSection(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(30)), _player.Section);
+        Assert.Equal(_player.Section, store.Sections[a.RecordingId]);
+    }
+
+    [Fact]
+    public async Task A_line_followed_by_a_break_ends_the_section_where_the_break_starts()
+    {
+        _player.SectionStore = new FakeSectionStore();
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _lyrics.IsActive = true;
+        _source.Answer(a, SongLyrics.Of(
+        [
+            new LyricLine(TimeSpan.FromSeconds(5), null, "one"), new LyricLine(TimeSpan.FromSeconds(20), null, ""),
+            new LyricLine(TimeSpan.FromSeconds(40), null, "three")
+        ], "x"));
+        await Settle();
+
+        await _lyrics.EndSectionAtLineCommand.ExecuteAsync(_lyrics.Lines[0]);
+
+        Assert.Equal(TimeSpan.FromSeconds(20), _player.Section?.End);
+    }
+
+    [Fact]
+    public async Task The_last_line_ends_a_section_at_the_end_of_the_song()
+    {
+        _player.SectionStore = new FakeSectionStore();
+        var a = Song("A");
+        await _player.PlayAsync(a); // the fake player's songs are 120 s long
+        _lyrics.IsActive = true;
+        _source.Answer(a, Timed((5, "one"), (10, "two")));
+        await Settle();
+
+        await _lyrics.EndSectionAtLineCommand.ExecuteAsync(_lyrics.Lines[1]);
+
+        Assert.Equal(new PlaybackSection(TimeSpan.Zero, TimeSpan.FromSeconds(120)), _player.Section);
+    }
+
+    [Fact]
+    public async Task A_line_that_makes_no_section_says_so_in_the_player_bar_and_changes_nothing()
+    {
+        _player.SectionStore = new FakeSectionStore();
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _lyrics.IsActive = true;
+        _source.Answer(a, Timed((5, "one"), (10, "two"), (20, "three")));
+        await Settle();
+        await _player.SetSectionAsync(TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10));
+        _player.ErrorMessage = null;
+
+        await _lyrics.StartSectionAtLineCommand.ExecuteAsync(_lyrics.Lines[2]); // after the end
+
+        Assert.Equal(new PlaybackSection(TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10)), _player.Section);
+        Assert.NotNull(_player.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task Plain_lyrics_gaps_and_songs_outside_the_library_cannot_mark_a_section()
+    {
+        _player.SectionStore = new FakeSectionStore();
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _lyrics.IsActive = true;
+        _source.Answer(a, SongLyrics.Of(
+        [
+            new LyricLine(TimeSpan.FromSeconds(5), null, "one"), new LyricLine(TimeSpan.FromSeconds(10), null, ""),
+            new LyricLine(TimeSpan.FromSeconds(20), null, "three")
+        ], "x"));
+        await Settle();
+
+        await _lyrics.StartSectionAtLineCommand.ExecuteAsync(_lyrics.Lines[1]); // a gap
+        await _lyrics.StartSectionAtLineCommand.ExecuteAsync(null);
+        Assert.Null(_player.Section);
+
+        await _player.PlayAsync(Song("B") with { Artist = PlayerViewModel.DroppedFileArtist });
+        Assert.False(_lyrics.CanMarkSection);
+    }
+
+    [Fact]
+    public async Task Plain_lyrics_have_no_times_to_mark_a_section_by()
+    {
+        _player.SectionStore = new FakeSectionStore();
+        var a = Song("A");
+        await _player.PlayAsync(a);
+        _lyrics.IsActive = true;
+        _source.Answer(a, Plain("one", "two"));
+        await Settle();
+
+        await _lyrics.StartSectionAtLineCommand.ExecuteAsync(_lyrics.Lines[0]);
+
+        Assert.False(_lyrics.CanMarkSection);
+        Assert.Null(_player.Section);
     }
 
     [Fact]

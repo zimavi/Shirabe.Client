@@ -339,6 +339,10 @@ public partial class MainViewModel : ViewModelBase
             case ShortcutAction.Queue when Immersive is { IsOpen: true }:
                 Immersive.ToggleQueueCommand.Execute(null);
                 break;
+            // Not waited for: a refusal shows in the player bar.
+            case ShortcutAction.SectionStart or ShortcutAction.SectionEnd:
+                _ = Player.MarkSectionHereAsync(action == ShortcutAction.SectionStart);
+                break;
             default:
                 ICommand command = action switch
                 {
@@ -350,6 +354,7 @@ public partial class MainViewModel : ViewModelBase
                     ShortcutAction.Repeat => Player.CycleRepeatCommand,
                     ShortcutAction.Lyrics => Player.ToggleLyricsCommand,
                     ShortcutAction.Queue => Player.ToggleQueueCommand,
+                    ShortcutAction.SectionToggle => Player.ToggleSectionCommand,
                     ShortcutAction.Immersive => Immersive!.ToggleCommand,
                     ShortcutAction.Home => ShowHomeCommand,
                     ShortcutAction.Songs => ShowSongsCommand,

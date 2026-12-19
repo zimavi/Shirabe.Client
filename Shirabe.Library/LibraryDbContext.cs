@@ -33,6 +33,8 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
 
     public DbSet<PlayEntry> Plays => Set<PlayEntry>();
 
+    public DbSet<RecordingSection> RecordingSections => Set<RecordingSection>();
+
     public DbSet<MusicFolder> MusicFolders => Set<MusicFolder>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -96,6 +98,12 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
             // Restrict, as for other personal data.
             e.HasOne(p => p.Recording).WithMany().HasForeignKey(p => p.RecordingId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(p => p.StartedUtcTicks);
+        });
+
+        modelBuilder.Entity<RecordingSection>(e =>
+        {
+            e.HasOne(s => s.Recording).WithMany().HasForeignKey(s => s.RecordingId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(s => s.RecordingId).IsUnique();
         });
 
         modelBuilder.Entity<ArtistCredit>(e =>

@@ -97,8 +97,7 @@ public partial class PlayerViewModel : ViewModelBase
     public partial TrackSummary? CurrentTrack { get; set; }
 
     /// <summary>Playlists hold songs of the library only; a dropped or removed file is not one.</summary>
-    public bool CanAddToPlaylist => CurrentTrack is { } track && track.Artist != DroppedFileArtist
-                                                             && !_removed.Contains(track.RecordingId);
+    public bool CanAddToPlaylist => CurrentTrack is { } track && IsInLibrary(track);
 
     private readonly HashSet<Guid> _removed = [];
 
@@ -108,6 +107,7 @@ public partial class PlayerViewModel : ViewModelBase
         _removed.UnionWith(recordingIds);
         _queue.RemoveAll(item => _removed.Contains(item.Track.RecordingId));
         OnPropertyChanged(nameof(CanAddToPlaylist));
+        if (CurrentTrack is { } playing && !IsInLibrary(playing)) ApplySection(playing, null); // its row went with it
     }
 
     /// <summary>Songs were put into a queue that already had one; starting playback is not this.</summary>
@@ -596,12 +596,12 @@ public partial class PlayerViewModel : ViewModelBase
     private async Task PreviousAsync()
     {
         var before = _queue.Current;
-        var previous = _player.Position > RestartThreshold ? before : _queue.MovePrevious();
+        var previous = _player.Position - SectionOrigin > RestartThreshold ? before : _queue.MovePrevious();
 
         if (previous is null) return;
         if (previous == before) // far into the song, or nothing before it: start it over
         {
-            SeekTo(TimeSpan.Zero);
+            SeekTo(SectionOrigin);
             return;
         }
 
@@ -655,10 +655,25 @@ public partial class PlayerViewModel : ViewModelBase
     // Event handler of the player: runs on the UI thread, and an unexpected exception should be loud, hence async void.
     private async void OnEnded()
     {
-        if (_queue.MoveNext(autoAdvance: true) is not null && await PlayCurrentAsync(skipFailures: true)) return;
+        try
+        {
+            // A section that runs to the song's end loops here, not by loading the song again from the start.
+            if (_queue.Repeat == RepeatMode.One && Section is { Enabled: true } section)
+            {
+                LoopSection(section);
+                return;
+            }
 
-        _player.Stop(); // end of the queue, or nothing left that can be played; rewinds for the next Play
-        RefreshPosition();
+            if (_queue.MoveNext(autoAdvance: true) is not null && await PlayCurrentAsync(skipFailures: true)) return;
+
+            _player.Stop(); // end of the queue, or nothing left that can be played; rewinds for the next Play
+            if (Section is { Enabled: true } stopped) _player.Seek(stopped.Start); // so that Play begins the section
+            RefreshPosition();
+        }
+        finally
+        {
+            _sectionEnding = false;
+        }
     }
 
     /// <summary>
@@ -680,6 +695,13 @@ public partial class PlayerViewModel : ViewModelBase
         try
         {
             if (next is null)
+            {
+                await _preloader.SetNextAsync(null);
+                return;
+            }
+
+            // A song that starts inside itself cannot be joined on: it would be heard from its beginning first.
+            if (await SectionOfAsync(next.Track) is { Enabled: true } later && later.Start > TimeSpan.Zero)
             {
                 await _preloader.SetNextAsync(null);
                 return;
@@ -729,6 +751,7 @@ public partial class PlayerViewModel : ViewModelBase
         }
 
         Show(item.Track);
+        _ = LoadSectionAsync(item.Track);
         LoadVideo(source, item.Track);
         TrackLoaded?.Invoke(this, EventArgs.Empty);
         _ = PreloadNextAsync();
@@ -771,6 +794,7 @@ public partial class PlayerViewModel : ViewModelBase
 
         float gain;
         IMediaSource source;
+        var section = await SectionOfAsync(track);
         try
         {
             gain = await GainOfAsync(track);
@@ -793,6 +817,13 @@ public partial class PlayerViewModel : ViewModelBase
         }
 
         Show(track);
+        ApplySection(track, section);
+        if (section is { Enabled: true }) // before Play: the song must not be heard from its beginning first
+        {
+            _player.Seek(section.Start);
+            RefreshPosition();
+        }
+
         LoadVideo(source, track);
         if (play) _player.Play();
         TrackLoaded?.Invoke(this, EventArgs.Empty);

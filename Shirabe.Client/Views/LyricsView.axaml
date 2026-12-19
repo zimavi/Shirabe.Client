@@ -35,6 +35,12 @@
                                     IsVisible="{Binding IsShown}"
                                     Command="{Binding $parent[UserControl].((vm:LyricsViewModel)DataContext).SeekToLineCommand}"
                                     CommandParameter="{Binding}" AutomationProperties.Name="{Binding Text}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="{loc:T Section_StartHere}" Click="OnStartSectionHere" />
+                                        <MenuItem Header="{loc:T Section_EndHere}" Click="OnEndSectionHere" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
                                 <StackPanel>
                                     <TextBlock Classes="lyric" Text="{Binding Text}" TextWrapping="Wrap"
                                                IsVisible="{Binding ShowsText}" />

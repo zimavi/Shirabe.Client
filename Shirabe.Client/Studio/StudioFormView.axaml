@@ -260,7 +260,7 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card" DataContext="{Binding Custom}" x:DataType="studio:CustomFieldsViewModel">
+        <Border Classes="card" DataContext="{Binding Custom}">
             <StackPanel Spacing="10">
                 <TextBlock Classes="section" Text="{loc:T Studio_CustomFields}" />
                 <ItemsControl ItemsSource="{Binding Rows}">
