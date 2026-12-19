@@ -230,6 +230,17 @@ public class PlayerSectionTests
     }
 
     [Fact]
+    public async Task A_section_can_be_set_while_off_and_stays_off()
+    {
+        var song = (await PlayAsync("A"))[0];
+
+        Assert.True(await _player.SetSectionAsync(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(20), enabled: false));
+
+        Assert.Equal(Part(10, 20, enabled: false), _store.Sections[song.RecordingId]);
+        Assert.False(_player.IsSectionOn);
+    }
+
+    [Fact]
     public async Task Marking_only_a_start_runs_to_the_songs_end_and_only_an_end_from_the_beginning()
     {
         await PlayAsync("A");

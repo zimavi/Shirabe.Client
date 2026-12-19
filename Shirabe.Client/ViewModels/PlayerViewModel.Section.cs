@@ -74,10 +74,10 @@ public partial class PlayerViewModel
     /// <summary>Marks the end of the section here. False when that makes no usable section.</summary>
     public Task<bool> SetSectionEndAsync(TimeSpan end) => SetSectionAsync(Section?.Start ?? TimeSpan.Zero, end);
 
-    /// <summary>Sets the section, and turns it on. False (and nothing changes) when it is not usable.</summary>
-    public async Task<bool> SetSectionAsync(TimeSpan start, TimeSpan end)
+    /// <summary>Sets the section, on unless told otherwise. False (and nothing changes) when it is not usable.</summary>
+    public async Task<bool> SetSectionAsync(TimeSpan start, TimeSpan end, bool enabled = true)
     {
-        var section = new PlaybackSection(start, end);
+        var section = new PlaybackSection(start, end, enabled);
         if (!CanEditSection || !section.IsValid(_player.Duration)) return false;
 
         Section = section;
