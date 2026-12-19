@@ -10,10 +10,10 @@
     <DataTemplate x:Key="LyricWord" x:DataType="vm:LyricWordViewModel">
         <Grid Classes="word" Classes.spaced="{Binding SpaceAfter}">
             <TextBlock Classes="lyric word" Text="{Binding Text}" IsVisible="{Binding !IsComplete}" />
-            <!-- A third copy under the bright one carries the glow, so the glow can fade while the word stays bright -->
-            <Panel Classes="glow" IsVisible="{Binding IsGlowing}" Opacity="{Binding Glow}">
+            <!-- A third copy under the bright one carries the glow; its mask (GlowTrailConverter) makes the glow a trail behind the sung edge -->
+            <Panel Classes="glow" IsVisible="{Binding IsGlowing}">
                 <TextBlock Classes="lyric word overlay" Text="{Binding Text}"
-                           OpacityMask="{Binding Progress, Converter={x:Static conv:WordFillConverter.Instance}}" />
+                           OpacityMask="{Binding Trail, Converter={x:Static conv:GlowTrailConverter.Instance}}" />
             </Panel>
             <TextBlock Classes="lyric word overlay" Text="{Binding Text}" IsVisible="{Binding HasStarted}"
                        OpacityMask="{Binding Progress, Converter={x:Static conv:WordFillConverter.Instance}}" />

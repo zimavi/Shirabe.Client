@@ -7,6 +7,13 @@ using Shirabe.Core.Lyrics;
 
 namespace Shirabe.Client.ViewModels;
 
+/// <summary>
+/// Where the glow of a word is, in fractions of the word (0 is its start, 1 its end): at <see cref="Front"/> it is full and it
+/// fades out towards <see cref="Tail"/>. The front can be past 1 and the tail below 0: once the word is over, the trail keeps
+/// sliding off its end.
+/// </summary>
+public readonly record struct GlowTrail(double Tail, double Front);
+
 /// <summary>One word of a line that is sung word by word.</summary>
 public sealed partial class LyricWordViewModel(LyricWord word) : ObservableObject
 {
@@ -25,17 +32,24 @@ public sealed partial class LyricWordViewModel(LyricWord word) : ObservableObjec
     [NotifyPropertyChangedFor(nameof(HasStarted), nameof(IsComplete))]
     public partial double Progress { get; set; }
 
-    private static readonly TimeSpan GlowRise = TimeSpan.FromMilliseconds(100);
-    private static readonly TimeSpan GlowFade = TimeSpan.FromMilliseconds(500);
+    private const double TrailMs = 450; // how far behind the sung edge the glow reaches, in time
+    private const double MinWordMs = 20; // a word shorter than this (or with no length) is treated as this long
+    private const double StretchRiseMs = 120;
+    private const double StretchFallMs = 380;
 
-    /// <summary>
-    /// How strong the glow around the word is, 0 to 1: it comes up as the word is sung and fades away after it.
-    /// </summary>
+    /// <summary>The glow around the word: bright at the sung edge, fading behind it. Null when there is none.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsGlowing))]
-    public partial double Glow { get; set; }
+    public partial GlowTrail? Trail { get; set; }
 
-    public bool IsGlowing => Glow > 0;
+    public bool IsGlowing => Trail is not null;
+
+    /// <summary>
+    /// A slight stretch of the word to the right as it starts, 0 to 1 to 0: out quickly, back gently. Only a function of the
+    /// position, so a seek shows the right state.
+    /// </summary>
+    [ObservableProperty]
+    public partial double Stretch { get; set; }
 
     /// <summary>The bright copy of the word is shown (whole when <see cref="IsComplete"/>, otherwise as far as <see cref="Progress"/>).</summary>
     public bool HasStarted => Progress > 0;
@@ -51,24 +65,36 @@ public sealed partial class LyricWordViewModel(LyricWord word) : ObservableObjec
         Progress = length <= TimeSpan.Zero
             ? (IsSung ? 1 : 0)
             : Math.Clamp((position - Word.Start) / length, 0, 1);
-        Glow = GlowAt(position);
+        Trail = TrailAt(position);
+        Stretch = StretchAt(position);
     }
 
-    private double GlowAt(TimeSpan position)
+    private GlowTrail? TrailAt(TimeSpan position)
     {
-        if (position < Word.Start) return 0;
-        if (position < Word.End) return Math.Min(1, (position - Word.Start) / GlowRise);
+        var since = (position - Word.Start).TotalMilliseconds;
+        if (since < 0) return null;
 
-        // A word shorter than the rise fades from as far as it got, so the glow never jumps.
-        var peak = Math.Clamp((Word.End - Word.Start) / GlowRise, 0, 1);
-        return peak * Math.Max(0, 1 - (position - Word.End) / GlowFade);
+        var length = Math.Max((Word.End - Word.Start).TotalMilliseconds, MinWordMs);
+        var front = since / length;
+        var tail = front - TrailMs / length;
+        return tail >= 1 ? null : new GlowTrail(tail, front);
+    }
+
+    private double StretchAt(TimeSpan position)
+    {
+        var since = (position - Word.Start).TotalMilliseconds;
+        if (since <= 0 || since >= StretchRiseMs + StretchFallMs) return 0;
+        return since < StretchRiseMs
+            ? Math.Sin(since / StretchRiseMs * Math.PI / 2)
+            : 0.5 * (1 + Math.Cos(Math.PI * (since - StretchRiseMs) / StretchFallMs));
     }
 
     public void Reset()
     {
         IsSung = false;
         Progress = 0;
-        Glow = 0;
+        Trail = null;
+        Stretch = 0;
     }
 }
 
