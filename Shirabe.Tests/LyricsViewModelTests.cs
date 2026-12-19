@@ -1,6 +1,8 @@
-using Shirabe.Client.Converters;
-using Avalonia.Media;
 using System.Globalization;
+
+using Avalonia.Media;
+
+using Shirabe.Client.Converters;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
