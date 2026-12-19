@@ -8,9 +8,22 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="900"
              x:Class="Shirabe.Client.Studio.StudioFormView"
              x:DataType="studio:StudioFormViewModel">
+    <UserControl.Resources>
+        <!-- Fields are darker than the card they sit on, or they melt into it -->
+        <SolidColorBrush x:Key="TextControlBackground" Color="{DynamicResource FieldColor}" />
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="{DynamicResource FieldColor}" />
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="{DynamicResource FieldHoverColor}" />
+        <SolidColorBrush x:Key="ComboBoxBackground" Color="{DynamicResource FieldColor}" />
+        <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{DynamicResource FieldHoverColor}" />
+        <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{DynamicResource FieldHoverColor}" />
+        <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="{DynamicResource FieldColor}" />
+        <SolidColorBrush x:Key="OutlineBrush" Color="{DynamicResource OutlineColor}" />
+    </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
             <Setter Property="Padding" Value="16,14" />
         </Style>
@@ -34,7 +47,7 @@
                     <ItemsControl.ItemTemplate>
                         <!-- What every row has around its fields -->
                         <DataTemplate x:DataType="studio:FormRow">
-                            <Border Background="Transparent" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+                            <Border Background="Transparent" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
                                     CornerRadius="{DynamicResource RadiusMedium}" Padding="12" Margin="0,0,0,8">
                                 <Border.ContextMenu>
                                     <ContextMenu>

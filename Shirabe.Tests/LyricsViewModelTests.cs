@@ -1,3 +1,8 @@
+using System.Globalization;
+
+using Avalonia.Media;
+
+using Shirabe.Client.Converters;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
@@ -564,34 +569,84 @@ public class LyricsViewModelTests
     }
 
     [Theory]
-    [InlineData(1.9, 0)] // not started
-    [InlineData(2.05, 0.5)] // coming up
-    [InlineData(2.5, 1)]
-    [InlineData(3, 1)] // the word ends
-    [InlineData(3.25, 0.5)] // fading
-    [InlineData(4, 0)]
-    public void A_word_glows_while_it_is_sung_and_fades_after_it(double seconds, double glow)
+    [InlineData(2.0, -0.45, 0.0)] // starts: a point of glow at the front, a trail of 450 ms behind it
+    [InlineData(2.5, 0.05, 0.5)] // halfway
+    [InlineData(3.0, 0.55, 1.0)] // the word ends, the trail still covers its second half
+    [InlineData(3.2, 0.75, 1.2)] // the trail slides off the end
+    public void The_glow_of_a_word_is_a_trail_behind_the_sung_edge(double seconds, double tail, double front)
     {
         var word = new LyricWordViewModel(
             new LyricWord(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3), "one"));
 
         word.Update(TimeSpan.FromSeconds(seconds));
 
-        Assert.Equal(glow, word.Glow, precision: 6);
-        Assert.Equal(glow > 0, word.IsGlowing);
+        Assert.Equal(tail, word.Trail!.Value.Tail, precision: 6);
+        Assert.Equal(front, word.Trail.Value.Front, precision: 6);
+    }
+
+    [Theory]
+    [InlineData(1.9)] // not started
+    [InlineData(3.45)] // the tail has left the word
+    [InlineData(5)]
+    public void A_word_has_no_glow_before_it_and_after_its_trail(double seconds)
+    {
+        var word = new LyricWordViewModel(
+            new LyricWord(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3), "one"));
+
+        word.Update(TimeSpan.FromSeconds(seconds));
+
+        Assert.False(word.IsGlowing);
     }
 
     [Fact]
-    public void A_very_short_word_fades_from_the_glow_it_reached()
+    public void A_very_short_word_still_leaves_a_trail_and_a_seek_back_clears_it()
     {
         var word = new LyricWordViewModel(
             new LyricWord(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2.05), "a"));
 
-        word.Update(TimeSpan.FromSeconds(2.05));
+        word.Update(TimeSpan.FromSeconds(2.2));
+        Assert.True(word.IsGlowing);
 
-        Assert.Equal(0.5, word.Glow, precision: 6);
+        word.Update(TimeSpan.FromSeconds(1)); // seeking back before the word
+        Assert.False(word.IsGlowing);
+        Assert.Equal(0, word.Stretch);
+
+        word.Update(TimeSpan.FromSeconds(2.05));
         word.Reset();
         Assert.False(word.IsGlowing);
+    }
+
+    [Theory]
+    [InlineData(1.9, 0)]
+    [InlineData(2, 0)]
+    [InlineData(2.12, 1)] // fully out after 120 ms
+    [InlineData(2.31, 0.5)] // half way back
+    [InlineData(2.5, 0)] // settled, though the word goes on until 4 s
+    [InlineData(3.5, 0)]
+    public void The_word_being_sung_stretches_a_little_as_it_starts(double seconds, double stretch)
+    {
+        var word = new LyricWordViewModel(
+            new LyricWord(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(4), "one"));
+
+        word.Update(TimeSpan.FromSeconds(seconds));
+
+        Assert.Equal(stretch, word.Stretch, precision: 6);
+    }
+
+    [Fact]
+    public void The_glow_mask_is_full_at_the_edge_fades_behind_it_and_is_empty_ahead_of_it()
+    {
+        var trail = new GlowTrail(0.1, 0.6);
+
+        Assert.Equal(1, GlowTrailConverter.AlphaAt(trail, 0.6), precision: 6);
+        Assert.Equal(0.5, GlowTrailConverter.AlphaAt(trail, 0.35), precision: 6);
+        Assert.Equal(0, GlowTrailConverter.AlphaAt(trail, 0.05), precision: 6);
+        Assert.Equal(0, GlowTrailConverter.AlphaAt(trail, 0.8), precision: 6);
+
+        var brush = Assert.IsType<LinearGradientBrush>(
+            GlowTrailConverter.Instance.Convert(trail, typeof(IBrush), null, CultureInfo.InvariantCulture));
+        Assert.True(brush.GradientStops.Zip(brush.GradientStops.Skip(1), (x, y) => x.Offset <= y.Offset).All(ordered => ordered));
+        Assert.Null(GlowTrailConverter.Instance.Convert(null, typeof(IBrush), null, CultureInfo.InvariantCulture));
     }
 
     [Fact]

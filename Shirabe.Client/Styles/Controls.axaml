@@ -1,7 +1,9 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:Shirabe.Client.Views"
-        xmlns:immersive="using:Shirabe.Client.Immersive">
+        xmlns:immersive="using:Shirabe.Client.Immersive"
+        xmlns:conv="using:Shirabe.Client.Converters"
+        xmlns:vm="using:Shirabe.Client.ViewModels">
     <Styles.Resources>
         <!-- Horizontal slider: accent fill, ringed thumb. A ControlTheme, because a plain Style cannot replace
              Fluent's template. Same part names as Fluent's, so seeking and dragging keep working. -->
@@ -761,8 +763,8 @@
     <Style Selector="ItemsControl.timed Button.lyric-line.current TextBlock.word.overlay, ItemsControl.caption TextBlock.word.overlay">
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <!-- A soft white glow around the word being sung in the current line (lead words only); it fades after the word
-         (LyricWordViewModel.Glow). Elsewhere the glow's copy of the word is not drawn at all. -->
+    <!-- A soft white glow around the word being sung in the current line (lead words only), strongest at the sung edge and
+         fading behind it (LyricWordViewModel.Trail). Elsewhere the glow's copy of the word is not drawn at all. -->
     <Style Selector="Panel.glow > TextBlock">
         <Setter Property="IsVisible" Value="False" />
     </Style>
@@ -838,6 +840,12 @@
                 <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
             </Transitions>
         </Setter>
+    </Style>
+    <!-- The word being sung stretches a little to the right as it starts (LyricWordViewModel.Stretch); that is motion, so
+         only under ".motion". -->
+    <Style Selector=".motion Grid.word" x:DataType="vm:LyricWordViewModel">
+        <Setter Property="RenderTransformOrigin" Value="0%,50%" />
+        <Setter Property="RenderTransform" Value="{Binding Stretch, Converter={x:Static conv:StretchConverter.Instance}}" />
     </Style>
     <!-- No transition on the words: the fill (WordFillConverter) is their animation, and a fade on top would dim its unfilled part. -->
 

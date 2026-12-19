@@ -16,6 +16,10 @@
     <SolidColorBrush x:Key="SurfaceBrush" Color="#232327" />
     <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#2E2E33" />
     <SolidColorBrush x:Key="DividerBrush" Color="#2A2A2F" />
+    <!-- Fields sunk into a Surface card, and the outline of a row inside one: the theme's background and track -->
+    <Color x:Key="FieldColor">#121214</Color>
+    <Color x:Key="FieldHoverColor">#1A1A1D</Color>
+    <Color x:Key="OutlineColor">#3A3A40</Color>
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F2F2F4" />
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9A9AA3" />
 

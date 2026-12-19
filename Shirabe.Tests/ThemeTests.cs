@@ -51,7 +51,7 @@ public sealed class ThemeTests : IDisposable
 
         var catalog = ThemeCatalog.Load(_folder);
 
-        Assert.Equal(["Dark", "OLED", "Alpha", "Beta"], catalog.Themes.Select(theme => theme.Name));
+        Assert.Equal(["Dark", "OLED", "Tokyo Night", "Nord", "Dracula", "Catppuccin Mocha", "Alpha", "Beta"], catalog.Themes.Select(theme => theme.Name));
         Assert.Empty(catalog.Problems);
     }
 
@@ -64,7 +64,7 @@ public sealed class ThemeTests : IDisposable
 
         var catalog = ThemeCatalog.Load(_folder);
 
-        Assert.Equal(["Dark", "OLED", "Good"], catalog.Themes.Select(theme => theme.Name));
+        Assert.Equal(["Dark", "OLED", "Tokyo Night", "Nord", "Dracula", "Catppuccin Mocha", "Good"], catalog.Themes.Select(theme => theme.Name));
         Assert.Equal(2, catalog.Problems.Count);
         Assert.Contains(catalog.Problems, problem => problem.StartsWith("broken.json:"));
         Assert.Contains(catalog.Problems,
@@ -76,7 +76,7 @@ public sealed class ThemeTests : IDisposable
     {
         var catalog = ThemeCatalog.Load(Path.Combine(_folder, "nothing-here"));
 
-        Assert.Equal(2, catalog.Themes.Count);
+        Assert.Equal(6, catalog.Themes.Count);
         Assert.Empty(catalog.Problems);
     }
 
@@ -95,5 +95,34 @@ public sealed class ThemeTests : IDisposable
     {
         Assert.Equal(Colors.Black, Theme.Oled.Background);
         Assert.Equal(Theme.Dark.TextPrimary, Theme.Oled.TextPrimary);
+    }
+
+    [Fact]
+    public void Built_in_themes_have_their_own_names_and_readable_text()
+    {
+        var themes = new ThemeCatalog([], []).Themes;
+
+        Assert.Equal(themes.Count, themes.Select(theme => theme.Name).Distinct().Count());
+        foreach (var theme in themes)
+        {
+            Assert.True(Contrast(theme.TextPrimary, theme.Surface) >= 7, theme.Name);
+            Assert.True(Contrast(theme.TextSecondary, theme.Surface) >= 4.5, theme.Name);
+            Assert.True(Contrast(Colors.White, theme.Accent) >= 3, theme.Name + " accent"); // white text on accent buttons
+        }
+    }
+
+    private static double Contrast(Color a, Color b)
+    {
+        static double Channel(byte value)
+        {
+            var c = value / 255.0;
+            return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        }
+
+        static double Luminance(Color c) => 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
+
+        var (high, low) = (Luminance(a), Luminance(b));
+        if (high < low) (high, low) = (low, high);
+        return (high + 0.05) / (low + 0.05);
     }
 }
