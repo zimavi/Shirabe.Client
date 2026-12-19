@@ -122,6 +122,15 @@ public partial class PlayerViewModel
         await StoreSectionAsync(null);
     }
 
+    /// <summary>
+    /// Marks the start or the end for a caller outside the section menu (the lyrics). When that makes no usable section it
+    /// says so in the player bar, as the menu is not open to say it.
+    /// </summary>
+    public async Task MarkSectionAsync(bool start, TimeSpan at)
+    {
+        if (!await (start ? SetSectionStartAsync(at) : SetSectionEndAsync(at))) ErrorMessage = Loc.Get("Section_NotUsable");
+    }
+
     [RelayCommand]
     private async Task SetSectionStartHereAsync() =>
         SectionMessage = await SetSectionStartAsync(Rounded(_player.Position)) ? null : Loc.Get("Section_NotUsable");

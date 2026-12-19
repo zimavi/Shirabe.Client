@@ -599,6 +599,40 @@ public partial class LyricsViewModel : ViewModelBase
         { IsShown = _settings.ShowPauseMarkers };
     }
 
+    /// <summary>The song can have a section, so a line may start or end one.</summary>
+    public bool CanMarkSection => IsSynced && _player.CanEditSection;
+
+    /// <summary>Starts the section where a line starts. Plain lyrics have no times and gaps are not lines, so nothing happens.</summary>
+    [RelayCommand]
+    private async Task StartSectionAtLineAsync(LyricLineViewModel? line)
+    {
+        if (CanMarkSection && line is { IsGap: false, Line.Start: { } start })
+            await _player.MarkSectionAsync(start: true, start);
+    }
+
+    /// <summary>Ends the section where the line ends: where the next line starts, or at the end of the song after the last.</summary>
+    [RelayCommand]
+    private async Task EndSectionAtLineAsync(LyricLineViewModel? line)
+    {
+        if (!CanMarkSection || line is not { IsGap: false, Line.Start: not null }) return;
+
+        TimeSpan? end = null;
+        var after = false;
+        foreach (var other in Lines)
+        {
+            if (after && other.Line.Start is { } next)
+            {
+                end = next;
+                break;
+            }
+
+            after |= other == line;
+        }
+
+        end ??= _player.DurationSeconds > 0 ? TimeSpan.FromSeconds(_player.DurationSeconds) : null;
+        if (end is { } at) await _player.MarkSectionAsync(start: false, at);
+    }
+
     /// <summary>Moves playback to the start of a line. Plain lyrics have no times and gaps are not lines, so nothing happens.</summary>
     [RelayCommand]
     private void SeekToLine(LyricLineViewModel? line)

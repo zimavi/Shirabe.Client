@@ -901,6 +901,10 @@
         <comment>Button in the section menu that forgets the chosen section of the song.</comment></data>
     <data name="Section_Hint" xml:space="preserve"><value>Hold Shift and drag across the seek bar to draw a section. Drag its ends to adjust it.</value>
         <comment>Help text in the section menu. Shift is the keyboard key.</comment></data>
+    <data name="Section_StartHere" xml:space="preserve"><value>Start section here</value>
+        <comment>Right-click menu of a lyric line: the part of the song played on its own begins at this line.</comment></data>
+    <data name="Section_EndHere" xml:space="preserve"><value>End section here</value>
+        <comment>Right-click menu of a lyric line: the part of the song played on its own ends with this line.</comment></data>
     <data name="Section_NotInLibrary" xml:space="preserve"><value>Only songs in the library can have a section.</value>
         <comment>Shown in the section menu for a file that was dropped on the app and is not in the library.</comment></data>
     <data name="Section_BadTime" xml:space="preserve"><value>Write times like 1:05 or 1:05.5.</value>
