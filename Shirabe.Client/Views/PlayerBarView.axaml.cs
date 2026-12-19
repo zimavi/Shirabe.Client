@@ -17,7 +17,7 @@ public partial class PlayerBarView : UserControl
         {
             var wide = e.NewSize.Width >= LabelledFrom;
             LyricsLabel.IsVisible = wide;
-            Columns.ColumnDefinitions[2].MinWidth = wide ? 404 : 340;
+            Columns.ColumnDefinitions[2].MinWidth = wide ? 416 : 380; // all the buttons with the speed button on
         };
     }
 

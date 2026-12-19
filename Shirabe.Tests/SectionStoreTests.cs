@@ -124,3 +124,49 @@ public class PlaybackSectionTests
         Assert.False(Part(10, 100).EndsWithSong(null));
     }
 }
+
+public class SectionTimeTests
+{
+    [Theory]
+    [InlineData(65, "1:05")]
+    [InlineData(65.5, "1:05.5")]
+    [InlineData(65.25, "1:05.25")]
+    [InlineData(65.05, "1:05.05")]
+    [InlineData(0, "0:00")]
+    [InlineData(3723, "1:02:03")]
+    [InlineData(33.333, "0:33.33")]
+    public void A_time_is_written_with_only_the_digits_it_needs(double seconds, string text) =>
+        Assert.Equal(text, SectionTime.Format(TimeSpan.FromSeconds(seconds)));
+
+    [Theory]
+    [InlineData("1:05", 65)]
+    [InlineData(" 1:05.5 ", 65.5)]
+    [InlineData("1:05,5", 65.5)] // a decimal comma
+    [InlineData("1:02:03", 3723)]
+    [InlineData("75", 75)]
+    [InlineData("75.5", 75.5)]
+    [InlineData("0:00", 0)]
+    [InlineData("90:00", 5400)]
+    public void A_time_is_read_in_the_shapes_people_write_it(string text, double seconds) =>
+        Assert.Equal(TimeSpan.FromSeconds(seconds), SectionTime.Parse(text));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData(null)]
+    [InlineData("abc")]
+    [InlineData("1:75")]
+    [InlineData("1:2:3:4")]
+    [InlineData("-1:05")]
+    [InlineData("1.5:05")]
+    [InlineData("1:05.5.5")]
+    [InlineData("NaN")]
+    public void Anything_else_is_not_a_time(string? text) => Assert.Null(SectionTime.Parse(text));
+
+    [Theory]
+    [InlineData(65.25)]
+    [InlineData(3723)]
+    [InlineData(0.5)]
+    public void What_is_written_is_read_back(double seconds) =>
+        Assert.Equal(TimeSpan.FromSeconds(seconds), SectionTime.Parse(SectionTime.Format(TimeSpan.FromSeconds(seconds))));
+}

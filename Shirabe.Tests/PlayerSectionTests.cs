@@ -305,6 +305,81 @@ public class PlayerSectionTests
         Assert.NotNull(audio.Next);
     }
 
+    [Fact]
+    public async Task Set_here_takes_the_position_to_ten_milliseconds_and_the_boxes_follow()
+    {
+        await PlayAsync("A");
+        At(30.0049);
+        await _player.SetSectionStartHereCommand.ExecuteAsync(null);
+        At(70.5);
+        await _player.SetSectionEndHereCommand.ExecuteAsync(null);
+
+        Assert.Equal(new PlaybackSection(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(70.5)), _player.Section);
+        Assert.Equal(("0:30", "1:10.5"), (_player.SectionStartText, _player.SectionEndText));
+        Assert.Null(_player.SectionMessage);
+    }
+
+    [Fact]
+    public async Task Set_here_at_a_place_that_makes_no_section_says_so_and_changes_nothing()
+    {
+        await PlayAsync("A");
+        await _player.SetSectionAsync(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(20));
+
+        At(25);
+        await _player.SetSectionStartHereCommand.ExecuteAsync(null); // after the end
+
+        Assert.Equal(Part(10, 20), _player.Section);
+        Assert.NotNull(_player.SectionMessage);
+    }
+
+    [Fact]
+    public async Task Typed_times_make_the_section_and_an_empty_box_means_the_songs_edge()
+    {
+        await PlayAsync("A");
+
+        _player.SectionStartText = "1:05";
+        _player.SectionEndText = "";
+        await _player.ApplySectionTimesCommand.ExecuteAsync(null);
+        Assert.Equal(Part(65, 120), _player.Section);
+
+        _player.SectionStartText = "";
+        _player.SectionEndText = "0:40.5";
+        await _player.ApplySectionTimesCommand.ExecuteAsync(null);
+        Assert.Equal(new PlaybackSection(TimeSpan.Zero, TimeSpan.FromSeconds(40.5)), _player.Section);
+    }
+
+    [Fact]
+    public async Task Typed_times_that_are_not_times_or_not_a_section_are_refused_with_a_message()
+    {
+        await PlayAsync("A");
+        await _player.SetSectionAsync(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(20));
+
+        _player.SectionStartText = "abc";
+        await _player.ApplySectionTimesCommand.ExecuteAsync(null);
+        Assert.NotNull(_player.SectionMessage);
+        Assert.Equal(Part(10, 20), _player.Section);
+
+        _player.SectionStartText = "0:30"; // after the end
+        await _player.ApplySectionTimesCommand.ExecuteAsync(null);
+        Assert.NotNull(_player.SectionMessage);
+        Assert.Equal(Part(10, 20), _player.Section);
+    }
+
+    [Fact]
+    public async Task Typed_times_keep_the_section_off_when_it_was_off_and_empty_boxes_do_nothing()
+    {
+        await PlayAsync("A");
+        await _player.SetSectionAsync(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(20), enabled: false);
+
+        _player.SectionEndText = "0:25";
+        await _player.ApplySectionTimesCommand.ExecuteAsync(null);
+        Assert.Equal(Part(10, 25, enabled: false), _player.Section);
+
+        await _player.ClearSectionCommand.ExecuteAsync(null);
+        await _player.ApplySectionTimesCommand.ExecuteAsync(null); // both boxes empty
+        Assert.Null(_player.Section);
+    }
+
     private sealed class JoiningFake : FakeAudioPlayer, IPreloadingPlayer
     {
         public IMediaSource? Next { get; private set; }

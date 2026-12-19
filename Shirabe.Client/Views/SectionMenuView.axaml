@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             mc:Ignorable="d" d:DesignWidth="280"
+             x:Class="Shirabe.Client.Views.SectionMenuView"
+             x:DataType="vm:PlayerViewModel">
+    <!-- The menu of the section button in the player bar -->
+    <StackPanel Width="280" Spacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{loc:T Section_Only}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsSectionOn, Mode=OneWay}"
+                          Command="{Binding ToggleSectionCommand}" IsEnabled="{Binding HasSection}" MinWidth="0"
+                          AutomationProperties.Name="{loc:T Section_Only}" />
+        </Grid>
+
+        <TextBlock Text="{loc:T Section_NotInLibrary}" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   IsVisible="{Binding !CanEditSection}" />
+
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8"
+              IsEnabled="{Binding CanEditSection}">
+            <TextBlock Text="{loc:T Section_Start}" VerticalAlignment="Center" MinWidth="40" />
+            <TextBox x:Name="StartBox" Grid.Column="1" Text="{Binding SectionStartText, Mode=TwoWay}"
+                     AutomationProperties.Name="{loc:T Section_Start}" LostFocus="OnTimeLostFocus">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding ApplySectionTimesCommand}" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <Button Grid.Column="2" Classes="quiet" Padding="12,4" Content="{loc:T Section_SetHere}"
+                    Command="{Binding SetSectionStartHereCommand}"
+                    AutomationProperties.Name="{loc:T Section_SetStartHere}" />
+
+            <TextBlock Grid.Row="1" Text="{loc:T Section_End}" VerticalAlignment="Center" MinWidth="40" />
+            <TextBox x:Name="EndBox" Grid.Row="1" Grid.Column="1" Text="{Binding SectionEndText, Mode=TwoWay}"
+                     AutomationProperties.Name="{loc:T Section_End}" LostFocus="OnTimeLostFocus">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding ApplySectionTimesCommand}" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <Button Grid.Row="1" Grid.Column="2" Classes="quiet" Padding="12,4" Content="{loc:T Section_SetHere}"
+                    Command="{Binding SetSectionEndHereCommand}"
+                    AutomationProperties.Name="{loc:T Section_SetEndHere}" />
+        </Grid>
+
+        <TextBlock Text="{Binding SectionMessage}" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{DynamicResource AccentBrush}"
+                   IsVisible="{Binding SectionMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{loc:T Section_Hint}" TextWrapping="Wrap" FontSize="12"
+                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="quiet" Padding="12,4" Content="{loc:T Section_Clear}"
+                    Command="{Binding ClearSectionCommand}" IsEnabled="{Binding HasSection}"
+                    VerticalAlignment="Top" />
+        </Grid>
+    </StackPanel>
+</UserControl>

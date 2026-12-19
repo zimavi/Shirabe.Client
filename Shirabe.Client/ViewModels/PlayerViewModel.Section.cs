@@ -1,6 +1,7 @@
 using System.Data.Common;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using Shirabe.Client.Localization;
 using Shirabe.Core.Library;
@@ -22,6 +23,24 @@ public partial class PlayerViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSection), nameof(IsSectionOn))]
     public partial PlaybackSection? Section { get; set; }
+
+    /// <summary>The start and end of the section as written in the menu's boxes; empty with no section.</summary>
+    [ObservableProperty]
+    public partial string SectionStartText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string SectionEndText { get; set; } = "";
+
+    /// <summary>Why the last edit of the section was refused; null when it was not.</summary>
+    [ObservableProperty]
+    public partial string? SectionMessage { get; set; }
+
+    partial void OnSectionChanged(PlaybackSection? value)
+    {
+        SectionStartText = value is null ? "" : SectionTime.Format(value.Start);
+        SectionEndText = value is null ? "" : SectionTime.Format(value.End);
+        SectionMessage = null;
+    }
 
     public bool HasSection => Section is not null;
 
@@ -86,6 +105,7 @@ public partial class PlayerViewModel
     }
 
     /// <summary>Turns the section on or off; it is kept either way.</summary>
+    [RelayCommand]
     public async Task ToggleSectionAsync()
     {
         if (Section is not { } section) return;
@@ -95,11 +115,44 @@ public partial class PlayerViewModel
     }
 
     /// <summary>Forgets the section.</summary>
+    [RelayCommand]
     public async Task ClearSectionAsync()
     {
         Section = null;
         await StoreSectionAsync(null);
     }
+
+    [RelayCommand]
+    private async Task SetSectionStartHereAsync() =>
+        SectionMessage = await SetSectionStartAsync(Rounded(_player.Position)) ? null : Loc.Get("Section_NotUsable");
+
+    [RelayCommand]
+    private async Task SetSectionEndHereAsync() =>
+        SectionMessage = await SetSectionEndAsync(Rounded(_player.Position)) ? null : Loc.Get("Section_NotUsable");
+
+    /// <summary>Takes the times typed in the menu: an empty start is the beginning, an empty end is the song's end.</summary>
+    [RelayCommand]
+    private async Task ApplySectionTimesAsync()
+    {
+        if (SectionStartText.Trim() == "" && SectionEndText.Trim() == "") return; // clearing is the Clear button's job
+
+        var start = SectionStartText.Trim() == "" ? TimeSpan.Zero : SectionTime.Parse(SectionStartText);
+        var end = SectionEndText.Trim() == "" ? _player.Duration : SectionTime.Parse(SectionEndText);
+        if (start is null || end is null)
+        {
+            SectionMessage = Loc.Get("Section_BadTime");
+            return;
+        }
+
+        if (Section is { } same && same.Start == start && same.End == end) return; // only written differently
+
+        SectionMessage = await SetSectionAsync(start.Value, end.Value, Section?.Enabled ?? true)
+            ? null
+            : Loc.Get("Section_NotUsable");
+    }
+
+    // The boxes show 10 ms; a position read from the engine has more digits than anyone can place.
+    private static TimeSpan Rounded(TimeSpan time) => TimeSpan.FromMilliseconds(Math.Round(time.TotalMilliseconds / 10) * 10);
 
     private async Task StoreSectionAsync(PlaybackSection? section)
     {

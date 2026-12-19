@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             xmlns:views="using:Shirabe.Client.Views"
+             mc:Ignorable="d" d:DesignWidth="40" d:DesignHeight="40"
+             x:Class="Shirabe.Client.Views.SectionButtonView"
+             x:DataType="vm:PlayerViewModel">
+    <!-- The button for playing only a part of the song, and its menu. Tinted while a section is on. -->
+    <Button Classes="pill" Classes.active="{Binding IsSectionOn}" IsEnabled="{Binding HasMedia}"
+            HorizontalContentAlignment="Center" ToolTip.Tip="{loc:T Section_Title}"
+            AutomationProperties.Name="{loc:T Section_Title}">
+        <PathIcon Data="{DynamicResource Icon.Section}" Width="18" Height="18" />
+        <Button.Flyout>
+            <Flyout Placement="TopEdgeAlignedRight">
+                <views:SectionMenuView />
+            </Flyout>
+        </Button.Flyout>
+    </Button>
+</UserControl>

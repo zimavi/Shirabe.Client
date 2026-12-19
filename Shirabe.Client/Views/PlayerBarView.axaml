@@ -22,7 +22,7 @@
                 <ColumnDefinition Width="1.6*" />
                 <!-- Wide enough for the buttons and the volume slider in the narrowest window; the code-behind widens
                      it where the Lyrics button has its label -->
-                <ColumnDefinition Width="*" MinWidth="340" />
+                <ColumnDefinition Width="*" MinWidth="380" />
             </Grid.ColumnDefinitions>
 
             <!-- Now playing -->
@@ -91,6 +91,7 @@
                 </Button>
                 <views:VolumeView />
                 <views:SpeedButtonView />
+                <views:SectionButtonView />
                 <Button Classes="icon"
                         Command="{Binding $parent[views:MainView].((vm:MainViewModel)DataContext).Immersive.ToggleCommand}"
                         ToolTip.Tip="{loc:Hint Immersive}" AutomationProperties.Name="{loc:T Player_Immersive}">

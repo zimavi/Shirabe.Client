@@ -883,6 +883,30 @@
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
     <data name="Section_CouldNotSave" xml:space="preserve"><value>Could not save the section: {0}</value>
         <comment>Error in the player bar when the part of a song chosen to play on its own could not be stored. {0} is the technical reason, often in English.</comment></data>
+    <data name="Section_Title" xml:space="preserve"><value>Play a section</value>
+        <comment>Tooltip and name of the player bar button that opens the menu for playing only a part of the song.</comment></data>
+    <data name="Section_Only" xml:space="preserve"><value>Play only this part</value>
+        <comment>Switch in the section menu: on, the song plays only between the start and the end.</comment></data>
+    <data name="Section_Start" xml:space="preserve"><value>Start</value>
+        <comment>Label of the box for where the section begins, in the section menu. A time such as 1:05 is typed in it.</comment></data>
+    <data name="Section_End" xml:space="preserve"><value>End</value>
+        <comment>Label of the box for where the section ends, in the section menu.</comment></data>
+    <data name="Section_SetHere" xml:space="preserve"><value>Set here</value>
+        <comment>Button beside the Start and End boxes: takes the time the song is at now.</comment></data>
+    <data name="Section_SetStartHere" xml:space="preserve"><value>Set start here</value>
+        <comment>Screen reader name of the Set here button beside Start.</comment></data>
+    <data name="Section_SetEndHere" xml:space="preserve"><value>Set end here</value>
+        <comment>Screen reader name of the Set here button beside End.</comment></data>
+    <data name="Section_Clear" xml:space="preserve"><value>Clear</value>
+        <comment>Button in the section menu that forgets the chosen section of the song.</comment></data>
+    <data name="Section_Hint" xml:space="preserve"><value>Hold Shift and drag across the seek bar to draw a section. Drag its ends to adjust it.</value>
+        <comment>Help text in the section menu. Shift is the keyboard key.</comment></data>
+    <data name="Section_NotInLibrary" xml:space="preserve"><value>Only songs in the library can have a section.</value>
+        <comment>Shown in the section menu for a file that was dropped on the app and is not in the library.</comment></data>
+    <data name="Section_BadTime" xml:space="preserve"><value>Write times like 1:05 or 1:05.5.</value>
+        <comment>Shown in the section menu when the typed start or end is not a time. Minutes, a colon, seconds.</comment></data>
+    <data name="Section_NotUsable" xml:space="preserve"><value>A section must be inside the song and at least 1 second long.</value>
+        <comment>Shown in the section menu when the chosen start and end do not make a usable section.</comment></data>
     <data name="Player_FileGone" xml:space="preserve"><value>Cannot play {0}: the file was moved or deleted. Add its folder again to update the library.</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
     <data name="Startup_AudioEngine" xml:space="preserve"><value>Could not start the audio engine: {0}</value>
