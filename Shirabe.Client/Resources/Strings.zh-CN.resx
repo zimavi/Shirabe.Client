@@ -17,20 +17,6 @@
         </value>
   </resheader>
   <!-- Sidebar -->
-  <data name="Common_Cancel" xml:space="preserve"><value>取消</value>
-        <comment>Button or menu entry used on several pages: closes a question or form without doing anything.</comment></data>
-  <data name="Common_Save" xml:space="preserve"><value>保存</value>
-        <comment>Button or menu entry used on several pages: saves what is being edited.</comment></data>
-  <data name="Common_Delete" xml:space="preserve"><value>删除</value>
-        <comment>Button or menu entry used on several pages: deletes the chosen item.</comment></data>
-  <data name="Common_Remove" xml:space="preserve"><value>移除</value>
-        <comment>Button or menu entry used on several pages: takes the chosen item off a list.</comment></data>
-  <data name="Common_Close" xml:space="preserve"><value>关闭</value>
-        <comment>Button or menu entry used on several pages: closes the window or panel.</comment></data>
-  <data name="Common_MoveUp" xml:space="preserve"><value>上移</value>
-        <comment>Button or menu entry used on several pages: moves the chosen item one place earlier in a list.</comment></data>
-  <data name="Common_MoveDown" xml:space="preserve"><value>下移</value>
-        <comment>Button or menu entry used on several pages: moves the chosen item one place later in a list.</comment></data>
   <data name="Nav_Home" xml:space="preserve"><value>首页</value>
         <comment>Sidebar entry for the start page. Short: it has to fit the sidebar.</comment></data>
   <data name="Nav_Songs" xml:space="preserve"><value>歌曲</value>
@@ -565,7 +551,7 @@
   <data name="LastFm_ScrobbleDescription" xml:space="preserve"><value>连接后，向 Last.fm 发送所播放歌曲的艺术家、标题、专辑、时长和开始播放时间。</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Last.fm" is a product name.</comment></data>
   <data name="LastFm_NoStorage" xml:space="preserve"><value>Shirabe 在此电脑上没有可用的安全存储，因此每次启动时都需要重新登录 Last.fm。</value>
-        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, a Linux keyring).</comment></data>
+        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, the macOS keychain, a Linux keyring).</comment></data>
   <data name="LastFm_NotAllowed" xml:space="preserve"><value>未在规定时间内完成授权。请重试。</value>
         <comment>Error after the user did not approve the app on the Last.fm website within a few minutes.</comment></data>
   <data name="LastFm_Unreachable" xml:space="preserve"><value>无法连接 Last.fm。请检查网络连接后重试。</value>
