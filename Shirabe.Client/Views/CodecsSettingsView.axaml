@@ -43,8 +43,7 @@
             <TextBlock Text="{Binding Settings.FFmpegFolder}" FontSize="12" TextWrapping="Wrap"
                        Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding IsCustom}" />
             <views:SettingRow Title="{loc:T Codecs_HardwareDecoding}"
-                              Description="{loc:T Codecs_HardwareDecodingDescription}"
-                              IsVisible="{Binding CanChooseHardware}">
+                              Description="{loc:T Codecs_HardwareDecodingDescription}">
                 <ToggleSwitch IsChecked="{Binding Settings.VideoHardwareDecoding}"
                               AutomationProperties.Name="{loc:T Codecs_HardwareDecoding}" />
             </views:SettingRow>
@@ -53,7 +52,7 @@
                 <ItemsControl ItemsSource="{Binding Video}" ItemTemplate="{StaticResource Codec}" />
             </Border>
             <TextBlock Text="{loc:T Codecs_VideoNote}" FontSize="12" TextWrapping="Wrap"
-                       Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding CanChooseHardware}" />
+                       Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding ShowVideoNote}" />
         </StackPanel>
 
         <StackPanel Spacing="6" IsVisible="{Binding HasAudio}">
