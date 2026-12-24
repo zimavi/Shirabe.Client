@@ -17,20 +17,6 @@
         </value>
   </resheader>
   <!-- Sidebar -->
-  <data name="Common_Cancel" xml:space="preserve"><value>キャンセル</value>
-        <comment>Button or menu entry used on several pages: closes a question or form without doing anything.</comment></data>
-  <data name="Common_Save" xml:space="preserve"><value>保存</value>
-        <comment>Button or menu entry used on several pages: saves what is being edited.</comment></data>
-  <data name="Common_Delete" xml:space="preserve"><value>削除</value>
-        <comment>Button or menu entry used on several pages: deletes the chosen item.</comment></data>
-  <data name="Common_Remove" xml:space="preserve"><value>削除</value>
-        <comment>Button or menu entry used on several pages: takes the chosen item off a list.</comment></data>
-  <data name="Common_Close" xml:space="preserve"><value>閉じる</value>
-        <comment>Button or menu entry used on several pages: closes the window or panel.</comment></data>
-  <data name="Common_MoveUp" xml:space="preserve"><value>上へ移動</value>
-        <comment>Button or menu entry used on several pages: moves the chosen item one place earlier in a list.</comment></data>
-  <data name="Common_MoveDown" xml:space="preserve"><value>下へ移動</value>
-        <comment>Button or menu entry used on several pages: moves the chosen item one place later in a list.</comment></data>
   <data name="Nav_Home" xml:space="preserve"><value>ホーム</value>
         <comment>Sidebar entry for the start page. Short: it has to fit the sidebar.</comment></data>
   <data name="Nav_Songs" xml:space="preserve"><value>曲</value>
@@ -561,7 +547,7 @@
   <data name="LastFm_ScrobbleDescription" xml:space="preserve"><value>Last.fmとの接続中は、再生した曲のアーティスト名、曲名、アルバム名、曲の長さ、再生開始時刻をLast.fmに送信します。</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Last.fm" is a product name.</comment></data>
   <data name="LastFm_NoStorage" xml:space="preserve"><value>このコンピューターにはシラベが利用できる安全なストレージがないため、シラベを起動するたびにLast.fmにサインインし直す必要があります。</value>
-        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, a Linux keyring).</comment></data>
+        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, the macOS keychain, a Linux keyring).</comment></data>
   <data name="LastFm_NotAllowed" xml:space="preserve"><value>制限時間内にアクセスが許可されませんでした。もう一度お試しください。</value>
         <comment>Error after the user did not approve the app on the Last.fm website within a few minutes.</comment></data>
   <data name="LastFm_Unreachable" xml:space="preserve"><value>Last.fmに接続できませんでした。インターネット接続を確認し、もう一度お試しください。</value>
