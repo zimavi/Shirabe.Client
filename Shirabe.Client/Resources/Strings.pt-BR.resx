@@ -89,6 +89,14 @@
         <comment>Tooltip of the button in immersive mode that makes the window cover the whole screen. Also the name of its keyboard shortcut.</comment></data>
   <data name="Immersive_ExitFullScreen" xml:space="preserve"><value>Sair da tela cheia</value>
         <comment>Tooltip of the same button while the window covers the whole screen: it goes back to a window.</comment></data>
+  <data name="Immersive_ViewSong" xml:space="preserve"><value>Música</value>
+        <comment>One half of a two-part switch at the top of immersive mode: show the cover of the song. Shown only for songs that have a video.</comment></data>
+  <data name="Immersive_ViewVideo" xml:space="preserve"><value>Vídeo</value>
+        <comment>The other half of the same switch: show the music video in place of the cover.</comment></data>
+  <data name="Immersive_VideoDownloading" xml:space="preserve"><value>Baixando vídeo…</value>
+        <comment>Shown under the Song / Video switch while a linked music video is being downloaded and its size is not yet known.</comment></data>
+  <data name="Immersive_VideoDownloadingPercent" xml:space="preserve"><value>Baixando vídeo… {0}%</value>
+        <comment>Shown under the Song / Video switch while a linked music video is being downloaded. {0} is how much has arrived, a whole number from 1 to 100.</comment></data>
   <data name="Details_Heading" xml:space="preserve"><value>Detalhes da música</value>
         <comment>Heading of the panel in immersive mode with what is known about the song that is playing. Also tooltip and accessible name of its button.</comment></data>
   <data name="Details_Title" xml:space="preserve"><value>Título</value>
@@ -101,6 +109,12 @@
         <comment>Label in the song details.</comment></data>
   <data name="Details_Length" xml:space="preserve"><value>Duração</value>
         <comment>Label in the song details: how long the song lasts.</comment></data>
+  <data name="Details_Video" xml:space="preserve"><value>Vídeo</value>
+        <comment>Label in the song details, beside a note about the song's music video.</comment></data>
+  <data name="Details_VideoUnplayable" xml:space="preserve"><value>{0} não possui vídeo reproduzível (VP8, VP9, AV1 ou Theora).</value>
+        <comment>Shown in the song details when a video for the song cannot be played. {0} is the file's name, or the name a link gives the video; the names in brackets are video formats.</comment></data>
+  <data name="Details_VideoNotDownloaded" xml:space="preserve"><value>Não foi possível baixar o vídeo vinculado.</value>
+        <comment>Shown in the song details when a music video the song's metadata links to could not be fetched.</comment></data>
   <data name="Details_YourFields" xml:space="preserve"><value>SEUS CAMPOS</value>
         <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Details_Yes" xml:space="preserve"><value>Sim</value>
@@ -113,6 +127,10 @@
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
   <data name="Player_Volume" xml:space="preserve"><value>Volume</value>
         <comment>Accessible name of the volume slider (loudness). Not shown as text.</comment></data>
+  <data name="Menu_About" xml:space="preserve"><value>Sobre o Shirabe</value>
+        <comment>Item of the macOS menu bar. "Shirabe" is the app's name.</comment></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Configurações…</value>
+        <comment>Item of the macOS menu bar; it opens the settings page.</comment></data>
   <data name="Tray_Open" xml:space="preserve"><value>Abrir Shirabe</value>
         <comment>Tray icon menu item that shows the main window again. "Shirabe" is the app's name: do not translate it.</comment></data>
   <data name="Tray_Quit" xml:space="preserve"><value>Sair</value>
@@ -126,6 +144,12 @@
         <comment>Explanation at the top of the keyboard shortcuts settings page. "Esc" is the Escape key. "Media keys" are the play/pause, next and previous keys some keyboards have.</comment></data>
   <data name="Shortcuts_SeekBack" xml:space="preserve"><value>Voltar 5 segundos</value>
         <comment>Name of a keyboard shortcut: moves the playing song 5 seconds back.</comment></data>
+  <data name="Shortcuts_SectionStart" xml:space="preserve"><value>Iniciar trecho aqui</value>
+        <comment>Name of a keyboard shortcut: the part of the song played on its own begins at the position now.</comment></data>
+  <data name="Shortcuts_SectionEnd" xml:space="preserve"><value>Terminar trecho aqui</value>
+        <comment>Name of a keyboard shortcut: the part of the song played on its own ends at the position now.</comment></data>
+  <data name="Shortcuts_SectionToggle" xml:space="preserve"><value>Reproduzir o trecho ou a música inteira</value>
+        <comment>Name of a keyboard shortcut: switches between playing only the chosen part of the song and the whole song.</comment></data>
   <data name="Shortcuts_SeekForward" xml:space="preserve"><value>Avançar 5 segundos</value>
         <comment>Name of a keyboard shortcut: moves the playing song 5 seconds ahead.</comment></data>
   <data name="Shortcuts_VolumeUp" xml:space="preserve"><value>Aumentar volume</value>
@@ -203,6 +227,8 @@
         <comment>Name of a switch in the audio settings, also its accessible name: songs follow each other with no pause. Short.</comment></data>
   <data name="Audio_GaplessDescription" xml:space="preserve"><value>Inicia a próxima música assim que a atual termina, sem pausas. O crossfade também faz isso quando ativado.</value>
         <comment>Explanation under the "Gapless playback" switch.</comment></data>
+  <data name="Audio_Crossfade" xml:space="preserve"><value>Transição suave</value>
+        <comment>Name of a slider in the audio settings, also its accessible name: how long one song overlaps the next. Short.</comment></data>
   <data name="Audio_CrossfadeDescription" xml:space="preserve"><value>Faz uma transição gradual entre as músicas. Faixas consecutivas de um mesmo álbum são reproduzidas sem intervalos, em vez de usar a transição.</value>
         <comment>Explanation under the "Crossfade" slider.</comment></data>
   <data name="Audio_CrossfadeOff" xml:space="preserve"><value>Desativado</value>
@@ -328,6 +354,10 @@
         <comment>Name of an on/off switch. Also its accessible name.</comment></data>
   <data name="General_ResumeDescription" xml:space="preserve"><value>Ao iniciar, o Shirabe restaura a última música (pausada no ponto em que você parou), o volume, a reprodução aleatória e a repetição. Desativado: essas informações não são mantidas.</value>
         <comment>Explanation under the "Resume last session" switch. "Off" means the switch is turned off.</comment></data>
+  <data name="General_ShowChangelog" xml:space="preserve"><value>Mostrar novidades após uma atualização</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+  <data name="General_ShowChangelogDescription" xml:space="preserve"><value>Mostra as alterações na primeira execução de uma nova versão. Consulte a qualquer momento em Configurações → Sobre.</value>
+        <comment>Explanation under the "Show what's new after an update" switch. "Settings" and "About" are the names of the app's pages.</comment></data>
   <data name="General_SectionWindow" xml:space="preserve"><value>JANELA</value>
         <comment>Small heading above the settings about the app's window. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_KeepInTray" xml:space="preserve"><value>Continuar em execução na bandeja do sistema</value>
@@ -442,6 +472,62 @@
   <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>As cores festivas estão sendo exibidas no lugar deste tema.</value>
         <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
   <!-- Settings: Lyrics -->
+  <data name="Codecs_Description" xml:space="preserve"><value>Formatos de vídeo e áudio</value>
+        <comment>One short line under the page name "Codecs" in the list of settings pages. Lists what is on the page.</comment></data>
+  <data name="Codecs_SectionVideo" xml:space="preserve"><value>VÍDEO</value>
+        <comment>Small heading above the video settings and codecs. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Codecs_SectionAudio" xml:space="preserve"><value>ÁUDIO</value>
+        <comment>Small heading above the list of audio codecs. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Codecs_Source" xml:space="preserve"><value>Vídeo H.264 e H.265</value>
+        <comment>Name of a drop-down list: which decoders play these two video formats. Also its accessible name.</comment></data>
+  <data name="Codecs_SourceDescription" xml:space="preserve"><value>O Shirabe não inclui esses decodificadores. Entra em vigor na próxima música.</value>
+        <comment>Explanation under "H.264 and H.265 video".</comment></data>
+  <data name="Codecs_SourceSystem" xml:space="preserve"><value>Usar os do sistema</value>
+        <comment>A choice of "H.264 and H.265 video": play them with the decoders of the operating system.</comment></data>
+  <data name="Codecs_SourceBundled" xml:space="preserve"><value>Não reproduzir</value>
+        <comment>A choice of "H.264 and H.265 video": use only what ships with Shirabe, so these do not play.</comment></data>
+  <data name="Codecs_SourceCustom" xml:space="preserve"><value>Usar meu próprio FFmpeg</value>
+        <comment>A choice of "H.264 and H.265 video": play them with the FFmpeg libraries in a folder the user picks.</comment></data>
+  <data name="Codecs_Folder" xml:space="preserve"><value>Pasta do FFmpeg</value>
+        <comment>Name of a setting: the folder that holds the libraries of the user's own FFmpeg. Also the accessible name of its button.</comment></data>
+  <data name="Codecs_FolderChoose" xml:space="preserve"><value>Escolher...</value>
+        <comment>Button that lets the user choose a folder.</comment></data>
+  <data name="Codecs_FolderNone" xml:space="preserve"><value>Escolha a pasta com as bibliotecas do FFmpeg 6.1 ou posterior. Até lá, esses vídeos não serão reproduzidos.</value>
+        <comment>Under "FFmpeg folder" while no folder is chosen.</comment></data>
+  <data name="Codecs_FolderLoaded" xml:space="preserve"><value>Pronto: {0}</value>
+        <comment>Under "FFmpeg folder" when it works. {0} is the version text of FFmpeg, such as "7.1.1".</comment></data>
+  <data name="Codecs_FolderNotFound" xml:space="preserve"><value>Esta pasta não contém bibliotecas do FFmpeg 6.1 ou posterior.</value>
+        <comment>Under "FFmpeg folder" when the chosen folder is not the right one.</comment></data>
+  <data name="Codecs_FolderTooOld" xml:space="preserve"><value>Este FFmpeg é anterior à versão 6.1.</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+  <data name="Codecs_FolderNoDecoder" xml:space="preserve"><value>Este FFmpeg foi compilado sem decodificadores H.264 e H.265.</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+  <data name="Codecs_FolderRestart" xml:space="preserve"><value>Reinicie o Shirabe para usar outro FFmpeg.</value>
+        <comment>Under "FFmpeg folder": one FFmpeg is loaded already and cannot be replaced while the program runs.</comment></data>
+  <data name="Codecs_FolderLoadFailed" xml:space="preserve"><value>Não foi possível carregar o FFmpeg. Uma biblioteca pode estar ausente ou compilada para outra arquitetura de processador.</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+  <data name="Codecs_FromFolder" xml:space="preserve"><value>Do seu FFmpeg</value>
+        <comment>Beside a codec in a list: the decoder of the FFmpeg the user chose is used.</comment></data>
+  <data name="Codecs_HardwareDecoding" xml:space="preserve"><value>Decodificar vídeo na placa de vídeo</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+  <data name="Codecs_HardwareDecodingDescription" xml:space="preserve"><value>Reduz o uso do processador quando a placa oferece suporte. Desative se o vídeo apresentar problemas; vale a partir do próximo vídeo.</value>
+        <comment>Explanation under the "Decode video on the graphics card" switch.</comment></data>
+  <data name="Codecs_Included" xml:space="preserve"><value>Incluído</value>
+        <comment>Beside a codec in a list: its decoder ships with Shirabe.</comment></data>
+  <data name="Codecs_FromSystem" xml:space="preserve"><value>Do sistema</value>
+        <comment>Beside a codec in a list: the decoder of the operating system is used.</comment></data>
+  <data name="Codecs_TurnedOff" xml:space="preserve"><value>Desativado</value>
+        <comment>Beside a codec in a list: the system has a decoder, but the user chose not to use it.</comment></data>
+  <data name="Codecs_Missing" xml:space="preserve"><value>Indisponível</value>
+        <comment>Beside a codec in a list: it cannot be played.</comment></data>
+  <data name="Codecs_HintWindowsH264" xml:space="preserve"><value>As edições Windows N precisam do Media Feature Pack.</value>
+        <comment>Under a missing H.264 codec, on Windows. "Media Feature Pack" is what Microsoft calls it.</comment></data>
+  <data name="Codecs_HintWindowsHevc" xml:space="preserve"><value>Instale HEVC Video Extensions pela Microsoft Store. As edições Windows N também precisam do Media Feature Pack.</value>
+        <comment>Under a missing H.265 codec, on Windows. Both quoted names are what Microsoft calls them.</comment></data>
+  <data name="Codecs_HintLinux" xml:space="preserve"><value>Instale as bibliotecas FFmpeg da sua distribuição ou escolha seu próprio FFmpeg acima.</value>
+        <comment>Under a missing H.264 or H.265 codec, on Linux.</comment></data>
+  <data name="Codecs_VideoNote" xml:space="preserve"><value>Um codec listado ainda pode recusar um vídeo: o sistema decodifica H.264 apenas em 8 bits.</value>
+        <comment>Small text under the list of video codecs.</comment></data>
   <data name="Lyrics_Title" xml:space="preserve"><value>Letras</value>
         <comment>Name of a settings page, in the list of pages. "Lyrics" means the words of a song.</comment></data>
   <data name="Lyrics_Description" xml:space="preserve"><value>Tamanho do texto, vocais e sincronização</value>
@@ -533,6 +619,12 @@
         <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
   <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>Quando os metadados de uma música contêm um link para uma capa, ela é baixada quando a música é exibida e fica armazenada neste computador. O site de origem pode ver seu endereço IP e saber que você reproduziu essa música.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Connections_SectionVideo" xml:space="preserve"><value>VÍDEO</value>
+        <comment>Small heading above the setting about downloading music videos. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Connections_DownloadVideos" xml:space="preserve"><value>Baixar vídeos vinculados</value>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to a music video. Also its accessible name.</comment></data>
+  <data name="Connections_DownloadVideosDescription" xml:space="preserve"><value>Quando os metadados de uma música contêm um link para um vídeo e você escolhe Vídeo, ele é baixado e armazenado neste computador: até 500 MB por vídeo e 2 GB no total, removendo os vistos há mais tempo. O site de origem pode ver seu endereço e que você reproduziu a música.</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Video" is the same word as on the Song / Video switch.</comment></data>
   <!-- Settings: Connections, Last.fm -->
   <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
         <comment>Small heading above the Last.fm settings. "Last.fm" is a product name: do not translate it.</comment></data>
@@ -557,7 +649,7 @@
   <data name="LastFm_ScrobbleDescription" xml:space="preserve"><value>Enquanto estiver conectado, envia ao Last.fm o artista, o título, o álbum, a duração e o horário de início das músicas que você reproduz.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Last.fm" is a product name.</comment></data>
   <data name="LastFm_NoStorage" xml:space="preserve"><value>O Shirabe não dispõe de armazenamento seguro que possa usar neste computador. Por isso, você precisará entrar no Last.fm novamente a cada inicialização.</value>
-        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, a Linux keyring).</comment></data>
+        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, the macOS keychain, a Linux keyring).</comment></data>
   <data name="LastFm_NotAllowed" xml:space="preserve"><value>O acesso não foi autorizado a tempo. Tente novamente.</value>
         <comment>Error after the user did not approve the app on the Last.fm website within a few minutes.</comment></data>
   <data name="LastFm_Unreachable" xml:space="preserve"><value>Não foi possível acessar o Last.fm. Verifique sua conexão e tente novamente.</value>
@@ -612,6 +704,10 @@
         <comment>Hint under "Report a problem". An "issue" is a report on GitHub's issue tracker.</comment></data>
   <data name="About_Open" xml:space="preserve"><value>Abrir</value>
         <comment>Button that opens a web page in the browser. Short: it sits at the right end of a row.</comment></data>
+  <data name="About_WhatsNewDescription" xml:space="preserve"><value>Alterações desta versão e das anteriores, em inglês.</value>
+        <comment>Short hint under "What's new" on the About page. The list of changes is not translated.</comment></data>
+  <data name="About_Show" xml:space="preserve"><value>Mostrar</value>
+        <comment>Button that opens the "What's new" list. A verb, short: it sits at the right end of a row.</comment></data>
   <data name="About_SectionCredits" xml:space="preserve"><value>CRÉDITOS</value>
         <comment>Small heading above the list of people. Keep it uppercase if the language has letter case.</comment></data>
   <data name="About_Author" xml:space="preserve"><value>Autor e mantenedor</value>
@@ -762,6 +858,36 @@
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>Não foi possível reproduzir {0} novamente: {1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
+  <data name="Section_CouldNotSave" xml:space="preserve"><value>Não foi possível salvar o trecho: {0}</value>
+        <comment>Error in the player bar when the part of a song chosen to play on its own could not be stored. {0} is the technical reason, often in English.</comment></data>
+  <data name="Section_Title" xml:space="preserve"><value>Reproduzir um trecho</value>
+        <comment>Tooltip and name of the player bar button that opens the menu for playing only a part of the song.</comment></data>
+  <data name="Section_Only" xml:space="preserve"><value>Reproduzir apenas esta parte</value>
+        <comment>Switch in the section menu: on, the song plays only between the start and the end.</comment></data>
+  <data name="Section_Start" xml:space="preserve"><value>Início</value>
+        <comment>Label of the box for where the section begins, in the section menu. A time such as 1:05 is typed in it.</comment></data>
+  <data name="Section_End" xml:space="preserve"><value>Fim</value>
+        <comment>Label of the box for where the section ends, in the section menu.</comment></data>
+  <data name="Section_SetHere" xml:space="preserve"><value>Definir aqui</value>
+        <comment>Button beside the Start and End boxes: takes the time the song is at now.</comment></data>
+  <data name="Section_SetStartHere" xml:space="preserve"><value>Definir início aqui</value>
+        <comment>Screen reader name of the Set here button beside Start.</comment></data>
+  <data name="Section_SetEndHere" xml:space="preserve"><value>Definir fim aqui</value>
+        <comment>Screen reader name of the Set here button beside End.</comment></data>
+  <data name="Section_Clear" xml:space="preserve"><value>Limpar</value>
+        <comment>Button in the section menu that forgets the chosen section of the song.</comment></data>
+  <data name="Section_Hint" xml:space="preserve"><value>Segure Shift e arraste pela barra de reprodução para marcar um trecho. Arraste as extremidades para ajustá-lo.</value>
+        <comment>Help text in the section menu. Shift is the keyboard key.</comment></data>
+  <data name="Section_StartHere" xml:space="preserve"><value>Iniciar trecho aqui</value>
+        <comment>Right-click menu of a lyric line: the part of the song played on its own begins at this line.</comment></data>
+  <data name="Section_EndHere" xml:space="preserve"><value>Terminar trecho aqui</value>
+        <comment>Right-click menu of a lyric line: the part of the song played on its own ends with this line.</comment></data>
+  <data name="Section_NotInLibrary" xml:space="preserve"><value>Apenas músicas da biblioteca podem ter um trecho.</value>
+        <comment>Shown in the section menu for a file that was dropped on the app and is not in the library.</comment></data>
+  <data name="Section_BadTime" xml:space="preserve"><value>Digite tempos como 1:05 ou 1:05.5.</value>
+        <comment>Shown in the section menu when the typed start or end is not a time. Minutes, a colon, seconds.</comment></data>
+  <data name="Section_NotUsable" xml:space="preserve"><value>O trecho deve estar dentro da música e durar pelo menos 1 segundo.</value>
+        <comment>Shown in the section menu when the chosen start and end do not make a usable section.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>Não foi possível reproduzir {0}: o arquivo foi movido ou excluído. Adicione a pasta novamente para atualizar a biblioteca.</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
   <data name="Startup_AudioEngine" xml:space="preserve"><value>Não foi possível iniciar o mecanismo de áudio: {0}</value>
@@ -878,6 +1004,8 @@ Que seu ano seja repleto de ótimas músicas e lembranças ainda melhores.</valu
         <comment>Under the title of an open album, next to the year and the total length. {0} is the number of songs.</comment></data>
   <data name="Albums_NowPlaying" xml:space="preserve"><value>Reproduzindo agora</value>
         <comment>Accessible name of the icon that marks the song being played in an open album.</comment></data>
+  <data name="Playlists_Summary" xml:space="preserve"><value>Listas de reprodução: {0}</value>
+        <comment>Under the Playlists page heading. {0} is the number of playlists.</comment></data>
   <data name="Playlists_Search" xml:space="preserve"><value>Buscar playlists</value>
         <comment>Placeholder and accessible name of the search box on the Playlists page.</comment></data>
   <data name="Playlists_New" xml:space="preserve"><value>Nova playlist</value>
@@ -1158,4 +1286,180 @@ Que seu ano seja repleto de ótimas músicas e lembranças ainda melhores.</valu
         <comment>Button on a search result: shows what applying it would change, before anything is changed.</comment></data>
   <data name="Properties_FoundBy" xml:space="preserve"><value>De {0}</value>
         <comment>Line under a search result. {0} is the name of the plugin that found it.</comment></data>
+  <data name="Changelog_Title" xml:space="preserve"><value>Novidades</value>
+        <comment>Title of the dialog that lists the changes of new versions, shown after an update. The list itself is in English.</comment></data>
+  <data name="Changelog_ReleasePage" xml:space="preserve"><value>Abrir página da versão</value>
+        <comment>Button of the "What's new" dialog: opens the web page of the newest release in the browser.</comment></data>
+  <data name="Studio_FixJsonFirst" xml:space="preserve"><value>Corrija o JSON primeiro: o formulário só pode mostrar um documento legível.</value>
+        <comment>Error in Studio, the metadata editor, when the person tries to switch from editing the raw JSON text back to the form while the text is broken. "JSON" is a file format name.</comment></data>
+  <data name="Studio_Form" xml:space="preserve"><value>Formulário</value>
+        <comment>Studio (the metadata editor): button that shows the document as fields to fill in. A noun.</comment></data>
+  <data name="Studio_Advanced" xml:space="preserve"><value>Avançado</value>
+        <comment>Studio: button next to "Form" that shows the raw JSON text of the document instead.</comment></data>
+  <data name="Studio_Basics" xml:space="preserve"><value>Informações básicas</value>
+        <comment>Studio: heading of the card with the title and description.</comment></data>
+  <data name="Studio_Title" xml:space="preserve"><value>Título</value>
+        <comment>Studio: label of a box for the title of a recording or a release.</comment></data>
+  <data name="Studio_Description" xml:space="preserve"><value>Descrição</value>
+        <comment>Studio: label of a box for free text about the recording, in the author's own words.</comment></data>
+  <data name="Studio_HasTimeline" xml:space="preserve"><value>Este documento contém uma linha do tempo de apresentação. Ela é mantida como está e pode ser editada em Avançado.</value>
+        <comment>Studio: note. A presentation timeline changes what the player shows while a song plays.</comment></data>
+  <data name="Studio_Credits" xml:space="preserve"><value>Créditos</value>
+        <comment>Studio: heading of the list of people who worked on the recording.</comment></data>
+  <data name="Studio_Releases" xml:space="preserve"><value>Lançamentos</value>
+        <comment>Studio: heading of the list of albums or singles the recording appears on.</comment></data>
+  <data name="Studio_Artwork" xml:space="preserve"><value>Capas</value>
+        <comment>Studio: heading of the list of links to cover pictures.</comment></data>
+  <data name="Studio_Video" xml:space="preserve"><value>Vídeo</value>
+        <comment>Studio: heading of the list of links to videos of the recording.</comment></data>
+  <data name="Studio_Document" xml:space="preserve"><value>Documento</value>
+        <comment>Studio: heading of the card about the metadata document itself, and the name of the JSON text box.</comment></data>
+  <data name="Studio_Layer" xml:space="preserve"><value>Camada</value>
+        <comment>Studio: label of a list (canonical, community, personal): whose statements the document holds.</comment></data>
+  <data name="Studio_SourceKind" xml:space="preserve"><value>Escrito por</value>
+        <comment>Studio: label of a list (user, artist, instance, import): who wrote the document.</comment></data>
+  <data name="Studio_SourceName" xml:space="preserve"><value>Nome do autor</value>
+        <comment>Studio: label of a box for the name of whoever wrote the document.</comment></data>
+  <data name="Studio_SubjectId" xml:space="preserve"><value>ID da gravação</value>
+        <comment>Studio: label of the identifier of the recording the document is about. Read only.</comment></data>
+  <data name="Studio_Identifiers" xml:space="preserve"><value>Outros identificadores</value>
+        <comment>Studio: heading of a list of codes (ISRC, MusicBrainz) that name the same recording elsewhere.</comment></data>
+  <data name="Studio_Scheme" xml:space="preserve"><value>Esquema</value>
+        <comment>Studio: label of a list naming which kind of code an identifier is, for example ISRC.</comment></data>
+  <data name="Studio_Value" xml:space="preserve"><value>Valor</value>
+        <comment>Studio: label of the box for the code of an identifier.</comment></data>
+  <data name="Studio_Role" xml:space="preserve"><value>Função</value>
+        <comment>Studio: label of a list: what a person did (vocals, producer), or what a picture shows (front, back).</comment></data>
+  <data name="Studio_ArtistName" xml:space="preserve"><value>Nome do artista</value>
+        <comment>Studio: label of a box in a credit.</comment></data>
+  <data name="Studio_Note" xml:space="preserve"><value>Nota</value>
+        <comment>Studio: label of a box for a short remark on a credit, for example "backing vocals".</comment></data>
+  <data name="Studio_ArtistId" xml:space="preserve"><value>ID do artista (opcional)</value>
+        <comment>Studio: label of a box for the stable identifier of an artist.</comment></data>
+  <data name="Studio_Date" xml:space="preserve"><value>Data</value>
+        <comment>Studio: label of a box for a release date.</comment></data>
+  <data name="Studio_Disc" xml:space="preserve"><value>Disco</value>
+        <comment>Studio: label of a box for the disc number of a release.</comment></data>
+  <data name="Studio_Track" xml:space="preserve"><value>Faixa</value>
+        <comment>Studio: label of a box for the track number on a release.</comment></data>
+  <data name="Studio_ReleaseId" xml:space="preserve"><value>ID do lançamento</value>
+        <comment>Studio: label of a box for the stable identifier of a release.</comment></data>
+  <data name="Studio_Url" xml:space="preserve"><value>Endereço</value>
+        <comment>Studio: label of a box for a web address (URL).</comment></data>
+  <data name="Studio_Label" xml:space="preserve"><value>Rótulo</value>
+        <comment>Studio: label of a box for the text people see for a link.</comment></data>
+  <data name="Studio_More" xml:space="preserve"><value>Mais</value>
+        <comment>Studio: heading of a part that unfolds with rarely used fields of a link.</comment></data>
+  <data name="Studio_Mime" xml:space="preserve"><value>Tipo de mídia</value>
+        <comment>Studio: label of a box for a MIME type such as image/jpeg.</comment></data>
+  <data name="Studio_Width" xml:space="preserve"><value>Largura em pixels</value>
+        <comment>Studio: label of a box for the width of a picture or video.</comment></data>
+  <data name="Studio_Height" xml:space="preserve"><value>Altura em pixels</value>
+        <comment>Studio: label of a box for the height of a picture or video.</comment></data>
+  <data name="Studio_License" xml:space="preserve"><value>Licença</value>
+        <comment>Studio: label of a list of licences under which a picture or video may be used.</comment></data>
+  <data name="Studio_Holder" xml:space="preserve"><value>Titular dos direitos</value>
+        <comment>Studio: label of a box for who owns the rights to a picture or video.</comment></data>
+  <data name="Studio_Evidence" xml:space="preserve"><value>Comprovante de autorização</value>
+        <comment>Studio: label of a box for a web address that shows the permission to use a picture.</comment></data>
+  <data name="Studio_Add" xml:space="preserve"><value>Adicionar</value>
+        <comment>Studio: button under a list that adds an empty entry. A verb.</comment></data>
+  <data name="Studio_Duplicate" xml:space="preserve"><value>Duplicar</value>
+        <comment>Studio: menu entry that makes a copy of a list entry. A verb.</comment></data>
+  <data name="Studio_RowMenu" xml:space="preserve"><value>Mais ações</value>
+        <comment>Studio: button that opens the menu of a list entry (move, duplicate, remove).</comment></data>
+  <data name="Studio_OnlyAdvanced" xml:space="preserve"><value>Esta parte do documento não pode ser exibida como campos. Edite-a em Avançado.</value>
+        <comment>Studio: shown in place of a list the form cannot read.</comment></data>
+  <data name="Studio_CloseEditor" xml:space="preserve"><value>Fechar editor</value>
+        <comment>Studio: button that leaves the editor.</comment></data>
+  <data name="Studio_ChooseSong" xml:space="preserve"><value>Escolher música...</value>
+        <comment>Studio: button that opens a list to choose which song the document belongs to.</comment></data>
+  <data name="Studio_Song" xml:space="preserve"><value>Música: {0}</value>
+        <comment>Studio: line showing the chosen song. {0} is its title.</comment></data>
+  <data name="Studio_NoSong" xml:space="preserve"><value>Nenhuma música escolhida: ainda é possível salvar como arquivo.</value>
+        <comment>Studio: line shown when the document is not tied to a song.</comment></data>
+  <data name="Studio_Format" xml:space="preserve"><value>Formatar</value>
+        <comment>Studio: button that tidies the indentation of the JSON text. A verb.</comment></data>
+  <data name="Studio_FormatTip" xml:space="preserve"><value>Organizar a indentação</value>
+        <comment>Studio: tooltip of the Format button.</comment></data>
+  <data name="Studio_Error" xml:space="preserve"><value>Erro</value>
+        <comment>Studio: marks a problem that keeps the document from being saved.</comment></data>
+  <data name="Studio_Warning" xml:space="preserve"><value>Aviso</value>
+        <comment>Studio: marks a problem that does not keep the document from being saved.</comment></data>
+  <data name="Studio_EmbedTitle" xml:space="preserve"><value>Gravar este documento no arquivo de áudio?</value>
+        <comment>Studio: title of a confirmation.</comment></data>
+  <data name="Studio_EmbedBody" xml:space="preserve"><value>Isso altera o próprio arquivo de áudio: suas tags são regravadas com o documento adicionado. Uma cópia é mantida durante a gravação e restaurada se algo na música mudar além da nova tag. Quem receber o arquivo também receberá o documento.</value>
+        <comment>Studio: explains the confirmation before writing into an audio file.</comment></data>
+  <data name="Studio_EmbedConfirm" xml:space="preserve"><value>Gravar no arquivo</value>
+        <comment>Studio: button that confirms writing into the audio file.</comment></data>
+  <data name="Studio_SaveAsFile" xml:space="preserve"><value>Salvar como arquivo...</value>
+        <comment>Studio: button that saves the document to a file the person chooses.</comment></data>
+  <data name="Studio_SaveAsFileTip" xml:space="preserve"><value>Salvar o documento onde desejar</value>
+        <comment>Studio: tooltip of "Save as file...".</comment></data>
+  <data name="Studio_SaveSidecar" xml:space="preserve"><value>Salvar como arquivo auxiliar</value>
+        <comment>Studio: button. A sidecar is a file saved next to the audio file.</comment></data>
+  <data name="Studio_SaveSidecarTip" xml:space="preserve"><value>Gravar .shirabe.json ao lado do arquivo de áudio. Quem tiver acesso à pasta poderá lê-lo.</value>
+        <comment>Studio: tooltip of "Save as sidecar". Keep ".shirabe.json" as written.</comment></data>
+  <data name="Studio_Embed" xml:space="preserve"><value>Gravar no arquivo de áudio...</value>
+        <comment>Studio: button that stores the document in the tags of the audio file, after a confirmation.</comment></data>
+  <data name="Studio_EmbedTip" xml:space="preserve"><value>Inserir o documento nas tags do próprio arquivo de áudio</value>
+        <comment>Studio: tooltip of "Write into the audio file...".</comment></data>
+  <data name="Studio_Apply" xml:space="preserve"><value>Aplicar à biblioteca...</value>
+        <comment>Studio: button that previews and then adds the document to the song in the library.</comment></data>
+  <data name="Studio_ApplyTip" xml:space="preserve"><value>Visualizar e adicionar o documento a esta música na biblioteca</value>
+        <comment>Studio: tooltip of "Apply to the library...".</comment></data>
+  <data name="Studio_CustomFields" xml:space="preserve"><value>Campos personalizados</value>
+        <comment>Studio: heading of the list of fields the author added, beyond the standard ones.</comment></data>
+  <data name="Studio_FieldName" xml:space="preserve"><value>Nome do novo campo</value>
+        <comment>Studio: placeholder of the box for the name of a custom field to add.</comment></data>
+  <data name="Studio_FieldType" xml:space="preserve"><value>Tipo de campo</value>
+        <comment>Studio: accessible name of the list of value types of a custom field.</comment></data>
+  <data name="Studio_TypeText" xml:space="preserve"><value>Texto</value>
+        <comment>Studio: a value type of a custom field. A noun.</comment></data>
+  <data name="Studio_TypeNumber" xml:space="preserve"><value>Número</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+  <data name="Studio_TypeBoolean" xml:space="preserve"><value>Sim ou não</value>
+        <comment>Studio: a value type of a custom field, shown as a switch.</comment></data>
+  <data name="Studio_TypeDate" xml:space="preserve"><value>Data</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+  <data name="Studio_FieldList" xml:space="preserve"><value>Vários valores</value>
+        <comment>Studio: check box: the custom field holds a list, one value per line.</comment></data>
+  <data name="Studio_AddField" xml:space="preserve"><value>Adicionar campo</value>
+        <comment>Studio: button that adds the custom field.</comment></data>
+  <data name="Studio_FieldNameMissing" xml:space="preserve"><value>Dê um nome ao campo.</value>
+        <comment>Studio: error when adding a custom field without a name.</comment></data>
+  <data name="Studio_FieldExists" xml:space="preserve"><value>Já existe um campo chamado “{0}”.</value>
+        <comment>Studio: error when adding a custom field. {0} is the name typed.</comment></data>
+  <data name="Studio_Subtitle" xml:space="preserve"><value>Crie e verifique metadados do Shirabe. Tudo permanece neste computador.</value>
+        <comment>Studio: line under the page title.</comment></data>
+  <data name="Studio_FileMenu" xml:space="preserve"><value>Arquivo ▾</value>
+        <comment>Studio: button that opens the menu with New and Open. Keep the small triangle.</comment></data>
+  <data name="Studio_NewDocument" xml:space="preserve"><value>Novo documento...</value>
+        <comment>Studio: menu entry that starts a new metadata document.</comment></data>
+  <data name="Studio_OpenDocument" xml:space="preserve"><value>Abrir documento...</value>
+        <comment>Studio: menu entry that opens a metadata file.</comment></data>
+  <data name="Studio_Problems" xml:space="preserve"><value>PROBLEMAS</value>
+        <comment>Studio: small heading above the list of mistakes in a document, in capitals.</comment></data>
+  <data name="Studio_ApplyToSong" xml:space="preserve"><value>Aplicar a uma música...</value>
+        <comment>Studio: button that adds the document to a song of the library.</comment></data>
+  <data name="Studio_Edit" xml:space="preserve"><value>Editar...</value>
+        <comment>Studio: button that opens a document in the editor. A verb.</comment></data>
+  <data name="Studio_Json" xml:space="preserve"><value>Documento (JSON)</value>
+        <comment>Studio: heading of a part that unfolds with the raw text of the document.</comment></data>
+  <data name="Studio_EmptyTitle" xml:space="preserve"><value>Abrir um documento de metadados</value>
+        <comment>Studio: title shown while nothing is open.</comment></data>
+  <data name="Studio_EmptyText" xml:space="preserve"><value>O Studio edita arquivos .shirabe.json e verifica sua conformidade com o formato de metadados do Shirabe.</value>
+        <comment>Studio: text shown while nothing is open. Keep ".shirabe.json" as written.</comment></data>
+  <data name="Studio_Editing" xml:space="preserve"><value>Editando: {0}</value>
+        <comment>Studio: heading of the editor. {0} is the title of the document.</comment></data>
+  <data name="Studio_Unsaved" xml:space="preserve"><value>Salve ou feche primeiro o documento atual: há alterações não salvas.</value>
+        <comment>Studio: error when the person opens or creates another document while the current one has unsaved changes.</comment></data>
+  <data name="Studio_SaveMenu" xml:space="preserve"><value>Salvar ▾</value>
+        <comment>Studio: button that opens the menu of ways to save. Keep the small triangle.</comment></data>
+  <data name="Studio_Saved" xml:space="preserve"><value>Salvo em {0}</value>
+        <comment>Studio: shown after saving. {0} is the file path.</comment></data>
+  <data name="Studio_SaveFailed" xml:space="preserve"><value>Não foi possível gravar {0}: {1}</value>
+        <comment>Studio: error. {0} is the file path, {1} is the reason from the system.</comment></data>
+  <data name="Studio_FileChanged" xml:space="preserve"><value>O arquivo foi alterado desde a abertura e não foi sobrescrito. Use “Salvar como arquivo...” ou abra-o novamente.</value>
+        <comment>Studio: error when saving back to a file that something else has written. "Save as file..." is the menu entry.</comment></data>
 </root>
