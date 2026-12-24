@@ -17,20 +17,6 @@
         </value>
   </resheader>
   <!-- Sidebar -->
-  <data name="Common_Cancel" xml:space="preserve"><value>Annuler</value>
-        <comment>Button or menu entry used on several pages: closes a question or form without doing anything.</comment></data>
-  <data name="Common_Save" xml:space="preserve"><value>Enregistrer</value>
-        <comment>Button or menu entry used on several pages: saves what is being edited.</comment></data>
-  <data name="Common_Delete" xml:space="preserve"><value>Supprimer</value>
-        <comment>Button or menu entry used on several pages: deletes the chosen item.</comment></data>
-  <data name="Common_Remove" xml:space="preserve"><value>Retirer</value>
-        <comment>Button or menu entry used on several pages: takes the chosen item off a list.</comment></data>
-  <data name="Common_Close" xml:space="preserve"><value>Fermer</value>
-        <comment>Button or menu entry used on several pages: closes the window or panel.</comment></data>
-  <data name="Common_MoveUp" xml:space="preserve"><value>Déplacer vers le haut</value>
-        <comment>Button or menu entry used on several pages: moves the chosen item one place earlier in a list.</comment></data>
-  <data name="Common_MoveDown" xml:space="preserve"><value>Déplacer vers le bas</value>
-        <comment>Button or menu entry used on several pages: moves the chosen item one place later in a list.</comment></data>
   <data name="Nav_Home" xml:space="preserve"><value>Accueil</value>
         <comment>Sidebar entry for the start page. Short: it has to fit the sidebar.</comment></data>
   <data name="Nav_Songs" xml:space="preserve"><value>Titres</value>
@@ -557,7 +543,7 @@
   <data name="LastFm_ScrobbleDescription" xml:space="preserve"><value>Lorsque vous êtes connecté, envoie à Last.fm l’artiste, le titre, l’album, la durée et l’heure de début de lecture des titres écoutés.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Last.fm" is a product name.</comment></data>
   <data name="LastFm_NoStorage" xml:space="preserve"><value>Shirabe ne dispose d’aucun stockage sécurisé utilisable sur cet ordinateur. Vous devrez donc vous reconnecter à Last.fm à chaque démarrage.</value>
-        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, a Linux keyring).</comment></data>
+        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, the macOS keychain, a Linux keyring).</comment></data>
   <data name="LastFm_NotAllowed" xml:space="preserve"><value>L’accès n’a pas été autorisé à temps. Réessayez.</value>
         <comment>Error after the user did not approve the app on the Last.fm website within a few minutes.</comment></data>
   <data name="LastFm_Unreachable" xml:space="preserve"><value>Impossible de joindre Last.fm. Vérifiez votre connexion et réessayez.</value>
