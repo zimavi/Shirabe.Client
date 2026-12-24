@@ -17,6 +17,20 @@
         </value>
   </resheader>
   <!-- Sidebar -->
+  <data name="Common_Cancel" xml:space="preserve"><value>キャンセル</value>
+        <comment>Button or menu entry used on several pages: closes a question or form without doing anything.</comment></data>
+  <data name="Common_Save" xml:space="preserve"><value>保存</value>
+        <comment>Button or menu entry used on several pages: saves what is being edited.</comment></data>
+  <data name="Common_Delete" xml:space="preserve"><value>削除</value>
+        <comment>Button or menu entry used on several pages: deletes the chosen item.</comment></data>
+  <data name="Common_Remove" xml:space="preserve"><value>削除</value>
+        <comment>Button or menu entry used on several pages: takes the chosen item off a list.</comment></data>
+  <data name="Common_Close" xml:space="preserve"><value>閉じる</value>
+        <comment>Button or menu entry used on several pages: closes the window or panel.</comment></data>
+  <data name="Common_MoveUp" xml:space="preserve"><value>上へ移動</value>
+        <comment>Button or menu entry used on several pages: moves the chosen item one place earlier in a list.</comment></data>
+  <data name="Common_MoveDown" xml:space="preserve"><value>下へ移動</value>
+        <comment>Button or menu entry used on several pages: moves the chosen item one place later in a list.</comment></data>
   <data name="Nav_Home" xml:space="preserve"><value>ホーム</value>
         <comment>Sidebar entry for the start page. Short: it has to fit the sidebar.</comment></data>
   <data name="Nav_Songs" xml:space="preserve"><value>曲</value>
@@ -75,6 +89,14 @@
         <comment>Tooltip of the button in immersive mode that makes the window cover the whole screen. Also the name of its keyboard shortcut.</comment></data>
   <data name="Immersive_ExitFullScreen" xml:space="preserve"><value>全画面表示を終了</value>
         <comment>Tooltip of the same button while the window covers the whole screen: it goes back to a window.</comment></data>
+  <data name="Immersive_ViewSong" xml:space="preserve"><value>曲</value>
+        <comment>One half of a two-part switch at the top of immersive mode: show the cover of the song. Shown only for songs that have a video.</comment></data>
+  <data name="Immersive_ViewVideo" xml:space="preserve"><value>動画</value>
+        <comment>The other half of the same switch: show the music video in place of the cover.</comment></data>
+  <data name="Immersive_VideoDownloading" xml:space="preserve"><value>動画をダウンロード中…</value>
+        <comment>Shown under the Song / Video switch while a linked music video is being downloaded and its size is not yet known.</comment></data>
+  <data name="Immersive_VideoDownloadingPercent" xml:space="preserve"><value>動画をダウンロード中… {0}%</value>
+        <comment>Shown under the Song / Video switch while a linked music video is being downloaded. {0} is how much has arrived, a whole number from 1 to 100.</comment></data>
   <data name="Details_Heading" xml:space="preserve"><value>曲の詳細</value>
         <comment>Heading of the panel in immersive mode with what is known about the song that is playing. Also tooltip and accessible name of its button.</comment></data>
   <data name="Details_Title" xml:space="preserve"><value>タイトル</value>
@@ -89,6 +111,12 @@
         <comment>Label in the song details: how long the song lasts.</comment></data>
   <data name="Details_Link" xml:space="preserve"><value>リンク</value>
         <comment>Label in the song details: a web page about the song.</comment></data>
+  <data name="Details_Video" xml:space="preserve"><value>動画</value>
+        <comment>Label in the song details, beside a note about the song's music video.</comment></data>
+  <data name="Details_VideoUnplayable" xml:space="preserve"><value>{0} には再生可能な動画（VP8、VP9、AV1、Theora）がありません。</value>
+        <comment>Shown in the song details when a video for the song cannot be played. {0} is the file's name, or the name a link gives the video; the names in brackets are video formats.</comment></data>
+  <data name="Details_VideoNotDownloaded" xml:space="preserve"><value>リンクされた動画をダウンロードできませんでした。</value>
+        <comment>Shown in the song details when a music video the song's metadata links to could not be fetched.</comment></data>
   <data name="Details_YourFields" xml:space="preserve"><value>カスタム項目</value>
         <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Details_Yes" xml:space="preserve"><value>はい</value>
@@ -101,6 +129,10 @@
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
   <data name="Player_Volume" xml:space="preserve"><value>音量</value>
         <comment>Accessible name of the volume slider (loudness). Not shown as text.</comment></data>
+  <data name="Menu_About" xml:space="preserve"><value>Shirabe について</value>
+        <comment>Item of the macOS menu bar. "Shirabe" is the app's name.</comment></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>設定…</value>
+        <comment>Item of the macOS menu bar; it opens the settings page.</comment></data>
   <data name="Tray_Open" xml:space="preserve"><value>シラベを開く</value>
         <comment>Tray icon menu item that shows the main window again. "Shirabe" is the app's name: do not translate it.</comment></data>
   <data name="Tray_Quit" xml:space="preserve"><value>終了</value>
@@ -114,6 +146,12 @@
         <comment>Explanation at the top of the keyboard shortcuts settings page. "Esc" is the Escape key. "Media keys" are the play/pause, next and previous keys some keyboards have.</comment></data>
   <data name="Shortcuts_SeekBack" xml:space="preserve"><value>5秒戻る</value>
         <comment>Name of a keyboard shortcut: moves the playing song 5 seconds back.</comment></data>
+  <data name="Shortcuts_SectionStart" xml:space="preserve"><value>ここから区間を開始</value>
+        <comment>Name of a keyboard shortcut: the part of the song played on its own begins at the position now.</comment></data>
+  <data name="Shortcuts_SectionEnd" xml:space="preserve"><value>ここで区間を終了</value>
+        <comment>Name of a keyboard shortcut: the part of the song played on its own ends at the position now.</comment></data>
+  <data name="Shortcuts_SectionToggle" xml:space="preserve"><value>区間または曲全体を再生</value>
+        <comment>Name of a keyboard shortcut: switches between playing only the chosen part of the song and the whole song.</comment></data>
   <data name="Shortcuts_SeekForward" xml:space="preserve"><value>5秒進む</value>
         <comment>Name of a keyboard shortcut: moves the playing song 5 seconds ahead.</comment></data>
   <data name="Shortcuts_VolumeUp" xml:space="preserve"><value>音量を上げる</value>
@@ -318,6 +356,10 @@
         <comment>Name of an on/off switch. Also its accessible name.</comment></data>
   <data name="General_ResumeDescription" xml:space="preserve"><value>シラベの起動時に、前回の曲を停止した位置から一時停止状態で復元し、音量、シャッフル、リピートの設定も引き継ぎます。オフにすると、これらの情報は保持されません。</value>
         <comment>Explanation under the "Resume last session" switch. "Off" means the switch is turned off.</comment></data>
+  <data name="General_ShowChangelog" xml:space="preserve"><value>更新後に新機能を表示</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+  <data name="General_ShowChangelogDescription" xml:space="preserve"><value>新しいバージョンの初回起動時に変更点を表示します。設定 → バージョン情報からいつでも確認できます。</value>
+        <comment>Explanation under the "Show what's new after an update" switch. "Settings" and "About" are the names of the app's pages.</comment></data>
   <data name="General_SectionWindow" xml:space="preserve"><value>ウィンドウ</value>
         <comment>Small heading above the settings about the app's window. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_KeepInTray" xml:space="preserve"><value>システムトレイに常駐する</value>
@@ -432,6 +474,64 @@
   <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>このテーマの代わりにクリスマスカラーが表示されています。</value>
         <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
   <!-- Settings: Lyrics -->
+  <data name="Codecs_Title" xml:space="preserve"><value>コーデック</value>
+        <comment>Name of a settings page, in the list of pages. Codecs are the decoders of video and audio formats.</comment></data>
+  <data name="Codecs_Description" xml:space="preserve"><value>動画と音声の形式</value>
+        <comment>One short line under the page name "Codecs" in the list of settings pages. Lists what is on the page.</comment></data>
+  <data name="Codecs_SectionVideo" xml:space="preserve"><value>動画</value>
+        <comment>Small heading above the video settings and codecs. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Codecs_SectionAudio" xml:space="preserve"><value>音声</value>
+        <comment>Small heading above the list of audio codecs. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Codecs_Source" xml:space="preserve"><value>H.264 および H.265 動画</value>
+        <comment>Name of a drop-down list: which decoders play these two video formats. Also its accessible name.</comment></data>
+  <data name="Codecs_SourceDescription" xml:space="preserve"><value>Shirabe にはこれらのデコーダーが含まれていません。次の曲から適用されます。</value>
+        <comment>Explanation under "H.264 and H.265 video".</comment></data>
+  <data name="Codecs_SourceSystem" xml:space="preserve"><value>システムのデコーダーを使用</value>
+        <comment>A choice of "H.264 and H.265 video": play them with the decoders of the operating system.</comment></data>
+  <data name="Codecs_SourceBundled" xml:space="preserve"><value>再生しない</value>
+        <comment>A choice of "H.264 and H.265 video": use only what ships with Shirabe, so these do not play.</comment></data>
+  <data name="Codecs_SourceCustom" xml:space="preserve"><value>独自の FFmpeg を使用</value>
+        <comment>A choice of "H.264 and H.265 video": play them with the FFmpeg libraries in a folder the user picks.</comment></data>
+  <data name="Codecs_Folder" xml:space="preserve"><value>FFmpeg フォルダー</value>
+        <comment>Name of a setting: the folder that holds the libraries of the user's own FFmpeg. Also the accessible name of its button.</comment></data>
+  <data name="Codecs_FolderChoose" xml:space="preserve"><value>選択...</value>
+        <comment>Button that lets the user choose a folder.</comment></data>
+  <data name="Codecs_FolderNone" xml:space="preserve"><value>FFmpeg 6.1 以降のライブラリがあるフォルダーを選択してください。それまではこれらの動画を再生できません。</value>
+        <comment>Under "FFmpeg folder" while no folder is chosen.</comment></data>
+  <data name="Codecs_FolderLoaded" xml:space="preserve"><value>準備完了：{0}</value>
+        <comment>Under "FFmpeg folder" when it works. {0} is the version text of FFmpeg, such as "7.1.1".</comment></data>
+  <data name="Codecs_FolderNotFound" xml:space="preserve"><value>このフォルダーには FFmpeg 6.1 以降のライブラリがありません。</value>
+        <comment>Under "FFmpeg folder" when the chosen folder is not the right one.</comment></data>
+  <data name="Codecs_FolderTooOld" xml:space="preserve"><value>この FFmpeg は 6.1 より古いバージョンです。</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+  <data name="Codecs_FolderNoDecoder" xml:space="preserve"><value>この FFmpeg は H.264 と H.265 のデコーダーなしでビルドされています。</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+  <data name="Codecs_FolderRestart" xml:space="preserve"><value>別の FFmpeg を使用するには Shirabe を再起動してください。</value>
+        <comment>Under "FFmpeg folder": one FFmpeg is loaded already and cannot be replaced while the program runs.</comment></data>
+  <data name="Codecs_FolderLoadFailed" xml:space="preserve"><value>FFmpeg を読み込めませんでした。ライブラリが不足しているか、別のプロセッサー向けにビルドされている可能性があります。</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+  <data name="Codecs_FromFolder" xml:space="preserve"><value>独自の FFmpeg から</value>
+        <comment>Beside a codec in a list: the decoder of the FFmpeg the user chose is used.</comment></data>
+  <data name="Codecs_HardwareDecoding" xml:space="preserve"><value>GPU で動画をデコード</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+  <data name="Codecs_HardwareDecodingDescription" xml:space="preserve"><value>対応する GPU では CPU の負荷を軽減します。動画の表示に問題がある場合は無効にしてください。次の動画から適用されます。</value>
+        <comment>Explanation under the "Decode video on the graphics card" switch.</comment></data>
+  <data name="Codecs_Included" xml:space="preserve"><value>同梱</value>
+        <comment>Beside a codec in a list: its decoder ships with Shirabe.</comment></data>
+  <data name="Codecs_FromSystem" xml:space="preserve"><value>システムから</value>
+        <comment>Beside a codec in a list: the decoder of the operating system is used.</comment></data>
+  <data name="Codecs_TurnedOff" xml:space="preserve"><value>無効</value>
+        <comment>Beside a codec in a list: the system has a decoder, but the user chose not to use it.</comment></data>
+  <data name="Codecs_Missing" xml:space="preserve"><value>利用不可</value>
+        <comment>Beside a codec in a list: it cannot be played.</comment></data>
+  <data name="Codecs_HintWindowsH264" xml:space="preserve"><value>Windows N エディションには Media Feature Pack が必要です。</value>
+        <comment>Under a missing H.264 codec, on Windows. "Media Feature Pack" is what Microsoft calls it.</comment></data>
+  <data name="Codecs_HintWindowsHevc" xml:space="preserve"><value>Microsoft Store から HEVC Video Extensions をインストールしてください。Windows N では Media Feature Pack も必要です。</value>
+        <comment>Under a missing H.265 codec, on Windows. Both quoted names are what Microsoft calls them.</comment></data>
+  <data name="Codecs_HintLinux" xml:space="preserve"><value>ディストリビューションの FFmpeg ライブラリをインストールするか、上で独自の FFmpeg を選択してください。</value>
+        <comment>Under a missing H.264 or H.265 codec, on Linux.</comment></data>
+  <data name="Codecs_VideoNote" xml:space="preserve"><value>一覧にあるコーデックでも動画を再生できない場合があります。システムは 8 ビットの H.264 のみをデコードします。</value>
+        <comment>Small text under the list of video codecs.</comment></data>
   <data name="Lyrics_Title" xml:space="preserve"><value>歌詞</value>
         <comment>Name of a settings page, in the list of pages. "Lyrics" means the words of a song.</comment></data>
   <data name="Lyrics_Description" xml:space="preserve"><value>文字サイズ、ボーカル、タイミング</value>
@@ -523,6 +623,12 @@
         <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
   <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>曲のメタデータにジャケット画像へのリンクが含まれている場合、その曲が表示される際に画像をダウンロードし、このコンピューターに保存します。ダウンロード元のウェブサイトは、あなたのIPアドレスと、その曲を再生したことを把握できます。</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Connections_SectionVideo" xml:space="preserve"><value>動画</value>
+        <comment>Small heading above the setting about downloading music videos. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Connections_DownloadVideos" xml:space="preserve"><value>リンクされた動画をダウンロード</value>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to a music video. Also its accessible name.</comment></data>
+  <data name="Connections_DownloadVideosDescription" xml:space="preserve"><value>曲のメタデータに動画へのリンクがあり、動画を選択すると、このコンピューターにダウンロードして保存します。1 件最大 500 MB、合計 2 GB までで、最も以前に視聴した動画から削除されます。配信元サイトはあなたのアドレスと曲を再生したことを確認できます。</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Video" is the same word as on the Song / Video switch.</comment></data>
   <!-- Settings: Connections, Last.fm -->
   <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
         <comment>Small heading above the Last.fm settings. "Last.fm" is a product name: do not translate it.</comment></data>
@@ -602,6 +708,10 @@
         <comment>Hint under "Report a problem". An "issue" is a report on GitHub's issue tracker.</comment></data>
   <data name="About_Open" xml:space="preserve"><value>開く</value>
         <comment>Button that opens a web page in the browser. Short: it sits at the right end of a row.</comment></data>
+  <data name="About_WhatsNewDescription" xml:space="preserve"><value>このバージョンと以前のバージョンの変更点（英語）。</value>
+        <comment>Short hint under "What's new" on the About page. The list of changes is not translated.</comment></data>
+  <data name="About_Show" xml:space="preserve"><value>表示</value>
+        <comment>Button that opens the "What's new" list. A verb, short: it sits at the right end of a row.</comment></data>
   <data name="About_SectionCredits" xml:space="preserve"><value>クレジット</value>
         <comment>Small heading above the list of people. Keep it uppercase if the language has letter case.</comment></data>
   <data name="About_Author" xml:space="preserve"><value>開発者・メンテナー</value>
@@ -752,6 +862,36 @@
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>{0} を再度再生できません：{1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
+  <data name="Section_CouldNotSave" xml:space="preserve"><value>区間を保存できませんでした：{0}</value>
+        <comment>Error in the player bar when the part of a song chosen to play on its own could not be stored. {0} is the technical reason, often in English.</comment></data>
+  <data name="Section_Title" xml:space="preserve"><value>区間再生</value>
+        <comment>Tooltip and name of the player bar button that opens the menu for playing only a part of the song.</comment></data>
+  <data name="Section_Only" xml:space="preserve"><value>この部分のみ再生</value>
+        <comment>Switch in the section menu: on, the song plays only between the start and the end.</comment></data>
+  <data name="Section_Start" xml:space="preserve"><value>開始</value>
+        <comment>Label of the box for where the section begins, in the section menu. A time such as 1:05 is typed in it.</comment></data>
+  <data name="Section_End" xml:space="preserve"><value>終了</value>
+        <comment>Label of the box for where the section ends, in the section menu.</comment></data>
+  <data name="Section_SetHere" xml:space="preserve"><value>ここに設定</value>
+        <comment>Button beside the Start and End boxes: takes the time the song is at now.</comment></data>
+  <data name="Section_SetStartHere" xml:space="preserve"><value>開始位置をここに設定</value>
+        <comment>Screen reader name of the Set here button beside Start.</comment></data>
+  <data name="Section_SetEndHere" xml:space="preserve"><value>終了位置をここに設定</value>
+        <comment>Screen reader name of the Set here button beside End.</comment></data>
+  <data name="Section_Clear" xml:space="preserve"><value>クリア</value>
+        <comment>Button in the section menu that forgets the chosen section of the song.</comment></data>
+  <data name="Section_Hint" xml:space="preserve"><value>Shift キーを押しながらシークバーをドラッグして区間を指定します。両端をドラッグして調整できます。</value>
+        <comment>Help text in the section menu. Shift is the keyboard key.</comment></data>
+  <data name="Section_StartHere" xml:space="preserve"><value>ここから区間を開始</value>
+        <comment>Right-click menu of a lyric line: the part of the song played on its own begins at this line.</comment></data>
+  <data name="Section_EndHere" xml:space="preserve"><value>ここで区間を終了</value>
+        <comment>Right-click menu of a lyric line: the part of the song played on its own ends with this line.</comment></data>
+  <data name="Section_NotInLibrary" xml:space="preserve"><value>ライブラリ内の曲のみ区間を設定できます。</value>
+        <comment>Shown in the section menu for a file that was dropped on the app and is not in the library.</comment></data>
+  <data name="Section_BadTime" xml:space="preserve"><value>1:05 または 1:05.5 のように時刻を入力してください。</value>
+        <comment>Shown in the section menu when the typed start or end is not a time. Minutes, a colon, seconds.</comment></data>
+  <data name="Section_NotUsable" xml:space="preserve"><value>区間は曲の範囲内で、1 秒以上である必要があります。</value>
+        <comment>Shown in the section menu when the chosen start and end do not make a usable section.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>{0} を再生できません。ファイルが移動または削除されています。フォルダーを再度追加して、ライブラリを更新してください。</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
   <data name="Startup_AudioEngine" xml:space="preserve"><value>オーディオエンジンを起動できませんでした: {0}</value>
@@ -1152,4 +1292,184 @@
         <comment>Button on a search result: shows what applying it would change, before anything is changed.</comment></data>
   <data name="Properties_FoundBy" xml:space="preserve"><value>提供元：{0}</value>
         <comment>Line under a search result. {0} is the name of the plugin that found it.</comment></data>
+  <data name="Changelog_Title" xml:space="preserve"><value>新機能</value>
+        <comment>Title of the dialog that lists the changes of new versions, shown after an update. The list itself is in English.</comment></data>
+  <data name="Changelog_ReleasePage" xml:space="preserve"><value>リリースページを開く</value>
+        <comment>Button of the "What's new" dialog: opens the web page of the newest release in the browser.</comment></data>
+  <data name="Studio_FixJsonFirst" xml:space="preserve"><value>先に JSON を修正してください。フォームには読み取り可能な文書を 1 つだけ表示できます。</value>
+        <comment>Error in Studio, the metadata editor, when the person tries to switch from editing the raw JSON text back to the form while the text is broken. "JSON" is a file format name.</comment></data>
+  <data name="Studio_Form" xml:space="preserve"><value>フォーム</value>
+        <comment>Studio (the metadata editor): button that shows the document as fields to fill in. A noun.</comment></data>
+  <data name="Studio_Advanced" xml:space="preserve"><value>詳細</value>
+        <comment>Studio: button next to "Form" that shows the raw JSON text of the document instead.</comment></data>
+  <data name="Studio_Basics" xml:space="preserve"><value>基本情報</value>
+        <comment>Studio: heading of the card with the title and description.</comment></data>
+  <data name="Studio_Title" xml:space="preserve"><value>タイトル</value>
+        <comment>Studio: label of a box for the title of a recording or a release.</comment></data>
+  <data name="Studio_Description" xml:space="preserve"><value>説明</value>
+        <comment>Studio: label of a box for free text about the recording, in the author's own words.</comment></data>
+  <data name="Studio_HasTimeline" xml:space="preserve"><value>この文書にはプレゼンテーションのタイムラインがあります。そのまま保持され、詳細で編集できます。</value>
+        <comment>Studio: note. A presentation timeline changes what the player shows while a song plays.</comment></data>
+  <data name="Studio_Credits" xml:space="preserve"><value>クレジット</value>
+        <comment>Studio: heading of the list of people who worked on the recording.</comment></data>
+  <data name="Studio_Releases" xml:space="preserve"><value>リリース</value>
+        <comment>Studio: heading of the list of albums or singles the recording appears on.</comment></data>
+  <data name="Studio_Artwork" xml:space="preserve"><value>アートワーク</value>
+        <comment>Studio: heading of the list of links to cover pictures.</comment></data>
+  <data name="Studio_Video" xml:space="preserve"><value>動画</value>
+        <comment>Studio: heading of the list of links to videos of the recording.</comment></data>
+  <data name="Studio_Links" xml:space="preserve"><value>リンク</value>
+        <comment>Studio: heading of the list of links to web pages about the recording.</comment></data>
+  <data name="Studio_Document" xml:space="preserve"><value>文書</value>
+        <comment>Studio: heading of the card about the metadata document itself, and the name of the JSON text box.</comment></data>
+  <data name="Studio_Layer" xml:space="preserve"><value>レイヤー</value>
+        <comment>Studio: label of a list (canonical, community, personal): whose statements the document holds.</comment></data>
+  <data name="Studio_SourceKind" xml:space="preserve"><value>作成者</value>
+        <comment>Studio: label of a list (user, artist, instance, import): who wrote the document.</comment></data>
+  <data name="Studio_SourceName" xml:space="preserve"><value>作成者名</value>
+        <comment>Studio: label of a box for the name of whoever wrote the document.</comment></data>
+  <data name="Studio_SubjectId" xml:space="preserve"><value>録音 ID</value>
+        <comment>Studio: label of the identifier of the recording the document is about. Read only.</comment></data>
+  <data name="Studio_Identifiers" xml:space="preserve"><value>その他の識別子</value>
+        <comment>Studio: heading of a list of codes (ISRC, MusicBrainz) that name the same recording elsewhere.</comment></data>
+  <data name="Studio_Scheme" xml:space="preserve"><value>スキーム</value>
+        <comment>Studio: label of a list naming which kind of code an identifier is, for example ISRC.</comment></data>
+  <data name="Studio_Value" xml:space="preserve"><value>値</value>
+        <comment>Studio: label of the box for the code of an identifier.</comment></data>
+  <data name="Studio_Role" xml:space="preserve"><value>役割</value>
+        <comment>Studio: label of a list: what a person did (vocals, producer), or what a picture shows (front, back).</comment></data>
+  <data name="Studio_ArtistName" xml:space="preserve"><value>アーティスト名</value>
+        <comment>Studio: label of a box in a credit.</comment></data>
+  <data name="Studio_Note" xml:space="preserve"><value>備考</value>
+        <comment>Studio: label of a box for a short remark on a credit, for example "backing vocals".</comment></data>
+  <data name="Studio_ArtistId" xml:space="preserve"><value>アーティスト ID（任意）</value>
+        <comment>Studio: label of a box for the stable identifier of an artist.</comment></data>
+  <data name="Studio_Date" xml:space="preserve"><value>日付</value>
+        <comment>Studio: label of a box for a release date.</comment></data>
+  <data name="Studio_Disc" xml:space="preserve"><value>ディスク</value>
+        <comment>Studio: label of a box for the disc number of a release.</comment></data>
+  <data name="Studio_Track" xml:space="preserve"><value>トラック</value>
+        <comment>Studio: label of a box for the track number on a release.</comment></data>
+  <data name="Studio_ReleaseId" xml:space="preserve"><value>リリース ID</value>
+        <comment>Studio: label of a box for the stable identifier of a release.</comment></data>
+  <data name="Studio_Url" xml:space="preserve"><value>アドレス</value>
+        <comment>Studio: label of a box for a web address (URL).</comment></data>
+  <data name="Studio_Label" xml:space="preserve"><value>ラベル</value>
+        <comment>Studio: label of a box for the text people see for a link.</comment></data>
+  <data name="Studio_More" xml:space="preserve"><value>その他</value>
+        <comment>Studio: heading of a part that unfolds with rarely used fields of a link.</comment></data>
+  <data name="Studio_Mime" xml:space="preserve"><value>メディアタイプ</value>
+        <comment>Studio: label of a box for a MIME type such as image/jpeg.</comment></data>
+  <data name="Studio_Width" xml:space="preserve"><value>幅（ピクセル）</value>
+        <comment>Studio: label of a box for the width of a picture or video.</comment></data>
+  <data name="Studio_Height" xml:space="preserve"><value>高さ（ピクセル）</value>
+        <comment>Studio: label of a box for the height of a picture or video.</comment></data>
+  <data name="Studio_License" xml:space="preserve"><value>ライセンス</value>
+        <comment>Studio: label of a list of licences under which a picture or video may be used.</comment></data>
+  <data name="Studio_Holder" xml:space="preserve"><value>権利者</value>
+        <comment>Studio: label of a box for who owns the rights to a picture or video.</comment></data>
+  <data name="Studio_Evidence" xml:space="preserve"><value>許可の証明</value>
+        <comment>Studio: label of a box for a web address that shows the permission to use a picture.</comment></data>
+  <data name="Studio_Add" xml:space="preserve"><value>追加</value>
+        <comment>Studio: button under a list that adds an empty entry. A verb.</comment></data>
+  <data name="Studio_Duplicate" xml:space="preserve"><value>複製</value>
+        <comment>Studio: menu entry that makes a copy of a list entry. A verb.</comment></data>
+  <data name="Studio_RowMenu" xml:space="preserve"><value>その他の操作</value>
+        <comment>Studio: button that opens the menu of a list entry (move, duplicate, remove).</comment></data>
+  <data name="Studio_OnlyAdvanced" xml:space="preserve"><value>文書のこの部分はフィールドとして表示できません。詳細で編集してください。</value>
+        <comment>Studio: shown in place of a list the form cannot read.</comment></data>
+  <data name="Studio_CloseEditor" xml:space="preserve"><value>エディターを閉じる</value>
+        <comment>Studio: button that leaves the editor.</comment></data>
+  <data name="Studio_ChooseSong" xml:space="preserve"><value>曲を選択...</value>
+        <comment>Studio: button that opens a list to choose which song the document belongs to.</comment></data>
+  <data name="Studio_Song" xml:space="preserve"><value>曲：{0}</value>
+        <comment>Studio: line showing the chosen song. {0} is its title.</comment></data>
+  <data name="Studio_NoSong" xml:space="preserve"><value>曲が選択されていません。ファイルとして保存することはできます。</value>
+        <comment>Studio: line shown when the document is not tied to a song.</comment></data>
+  <data name="Studio_Format" xml:space="preserve"><value>整形</value>
+        <comment>Studio: button that tidies the indentation of the JSON text. A verb.</comment></data>
+  <data name="Studio_FormatTip" xml:space="preserve"><value>インデントを整える</value>
+        <comment>Studio: tooltip of the Format button.</comment></data>
+  <data name="Studio_Error" xml:space="preserve"><value>エラー</value>
+        <comment>Studio: marks a problem that keeps the document from being saved.</comment></data>
+  <data name="Studio_Warning" xml:space="preserve"><value>警告</value>
+        <comment>Studio: marks a problem that does not keep the document from being saved.</comment></data>
+  <data name="Studio_EmbedTitle" xml:space="preserve"><value>この文書を音声ファイルに書き込みますか？</value>
+        <comment>Studio: title of a confirmation.</comment></data>
+  <data name="Studio_EmbedBody" xml:space="preserve"><value>音声ファイル自体が変更され、文書を追加してタグが書き換えられます。書き込み中はコピーが保持され、新しいタグ以外に曲の変更があった場合は復元されます。ファイルを共有した相手にも文書が渡ります。</value>
+        <comment>Studio: explains the confirmation before writing into an audio file.</comment></data>
+  <data name="Studio_EmbedConfirm" xml:space="preserve"><value>ファイルに書き込む</value>
+        <comment>Studio: button that confirms writing into the audio file.</comment></data>
+  <data name="Studio_SaveAsFile" xml:space="preserve"><value>ファイルとして保存...</value>
+        <comment>Studio: button that saves the document to a file the person chooses.</comment></data>
+  <data name="Studio_SaveAsFileTip" xml:space="preserve"><value>任意の場所に文書を保存</value>
+        <comment>Studio: tooltip of "Save as file...".</comment></data>
+  <data name="Studio_SaveSidecar" xml:space="preserve"><value>サイドカーファイルとして保存</value>
+        <comment>Studio: button. A sidecar is a file saved next to the audio file.</comment></data>
+  <data name="Studio_SaveSidecarTip" xml:space="preserve"><value>曲の音声ファイルの隣に .shirabe.json を書き込みます。フォルダーを共有した相手も読むことができます。</value>
+        <comment>Studio: tooltip of "Save as sidecar". Keep ".shirabe.json" as written.</comment></data>
+  <data name="Studio_Embed" xml:space="preserve"><value>音声ファイルに書き込む...</value>
+        <comment>Studio: button that stores the document in the tags of the audio file, after a confirmation.</comment></data>
+  <data name="Studio_EmbedTip" xml:space="preserve"><value>音声ファイル自体のタグに文書を追加</value>
+        <comment>Studio: tooltip of "Write into the audio file...".</comment></data>
+  <data name="Studio_Apply" xml:space="preserve"><value>ライブラリに適用...</value>
+        <comment>Studio: button that previews and then adds the document to the song in the library.</comment></data>
+  <data name="Studio_ApplyTip" xml:space="preserve"><value>プレビューしてからライブラリ内のこの曲に文書を追加</value>
+        <comment>Studio: tooltip of "Apply to the library...".</comment></data>
+  <data name="Studio_CustomFields" xml:space="preserve"><value>カスタムフィールド</value>
+        <comment>Studio: heading of the list of fields the author added, beyond the standard ones.</comment></data>
+  <data name="Studio_FieldName" xml:space="preserve"><value>新しいフィールド名</value>
+        <comment>Studio: placeholder of the box for the name of a custom field to add.</comment></data>
+  <data name="Studio_FieldType" xml:space="preserve"><value>フィールドの種類</value>
+        <comment>Studio: accessible name of the list of value types of a custom field.</comment></data>
+  <data name="Studio_TypeText" xml:space="preserve"><value>テキスト</value>
+        <comment>Studio: a value type of a custom field. A noun.</comment></data>
+  <data name="Studio_TypeNumber" xml:space="preserve"><value>数値</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+  <data name="Studio_TypeBoolean" xml:space="preserve"><value>はい／いいえ</value>
+        <comment>Studio: a value type of a custom field, shown as a switch.</comment></data>
+  <data name="Studio_TypeDate" xml:space="preserve"><value>日付</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+  <data name="Studio_TypeLink" xml:space="preserve"><value>リンク</value>
+        <comment>Studio: a value type of a custom field, a web address. A noun.</comment></data>
+  <data name="Studio_FieldList" xml:space="preserve"><value>複数の値</value>
+        <comment>Studio: check box: the custom field holds a list, one value per line.</comment></data>
+  <data name="Studio_AddField" xml:space="preserve"><value>フィールドを追加</value>
+        <comment>Studio: button that adds the custom field.</comment></data>
+  <data name="Studio_FieldNameMissing" xml:space="preserve"><value>フィールド名を入力してください。</value>
+        <comment>Studio: error when adding a custom field without a name.</comment></data>
+  <data name="Studio_FieldExists" xml:space="preserve"><value>「{0}」というフィールドは既に存在します。</value>
+        <comment>Studio: error when adding a custom field. {0} is the name typed.</comment></data>
+  <data name="Studio_Subtitle" xml:space="preserve"><value>Shirabe のメタデータを作成して検証します。すべてこのコンピューター内に保存されます。</value>
+        <comment>Studio: line under the page title.</comment></data>
+  <data name="Studio_FileMenu" xml:space="preserve"><value>ファイル ▾</value>
+        <comment>Studio: button that opens the menu with New and Open. Keep the small triangle.</comment></data>
+  <data name="Studio_NewDocument" xml:space="preserve"><value>新しい文書...</value>
+        <comment>Studio: menu entry that starts a new metadata document.</comment></data>
+  <data name="Studio_OpenDocument" xml:space="preserve"><value>文書を開く...</value>
+        <comment>Studio: menu entry that opens a metadata file.</comment></data>
+  <data name="Studio_Problems" xml:space="preserve"><value>問題</value>
+        <comment>Studio: small heading above the list of mistakes in a document, in capitals.</comment></data>
+  <data name="Studio_ApplyToSong" xml:space="preserve"><value>曲に適用...</value>
+        <comment>Studio: button that adds the document to a song of the library.</comment></data>
+  <data name="Studio_Edit" xml:space="preserve"><value>編集...</value>
+        <comment>Studio: button that opens a document in the editor. A verb.</comment></data>
+  <data name="Studio_Json" xml:space="preserve"><value>文書（JSON）</value>
+        <comment>Studio: heading of a part that unfolds with the raw text of the document.</comment></data>
+  <data name="Studio_EmptyTitle" xml:space="preserve"><value>メタデータ文書を開く</value>
+        <comment>Studio: title shown while nothing is open.</comment></data>
+  <data name="Studio_EmptyText" xml:space="preserve"><value>Studio は .shirabe.json ファイルを編集し、Shirabe メタデータ形式に準拠しているか検証します。</value>
+        <comment>Studio: text shown while nothing is open. Keep ".shirabe.json" as written.</comment></data>
+  <data name="Studio_Editing" xml:space="preserve"><value>編集中：{0}</value>
+        <comment>Studio: heading of the editor. {0} is the title of the document.</comment></data>
+  <data name="Studio_Unsaved" xml:space="preserve"><value>未保存の変更があります。先に編集中の文書を保存するか閉じてください。</value>
+        <comment>Studio: error when the person opens or creates another document while the current one has unsaved changes.</comment></data>
+  <data name="Studio_SaveMenu" xml:space="preserve"><value>保存 ▾</value>
+        <comment>Studio: button that opens the menu of ways to save. Keep the small triangle.</comment></data>
+  <data name="Studio_Saved" xml:space="preserve"><value>{0} に保存しました</value>
+        <comment>Studio: shown after saving. {0} is the file path.</comment></data>
+  <data name="Studio_SaveFailed" xml:space="preserve"><value>{0} に書き込めませんでした：{1}</value>
+        <comment>Studio: error. {0} is the file path, {1} is the reason from the system.</comment></data>
+  <data name="Studio_FileChanged" xml:space="preserve"><value>開いた後にファイルが変更されたため、上書きしませんでした。「ファイルとして保存...」を使用するか、再度開いてください。</value>
+        <comment>Studio: error when saving back to a file that something else has written. "Save as file..." is the menu entry.</comment></data>
 </root>
