@@ -17,6 +17,20 @@
         </value>
   </resheader>
   <!-- Sidebar -->
+  <data name="Common_Cancel" xml:space="preserve"><value>取消</value>
+        <comment>Button or menu entry used on several pages: closes a question or form without doing anything.</comment></data>
+  <data name="Common_Save" xml:space="preserve"><value>保存</value>
+        <comment>Button or menu entry used on several pages: saves what is being edited.</comment></data>
+  <data name="Common_Delete" xml:space="preserve"><value>删除</value>
+        <comment>Button or menu entry used on several pages: deletes the chosen item.</comment></data>
+  <data name="Common_Remove" xml:space="preserve"><value>移除</value>
+        <comment>Button or menu entry used on several pages: takes the chosen item off a list.</comment></data>
+  <data name="Common_Close" xml:space="preserve"><value>关闭</value>
+        <comment>Button or menu entry used on several pages: closes the window or panel.</comment></data>
+  <data name="Common_MoveUp" xml:space="preserve"><value>上移</value>
+        <comment>Button or menu entry used on several pages: moves the chosen item one place earlier in a list.</comment></data>
+  <data name="Common_MoveDown" xml:space="preserve"><value>下移</value>
+        <comment>Button or menu entry used on several pages: moves the chosen item one place later in a list.</comment></data>
   <data name="Nav_Home" xml:space="preserve"><value>首页</value>
         <comment>Sidebar entry for the start page. Short: it has to fit the sidebar.</comment></data>
   <data name="Nav_Songs" xml:space="preserve"><value>歌曲</value>
@@ -75,6 +89,14 @@
         <comment>Tooltip of the button in immersive mode that makes the window cover the whole screen. Also the name of its keyboard shortcut.</comment></data>
   <data name="Immersive_ExitFullScreen" xml:space="preserve"><value>退出全屏</value>
         <comment>Tooltip of the same button while the window covers the whole screen: it goes back to a window.</comment></data>
+  <data name="Immersive_ViewSong" xml:space="preserve"><value>歌曲</value>
+        <comment>One half of a two-part switch at the top of immersive mode: show the cover of the song. Shown only for songs that have a video.</comment></data>
+  <data name="Immersive_ViewVideo" xml:space="preserve"><value>视频</value>
+        <comment>The other half of the same switch: show the music video in place of the cover.</comment></data>
+  <data name="Immersive_VideoDownloading" xml:space="preserve"><value>正在下载视频…</value>
+        <comment>Shown under the Song / Video switch while a linked music video is being downloaded and its size is not yet known.</comment></data>
+  <data name="Immersive_VideoDownloadingPercent" xml:space="preserve"><value>正在下载视频… {0}%</value>
+        <comment>Shown under the Song / Video switch while a linked music video is being downloaded. {0} is how much has arrived, a whole number from 1 to 100.</comment></data>
   <data name="Details_Heading" xml:space="preserve"><value>歌曲详情</value>
         <comment>Heading of the panel in immersive mode with what is known about the song that is playing. Also tooltip and accessible name of its button.</comment></data>
   <data name="Details_Title" xml:space="preserve"><value>标题</value>
@@ -89,6 +111,12 @@
         <comment>Label in the song details: how long the song lasts.</comment></data>
   <data name="Details_Link" xml:space="preserve"><value>链接</value>
         <comment>Label in the song details: a web page about the song.</comment></data>
+  <data name="Details_Video" xml:space="preserve"><value>视频</value>
+        <comment>Label in the song details, beside a note about the song's music video.</comment></data>
+  <data name="Details_VideoUnplayable" xml:space="preserve"><value>{0} 没有可播放的视频（VP8、VP9、AV1 或 Theora）。</value>
+        <comment>Shown in the song details when a video for the song cannot be played. {0} is the file's name, or the name a link gives the video; the names in brackets are video formats.</comment></data>
+  <data name="Details_VideoNotDownloaded" xml:space="preserve"><value>无法下载链接的视频。</value>
+        <comment>Shown in the song details when a music video the song's metadata links to could not be fetched.</comment></data>
   <data name="Details_YourFields" xml:space="preserve"><value>自定义字段</value>
         <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
   <data name="Details_Yes" xml:space="preserve"><value>是</value>
@@ -101,6 +129,10 @@
         <comment>Accessible name of the speaker icon button that switches the sound off and on. Not shown as text.</comment></data>
   <data name="Player_Volume" xml:space="preserve"><value>音量</value>
         <comment>Accessible name of the volume slider (loudness). Not shown as text.</comment></data>
+  <data name="Menu_About" xml:space="preserve"><value>关于 Shirabe</value>
+        <comment>Item of the macOS menu bar. "Shirabe" is the app's name.</comment></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>设置…</value>
+        <comment>Item of the macOS menu bar; it opens the settings page.</comment></data>
   <data name="Tray_Open" xml:space="preserve"><value>打开 Shirabe</value>
         <comment>Tray icon menu item that shows the main window again. "Shirabe" is the app's name: do not translate it.</comment></data>
   <data name="Tray_Quit" xml:space="preserve"><value>退出</value>
@@ -114,6 +146,12 @@
         <comment>Explanation at the top of the keyboard shortcuts settings page. "Esc" is the Escape key. "Media keys" are the play/pause, next and previous keys some keyboards have.</comment></data>
   <data name="Shortcuts_SeekBack" xml:space="preserve"><value>快退 5 秒</value>
         <comment>Name of a keyboard shortcut: moves the playing song 5 seconds back.</comment></data>
+  <data name="Shortcuts_SectionStart" xml:space="preserve"><value>在此开始片段</value>
+        <comment>Name of a keyboard shortcut: the part of the song played on its own begins at the position now.</comment></data>
+  <data name="Shortcuts_SectionEnd" xml:space="preserve"><value>在此结束片段</value>
+        <comment>Name of a keyboard shortcut: the part of the song played on its own ends at the position now.</comment></data>
+  <data name="Shortcuts_SectionToggle" xml:space="preserve"><value>播放片段或整首歌曲</value>
+        <comment>Name of a keyboard shortcut: switches between playing only the chosen part of the song and the whole song.</comment></data>
   <data name="Shortcuts_SeekForward" xml:space="preserve"><value>快进 5 秒</value>
         <comment>Name of a keyboard shortcut: moves the playing song 5 seconds ahead.</comment></data>
   <data name="Shortcuts_VolumeUp" xml:space="preserve"><value>提高音量</value>
@@ -322,6 +360,10 @@
         <comment>Name of an on/off switch. Also its accessible name.</comment></data>
   <data name="General_ResumeDescription" xml:space="preserve"><value>Shirabe 启动时恢复上次播放的歌曲（暂停在上次的位置）、音量、随机播放和循环设置。关闭后不再保留这些状态。</value>
         <comment>Explanation under the "Resume last session" switch. "Off" means the switch is turned off.</comment></data>
+  <data name="General_ShowChangelog" xml:space="preserve"><value>更新后显示新功能</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+  <data name="General_ShowChangelogDescription" xml:space="preserve"><value>首次启动新版本时显示更改内容。可随时在设置 → 关于中查看。</value>
+        <comment>Explanation under the "Show what's new after an update" switch. "Settings" and "About" are the names of the app's pages.</comment></data>
   <data name="General_SectionWindow" xml:space="preserve"><value>窗口</value>
         <comment>Small heading above the settings about the app's window. Keep it uppercase if the language has letter case.</comment></data>
   <data name="General_KeepInTray" xml:space="preserve"><value>在系统托盘中继续运行</value>
@@ -436,6 +478,64 @@
   <data name="Appearance_ChristmasOverridesTheme" xml:space="preserve"><value>当前显示节日配色，而非此主题。</value>
         <comment>Note under the theme drop-down while the "Festive colours" setting is in effect.</comment></data>
   <!-- Settings: Lyrics -->
+  <data name="Codecs_Title" xml:space="preserve"><value>编解码器</value>
+        <comment>Name of a settings page, in the list of pages. Codecs are the decoders of video and audio formats.</comment></data>
+  <data name="Codecs_Description" xml:space="preserve"><value>视频和音频格式</value>
+        <comment>One short line under the page name "Codecs" in the list of settings pages. Lists what is on the page.</comment></data>
+  <data name="Codecs_SectionVideo" xml:space="preserve"><value>视频</value>
+        <comment>Small heading above the video settings and codecs. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Codecs_SectionAudio" xml:space="preserve"><value>音频</value>
+        <comment>Small heading above the list of audio codecs. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Codecs_Source" xml:space="preserve"><value>H.264 和 H.265 视频</value>
+        <comment>Name of a drop-down list: which decoders play these two video formats. Also its accessible name.</comment></data>
+  <data name="Codecs_SourceDescription" xml:space="preserve"><value>Shirabe 不包含这些解码器。从下一首歌曲起生效。</value>
+        <comment>Explanation under "H.264 and H.265 video".</comment></data>
+  <data name="Codecs_SourceSystem" xml:space="preserve"><value>使用系统解码器</value>
+        <comment>A choice of "H.264 and H.265 video": play them with the decoders of the operating system.</comment></data>
+  <data name="Codecs_SourceBundled" xml:space="preserve"><value>不播放</value>
+        <comment>A choice of "H.264 and H.265 video": use only what ships with Shirabe, so these do not play.</comment></data>
+  <data name="Codecs_SourceCustom" xml:space="preserve"><value>使用自己的 FFmpeg</value>
+        <comment>A choice of "H.264 and H.265 video": play them with the FFmpeg libraries in a folder the user picks.</comment></data>
+  <data name="Codecs_Folder" xml:space="preserve"><value>FFmpeg 文件夹</value>
+        <comment>Name of a setting: the folder that holds the libraries of the user's own FFmpeg. Also the accessible name of its button.</comment></data>
+  <data name="Codecs_FolderChoose" xml:space="preserve"><value>选择...</value>
+        <comment>Button that lets the user choose a folder.</comment></data>
+  <data name="Codecs_FolderNone" xml:space="preserve"><value>请选择包含 FFmpeg 6.1 或更高版本库的文件夹。在此之前无法播放这些视频。</value>
+        <comment>Under "FFmpeg folder" while no folder is chosen.</comment></data>
+  <data name="Codecs_FolderLoaded" xml:space="preserve"><value>就绪：{0}</value>
+        <comment>Under "FFmpeg folder" when it works. {0} is the version text of FFmpeg, such as "7.1.1".</comment></data>
+  <data name="Codecs_FolderNotFound" xml:space="preserve"><value>此文件夹不包含 FFmpeg 6.1 或更高版本的库。</value>
+        <comment>Under "FFmpeg folder" when the chosen folder is not the right one.</comment></data>
+  <data name="Codecs_FolderTooOld" xml:space="preserve"><value>此 FFmpeg 版本低于 6.1。</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+  <data name="Codecs_FolderNoDecoder" xml:space="preserve"><value>此 FFmpeg 构建时未包含 H.264 和 H.265 解码器。</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+  <data name="Codecs_FolderRestart" xml:space="preserve"><value>重启 Shirabe 以使用其他 FFmpeg。</value>
+        <comment>Under "FFmpeg folder": one FFmpeg is loaded already and cannot be replaced while the program runs.</comment></data>
+  <data name="Codecs_FolderLoadFailed" xml:space="preserve"><value>无法加载 FFmpeg。可能缺少库，或库是为其他处理器架构构建的。</value>
+        <comment>Under "FFmpeg folder".</comment></data>
+  <data name="Codecs_FromFolder" xml:space="preserve"><value>来自自己的 FFmpeg</value>
+        <comment>Beside a codec in a list: the decoder of the FFmpeg the user chose is used.</comment></data>
+  <data name="Codecs_HardwareDecoding" xml:space="preserve"><value>使用显卡解码视频</value>
+        <comment>Name of an on/off switch. Also its accessible name.</comment></data>
+  <data name="Codecs_HardwareDecodingDescription" xml:space="preserve"><value>显卡支持时可降低处理器负载。如果视频显示异常，请关闭此选项；从下一个视频起生效。</value>
+        <comment>Explanation under the "Decode video on the graphics card" switch.</comment></data>
+  <data name="Codecs_Included" xml:space="preserve"><value>已包含</value>
+        <comment>Beside a codec in a list: its decoder ships with Shirabe.</comment></data>
+  <data name="Codecs_FromSystem" xml:space="preserve"><value>来自系统</value>
+        <comment>Beside a codec in a list: the decoder of the operating system is used.</comment></data>
+  <data name="Codecs_TurnedOff" xml:space="preserve"><value>已关闭</value>
+        <comment>Beside a codec in a list: the system has a decoder, but the user chose not to use it.</comment></data>
+  <data name="Codecs_Missing" xml:space="preserve"><value>不可用</value>
+        <comment>Beside a codec in a list: it cannot be played.</comment></data>
+  <data name="Codecs_HintWindowsH264" xml:space="preserve"><value>Windows N 版本需要 Media Feature Pack。</value>
+        <comment>Under a missing H.264 codec, on Windows. "Media Feature Pack" is what Microsoft calls it.</comment></data>
+  <data name="Codecs_HintWindowsHevc" xml:space="preserve"><value>请从 Microsoft Store 安装 HEVC Video Extensions。Windows N 版本还需要 Media Feature Pack。</value>
+        <comment>Under a missing H.265 codec, on Windows. Both quoted names are what Microsoft calls them.</comment></data>
+  <data name="Codecs_HintLinux" xml:space="preserve"><value>安装发行版提供的 FFmpeg 库，或在上方选择自己的 FFmpeg。</value>
+        <comment>Under a missing H.264 or H.265 codec, on Linux.</comment></data>
+  <data name="Codecs_VideoNote" xml:space="preserve"><value>即使列出了编解码器，也可能无法播放某些视频：系统仅支持解码 8 位 H.264。</value>
+        <comment>Small text under the list of video codecs.</comment></data>
   <data name="Lyrics_Title" xml:space="preserve"><value>歌词</value>
         <comment>Name of a settings page, in the list of pages. "Lyrics" means the words of a song.</comment></data>
   <data name="Lyrics_Description" xml:space="preserve"><value>字号、伴唱和时间同步</value>
@@ -527,6 +627,12 @@
         <comment>Name of an on/off switch. "Linked" means a song's metadata or a playlist file contains a web link to a cover image. Also its accessible name.</comment></data>
   <data name="Connections_DownloadArtworkDescription" xml:space="preserve"><value>当歌曲元数据包含封面链接时，显示该歌曲时会下载封面并保存在此电脑上。封面来源网站可以获知你的 IP 地址以及你播放了这首歌曲。</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Plugins" are add-ons made by other people.</comment></data>
+  <data name="Connections_SectionVideo" xml:space="preserve"><value>视频</value>
+        <comment>Small heading above the setting about downloading music videos. Keep it uppercase if the language has letter case.</comment></data>
+  <data name="Connections_DownloadVideos" xml:space="preserve"><value>下载链接的视频</value>
+        <comment>Name of an on/off switch. "Linked" means a song's metadata contains a web link to a music video. Also its accessible name.</comment></data>
+  <data name="Connections_DownloadVideosDescription" xml:space="preserve"><value>当歌曲元数据包含视频链接且您选择视频时，视频将下载并保存在此计算机上：每个最多 500 MB，总计最多 2 GB，优先删除最久未观看的视频。视频来源网站可以看到您的地址以及您播放了这首歌曲。</value>
+        <comment>Privacy explanation under the switch: keep the meaning exact. "Your address" means the user's internet (IP) address. "Video" is the same word as on the Song / Video switch.</comment></data>
   <!-- Settings: Connections, Last.fm -->
   <data name="LastFm_Section" xml:space="preserve"><value>LAST.FM</value>
         <comment>Small heading above the Last.fm settings. "Last.fm" is a product name: do not translate it.</comment></data>
@@ -606,6 +712,10 @@
         <comment>Hint under "Report a problem". An "issue" is a report on GitHub's issue tracker.</comment></data>
   <data name="About_Open" xml:space="preserve"><value>打开</value>
         <comment>Button that opens a web page in the browser. Short: it sits at the right end of a row.</comment></data>
+  <data name="About_WhatsNewDescription" xml:space="preserve"><value>此版本及以前版本的更改内容（英文）。</value>
+        <comment>Short hint under "What's new" on the About page. The list of changes is not translated.</comment></data>
+  <data name="About_Show" xml:space="preserve"><value>显示</value>
+        <comment>Button that opens the "What's new" list. A verb, short: it sits at the right end of a row.</comment></data>
   <data name="About_SectionCredits" xml:space="preserve"><value>致谢</value>
         <comment>Small heading above the list of people. Keep it uppercase if the language has letter case.</comment></data>
   <data name="About_Author" xml:space="preserve"><value>作者与维护者</value>
@@ -756,6 +866,36 @@
         <comment>Error in the player bar. {0} is a song title, {1} the technical reason, often in English.</comment></data>
   <data name="Player_CannotPlayAgain" xml:space="preserve"><value>无法重新播放 {0}：{1}</value>
         <comment>Error in the player bar when a song could not be loaded again after the app released its file for a moment. {0} is a song title, {1} the technical reason, often in English.</comment></data>
+  <data name="Section_CouldNotSave" xml:space="preserve"><value>无法保存片段：{0}</value>
+        <comment>Error in the player bar when the part of a song chosen to play on its own could not be stored. {0} is the technical reason, often in English.</comment></data>
+  <data name="Section_Title" xml:space="preserve"><value>播放片段</value>
+        <comment>Tooltip and name of the player bar button that opens the menu for playing only a part of the song.</comment></data>
+  <data name="Section_Only" xml:space="preserve"><value>仅播放此部分</value>
+        <comment>Switch in the section menu: on, the song plays only between the start and the end.</comment></data>
+  <data name="Section_Start" xml:space="preserve"><value>开始</value>
+        <comment>Label of the box for where the section begins, in the section menu. A time such as 1:05 is typed in it.</comment></data>
+  <data name="Section_End" xml:space="preserve"><value>结束</value>
+        <comment>Label of the box for where the section ends, in the section menu.</comment></data>
+  <data name="Section_SetHere" xml:space="preserve"><value>在此设置</value>
+        <comment>Button beside the Start and End boxes: takes the time the song is at now.</comment></data>
+  <data name="Section_SetStartHere" xml:space="preserve"><value>在此设置起点</value>
+        <comment>Screen reader name of the Set here button beside Start.</comment></data>
+  <data name="Section_SetEndHere" xml:space="preserve"><value>在此设置终点</value>
+        <comment>Screen reader name of the Set here button beside End.</comment></data>
+  <data name="Section_Clear" xml:space="preserve"><value>清除</value>
+        <comment>Button in the section menu that forgets the chosen section of the song.</comment></data>
+  <data name="Section_Hint" xml:space="preserve"><value>按住 Shift 并在进度条上拖动以划定片段。拖动两端可调整范围。</value>
+        <comment>Help text in the section menu. Shift is the keyboard key.</comment></data>
+  <data name="Section_StartHere" xml:space="preserve"><value>在此开始片段</value>
+        <comment>Right-click menu of a lyric line: the part of the song played on its own begins at this line.</comment></data>
+  <data name="Section_EndHere" xml:space="preserve"><value>在此结束片段</value>
+        <comment>Right-click menu of a lyric line: the part of the song played on its own ends with this line.</comment></data>
+  <data name="Section_NotInLibrary" xml:space="preserve"><value>只有媒体库中的歌曲可以设置片段。</value>
+        <comment>Shown in the section menu for a file that was dropped on the app and is not in the library.</comment></data>
+  <data name="Section_BadTime" xml:space="preserve"><value>请输入类似 1:05 或 1:05.5 的时间。</value>
+        <comment>Shown in the section menu when the typed start or end is not a time. Minutes, a colon, seconds.</comment></data>
+  <data name="Section_NotUsable" xml:space="preserve"><value>片段必须位于歌曲范围内，且至少持续 1 秒。</value>
+        <comment>Shown in the section menu when the chosen start and end do not make a usable section.</comment></data>
   <data name="Player_FileGone" xml:space="preserve"><value>无法播放 {0}：文件已移动或删除。请重新添加其所在文件夹以更新音乐库。</value>
         <comment>Error in the player bar. {0} is a song title.</comment></data>
   <data name="Startup_AudioEngine" xml:space="preserve"><value>无法启动音频引擎：{0}</value>
@@ -1156,4 +1296,184 @@
         <comment>Button on a search result: shows what applying it would change, before anything is changed.</comment></data>
   <data name="Properties_FoundBy" xml:space="preserve"><value>来源：{0}</value>
         <comment>Line under a search result. {0} is the name of the plugin that found it.</comment></data>
+  <data name="Changelog_Title" xml:space="preserve"><value>新功能</value>
+        <comment>Title of the dialog that lists the changes of new versions, shown after an update. The list itself is in English.</comment></data>
+  <data name="Changelog_ReleasePage" xml:space="preserve"><value>打开发行页面</value>
+        <comment>Button of the "What's new" dialog: opens the web page of the newest release in the browser.</comment></data>
+  <data name="Studio_FixJsonFirst" xml:space="preserve"><value>请先修复 JSON：表单只能显示一个可读取的文档。</value>
+        <comment>Error in Studio, the metadata editor, when the person tries to switch from editing the raw JSON text back to the form while the text is broken. "JSON" is a file format name.</comment></data>
+  <data name="Studio_Form" xml:space="preserve"><value>表单</value>
+        <comment>Studio (the metadata editor): button that shows the document as fields to fill in. A noun.</comment></data>
+  <data name="Studio_Advanced" xml:space="preserve"><value>高级</value>
+        <comment>Studio: button next to "Form" that shows the raw JSON text of the document instead.</comment></data>
+  <data name="Studio_Basics" xml:space="preserve"><value>基本信息</value>
+        <comment>Studio: heading of the card with the title and description.</comment></data>
+  <data name="Studio_Title" xml:space="preserve"><value>标题</value>
+        <comment>Studio: label of a box for the title of a recording or a release.</comment></data>
+  <data name="Studio_Description" xml:space="preserve"><value>描述</value>
+        <comment>Studio: label of a box for free text about the recording, in the author's own words.</comment></data>
+  <data name="Studio_HasTimeline" xml:space="preserve"><value>此文档包含演示时间轴。它将保持原样，可在高级模式中编辑。</value>
+        <comment>Studio: note. A presentation timeline changes what the player shows while a song plays.</comment></data>
+  <data name="Studio_Credits" xml:space="preserve"><value>制作人员</value>
+        <comment>Studio: heading of the list of people who worked on the recording.</comment></data>
+  <data name="Studio_Releases" xml:space="preserve"><value>发行版本</value>
+        <comment>Studio: heading of the list of albums or singles the recording appears on.</comment></data>
+  <data name="Studio_Artwork" xml:space="preserve"><value>封面</value>
+        <comment>Studio: heading of the list of links to cover pictures.</comment></data>
+  <data name="Studio_Video" xml:space="preserve"><value>视频</value>
+        <comment>Studio: heading of the list of links to videos of the recording.</comment></data>
+  <data name="Studio_Links" xml:space="preserve"><value>链接</value>
+        <comment>Studio: heading of the list of links to web pages about the recording.</comment></data>
+  <data name="Studio_Document" xml:space="preserve"><value>文档</value>
+        <comment>Studio: heading of the card about the metadata document itself, and the name of the JSON text box.</comment></data>
+  <data name="Studio_Layer" xml:space="preserve"><value>图层</value>
+        <comment>Studio: label of a list (canonical, community, personal): whose statements the document holds.</comment></data>
+  <data name="Studio_SourceKind" xml:space="preserve"><value>作者</value>
+        <comment>Studio: label of a list (user, artist, instance, import): who wrote the document.</comment></data>
+  <data name="Studio_SourceName" xml:space="preserve"><value>作者姓名</value>
+        <comment>Studio: label of a box for the name of whoever wrote the document.</comment></data>
+  <data name="Studio_SubjectId" xml:space="preserve"><value>录音 ID</value>
+        <comment>Studio: label of the identifier of the recording the document is about. Read only.</comment></data>
+  <data name="Studio_Identifiers" xml:space="preserve"><value>其他标识符</value>
+        <comment>Studio: heading of a list of codes (ISRC, MusicBrainz) that name the same recording elsewhere.</comment></data>
+  <data name="Studio_Scheme" xml:space="preserve"><value>方案</value>
+        <comment>Studio: label of a list naming which kind of code an identifier is, for example ISRC.</comment></data>
+  <data name="Studio_Value" xml:space="preserve"><value>值</value>
+        <comment>Studio: label of the box for the code of an identifier.</comment></data>
+  <data name="Studio_Role" xml:space="preserve"><value>角色</value>
+        <comment>Studio: label of a list: what a person did (vocals, producer), or what a picture shows (front, back).</comment></data>
+  <data name="Studio_ArtistName" xml:space="preserve"><value>艺术家姓名</value>
+        <comment>Studio: label of a box in a credit.</comment></data>
+  <data name="Studio_Note" xml:space="preserve"><value>备注</value>
+        <comment>Studio: label of a box for a short remark on a credit, for example "backing vocals".</comment></data>
+  <data name="Studio_ArtistId" xml:space="preserve"><value>艺术家 ID（可选）</value>
+        <comment>Studio: label of a box for the stable identifier of an artist.</comment></data>
+  <data name="Studio_Date" xml:space="preserve"><value>日期</value>
+        <comment>Studio: label of a box for a release date.</comment></data>
+  <data name="Studio_Disc" xml:space="preserve"><value>光盘</value>
+        <comment>Studio: label of a box for the disc number of a release.</comment></data>
+  <data name="Studio_Track" xml:space="preserve"><value>音轨</value>
+        <comment>Studio: label of a box for the track number on a release.</comment></data>
+  <data name="Studio_ReleaseId" xml:space="preserve"><value>发行 ID</value>
+        <comment>Studio: label of a box for the stable identifier of a release.</comment></data>
+  <data name="Studio_Url" xml:space="preserve"><value>地址</value>
+        <comment>Studio: label of a box for a web address (URL).</comment></data>
+  <data name="Studio_Label" xml:space="preserve"><value>标签</value>
+        <comment>Studio: label of a box for the text people see for a link.</comment></data>
+  <data name="Studio_More" xml:space="preserve"><value>更多</value>
+        <comment>Studio: heading of a part that unfolds with rarely used fields of a link.</comment></data>
+  <data name="Studio_Mime" xml:space="preserve"><value>媒体类型</value>
+        <comment>Studio: label of a box for a MIME type such as image/jpeg.</comment></data>
+  <data name="Studio_Width" xml:space="preserve"><value>宽度（像素）</value>
+        <comment>Studio: label of a box for the width of a picture or video.</comment></data>
+  <data name="Studio_Height" xml:space="preserve"><value>高度（像素）</value>
+        <comment>Studio: label of a box for the height of a picture or video.</comment></data>
+  <data name="Studio_License" xml:space="preserve"><value>许可证</value>
+        <comment>Studio: label of a list of licences under which a picture or video may be used.</comment></data>
+  <data name="Studio_Holder" xml:space="preserve"><value>权利持有人</value>
+        <comment>Studio: label of a box for who owns the rights to a picture or video.</comment></data>
+  <data name="Studio_Evidence" xml:space="preserve"><value>授权证明</value>
+        <comment>Studio: label of a box for a web address that shows the permission to use a picture.</comment></data>
+  <data name="Studio_Add" xml:space="preserve"><value>添加</value>
+        <comment>Studio: button under a list that adds an empty entry. A verb.</comment></data>
+  <data name="Studio_Duplicate" xml:space="preserve"><value>复制</value>
+        <comment>Studio: menu entry that makes a copy of a list entry. A verb.</comment></data>
+  <data name="Studio_RowMenu" xml:space="preserve"><value>更多操作</value>
+        <comment>Studio: button that opens the menu of a list entry (move, duplicate, remove).</comment></data>
+  <data name="Studio_OnlyAdvanced" xml:space="preserve"><value>文档的此部分无法显示为字段。请在高级模式中编辑。</value>
+        <comment>Studio: shown in place of a list the form cannot read.</comment></data>
+  <data name="Studio_CloseEditor" xml:space="preserve"><value>关闭编辑器</value>
+        <comment>Studio: button that leaves the editor.</comment></data>
+  <data name="Studio_ChooseSong" xml:space="preserve"><value>选择歌曲...</value>
+        <comment>Studio: button that opens a list to choose which song the document belongs to.</comment></data>
+  <data name="Studio_Song" xml:space="preserve"><value>歌曲：{0}</value>
+        <comment>Studio: line showing the chosen song. {0} is its title.</comment></data>
+  <data name="Studio_NoSong" xml:space="preserve"><value>未选择歌曲：仍可保存为文件。</value>
+        <comment>Studio: line shown when the document is not tied to a song.</comment></data>
+  <data name="Studio_Format" xml:space="preserve"><value>格式化</value>
+        <comment>Studio: button that tidies the indentation of the JSON text. A verb.</comment></data>
+  <data name="Studio_FormatTip" xml:space="preserve"><value>整理缩进</value>
+        <comment>Studio: tooltip of the Format button.</comment></data>
+  <data name="Studio_Error" xml:space="preserve"><value>错误</value>
+        <comment>Studio: marks a problem that keeps the document from being saved.</comment></data>
+  <data name="Studio_Warning" xml:space="preserve"><value>警告</value>
+        <comment>Studio: marks a problem that does not keep the document from being saved.</comment></data>
+  <data name="Studio_EmbedTitle" xml:space="preserve"><value>将此文档写入音频文件？</value>
+        <comment>Studio: title of a confirmation.</comment></data>
+  <data name="Studio_EmbedBody" xml:space="preserve"><value>这将修改音频文件本身：重写其标签并添加文档。写入期间会保留副本，如果歌曲除了新标签之外发生其他变化，将恢复副本。任何收到该文件的人也会收到文档。</value>
+        <comment>Studio: explains the confirmation before writing into an audio file.</comment></data>
+  <data name="Studio_EmbedConfirm" xml:space="preserve"><value>写入文件</value>
+        <comment>Studio: button that confirms writing into the audio file.</comment></data>
+  <data name="Studio_SaveAsFile" xml:space="preserve"><value>另存为文件...</value>
+        <comment>Studio: button that saves the document to a file the person chooses.</comment></data>
+  <data name="Studio_SaveAsFileTip" xml:space="preserve"><value>将文档保存到任意位置</value>
+        <comment>Studio: tooltip of "Save as file...".</comment></data>
+  <data name="Studio_SaveSidecar" xml:space="preserve"><value>保存为附属文件</value>
+        <comment>Studio: button. A sidecar is a file saved next to the audio file.</comment></data>
+  <data name="Studio_SaveSidecarTip" xml:space="preserve"><value>在歌曲音频文件旁写入 .shirabe.json。任何获得该文件夹访问权限的人都可以读取它。</value>
+        <comment>Studio: tooltip of "Save as sidecar". Keep ".shirabe.json" as written.</comment></data>
+  <data name="Studio_Embed" xml:space="preserve"><value>写入音频文件...</value>
+        <comment>Studio: button that stores the document in the tags of the audio file, after a confirmation.</comment></data>
+  <data name="Studio_EmbedTip" xml:space="preserve"><value>将文档添加到音频文件本身的标签中</value>
+        <comment>Studio: tooltip of "Write into the audio file...".</comment></data>
+  <data name="Studio_Apply" xml:space="preserve"><value>应用到媒体库...</value>
+        <comment>Studio: button that previews and then adds the document to the song in the library.</comment></data>
+  <data name="Studio_ApplyTip" xml:space="preserve"><value>预览后将文档添加到媒体库中的此歌曲</value>
+        <comment>Studio: tooltip of "Apply to the library...".</comment></data>
+  <data name="Studio_CustomFields" xml:space="preserve"><value>自定义字段</value>
+        <comment>Studio: heading of the list of fields the author added, beyond the standard ones.</comment></data>
+  <data name="Studio_FieldName" xml:space="preserve"><value>新字段名称</value>
+        <comment>Studio: placeholder of the box for the name of a custom field to add.</comment></data>
+  <data name="Studio_FieldType" xml:space="preserve"><value>字段类型</value>
+        <comment>Studio: accessible name of the list of value types of a custom field.</comment></data>
+  <data name="Studio_TypeText" xml:space="preserve"><value>文本</value>
+        <comment>Studio: a value type of a custom field. A noun.</comment></data>
+  <data name="Studio_TypeNumber" xml:space="preserve"><value>数字</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+  <data name="Studio_TypeBoolean" xml:space="preserve"><value>是或否</value>
+        <comment>Studio: a value type of a custom field, shown as a switch.</comment></data>
+  <data name="Studio_TypeDate" xml:space="preserve"><value>日期</value>
+        <comment>Studio: a value type of a custom field.</comment></data>
+  <data name="Studio_TypeLink" xml:space="preserve"><value>链接</value>
+        <comment>Studio: a value type of a custom field, a web address. A noun.</comment></data>
+  <data name="Studio_FieldList" xml:space="preserve"><value>多个值</value>
+        <comment>Studio: check box: the custom field holds a list, one value per line.</comment></data>
+  <data name="Studio_AddField" xml:space="preserve"><value>添加字段</value>
+        <comment>Studio: button that adds the custom field.</comment></data>
+  <data name="Studio_FieldNameMissing" xml:space="preserve"><value>请为字段命名。</value>
+        <comment>Studio: error when adding a custom field without a name.</comment></data>
+  <data name="Studio_FieldExists" xml:space="preserve"><value>名为“{0}”的字段已存在。</value>
+        <comment>Studio: error when adding a custom field. {0} is the name typed.</comment></data>
+  <data name="Studio_Subtitle" xml:space="preserve"><value>编写并检查 Shirabe 元数据。所有内容均保留在此计算机上。</value>
+        <comment>Studio: line under the page title.</comment></data>
+  <data name="Studio_FileMenu" xml:space="preserve"><value>文件 ▾</value>
+        <comment>Studio: button that opens the menu with New and Open. Keep the small triangle.</comment></data>
+  <data name="Studio_NewDocument" xml:space="preserve"><value>新建文档...</value>
+        <comment>Studio: menu entry that starts a new metadata document.</comment></data>
+  <data name="Studio_OpenDocument" xml:space="preserve"><value>打开文档...</value>
+        <comment>Studio: menu entry that opens a metadata file.</comment></data>
+  <data name="Studio_Problems" xml:space="preserve"><value>问题</value>
+        <comment>Studio: small heading above the list of mistakes in a document, in capitals.</comment></data>
+  <data name="Studio_ApplyToSong" xml:space="preserve"><value>应用到歌曲...</value>
+        <comment>Studio: button that adds the document to a song of the library.</comment></data>
+  <data name="Studio_Edit" xml:space="preserve"><value>编辑...</value>
+        <comment>Studio: button that opens a document in the editor. A verb.</comment></data>
+  <data name="Studio_Json" xml:space="preserve"><value>文档（JSON）</value>
+        <comment>Studio: heading of a part that unfolds with the raw text of the document.</comment></data>
+  <data name="Studio_EmptyTitle" xml:space="preserve"><value>打开元数据文档</value>
+        <comment>Studio: title shown while nothing is open.</comment></data>
+  <data name="Studio_EmptyText" xml:space="preserve"><value>Studio 可编辑 .shirabe.json 文件并根据 Shirabe 元数据格式进行验证。</value>
+        <comment>Studio: text shown while nothing is open. Keep ".shirabe.json" as written.</comment></data>
+  <data name="Studio_Editing" xml:space="preserve"><value>正在编辑：{0}</value>
+        <comment>Studio: heading of the editor. {0} is the title of the document.</comment></data>
+  <data name="Studio_Unsaved" xml:space="preserve"><value>请先保存或关闭正在编辑的文档：其中有未保存的更改。</value>
+        <comment>Studio: error when the person opens or creates another document while the current one has unsaved changes.</comment></data>
+  <data name="Studio_SaveMenu" xml:space="preserve"><value>保存 ▾</value>
+        <comment>Studio: button that opens the menu of ways to save. Keep the small triangle.</comment></data>
+  <data name="Studio_Saved" xml:space="preserve"><value>已保存到 {0}</value>
+        <comment>Studio: shown after saving. {0} is the file path.</comment></data>
+  <data name="Studio_SaveFailed" xml:space="preserve"><value>无法写入 {0}：{1}</value>
+        <comment>Studio: error. {0} is the file path, {1} is the reason from the system.</comment></data>
+  <data name="Studio_FileChanged" xml:space="preserve"><value>文件自打开后已发生变化，因此未覆盖。请使用“另存为文件...”或重新打开文件。</value>
+        <comment>Studio: error when saving back to a file that something else has written. "Save as file..." is the menu entry.</comment></data>
 </root>
