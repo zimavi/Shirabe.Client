@@ -66,8 +66,8 @@ public sealed partial class CodecsSettingsViewModel : SettingsPageViewModel
 
     public AppSettings Settings { get; }
 
-    /// <summary>On Linux there is no decoding on the graphics card to choose.</summary>
-    public bool CanChooseHardware => !OperatingSystem.IsLinux();
+    /// <summary>The note is about the system decoders of Windows and macOS; Linux plays through an FFmpeg.</summary>
+    public bool ShowVideoNote => !OperatingSystem.IsLinux();
 
     /// <summary>A user's FFmpeg has wrappers for Linux and Windows; macOS has its own decoders.</summary>
     public bool CanUseFolder => OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
