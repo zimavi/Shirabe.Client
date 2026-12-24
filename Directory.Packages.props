@@ -28,7 +28,7 @@
     <!-- Local library. EF Core 10.x on purpose: the project targets net10.0 and the installed dotnet-ef tool is 10.x -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
-    <PackageVersion Include="z440.atl.core" Version="7.23.0" />
+    <PackageVersion Include="z440.atl.core" Version="8.1.0" />
     <!-- The metadata format, from https://github.com/zimavi/Shirabe.Metadata -->
     <PackageVersion Include="Shirabe.Metadata" Version="0.2.0" />
     <!-- The plugin contract and package format, from https://github.com/zimavi/Shirabe.Plugins -->
