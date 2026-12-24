@@ -17,20 +17,6 @@
         </value>
   </resheader>
   <!-- Sidebar -->
-  <data name="Common_Cancel" xml:space="preserve"><value>Скасувати</value>
-        <comment>Button or menu entry used on several pages: closes a question or form without doing anything.</comment></data>
-  <data name="Common_Save" xml:space="preserve"><value>Зберегти</value>
-        <comment>Button or menu entry used on several pages: saves what is being edited.</comment></data>
-  <data name="Common_Delete" xml:space="preserve"><value>Видалити</value>
-        <comment>Button or menu entry used on several pages: deletes the chosen item.</comment></data>
-  <data name="Common_Remove" xml:space="preserve"><value>Видалити</value>
-        <comment>Button or menu entry used on several pages: takes the chosen item off a list.</comment></data>
-  <data name="Common_Close" xml:space="preserve"><value>Закрити</value>
-        <comment>Button or menu entry used on several pages: closes the window or panel.</comment></data>
-  <data name="Common_MoveUp" xml:space="preserve"><value>Перемістити вгору</value>
-        <comment>Button or menu entry used on several pages: moves the chosen item one place earlier in a list.</comment></data>
-  <data name="Common_MoveDown" xml:space="preserve"><value>Перемістити вниз</value>
-        <comment>Button or menu entry used on several pages: moves the chosen item one place later in a list.</comment></data>
   <data name="Nav_Home" xml:space="preserve"><value>Домівка</value>
         <comment>Sidebar entry for the start page. Short: it has to fit the sidebar.</comment></data>
   <data name="Nav_Songs" xml:space="preserve"><value>Пісні</value>
@@ -569,7 +555,7 @@
   <data name="LastFm_ScrobbleDescription" xml:space="preserve"><value>За наявності підключення до Last.fm надсилає цьому сервісу ім’я виконавця, назву композиції, альбом, тривалість і час початку відтворення кожної композиції, яку ви слухаєте.</value>
         <comment>Privacy explanation under the switch: keep the meaning exact. "Last.fm" is a product name.</comment></data>
   <data name="LastFm_NoStorage" xml:space="preserve"><value>Shirabe не має доступу до захищеного сховища на цьому комп’ютері, тому вам доведеться повторно входити до Last.fm після кожного запуску застосунку.</value>
-        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, a Linux keyring).</comment></data>
+        <comment>Warning. "Secure storage" is the system's protected place for passwords and keys (Windows Credential Manager, the macOS keychain, a Linux keyring).</comment></data>
   <data name="LastFm_NotAllowed" xml:space="preserve"><value>Доступ не можна було отримати вчасно. Спробуйте знову.</value>
         <comment>Error after the user did not approve the app on the Last.fm website within a few minutes.</comment></data>
   <data name="LastFm_Unreachable" xml:space="preserve"><value>Last.fm не може бути досягнуто. Перевірте своє з'єднання і спробуйте ще раз.</value>
