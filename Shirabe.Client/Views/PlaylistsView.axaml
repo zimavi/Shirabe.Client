@@ -151,7 +151,7 @@
                                         Command="{Binding EditCommand}" />
                                 <Button Classes="quiet" Content="{loc:T Playlists_Export}" Padding="16,8" Margin="0,0,8,0"
                                         IsVisible="{Binding CanUseFiles}" Command="{Binding ExportCommand}" />
-                                <Button Classes="quiet" Content="{loc:T Playlists_Delete}" Padding="16,8"
+                                <Button Classes="quiet" Content="{loc:T Common_Delete}" Padding="16,8"
                                         Command="{Binding DeleteCommand}" />
                             </WrapPanel>
                         </StackPanel>
@@ -170,9 +170,9 @@
                         <TextBlock Text="{loc:T Playlists_DeleteHint}" TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                            <Button Classes="quiet" Content="{loc:T Playlists_Cancel}" Padding="14,8"
+                            <Button Classes="quiet" Content="{loc:T Common_Cancel}" Padding="14,8"
                                     Command="{Binding CancelDeleteCommand}" />
-                            <Button Classes="accent" Content="{loc:T Playlists_Delete}"
+                            <Button Classes="accent" Content="{loc:T Common_Delete}"
                                     Command="{Binding ConfirmDeleteCommand}" />
                         </StackPanel>
                     </StackPanel>
@@ -193,9 +193,9 @@
                             <MenuItem x:Name="EntryAddToPlaylist" Header="{loc:T Playlists_AddTo}" />
                             <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
                             <Separator />
-                            <MenuItem x:Name="EntryMoveUp" Header="{loc:T Playlists_MoveUp}" InputGesture="Alt+Up"
+                            <MenuItem x:Name="EntryMoveUp" Header="{loc:T Common_MoveUp}" InputGesture="Alt+Up"
                                       Click="OnEntryMoveUpClick" />
-                            <MenuItem x:Name="EntryMoveDown" Header="{loc:T Playlists_MoveDown}"
+                            <MenuItem x:Name="EntryMoveDown" Header="{loc:T Common_MoveDown}"
                                       InputGesture="Alt+Down" Click="OnEntryMoveDownClick" />
                             <MenuItem x:Name="EntryMoveToTop" Header="{loc:T Playlists_MoveToTop}"
                                       Click="OnEntryMoveToTopClick" />

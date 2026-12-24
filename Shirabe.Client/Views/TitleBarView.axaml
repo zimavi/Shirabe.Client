@@ -30,8 +30,8 @@
                     <PathIcon x:Name="RestoreIcon" Data="{DynamicResource Icon.Restore}" IsVisible="False" />
                 </Panel>
             </Button>
-            <Button x:Name="CloseButton" Classes="caption close" Click="OnClose" ToolTip.Tip="{loc:T Window_Close}"
-                    AutomationProperties.Name="{loc:T Window_Close}">
+            <Button x:Name="CloseButton" Classes="caption close" Click="OnClose" ToolTip.Tip="{loc:T Common_Close}"
+                    AutomationProperties.Name="{loc:T Common_Close}">
                 <PathIcon Data="{DynamicResource Icon.Close}" />
             </Button>
         </StackPanel>

@@ -51,10 +51,10 @@
                                     CornerRadius="{DynamicResource RadiusMedium}" Padding="12" Margin="0,0,0,8">
                                 <Border.ContextMenu>
                                     <ContextMenu>
-                                        <MenuItem Header="{loc:T Studio_MoveUp}" Command="{Binding MoveUpCommand}" />
-                                        <MenuItem Header="{loc:T Studio_MoveDown}" Command="{Binding MoveDownCommand}" />
+                                        <MenuItem Header="{loc:T Common_MoveUp}" Command="{Binding MoveUpCommand}" />
+                                        <MenuItem Header="{loc:T Common_MoveDown}" Command="{Binding MoveDownCommand}" />
                                         <MenuItem Header="{loc:T Studio_Duplicate}" Command="{Binding DuplicateCommand}" />
-                                        <MenuItem Header="{loc:T Studio_Remove}" Command="{Binding RemoveCommand}" />
+                                        <MenuItem Header="{loc:T Common_Remove}" Command="{Binding RemoveCommand}" />
                                     </ContextMenu>
                                 </Border.ContextMenu>
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -64,8 +64,8 @@
                                                    IsVisible="{Binding HasProblem}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Spacing="4">
-                                        <Button Classes="icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T Studio_Remove}"
-                                                AutomationProperties.Name="{loc:T Studio_Remove}">
+                                        <Button Classes="icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T Common_Remove}"
+                                                AutomationProperties.Name="{loc:T Common_Remove}">
                                             <PathIcon Data="{DynamicResource Icon.Close}" Width="12" Height="12" />
                                         </Button>
                                         <!-- The same menu as a right click, reachable from the keyboard -->
@@ -291,7 +291,7 @@
                                     </StackPanel>
                                 </Panel>
                                 <Button Grid.Column="2" Classes="icon" VerticalAlignment="Top" Command="{Binding RemoveCommand}"
-                                        ToolTip.Tip="{loc:T Studio_Remove}" AutomationProperties.Name="{loc:T Studio_Remove}">
+                                        ToolTip.Tip="{loc:T Common_Remove}" AutomationProperties.Name="{loc:T Common_Remove}">
                                     <PathIcon Data="{DynamicResource Icon.Close}" Width="12" Height="12" />
                                 </Button>
                                 <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Problem}" Foreground="IndianRed" FontSize="12"

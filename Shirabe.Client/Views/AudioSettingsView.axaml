@@ -78,7 +78,7 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Button Classes="quiet" Content="{loc:T Audio_PresetDelete}" Command="{Binding DeletePresetCommand}" />
+                        <Button Classes="quiet" Content="{loc:T Common_Delete}" Command="{Binding DeletePresetCommand}" />
                     </StackPanel>
                 </views:SettingRow>
                 <views:SettingRow Title="{loc:T Audio_PresetSaveAs}">

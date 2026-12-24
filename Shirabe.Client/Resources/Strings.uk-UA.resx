@@ -17,6 +17,20 @@
         </value>
   </resheader>
   <!-- Sidebar -->
+  <data name="Common_Cancel" xml:space="preserve"><value>Скасувати</value>
+        <comment>Button or menu entry used on several pages: closes a question or form without doing anything.</comment></data>
+  <data name="Common_Save" xml:space="preserve"><value>Зберегти</value>
+        <comment>Button or menu entry used on several pages: saves what is being edited.</comment></data>
+  <data name="Common_Delete" xml:space="preserve"><value>Видалити</value>
+        <comment>Button or menu entry used on several pages: deletes the chosen item.</comment></data>
+  <data name="Common_Remove" xml:space="preserve"><value>Видалити</value>
+        <comment>Button or menu entry used on several pages: takes the chosen item off a list.</comment></data>
+  <data name="Common_Close" xml:space="preserve"><value>Закрити</value>
+        <comment>Button or menu entry used on several pages: closes the window or panel.</comment></data>
+  <data name="Common_MoveUp" xml:space="preserve"><value>Перемістити вгору</value>
+        <comment>Button or menu entry used on several pages: moves the chosen item one place earlier in a list.</comment></data>
+  <data name="Common_MoveDown" xml:space="preserve"><value>Перемістити вниз</value>
+        <comment>Button or menu entry used on several pages: moves the chosen item one place later in a list.</comment></data>
   <data name="Nav_Home" xml:space="preserve"><value>Домівка</value>
         <comment>Sidebar entry for the start page. Short: it has to fit the sidebar.</comment></data>
   <data name="Nav_Songs" xml:space="preserve"><value>Пісні</value>
@@ -35,8 +49,6 @@
         <comment>Small heading above the library entries in the sidebar.</comment></data>
   <data name="Nav_SectionCreate" xml:space="preserve"><value>СТВОРИТИ</value>
         <comment>Small heading above the Studio entry in the sidebar.</comment></data>
-  <data name="Nav_NotAvailable" xml:space="preserve"><value>Ще недоступно</value>
-        <comment>Tooltip of a sidebar entry whose page does not exist yet.</comment></data>
   <!-- Window buttons -->
   <data name="Window_Minimize" xml:space="preserve"><value>Згорнути</value>
         <comment>Tooltip and accessible name of the title bar button that minimizes the window to the taskbar.</comment></data>
@@ -44,8 +56,6 @@
         <comment>Accessible name (read by screen readers) of the title bar button that makes the window fill the screen. Not shown as text.</comment></data>
   <data name="Window_Restore" xml:space="preserve"><value>Відновити</value>
         <comment>Accessible name of the same button while the window is maximized: it returns the window to its previous size. Not shown as text.</comment></data>
-  <data name="Window_Close" xml:space="preserve"><value>Закрити</value>
-        <comment>Tooltip and accessible name of the title bar button that closes the window.</comment></data>
   <!-- Player bar and tray menu -->
   <data name="Player_Shuffle" xml:space="preserve"><value>Перемішати</value>
         <comment>Tooltip and accessible name of the button that plays the queue in random order (verb or noun, as is usual on music players).</comment></data>
@@ -273,12 +283,8 @@
         <comment>Title of the row where the current equalizer is saved as a preset.</comment></data>
   <data name="Audio_PresetName" xml:space="preserve"><value>Назва передустановки</value>
         <comment>Placeholder of the box for the name of a new equalizer preset.</comment></data>
-  <data name="Audio_PresetSave" xml:space="preserve"><value>Зберегти</value>
-        <comment>Button that saves the current equalizer as a preset.</comment></data>
   <data name="Audio_PresetReplace" xml:space="preserve"><value>Замінити</value>
         <comment>Button that saves the equalizer over an existing preset of the same name.</comment></data>
-  <data name="Audio_PresetDelete" xml:space="preserve"><value>Видалити</value>
-        <comment>Button that deletes the chosen equalizer preset.</comment></data>
   <data name="Audio_PresetSaveFailed" xml:space="preserve"><value>Не вдалося зберегти передустановку: {0}</value>
         <comment>Shown when a preset cannot be written. {0} is the reason.</comment></data>
   <data name="Preset_NeedsName" xml:space="preserve"><value>потрібне поле "name"</value>
@@ -318,8 +324,6 @@
     </data>
   <data name="General_Rescan" xml:space="preserve"><value>Сканувати повторно</value>
         <comment>Button beside a folder: look through it again.</comment></data>
-  <data name="General_RemoveFolder" xml:space="preserve"><value>Видалити</value>
-        <comment>Button beside a folder: take it off the list. Its songs stay.</comment></data>
   <data name="General_FoldersFailed" xml:space="preserve"><value>Не вдалося прочитати список тек: {0}</value>
     </data>
   <data name="General_Title" xml:space="preserve"><value>Загальне</value>
@@ -358,8 +362,6 @@
         <comment>Explanation under "Clear history".</comment></data>
   <data name="General_ClearHistoryConfirm" xml:space="preserve"><value>Видалити всю історію прослуховування? Цю дію неможливо скасувати.</value>
         <comment>Question shown before the listening history is erased.</comment></data>
-  <data name="General_Cancel" xml:space="preserve"><value>Скасувати</value>
-        <comment>Button that closes the question about erasing the history without erasing it.</comment></data>
   <data name="General_HistoryCleared" xml:space="preserve"><value>Історію прослуховування очищено.</value>
         <comment>Shown after the listening history was erased.</comment></data>
   <data name="General_ClearHistoryFailed" xml:space="preserve"><value>Не вдалося повністю очистити історію: {0}</value>
@@ -558,8 +560,6 @@
         <comment>Under "Account" in a copy of the app that cannot use Last.fm. An API key is a code that identifies an app to a web service; a build is one compiled copy of the app.</comment></data>
   <data name="LastFm_Connect" xml:space="preserve"><value>Під'єднати</value>
         <comment>Button: starts signing in to Last.fm. Short.</comment></data>
-  <data name="LastFm_Cancel" xml:space="preserve"><value>Скасувати</value>
-        <comment>Button: stops waiting for the sign-in. Short.</comment></data>
   <data name="LastFm_Disconnect" xml:space="preserve"><value>Від'єднати</value>
         <comment>Button: signs out of Last.fm in this app. Short.</comment></data>
   <data name="LastFm_ViewProfile" xml:space="preserve"><value>Переглянути профіль</value>
@@ -639,8 +639,6 @@
   <!-- Songs page -->
   <data name="Common_UnknownArtist" xml:space="preserve"><value>Невідомий виконавець</value>
         <comment>Shown in place of the artist's name when a song has none (song list, queue, player bar).</comment></data>
-  <data name="Songs_Cancel" xml:space="preserve"><value>Скасувати</value>
-        <comment>Button that stops the scan of a music folder that is in progress.</comment></data>
   <data name="Songs_AddSongs" xml:space="preserve"><value>Додати композиції</value>
         <comment>Button that opens a dialog for choosing single audio files to add to the library.</comment></data>
   <data name="Songs_ChooseSongs" xml:space="preserve"><value>Вибрати композиції</value>
@@ -680,8 +678,6 @@
   <data name="Songs_RemoveMany" xml:space="preserve"><value>Видалити композиції ({0:N0}) з медіатеки?</value>
     </data>
   <data name="Songs_RemoveHint" xml:space="preserve"><value>Записи у списках відтворення, змінені відомості та історія прослуховування видаляються. Файли залишаються на комп’ютері, а повторне сканування папки додає їх як нові композиції.</value>
-    </data>
-  <data name="Songs_RemoveConfirm" xml:space="preserve"><value>Видалити</value>
     </data>
   <data name="Songs_RemoveFailed" xml:space="preserve"><value>Не вдалося видалити: {0}</value>
     </data>
@@ -906,10 +902,6 @@
         <comment>Placeholder and accessible name of the box for the name of a playlist.</comment></data>
   <data name="Playlists_Create" xml:space="preserve"><value>Створити</value>
         <comment>Button of the dialog that creates a playlist. A verb.</comment></data>
-  <data name="Playlists_Save" xml:space="preserve"><value>Зберегти</value>
-        <comment>Button of the dialog that edits a playlist: stores the changes. A verb.</comment></data>
-  <data name="Playlists_Cancel" xml:space="preserve"><value>Скасувати</value>
-        <comment>Button that closes a playlist dialog or question without changing anything.</comment></data>
   <data name="Playlists_EmptyTitle" xml:space="preserve"><value>Списків відтворення ще немає</value>
         <comment>Heading shown on the Playlists page when there are none.</comment></data>
   <data name="Playlists_EmptyHint" xml:space="preserve"><value>Зберіть композиції в бажаному порядку за допомогою кнопки «Новий список відтворення».</value>
@@ -926,8 +918,6 @@
         <comment>Button on an open playlist: plays its songs in random order. A verb.</comment></data>
   <data name="Playlists_Edit" xml:space="preserve"><value>Редагувати</value>
         <comment>Button on an open playlist that changes its name, description and picture. A verb.</comment></data>
-  <data name="Playlists_Delete" xml:space="preserve"><value>Видалити</value>
-        <comment>Button that deletes the open playlist. A verb.</comment></data>
   <data name="Playlists_DeleteQuestion" xml:space="preserve"><value>Видалити список відтворення «{0}»?</value>
         <comment>Question shown before a playlist is deleted. {0} is its name.</comment></data>
   <data name="Playlists_DeleteHint" xml:space="preserve"><value>Композиції залишаться в медіатеці. Цю дію неможливо скасувати.</value>
@@ -948,10 +938,6 @@
         <comment>Notification under the name of a playlist, when songs being added are in it already. {0} is their number.</comment></data>
   <data name="Playlists_AddAnyway" xml:space="preserve"><value>Все одно додати</value>
         <comment>Button of that notification: adds the songs a second time.</comment></data>
-  <data name="Playlists_MoveUp" xml:space="preserve"><value>Перемістити вгору</value>
-        <comment>Menu entry that moves a song one place earlier in the open playlist.</comment></data>
-  <data name="Playlists_MoveDown" xml:space="preserve"><value>Перемістити вниз</value>
-        <comment>Menu entry that moves a song one place later in the open playlist.</comment></data>
   <data name="Playlists_MoveToTop" xml:space="preserve"><value>Перемістити на початок</value>
         <comment>Menu entry that makes a song the first of the open playlist.</comment></data>
   <data name="Playlists_MoveToBottom" xml:space="preserve"><value>Перемістити в кінець</value>
@@ -1068,16 +1054,12 @@
         <comment>Button that takes back the permission to run inside Shirabe; the plugin then stops.</comment></data>
   <data name="Plugins_Checksum" xml:space="preserve"><value>Контрольна сума SHA-256 файлу</value>
         <comment>Label of a checksum the user can compare with the one the plugin author published.</comment></data>
-  <data name="Plugins_Cancel" xml:space="preserve"><value>Скасувати</value>
-        <comment>Button that closes a question without doing anything.</comment></data>
   <data name="Plugins_PromptTitle" xml:space="preserve"><value>Що дозволити плагіну {0}?</value>
         <comment>Heading of the permission question shown when a plugin is switched on. {0} is the plugin name.</comment></data>
   <data name="Plugins_PromptHint" xml:space="preserve"><value>Усі дозволи вимкнено, доки ви їх не ввімкнете. Кожен дозвіл можна змінити пізніше.</value>
         <comment>Explanation under the heading of the permission question.</comment></data>
   <data name="Plugins_PromptEnable" xml:space="preserve"><value>Увімкнути</value>
         <comment>Button that switches the plugin on with the chosen permissions.</comment></data>
-  <data name="Plugins_PromptSave" xml:space="preserve"><value>Зберегти</value>
-        <comment>Button that saves the chosen permissions of a plugin that is already on.</comment></data>
   <data name="Plugins_SectionInstalled" xml:space="preserve"><value>Встановлені плагіни</value>
         <comment>Small heading above the list of installed plugins.</comment></data>
   <data name="Plugins_Empty" xml:space="preserve"><value>Немає встановлених плагінів.</value>
@@ -1094,12 +1076,6 @@
         <comment>Button that opens the question about the new permissions.</comment></data>
   <data name="Plugins_Reload" xml:space="preserve"><value>Перезавантажити</value>
         <comment>Button that stops a plugin and starts it again, for example to use an updated version.</comment></data>
-  <data name="Plugins_MoveUp" xml:space="preserve"><value>Перемістити вгору</value>
-        <comment>Button that moves a plugin one place up in the list. Plugins higher in the list are asked first.</comment></data>
-  <data name="Plugins_MoveDown" xml:space="preserve"><value>Перемістити вниз</value>
-        <comment>Button that moves a plugin one place down in the list.</comment></data>
-  <data name="Plugins_Remove" xml:space="preserve"><value>Видалити</value>
-        <comment>Button that removes a plugin.</comment></data>
   <data name="Plugins_RemoveHint" xml:space="preserve"><value>Плагін видаляється з Shirabe. Сама тека розробника ніколи не видаляється.</value>
         <comment>Explanation in the question before a plugin is removed.</comment></data>
   <data name="Plugins_DeleteData" xml:space="preserve"><value>Також видалити збережені плагіном дані (файли, секрети та знайдені обкладинки)</value>
@@ -1122,8 +1098,6 @@
         <comment>State of a plugin that failed to start. The reason is shown below it.</comment></data>
   <data name="Plugins_Status_RestartRequired" xml:space="preserve"><value>Перезапустіть Shirabe для завершення</value>
         <comment>State of a plugin that was stopped but could not be removed from memory. It can only be started again after Shirabe restarts.</comment></data>
-  <data name="Plugins_Save" xml:space="preserve"><value>Зберегти</value>
-        <comment>Button that saves the value of a plugin setting.</comment></data>
   <data name="Plugins_Reset" xml:space="preserve"><value>Скинути</value>
         <comment>Button that puts a plugin setting back to its default (or deletes a saved secret).</comment></data>
   <data name="Plugins_SecretSaved" xml:space="preserve"><value>Значення збережено. Введіть нове для заміни або натисніть «Скинути» для видалення.</value>

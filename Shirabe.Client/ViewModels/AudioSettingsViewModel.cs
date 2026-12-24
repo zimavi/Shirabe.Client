@@ -175,7 +175,7 @@ public sealed partial class AudioSettingsViewModel : SettingsPageViewModel
     public partial string PresetName { get; set; } = "";
 
     /// <summary>"Replace" when saving would overwrite a preset, so that it is not done by accident.</summary>
-    public string PresetSaveText => Loc.Get(_presets?.Exists(PresetName) == true ? "Audio_PresetReplace" : "Audio_PresetSave");
+    public string PresetSaveText => Loc.Get(_presets?.Exists(PresetName) == true ? "Audio_PresetReplace" : "Common_Save");
 
     /// <summary>Why a preset could not be saved or deleted, or which files in the folder cannot be used.</summary>
     [ObservableProperty] public partial string? PresetMessage { get; set; }

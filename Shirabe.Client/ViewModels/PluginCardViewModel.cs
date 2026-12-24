@@ -100,7 +100,7 @@ public sealed partial class PermissionPromptViewModel : ObservableObject
         _confirm = confirm;
         _cancel = cancel;
         Title = Loc.Get("Plugins_PromptTitle", info.Name);
-        ConfirmText = Loc.Get(enabling ? "Plugins_PromptEnable" : "Plugins_PromptSave");
+        ConfirmText = Loc.Get(enabling ? "Plugins_PromptEnable" : "Common_Save");
         Rows = [.. info.PendingPermissions.Select(id => new PermissionRowViewModel(id, allowed: false, pending: false, changed: null))];
     }
 

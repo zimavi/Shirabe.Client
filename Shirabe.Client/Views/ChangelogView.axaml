@@ -19,7 +19,7 @@
                         Margin="0,16,0,0">
                 <Button Classes="quiet" Content="{loc:T Changelog_ReleasePage}" Padding="14,8"
                         Click="OnOpenReleasePage" />
-                <Button x:Name="CloseButton" Classes="accent" Content="{loc:T Changelog_Close}"
+                <Button x:Name="CloseButton" Classes="accent" Content="{loc:T Common_Close}"
                         Command="{Binding CancelCommand}" />
             </StackPanel>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">

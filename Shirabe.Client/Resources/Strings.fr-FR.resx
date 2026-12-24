@@ -17,6 +17,20 @@
         </value>
   </resheader>
   <!-- Sidebar -->
+  <data name="Common_Cancel" xml:space="preserve"><value>Annuler</value>
+        <comment>Button or menu entry used on several pages: closes a question or form without doing anything.</comment></data>
+  <data name="Common_Save" xml:space="preserve"><value>Enregistrer</value>
+        <comment>Button or menu entry used on several pages: saves what is being edited.</comment></data>
+  <data name="Common_Delete" xml:space="preserve"><value>Supprimer</value>
+        <comment>Button or menu entry used on several pages: deletes the chosen item.</comment></data>
+  <data name="Common_Remove" xml:space="preserve"><value>Retirer</value>
+        <comment>Button or menu entry used on several pages: takes the chosen item off a list.</comment></data>
+  <data name="Common_Close" xml:space="preserve"><value>Fermer</value>
+        <comment>Button or menu entry used on several pages: closes the window or panel.</comment></data>
+  <data name="Common_MoveUp" xml:space="preserve"><value>Déplacer vers le haut</value>
+        <comment>Button or menu entry used on several pages: moves the chosen item one place earlier in a list.</comment></data>
+  <data name="Common_MoveDown" xml:space="preserve"><value>Déplacer vers le bas</value>
+        <comment>Button or menu entry used on several pages: moves the chosen item one place later in a list.</comment></data>
   <data name="Nav_Home" xml:space="preserve"><value>Accueil</value>
         <comment>Sidebar entry for the start page. Short: it has to fit the sidebar.</comment></data>
   <data name="Nav_Songs" xml:space="preserve"><value>Titres</value>
@@ -35,8 +49,6 @@
         <comment>Small heading above the library entries in the sidebar.</comment></data>
   <data name="Nav_SectionCreate" xml:space="preserve"><value>CRÉATION</value>
         <comment>Small heading above the Studio entry in the sidebar.</comment></data>
-  <data name="Nav_NotAvailable" xml:space="preserve"><value>Pas encore disponible</value>
-        <comment>Tooltip of a sidebar entry whose page does not exist yet.</comment></data>
   <!-- Window buttons -->
   <data name="Window_Minimize" xml:space="preserve"><value>Réduire</value>
         <comment>Tooltip and accessible name of the title bar button that minimizes the window to the taskbar.</comment></data>
@@ -44,8 +56,6 @@
         <comment>Accessible name (read by screen readers) of the title bar button that makes the window fill the screen. Not shown as text.</comment></data>
   <data name="Window_Restore" xml:space="preserve"><value>Restaurer</value>
         <comment>Accessible name of the same button while the window is maximized: it returns the window to its previous size. Not shown as text.</comment></data>
-  <data name="Window_Close" xml:space="preserve"><value>Fermer</value>
-        <comment>Tooltip and accessible name of the title bar button that closes the window.</comment></data>
   <!-- Player bar and tray menu -->
   <data name="Player_Shuffle" xml:space="preserve"><value>Lecture aléatoire</value>
         <comment>Tooltip and accessible name of the button that plays the queue in random order (verb or noun, as is usual on music players).</comment></data>
@@ -261,12 +271,8 @@
         <comment>Title of the row where the current equalizer is saved as a preset.</comment></data>
   <data name="Audio_PresetName" xml:space="preserve"><value>Nom du préréglage</value>
         <comment>Placeholder of the box for the name of a new equalizer preset.</comment></data>
-  <data name="Audio_PresetSave" xml:space="preserve"><value>Enregistrer</value>
-        <comment>Button that saves the current equalizer as a preset.</comment></data>
   <data name="Audio_PresetReplace" xml:space="preserve"><value>Remplacer</value>
         <comment>Button that saves the equalizer over an existing preset of the same name.</comment></data>
-  <data name="Audio_PresetDelete" xml:space="preserve"><value>Supprimer</value>
-        <comment>Button that deletes the chosen equalizer preset.</comment></data>
   <data name="Audio_PresetSaveFailed" xml:space="preserve"><value>Impossible d’enregistrer le préréglage : {0}</value>
         <comment>Shown when a preset cannot be written. {0} is the reason.</comment></data>
   <data name="Preset_NeedsName" xml:space="preserve"><value>nécessite un champ « name »</value>
@@ -306,8 +312,6 @@
     </data>
   <data name="General_Rescan" xml:space="preserve"><value>Analyser à nouveau</value>
         <comment>Button beside a folder: look through it again.</comment></data>
-  <data name="General_RemoveFolder" xml:space="preserve"><value>Retirer</value>
-        <comment>Button beside a folder: take it off the list. Its songs stay.</comment></data>
   <data name="General_FoldersFailed" xml:space="preserve"><value>Impossible de lire la liste des dossiers : {0}</value>
     </data>
   <data name="General_Title" xml:space="preserve"><value>Général</value>
@@ -346,8 +350,6 @@
         <comment>Explanation under "Clear history".</comment></data>
   <data name="General_ClearHistoryConfirm" xml:space="preserve"><value>Effacer tout l’historique d’écoute ? Cette action est irréversible.</value>
         <comment>Question shown before the listening history is erased.</comment></data>
-  <data name="General_Cancel" xml:space="preserve"><value>Annuler</value>
-        <comment>Button that closes the question about erasing the history without erasing it.</comment></data>
   <data name="General_HistoryCleared" xml:space="preserve"><value>Historique d’écoute effacé.</value>
         <comment>Shown after the listening history was erased.</comment></data>
   <data name="General_ClearHistoryFailed" xml:space="preserve"><value>Impossible d’effacer tout l’historique : {0}</value>
@@ -546,8 +548,6 @@
         <comment>Under "Account" in a copy of the app that cannot use Last.fm. An API key is a code that identifies an app to a web service; a build is one compiled copy of the app.</comment></data>
   <data name="LastFm_Connect" xml:space="preserve"><value>Connecter</value>
         <comment>Button: starts signing in to Last.fm. Short.</comment></data>
-  <data name="LastFm_Cancel" xml:space="preserve"><value>Annuler</value>
-        <comment>Button: stops waiting for the sign-in. Short.</comment></data>
   <data name="LastFm_Disconnect" xml:space="preserve"><value>Déconnecter</value>
         <comment>Button: signs out of Last.fm in this app. Short.</comment></data>
   <data name="LastFm_ViewProfile" xml:space="preserve"><value>Voir le profil</value>
@@ -627,8 +627,6 @@
   <!-- Songs page -->
   <data name="Common_UnknownArtist" xml:space="preserve"><value>Artiste inconnu</value>
         <comment>Shown in place of the artist's name when a song has none (song list, queue, player bar).</comment></data>
-  <data name="Songs_Cancel" xml:space="preserve"><value>Annuler</value>
-        <comment>Button that stops the scan of a music folder that is in progress.</comment></data>
   <data name="Songs_AddSongs" xml:space="preserve"><value>Ajouter des titres</value>
         <comment>Button that opens a dialog for choosing single audio files to add to the library.</comment></data>
   <data name="Songs_ChooseSongs" xml:space="preserve"><value>Choisir des titres</value>
@@ -668,8 +666,6 @@
   <data name="Songs_RemoveMany" xml:space="preserve"><value>Retirer {0:N0} titres de la bibliothèque ?</value>
     </data>
   <data name="Songs_RemoveHint" xml:space="preserve"><value>Les entrées dans les playlists, les informations modifiées et l’historique d’écoute sont effacés. Les fichiers restent sur votre ordinateur et une nouvelle analyse de leur dossier les ajoute comme nouveaux titres.</value>
-    </data>
-  <data name="Songs_RemoveConfirm" xml:space="preserve"><value>Retirer</value>
     </data>
   <data name="Songs_RemoveFailed" xml:space="preserve"><value>Impossible de retirer : {0}</value>
     </data>
@@ -894,10 +890,6 @@ Que votre année soit remplie de bonne musique et de souvenirs encore plus beaux
         <comment>Placeholder and accessible name of the box for the name of a playlist.</comment></data>
   <data name="Playlists_Create" xml:space="preserve"><value>Créer</value>
         <comment>Button of the dialog that creates a playlist. A verb.</comment></data>
-  <data name="Playlists_Save" xml:space="preserve"><value>Enregistrer</value>
-        <comment>Button of the dialog that edits a playlist: stores the changes. A verb.</comment></data>
-  <data name="Playlists_Cancel" xml:space="preserve"><value>Annuler</value>
-        <comment>Button that closes a playlist dialog or question without changing anything.</comment></data>
   <data name="Playlists_EmptyTitle" xml:space="preserve"><value>Aucune playlist pour le moment</value>
         <comment>Heading shown on the Playlists page when there are none.</comment></data>
   <data name="Playlists_EmptyHint" xml:space="preserve"><value>Rassemblez des morceaux dans l’ordre souhaité avec « Nouvelle playlist ».</value>
@@ -914,8 +906,6 @@ Que votre année soit remplie de bonne musique et de souvenirs encore plus beaux
         <comment>Button on an open playlist: plays its songs in random order. A verb.</comment></data>
   <data name="Playlists_Edit" xml:space="preserve"><value>Modifier</value>
         <comment>Button on an open playlist that changes its name, description and picture. A verb.</comment></data>
-  <data name="Playlists_Delete" xml:space="preserve"><value>Supprimer</value>
-        <comment>Button that deletes the open playlist. A verb.</comment></data>
   <data name="Playlists_DeleteQuestion" xml:space="preserve"><value>Supprimer la playlist « {0} » ?</value>
         <comment>Question shown before a playlist is deleted. {0} is its name.</comment></data>
   <data name="Playlists_DeleteHint" xml:space="preserve"><value>Les morceaux restent dans votre bibliothèque. Cette action est irréversible.</value>
@@ -936,10 +926,6 @@ Que votre année soit remplie de bonne musique et de souvenirs encore plus beaux
         <comment>Notification under the name of a playlist, when songs being added are in it already. {0} is their number.</comment></data>
   <data name="Playlists_AddAnyway" xml:space="preserve"><value>Ajouter quand même</value>
         <comment>Button of that notification: adds the songs a second time.</comment></data>
-  <data name="Playlists_MoveUp" xml:space="preserve"><value>Déplacer vers le haut</value>
-        <comment>Menu entry that moves a song one place earlier in the open playlist.</comment></data>
-  <data name="Playlists_MoveDown" xml:space="preserve"><value>Déplacer vers le bas</value>
-        <comment>Menu entry that moves a song one place later in the open playlist.</comment></data>
   <data name="Playlists_MoveToTop" xml:space="preserve"><value>Déplacer au début</value>
         <comment>Menu entry that makes a song the first of the open playlist.</comment></data>
   <data name="Playlists_MoveToBottom" xml:space="preserve"><value>Déplacer à la fin</value>
@@ -1056,16 +1042,12 @@ Que votre année soit remplie de bonne musique et de souvenirs encore plus beaux
         <comment>Button that takes back the permission to run inside Shirabe; the plugin then stops.</comment></data>
   <data name="Plugins_Checksum" xml:space="preserve"><value>Somme de contrôle SHA-256 du fichier</value>
         <comment>Label of a checksum the user can compare with the one the plugin author published.</comment></data>
-  <data name="Plugins_Cancel" xml:space="preserve"><value>Annuler</value>
-        <comment>Button that closes a question without doing anything.</comment></data>
   <data name="Plugins_PromptTitle" xml:space="preserve"><value>Que peut faire {0} ?</value>
         <comment>Heading of the permission question shown when a plugin is switched on. {0} is the plugin name.</comment></data>
   <data name="Plugins_PromptHint" xml:space="preserve"><value>Tout est désactivé tant que vous ne l’activez pas. Vous pouvez modifier chaque décision ultérieurement.</value>
         <comment>Explanation under the heading of the permission question.</comment></data>
   <data name="Plugins_PromptEnable" xml:space="preserve"><value>Activer</value>
         <comment>Button that switches the plugin on with the chosen permissions.</comment></data>
-  <data name="Plugins_PromptSave" xml:space="preserve"><value>Enregistrer</value>
-        <comment>Button that saves the chosen permissions of a plugin that is already on.</comment></data>
   <data name="Plugins_SectionInstalled" xml:space="preserve"><value>Extensions installées</value>
         <comment>Small heading above the list of installed plugins.</comment></data>
   <data name="Plugins_Empty" xml:space="preserve"><value>Aucune extension installée.</value>
@@ -1080,12 +1062,6 @@ Que votre année soit remplie de bonne musique et de souvenirs encore plus beaux
         <comment>Button that opens the question about the new permissions.</comment></data>
   <data name="Plugins_Reload" xml:space="preserve"><value>Recharger</value>
         <comment>Button that stops a plugin and starts it again, for example to use an updated version.</comment></data>
-  <data name="Plugins_MoveUp" xml:space="preserve"><value>Déplacer vers le haut</value>
-        <comment>Button that moves a plugin one place up in the list. Plugins higher in the list are asked first.</comment></data>
-  <data name="Plugins_MoveDown" xml:space="preserve"><value>Déplacer vers le bas</value>
-        <comment>Button that moves a plugin one place down in the list.</comment></data>
-  <data name="Plugins_Remove" xml:space="preserve"><value>Retirer</value>
-        <comment>Button that removes a plugin.</comment></data>
   <data name="Plugins_RemoveHint" xml:space="preserve"><value>L’extension est retirée de Shirabe. Le dossier de développement lui-même n’est jamais supprimé.</value>
         <comment>Explanation in the question before a plugin is removed.</comment></data>
   <data name="Plugins_DeleteData" xml:space="preserve"><value>Supprimer également les données enregistrées par l’extension (fichiers, secrets et pochettes trouvées)</value>
@@ -1108,8 +1084,6 @@ Que votre année soit remplie de bonne musique et de souvenirs encore plus beaux
         <comment>State of a plugin that failed to start. The reason is shown below it.</comment></data>
   <data name="Plugins_Status_RestartRequired" xml:space="preserve"><value>Redémarrez Shirabe pour terminer</value>
         <comment>State of a plugin that was stopped but could not be removed from memory. It can only be started again after Shirabe restarts.</comment></data>
-  <data name="Plugins_Save" xml:space="preserve"><value>Enregistrer</value>
-        <comment>Button that saves the value of a plugin setting.</comment></data>
   <data name="Plugins_Reset" xml:space="preserve"><value>Réinitialiser</value>
         <comment>Button that puts a plugin setting back to its default (or deletes a saved secret).</comment></data>
   <data name="Plugins_SecretSaved" xml:space="preserve"><value>Une valeur est enregistrée. Saisissez-en une nouvelle pour la remplacer ou cliquez sur Réinitialiser pour la supprimer.</value>

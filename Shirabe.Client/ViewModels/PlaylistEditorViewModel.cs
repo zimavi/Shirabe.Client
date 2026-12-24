@@ -42,7 +42,7 @@ public partial class PlaylistEditorViewModel : DialogViewModel
 
     public string Title => Loc.Get(_playlist is null ? "Playlists_New" : "Playlists_EditTitle");
 
-    public string SaveText => Loc.Get(_playlist is null ? "Playlists_Create" : "Playlists_Save");
+    public string SaveText => Loc.Get(_playlist is null ? "Playlists_Create" : "Common_Save");
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
