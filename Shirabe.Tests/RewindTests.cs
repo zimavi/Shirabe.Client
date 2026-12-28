@@ -105,6 +105,61 @@ public class RewindTests
     }
 
     [Fact]
+    public void FindsTheBusiestDayTheMostRepeatedSongAndTheLongestSession()
+    {
+        var (a, b) = (Track("A", "X"), Track("B", "X"));
+        Listen[] listens =
+        [
+            Of(a, At(3, 1, 10)), Of(a, At(3, 1, 10).AddMinutes(5)), Of(b, At(3, 1, 10).AddMinutes(12)),
+            Of(b, At(3, 1, 18)), Of(b, At(3, 2)),
+        ];
+
+        var rewind = Rewind.Build(March, listens, [a, b], []);
+
+        Assert.Equal(new RewindDay(new DateOnly(2026, 3, 1), 4), rewind.BusiestDay);
+        Assert.Equal(("A", 2), (rewind.Repeat!.Song.Name, rewind.Repeat.Song.Plays));
+        Assert.Equal(new RewindSession(At(3, 1, 10), TimeSpan.FromMinutes(14), 3), rewind.LongestSession);
+    }
+
+    [Fact]
+    public void ComparesWithTheMonthBeforeAndCountsWhatIsNew()
+    {
+        var (old, fresh) = (Track("Old", "X"), Track("New", "Y"));
+        Listen[] listens = [Of(old, At(2, 5)), Of(old, At(3, 5)), Of(fresh, At(3, 6))];
+
+        var rewind = Rewind.Build(March, listens, [old, fresh], []);
+
+        Assert.Equal(new RewindPrevious(1, TimeSpan.FromMinutes(2)), rewind.Previous);
+        Assert.Equal((1, 1), (rewind.Discoveries!.SongCount, rewind.Discoveries.ArtistCount));
+        Assert.Equal("New", Assert.Single(rewind.Discoveries.Songs).Name);
+        Assert.Null(Rewind.Build(new(2026, 2), listens, [old, fresh], []).Discoveries);
+    }
+
+    [Fact]
+    public void JanuaryComparesWithTheDecemberBefore()
+    {
+        var song = Track("Song", "Artist");
+        var december = Of(song, new DateTimeOffset(2025, 12, 31, 12, 0, 0, TimeSpan.Zero));
+
+        var rewind = Rewind.Build(new(2026, 1), [december, Of(song, At(1, 2))], [song], []);
+
+        Assert.Equal(1, rewind.Previous!.Plays);
+    }
+
+    [Theory]
+    [InlineData(1, 12, RewindPersonality.RepeatListener)]
+    [InlineData(20, 23, RewindPersonality.NightOwl)]
+    [InlineData(20, 7, RewindPersonality.EarlyBird)]
+    [InlineData(20, 14, RewindPersonality.Loyalist)]
+    public void NamesHowSomeoneListened(int songs, int hour, RewindPersonality expected)
+    {
+        var tracks = Enumerable.Range(0, songs).Select(i => Track($"Song {i}", "Artist")).ToList();
+        var listens = Enumerable.Range(0, 20).Select(i => Of(tracks[i % songs], At(3, i + 1, hour)));
+
+        Assert.Equal(expected, Rewind.Build(March, listens, tracks, []).Personality);
+    }
+
+    [Fact]
     public void AnEmptyPeriodIsAllZeroes()
     {
         var rewind = Rewind.Build(March, [], [], []);
