@@ -872,6 +872,118 @@
     <data name="Home_ViewAll" xml:space="preserve"><value>View all</value>
         <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
 
+    <!-- Rewind -->
+    <data name="Rewind_Title" xml:space="preserve"><value>Rewind</value>
+        <comment>Name of the page that sums up what was listened to in a month or year. Also the button on the start page that opens it.</comment></data>
+    <data name="Rewind_CardText" xml:space="preserve"><value>What you listened to, by month and year</value>
+        <comment>Under the Rewind heading on the start page.</comment></data>
+    <data name="Rewind_Period" xml:space="preserve"><value>Period</value>
+        <comment>Accessible name of the list of months and years on the Rewind page.</comment></data>
+    <data name="Rewind_Plays" xml:space="preserve"><value>Plays</value>
+        <comment>Label of a number: how many times songs were played.</comment></data>
+    <data name="Rewind_TimeListened" xml:space="preserve"><value>Time listened</value>
+        <comment>Label of a duration.</comment></data>
+    <data name="Rewind_Duration" xml:space="preserve"><value>{0} h {1} min</value>
+        <comment>A duration. {0} is the hours, {1} the minutes.</comment></data>
+    <data name="Rewind_Streak" xml:space="preserve"><value>Longest run of days</value>
+        <comment>Label of a number: the most days in a row with a song played.</comment></data>
+    <data name="Rewind_TopSongs" xml:space="preserve"><value>Top songs</value>
+        <comment>Heading over the songs played most.</comment></data>
+    <data name="Rewind_TopArtists" xml:space="preserve"><value>Top artists</value>
+        <comment>Heading over the artists played most.</comment></data>
+    <data name="Rewind_TopAlbums" xml:space="preserve"><value>Top albums</value>
+        <comment>Heading over the albums played most.</comment></data>
+    <data name="Rewind_ByDay" xml:space="preserve"><value>Plays by day of the month</value>
+        <comment>Heading of a bar chart.</comment></data>
+    <data name="Rewind_ByMonth" xml:space="preserve"><value>Plays by month</value>
+        <comment>Heading of a bar chart.</comment></data>
+    <data name="Rewind_ByHour" xml:space="preserve"><value>Plays by hour of the day</value>
+        <comment>Heading of a bar chart.</comment></data>
+    <data name="Rewind_Empty" xml:space="preserve"><value>Nothing to show yet. Songs you listen to will appear here.</value>
+        <comment>Shown when the listening history is empty.</comment></data>
+    <data name="Rewind_HistoryOff" xml:space="preserve"><value>Listening history is off, so new plays are not counted.</value>
+        <comment>Note on the Rewind page.</comment></data>
+    <data name="Rewind_HistorySettings" xml:space="preserve"><value>Open settings</value>
+        <comment>Button next to that note.</comment></data>
+    <data name="Rewind_ImageType" xml:space="preserve"><value>PNG image</value>
+        <comment>File type named in the save dialog.</comment></data>
+    <data name="Rewind_SaveFailed" xml:space="preserve"><value>Could not save the image: {0}</value>
+        <comment>Error. {0} is the reason from the system.</comment></data>
+    <data name="Rewind_PlayStory" xml:space="preserve"><value>Play slides</value>
+        <comment>Button on the Rewind page: shows the recap one full-screen picture at a time.</comment></data>
+    <data name="Rewind_Close" xml:space="preserve"><value>Close</value>
+        <comment>Button that closes the slides.</comment></data>
+    <data name="Rewind_Intro" xml:space="preserve"><value>Your listening, one thing at a time</value>
+        <comment>First slide, under the name of the month or year.</comment></data>
+    <data name="Rewind_PlayCount" xml:space="preserve"><value>Plays: {0}</value>
+        <comment>{0} is how many times something was played.</comment></data>
+    <data name="Rewind_TopSong" xml:space="preserve"><value>Top song</value>
+        <comment>Heading of a slide.</comment></data>
+    <data name="Rewind_TopArtist" xml:space="preserve"><value>Top artist</value>
+        <comment>Heading of a slide.</comment></data>
+    <data name="Rewind_TopAlbum" xml:space="preserve"><value>Top album</value>
+        <comment>Heading of a slide.</comment></data>
+    <data name="Rewind_BusiestDay" xml:space="preserve"><value>Busiest day</value>
+        <comment>Heading of a slide: the day with the most plays.</comment></data>
+    <data name="Rewind_Repeat" xml:space="preserve"><value>On repeat</value>
+        <comment>Heading of a slide: the song played most often within one day.</comment></data>
+    <data name="Rewind_Session" xml:space="preserve"><value>Longest session</value>
+        <comment>Heading of a slide: the longest time listened without a break.</comment></data>
+    <data name="Rewind_NewSongs" xml:space="preserve"><value>Songs new to you</value>
+        <comment>Heading of a slide, over the number of songs played for the first time.</comment></data>
+    <data name="Rewind_NewArtists" xml:space="preserve"><value>Artists new to you</value>
+        <comment>Heading of a slide, over the number of artists played for the first time.</comment></data>
+    <data name="Rewind_Compared" xml:space="preserve"><value>Plays against the time before</value>
+        <comment>Heading of a slide: more or fewer plays than the previous month or year.</comment></data>
+    <data name="Rewind_DaysPlayed" xml:space="preserve"><value>Days listened</value>
+        <comment>Label of a number: on how many days something was played.</comment></data>
+    <data name="Rewind_PerDay" xml:space="preserve"><value>Plays per day listened</value>
+        <comment>Label of an average.</comment></data>
+    <data name="Rewind_Share" xml:space="preserve"><value>Share of all plays</value>
+        <comment>Label of a percentage.</comment></data>
+    <data name="Rewind_Between" xml:space="preserve"><value>First and last play</value>
+        <comment>Label of one or two dates.</comment></data>
+    <data name="Rewind_Before" xml:space="preserve"><value>Plays before</value>
+        <comment>Label of a number: plays in the previous month or year.</comment></data>
+    <data name="Rewind_TimeBefore" xml:space="preserve"><value>Time before</value>
+        <comment>Label of a duration: time listened in the previous month or year.</comment></data>
+    <data name="Rewind_Personality" xml:space="preserve"><value>You listened like a</value>
+        <comment>Heading of a slide, followed by one of the labels below, such as "Night owl".</comment></data>
+    <data name="Rewind_RepeatListener" xml:space="preserve"><value>Repeat listener</value>
+        <comment>Label for how someone listened.</comment></data>
+    <data name="Rewind_RepeatListenerText" xml:space="preserve"><value>One song kept coming back.</value>
+        <comment>Explains the label.</comment></data>
+    <data name="Rewind_Explorer" xml:space="preserve"><value>Explorer</value>
+        <comment>Label for how someone listened.</comment></data>
+    <data name="Rewind_ExplorerText" xml:space="preserve"><value>Much of what you played was new to you.</value>
+        <comment>Explains the label.</comment></data>
+    <data name="Rewind_NightOwl" xml:space="preserve"><value>Night owl</value>
+        <comment>Label for how someone listened.</comment></data>
+    <data name="Rewind_NightOwlText" xml:space="preserve"><value>A lot of your music played late at night.</value>
+        <comment>Explains the label.</comment></data>
+    <data name="Rewind_EarlyBird" xml:space="preserve"><value>Early bird</value>
+        <comment>Label for how someone listened.</comment></data>
+    <data name="Rewind_EarlyBirdText" xml:space="preserve"><value>A lot of your music played early in the morning.</value>
+        <comment>Explains the label.</comment></data>
+    <data name="Rewind_Loyalist" xml:space="preserve"><value>Loyalist</value>
+        <comment>Label for how someone listened.</comment></data>
+    <data name="Rewind_LoyalistText" xml:space="preserve"><value>One artist had much of your attention.</value>
+        <comment>Explains the label.</comment></data>
+    <data name="Rewind_AllRounder" xml:space="preserve"><value>All-rounder</value>
+        <comment>Label for how someone listened.</comment></data>
+    <data name="Rewind_AllRounderText" xml:space="preserve"><value>A bit of everything, at no special hour.</value>
+        <comment>Explains the label.</comment></data>
+    <data name="Rewind_SaveSlide" xml:space="preserve"><value>Save slide</value>
+        <comment>Button under the slides, and the title of its save dialog: saves the slide on screen as a picture.</comment></data>
+    <data name="Rewind_SaveAll" xml:space="preserve"><value>Save all</value>
+        <comment>Button under the slides: saves every slide as a picture into a folder.</comment></data>
+    <data name="Rewind_Saved" xml:space="preserve"><value>Saved to {0}</value>
+        <comment>Shown after saving pictures. {0} is a file or folder path.</comment></data>
+    <data name="Rewind_Highlights" xml:space="preserve"><value>Highlights</value>
+        <comment>Heading on the Rewind page over the busiest day, longest session and the like.</comment></data>
+    <data name="Rewind_Discoveries" xml:space="preserve"><value>Discoveries</value>
+        <comment>Heading on the Rewind page over what was played for the first time.</comment></data>
+
     <!-- Player messages and startup problems -->
     <data name="Player_NothingPlaying" xml:space="preserve"><value>Nothing playing</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>

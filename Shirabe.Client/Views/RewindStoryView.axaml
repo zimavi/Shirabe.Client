@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:views="using:Shirabe.Client.Views"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             x:Class="Shirabe.Client.Views.RewindStoryView"
+             x:DataType="vm:RewindStoryViewModel">
+    <UserControl.Styles>
+        <Style Selector="ProgressBar.segment">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="4" />
+            <Setter Property="Height" Value="4" />
+            <Setter Property="Margin" Value="2,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- The top is left to the title bar -->
+    <Border Background="{DynamicResource AppBackgroundBrush}" Padding="16,44,16,16">
+        <DockPanel>
+            <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Segments}" MaxWidth="900"
+                          Margin="0,0,0,10" AutomationProperties.AccessibilityView="Raw">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RewindSegment">
+                        <ProgressBar Classes="segment" Maximum="1" Value="{Binding Fill}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8"
+                        Margin="0,12,0,0">
+                <Button x:Name="PreviousButton" Classes="quiet" Padding="14,8" Content="{loc:T Player_Previous}"
+                        Command="{Binding PreviousCommand}" />
+                <ToggleButton x:Name="PauseButton" Padding="14,8" CornerRadius="999" Content="{loc:T Player_Pause}"
+                              IsChecked="{Binding IsPaused}" IsVisible="{Binding CanAutoAdvance}" />
+                <Button x:Name="NextButton" Classes="quiet" Padding="14,8" Content="{loc:T Player_Next}"
+                        Command="{Binding NextCommand}" />
+                <Button Classes="quiet" Padding="14,8" Content="{loc:T Rewind_SaveSlide}" Click="OnSaveSlideClick" />
+                <Button Classes="quiet" Padding="14,8" Content="{loc:T Rewind_SaveAll}" Click="OnSaveAllClick" />
+                <Button Classes="quiet" Padding="14,8" Content="{loc:T Rewind_Close}" Command="{Binding CloseCommand}" />
+            </StackPanel>
+
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding SaveMessage}" HorizontalAlignment="Center"
+                       TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"
+                       IsVisible="{Binding SaveMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <!-- A click on the left third goes back, elsewhere on -->
+            <Panel>
+                <!-- A slide is put here, never seen, while its picture is taken -->
+                <Canvas x:Name="Easel" Width="0" Height="0" ClipToBounds="True" HorizontalAlignment="Left"
+                        VerticalAlignment="Top" AutomationProperties.AccessibilityView="Raw" />
+            <Viewbox x:Name="Stage" Cursor="Hand">
+                <ContentControl Content="{Binding Current}" AutomationProperties.LiveSetting="Polite">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate DataType="vm:RewindSlide">
+                            <views:RewindSlideView />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+            </Viewbox>
+            </Panel>
+        </DockPanel>
+    </Border>
+</UserControl>

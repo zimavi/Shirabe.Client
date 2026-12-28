@@ -82,6 +82,16 @@
                     </Panel>
                 </Border>
 
+                <Button Classes="album" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                        IsVisible="{Binding HasHistory}" Command="{Binding OpenRewindCommand}"
+                        AutomationProperties.Name="{loc:T Rewind_Title}">
+                    <StackPanel Margin="12,4" Spacing="2">
+                        <TextBlock Classes="heading" Text="{loc:T Rewind_Title}" />
+                        <TextBlock Text="{loc:T Rewind_CardText}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Button>
+
                 <StackPanel Spacing="8" IsVisible="{Binding HasRecent}">
                     <TextBlock Classes="heading" Text="{loc:T Home_RecentlyPlayed}" Margin="0,8,0,0" />
                     <ItemsControl ItemsSource="{Binding ShownRecent}" ItemTemplate="{StaticResource Card}">
