@@ -977,6 +977,12 @@
         <comment>Label for how someone listened.</comment></data>
     <data name="Rewind_AllRounderText" xml:space="preserve"><value>A bit of everything, at no special hour.</value>
         <comment>Explains the label.</comment></data>
+    <data name="Rewind_SaveSlide" xml:space="preserve"><value>Save slide</value>
+        <comment>Button under the slides, and the title of its save dialog: saves the slide on screen as a picture.</comment></data>
+    <data name="Rewind_SaveAll" xml:space="preserve"><value>Save all</value>
+        <comment>Button under the slides: saves every slide as a picture into a folder.</comment></data>
+    <data name="Rewind_Saved" xml:space="preserve"><value>Saved to {0}</value>
+        <comment>Shown after saving pictures. {0} is a file or folder path.</comment></data>
 
     <!-- Player messages and startup problems -->
     <data name="Player_NothingPlaying" xml:space="preserve"><value>Nothing playing</value>

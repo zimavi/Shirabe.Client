@@ -417,7 +417,8 @@ public partial class App : Application
                 playlists: playlists,
                 metadata: library,
                 home: home,
-                rewind: new RewindViewModel(library, library, appSettings, new FilePicker(GetMainWindow)));
+                rewind: new RewindViewModel(library, library, appSettings, new FilePicker(GetMainWindow),
+                    new FolderPicker(GetMainWindow)));
             Dispatcher.UIThread.Post(() => _ = home.LoadAsync()); // the first page shown, once the window is up
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);

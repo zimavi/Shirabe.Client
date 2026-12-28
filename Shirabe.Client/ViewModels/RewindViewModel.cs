@@ -18,7 +18,7 @@ public sealed record RewindBar(string Label, string Description, int Value, doub
 
 /// <summary>The recap of what was listened to in a month or a year.</summary>
 public partial class RewindViewModel(ILibrary library, IPlayHistory history, AppSettings settings,
-    IFilePicker? picker = null) : ViewModelBase
+    IFilePicker? picker = null, IFolderPicker? folderPicker = null) : ViewModelBase
 {
     private const double TallestBar = 96;
     private const int OnCard = 5;
@@ -112,9 +112,8 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
     {
         if (picker is null || Selected is not { } choice) return;
 
-        var month = choice.Period.Month is { } m ? $"-{m:00}" : "";
         var path = await picker.PickSaveAsync(Loc.Get("Rewind_SaveTitle"),
-            $"Shirabe Rewind {choice.Period.Year}{month}.png", Loc.Get("Rewind_ImageType"), "*.png");
+            $"{FileName(choice.Period)}.png", Loc.Get("Rewind_ImageType"), "*.png");
         if (path is null) return;
 
         try
@@ -127,6 +126,9 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
             ErrorMessage = Loc.Get("Rewind_SaveFailed", ex.Message);
         }
     }
+
+    private static string FileName(RewindPeriod period) =>
+        $"Shirabe Rewind {period.Year}" + (period.Month is { } month ? $"-{month:00}" : "");
 
     partial void OnSelectedChanged(RewindChoice? value) => Rebuild();
 

@@ -39,10 +39,20 @@
                               IsChecked="{Binding IsPaused}" IsVisible="{Binding CanAutoAdvance}" />
                 <Button x:Name="NextButton" Classes="quiet" Padding="14,8" Content="{loc:T Player_Next}"
                         Command="{Binding NextCommand}" />
+                <Button Classes="quiet" Padding="14,8" Content="{loc:T Rewind_SaveSlide}" Click="OnSaveSlideClick" />
+                <Button Classes="quiet" Padding="14,8" Content="{loc:T Rewind_SaveAll}" Click="OnSaveAllClick" />
                 <Button Classes="quiet" Padding="14,8" Content="{loc:T Rewind_Close}" Command="{Binding CloseCommand}" />
             </StackPanel>
 
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding SaveMessage}" HorizontalAlignment="Center"
+                       TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"
+                       IsVisible="{Binding SaveMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
             <!-- A click on the left third goes back, elsewhere on -->
+            <Panel>
+                <!-- A slide is put here, never seen, while its picture is taken -->
+                <Canvas x:Name="Easel" Width="0" Height="0" ClipToBounds="True" HorizontalAlignment="Left"
+                        VerticalAlignment="Top" AutomationProperties.AccessibilityView="Raw" />
             <Viewbox x:Name="Stage" Cursor="Hand">
                 <ContentControl Content="{Binding Current}" AutomationProperties.LiveSetting="Polite">
                     <ContentControl.ContentTemplate>
@@ -52,6 +62,7 @@
                     </ContentControl.ContentTemplate>
                 </ContentControl>
             </Viewbox>
+            </Panel>
         </DockPanel>
     </Border>
 </UserControl>

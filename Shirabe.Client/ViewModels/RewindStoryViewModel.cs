@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Shirabe.Client.Localization;
+using Shirabe.Client.Services;
 using Shirabe.Core.Library;
 
 namespace Shirabe.Client.ViewModels;
@@ -60,10 +62,19 @@ public partial class RewindStoryViewModel : ViewModelBase
 
     private TimeSpan _shown;
 
+    private readonly string _fileName;
+    private readonly IFilePicker? _files;
+    private readonly IFolderPicker? _folders;
+
     /// <param name="slides">At least one.</param>
     /// <param name="autoAdvance">False with reduced motion: the slides then change only when asked to.</param>
-    public RewindStoryViewModel(IReadOnlyList<RewindSlide> slides, bool autoAdvance)
+    /// <param name="fileName">What the saved pictures are called, without number and extension.</param>
+    public RewindStoryViewModel(IReadOnlyList<RewindSlide> slides, bool autoAdvance, string fileName = "Rewind",
+        IFilePicker? files = null, IFolderPicker? folders = null)
     {
+        _fileName = fileName;
+        _files = files;
+        _folders = folders;
         Slides = slides;
         CanAutoAdvance = autoAdvance;
         Segments = [.. slides.Select(_ => new RewindSegment())];
@@ -75,6 +86,10 @@ public partial class RewindStoryViewModel : ViewModelBase
     public IReadOnlyList<RewindSegment> Segments { get; }
 
     public bool CanAutoAdvance { get; }
+
+    /// <summary>How the last save went, or null.</summary>
+    [ObservableProperty]
+    public partial string? SaveMessage { get; private set; }
 
     public event EventHandler? Closed;
 
@@ -95,6 +110,59 @@ public partial class RewindStoryViewModel : ViewModelBase
         _shown += elapsed;
         Segments[Index].Fill = Math.Min(1, _shown / SlideTime);
         if (_shown >= SlideTime && Index < Slides.Count - 1) Show(Index + 1); // the last one stays
+    }
+
+    /// <summary>Asks where, then has <paramref name="write"/> make the picture of the slide on screen there.</summary>
+    public Task SaveSlideAsync(Action<RewindSlide, string> write) => SaveAsync(async () =>
+    {
+        var (slide, number) = (Current, Index + 1);
+        if (_files is null) return null;
+
+        var path = await _files.PickSaveAsync(Loc.Get("Rewind_SaveSlide"), FileName(number),
+            Loc.Get("Rewind_ImageType"), "*.png");
+        if (path is null) return null;
+
+        write(slide, path);
+        return path;
+    });
+
+    /// <summary>Asks for a folder and writes every slide into it, replacing nothing that is there.</summary>
+    public Task SaveAllAsync(Action<RewindSlide, string> write) => SaveAsync(async () =>
+    {
+        if (_folders is null || await _folders.PickFolderAsync() is not { } folder) return null;
+
+        // shortcut: renders on the UI thread, about a dozen pictures; show progress if that is ever felt
+        for (var i = 0; i < Slides.Count; i++)
+        {
+            var path = Path.Combine(folder, FileName(i + 1));
+            for (var copy = 2; File.Exists(path); copy++)
+                path = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(FileName(i + 1))} ({copy}).png");
+            write(Slides[i], path);
+        }
+
+        return folder;
+    });
+
+    private string FileName(int number) => $"{_fileName} - {number:00}.png";
+
+    // The slides wait while the dialog is open. <paramref name="save"/> returns where it wrote, null when cancelled.
+    private async Task SaveAsync(Func<Task<string?>> save)
+    {
+        var paused = IsPaused;
+        IsPaused = true;
+        SaveMessage = null;
+        try
+        {
+            if (await save() is { } where) SaveMessage = Loc.Get("Rewind_Saved", where);
+        }
+        catch (Exception ex)
+        {
+            SaveMessage = Loc.Get("Rewind_SaveFailed", ex.Message);
+        }
+        finally
+        {
+            IsPaused = paused;
+        }
     }
 
     private void Show(int index)

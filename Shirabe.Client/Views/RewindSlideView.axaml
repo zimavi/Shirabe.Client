@@ -91,7 +91,7 @@
                     <StackPanel VerticalAlignment="Center" Spacing="12">
                         <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="SemiBold" Opacity="0.85"
                                    TextWrapping="Wrap" />
-                        <views:CoverView Width="240" Height="240" HorizontalAlignment="Left"
+                        <views:CoverView Width="240" Height="240" DecodeWidth="480" HorizontalAlignment="Left"
                                          ArtworkPath="{Binding ArtworkPath}" IsVisible="{Binding HasCover}" />
                         <TextBlock Text="{Binding Big}" FontSize="{Binding BigSize}" FontWeight="Bold"
                                    TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />

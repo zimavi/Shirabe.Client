@@ -73,6 +73,51 @@ public class RewindViewModelTests
         Assert.Single(written);
     }
 
+    [Fact]
+    public async Task SavesOneSlideOrAllOfThemWithoutReplacingAnything()
+    {
+        var folder = Directory.CreateTempSubdirectory("shirabe-rewind-");
+        try
+        {
+            var picker = new Picker { Path = "one.png" };
+            var folders = new FakeFolderPicker { Choice = folder.FullName };
+            var rewind = new RewindViewModel(_library, _history, _settings, picker, folders);
+            await Played(2026, 3);
+            await rewind.LoadAsync();
+            rewind.Selected = rewind.Periods[1];
+            rewind.PlayStoryCommand.Execute(null);
+            var story = rewind.Story!;
+            var written = new List<string>();
+            void Write(RewindSlide slide, string path)
+            {
+                Assert.True(story.IsPaused);
+                written.Add(Path.GetFileName(path));
+                if (Path.IsPathRooted(path)) File.WriteAllText(path, "");
+            }
+
+            await story.SaveSlideAsync(Write);
+            Assert.Equal("Shirabe Rewind 2026-03 - 01.png", picker.Suggested);
+            Assert.Equal("Saved to one.png", story.SaveMessage);
+            Assert.False(story.IsPaused);
+
+            await story.SaveAllAsync(Write);
+            await story.SaveAllAsync(Write);
+            Assert.Equal(2 * story.Slides.Count, folder.GetFiles().Length);
+            Assert.Contains("Shirabe Rewind 2026-03 - 01 (2).png", written);
+
+            await story.SaveAllAsync((_, _) => throw new IOException("disk full"));
+            Assert.Contains("disk full", story.SaveMessage);
+
+            folders.Choice = null; // cancelled
+            await story.SaveAllAsync(Write);
+            Assert.Null(story.SaveMessage);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     private sealed class Picker : IFilePicker
     {
         public string? Path { get; set; }

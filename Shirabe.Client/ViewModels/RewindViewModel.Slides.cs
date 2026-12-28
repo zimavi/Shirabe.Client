@@ -20,7 +20,8 @@ public partial class RewindViewModel
     {
         if (Recap is not { Plays: > 0 } recap || Selected is not { } choice) return;
 
-        var story = new RewindStoryViewModel(Slides(recap, choice.Name), !settings.ReduceMotion);
+        var story = new RewindStoryViewModel(Slides(recap, choice.Name), !settings.ReduceMotion, FileName(choice.Period),
+            picker, folderPicker);
         story.Closed += (_, _) => Story = null;
         Story = story;
     }
