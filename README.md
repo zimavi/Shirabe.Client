@@ -69,6 +69,8 @@ It works fully offline on your own files. No account, no server.
   off when they move fast. Quiet interface sounds are there too, off until you switch them on and silent while music
   plays. Reduce motion turns the snow off. The snow also reacts to moving the window on Windows, macOS and X11, and under
   Hyprland, Sway (untested) and KDE Plasma; other Wayland desktops cannot tell an app where its window is.
+- **Rewind.** A recap of a month or a year from the listening history kept on your computer: totals, your top songs,
+  artists and albums, when you listen, and a summary you can save as an image.
 - **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online, covers and videos linked
   from a song's metadata, and a check for new versions.
 - **What's new.** The first start after an update lists what changed, in English, including the releases you skipped.

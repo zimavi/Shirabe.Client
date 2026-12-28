@@ -18,7 +18,7 @@ public partial class RewindView : UserControl
         var size = new PixelSize((int)Card.Width * 2, (int)Card.Height * 2);
         using var picture = new RenderTargetBitmap(size, new Vector(192, 192));
         picture.Render(Card);
-        picture.Save(path);
+        picture.Save(path, new PngBitmapEncoderOptions());
     }
 
     private async void OnSaveClick(object? sender, RoutedEventArgs e)
