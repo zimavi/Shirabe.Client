@@ -25,10 +25,13 @@
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="Bar" x:DataType="vm:RewindBar">
-            <Grid RowDefinitions="96,Auto" Background="Transparent" ToolTip.Tip="{Binding Description}">
-                <Border VerticalAlignment="Bottom" Height="{Binding Height}" Margin="1,0" CornerRadius="3,3,0,0"
-                        Background="{DynamicResource AccentBrush}" />
-                <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="10" HorizontalAlignment="Center"
+            <!-- The whole column reacts, so that a short or empty bar is as easy to point at as a tall one -->
+            <Grid Classes="bar" RowDefinitions="Auto,96,Auto" Background="Transparent">
+                <TextBlock Classes="count" Text="{Binding Value}" FontSize="11" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                <Border Grid.Row="1" VerticalAlignment="Bottom" Height="{Binding Height}" Margin="1,0"
+                        CornerRadius="3,3,0,0" Background="{DynamicResource AccentBrush}" />
+                <TextBlock Grid.Row="2" Text="{Binding Label}" FontSize="10" HorizontalAlignment="Center"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            AutomationProperties.Name="{Binding Description}" />
             </Grid>
@@ -36,6 +39,15 @@
     </UserControl.Resources>
 
     <UserControl.Styles>
+        <Style Selector="Grid.bar TextBlock.count">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Grid.bar:pointerover TextBlock.count">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Grid.bar:pointerover Border">
+            <Setter Property="Opacity" Value="0.75" />
+        </Style>
         <Style Selector="Border.stat">
             <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />

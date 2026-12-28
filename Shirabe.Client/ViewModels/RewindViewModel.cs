@@ -14,7 +14,7 @@ public sealed record RewindChoice(RewindPeriod Period, string Name)
 }
 
 /// <summary>One bar of a chart. <paramref name="Description"/> is what a screen reader and the tooltip say.</summary>
-public sealed record RewindBar(string Label, string Description, double Height);
+public sealed record RewindBar(string Label, string Description, int Value, double Height);
 
 /// <summary>The recap of what was listened to in a month or a year.</summary>
 public partial class RewindViewModel(ILibrary library, IPlayHistory history, AppSettings settings,
@@ -148,7 +148,7 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
     private static IReadOnlyList<RewindBar> Bars(IReadOnlyList<int> counts, Func<int, string> label)
     {
         var most = Math.Max(1, counts.Max());
-        return [.. counts.Select((n, i) => new RewindBar(label(i), $"{label(i)}: {n}", TallestBar * n / most))];
+        return [.. counts.Select((n, i) => new RewindBar(label(i), $"{label(i)}: {n}", n, TallestBar * n / most))];
     }
 
     [RelayCommand]
