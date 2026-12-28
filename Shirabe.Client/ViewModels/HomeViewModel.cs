@@ -63,6 +63,10 @@ public partial class HomeViewModel : ViewModelBase
 
     public bool HasRecent => Recent.Count > 0;
 
+    /// <summary>Something was listened to, so there is a recap to open.</summary>
+    [ObservableProperty]
+    public partial bool HasHistory { get; private set; }
+
     /// <summary>The albums, and the songs in no album, added to the library last; newest first.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShownAdded), nameof(HasAdded), nameof(AddedRows))]
@@ -117,6 +121,8 @@ public partial class HomeViewModel : ViewModelBase
 
     public event EventHandler? AddFolderRequested;
 
+    public event EventHandler? RewindRequested;
+
     public void FitGrid(double width)
     {
         (Columns, CoverSize) = CoverGrid.Fit(width);
@@ -135,6 +141,7 @@ public partial class HomeViewModel : ViewModelBase
             IsLibraryEmpty = tracks.Count == 0;
 
             var ids = _history is null ? [] : await _history.GetRecentlyPlayedAsync(RecentKept);
+            HasHistory = ids.Count > 0;
             var byId = tracks.DistinctBy(t => t.RecordingId).ToDictionary(t => t.RecordingId);
             Recent = [.. ids.Where(byId.ContainsKey).Select(id => byId[id])];
 
@@ -254,4 +261,7 @@ public partial class HomeViewModel : ViewModelBase
 
     [RelayCommand]
     private void AddFolder() => AddFolderRequested?.Invoke(this, EventArgs.Empty);
+
+    [RelayCommand]
+    private void OpenRewind() => RewindRequested?.Invoke(this, EventArgs.Empty);
 }

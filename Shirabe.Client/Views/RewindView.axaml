@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:lib="using:Shirabe.Core.Library"
+             xmlns:views="using:Shirabe.Client.Views"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="Shirabe.Client.Views.RewindView"
+             x:DataType="vm:RewindViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Item" x:DataType="lib:RewindItem">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,4">
+                <views:CoverView Width="44" Height="44" ArtworkPath="{Binding ArtworkPath}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Name}" />
+                    <TextBlock Text="{Binding Artist}" FontSize="12" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               IsVisible="{Binding Artist, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Plays}" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" ToolTip.Tip="{loc:T Rewind_Plays}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="Bar" x:DataType="vm:RewindBar">
+            <Grid RowDefinitions="96,Auto" Background="Transparent" ToolTip.Tip="{Binding Description}">
+                <Border VerticalAlignment="Bottom" Height="{Binding Height}" Margin="1,0" CornerRadius="3,3,0,0"
+                        Background="{DynamicResource AccentBrush}" />
+                <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="10" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           AutomationProperties.Name="{Binding Description}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.stat">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="MinWidth" Value="130" />
+        </Style>
+        <Style Selector="Border.stat TextBlock.value">
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="32,16,32,32" Spacing="16">
+            <Button Classes="quiet" Content="{loc:T Common_Back}" Padding="14,8" Command="{Binding BackCommand}" />
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="page-title" Text="{loc:T Rewind_Title}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" MinWidth="180" ItemsSource="{Binding Periods}"
+                          SelectedItem="{Binding Selected}" IsVisible="{Binding HasRecap}"
+                          AutomationProperties.Name="{loc:T Rewind_Period}" />
+            </Grid>
+
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="IndianRed" TextWrapping="Wrap"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <StackPanel Spacing="8" IsVisible="{Binding IsHistoryOff}">
+                <TextBlock Text="{loc:T Rewind_HistoryOff}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Button Classes="quiet" Content="{loc:T Rewind_HistorySettings}" Padding="14,8"
+                        Command="{Binding OpenHistorySettingsCommand}" />
+            </StackPanel>
+
+            <TextBlock Text="{loc:T Rewind_Empty}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+
+            <StackPanel Spacing="16" IsVisible="{Binding HasRecap}">
+                <WrapPanel>
+                    <Border Classes="stat">
+                        <StackPanel>
+                            <TextBlock Classes="value" Text="{Binding Recap.Plays}" />
+                            <TextBlock Text="{loc:T Rewind_Plays}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="stat">
+                        <StackPanel>
+                            <TextBlock Classes="value" Text="{Binding ListenedText}" />
+                            <TextBlock Text="{loc:T Rewind_TimeListened}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="stat">
+                        <StackPanel>
+                            <TextBlock Classes="value" Text="{Binding Recap.SongCount}" />
+                            <TextBlock Text="{loc:T Nav_Songs}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="stat">
+                        <StackPanel>
+                            <TextBlock Classes="value" Text="{Binding Recap.ArtistCount}" />
+                            <TextBlock Text="{loc:T Nav_Artists}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="stat">
+                        <StackPanel>
+                            <TextBlock Classes="value" Text="{Binding Recap.LongestStreak}" />
+                            <TextBlock Text="{loc:T Rewind_Streak}" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <!-- Side by side where there is room, else one under another -->
+                <WrapPanel>
+                    <StackPanel Width="300" Margin="0,0,24,16">
+                        <TextBlock Classes="heading" Text="{loc:T Rewind_TopSongs}" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding Recap.Songs}" ItemTemplate="{StaticResource Item}" />
+                    </StackPanel>
+                    <StackPanel Width="300" Margin="0,0,24,16">
+                        <TextBlock Classes="heading" Text="{loc:T Rewind_TopArtists}" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding Recap.Artists}" ItemTemplate="{StaticResource Item}" />
+                    </StackPanel>
+                    <StackPanel Width="300" Margin="0,0,24,16">
+                        <TextBlock Classes="heading" Text="{loc:T Rewind_TopAlbums}" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding Recap.Albums}" ItemTemplate="{StaticResource Item}" />
+                    </StackPanel>
+                </WrapPanel>
+
+                <StackPanel Spacing="8">
+                    <Panel>
+                        <TextBlock Classes="heading" Text="{loc:T Rewind_ByDay}" IsVisible="{Binding IsByDay}" />
+                        <TextBlock Classes="heading" Text="{loc:T Rewind_ByMonth}" IsVisible="{Binding !IsByDay}" />
+                    </Panel>
+                    <ItemsControl ItemsSource="{Binding TimelineBars}" ItemTemplate="{StaticResource Bar}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="heading" Text="{loc:T Rewind_ByHour}" />
+                    <ItemsControl ItemsSource="{Binding HourBars}" ItemTemplate="{StaticResource Bar}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

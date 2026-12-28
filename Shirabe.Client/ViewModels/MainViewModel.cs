@@ -40,8 +40,9 @@ public partial class MainViewModel : ViewModelBase
         string? libraryNotice = null,
         SettingsViewModel? settings = null, Func<StudioViewModel>? studioFactory = null,
         ILyricsSource? lyricsSource = null, AlbumsViewModel? albums = null, ArtistsViewModel? artists = null,
-        PlaylistsViewModel? playlists = null, IMetadataStore? metadata = null, HomeViewModel? home = null)
+        PlaylistsViewModel? playlists = null, IMetadataStore? metadata = null, HomeViewModel? home = null, RewindViewModel? rewind = null)
     {
+        Rewind = rewind;
         Settings = settings ?? new SettingsViewModel(new AppSettings(), new ThemeCatalog([], []));
         Lyrics = player is null ? null : new LyricsViewModel(player, lyricsSource, Settings.Settings);
         Immersive = player is null ? null : new ImmersiveViewModel(player, lyricsSource, Settings.Settings, metadata);
@@ -61,7 +62,15 @@ public partial class MainViewModel : ViewModelBase
             await ShowSongsAsync(); // the Songs page shows how the scan goes
             Songs!.AddFolderCommand.Execute(null);
         };
+        _home.RewindRequested += async (_, _) => await ShowRewindAsync();
         CurrentPage = _home;
+
+        if (rewind is not null)
+            rewind.HistorySettingsRequested += (_, _) =>
+            {
+                ShowSettings();
+                Settings.SelectedPage = Settings.General;
+            };
 
         Settings.General.RescanRequested += async (_, folder) =>
         {
@@ -165,6 +174,16 @@ public partial class MainViewModel : ViewModelBase
         await Albums.ShowAsync(album);
     }
 
+    private async Task ShowRewindAsync()
+    {
+        if (Rewind is null) return;
+
+        _history.Push(Here());
+        Rewind.Return = ReturnAsync;
+        CurrentPage = Rewind;
+        await Rewind.LoadAsync();
+    }
+
     // Under immersive mode the side panel cannot be seen, so its lyrics do nothing.
     private void ShowSideLyrics() => Lyrics!.IsActive = Player!.IsLyricsOpen && !Immersive!.IsOpen;
 
@@ -249,6 +268,9 @@ public partial class MainViewModel : ViewModelBase
 
     public PlaylistsViewModel? Playlists { get; }
 
+    /// <summary>The recap of what was listened to; null when the library could not be opened.</summary>
+    public RewindViewModel? Rewind { get; }
+
     /// <summary>"Add to playlist"; null when there are no playlists.</summary>
     public PlaylistActions? PlaylistActions { get; }
 
@@ -284,7 +306,7 @@ public partial class MainViewModel : ViewModelBase
         nameof(IsStudioSelected), nameof(IsAlbumsSelected), nameof(IsArtistsSelected), nameof(IsPlaylistsSelected))]
     public partial ViewModelBase CurrentPage { get; set; }
 
-    public bool IsHomeSelected => CurrentPage is HomeViewModel;
+    public bool IsHomeSelected => CurrentPage is HomeViewModel or RewindViewModel;
 
     public bool IsSongsSelected => CurrentPage is SongsViewModel;
 
@@ -412,6 +434,7 @@ public partial class MainViewModel : ViewModelBase
             ArtistsViewModel { IsArtistOpen: true, Properties: null } artists => artists.BackCommand,
             PlaylistsViewModel { IsPlaylistOpen: true, Properties: null } playlists => playlists.BackCommand,
             HomeViewModel { ShowsAllAdded: true } home => home.HideAllAddedCommand,
+            RewindViewModel rewind => rewind.BackCommand,
             _ => null,
         };
         back?.Execute(null);

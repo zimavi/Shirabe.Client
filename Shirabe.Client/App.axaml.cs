@@ -416,7 +416,8 @@ public partial class App : Application
                 artists: new ArtistsViewModel(library, playerViewModel, properties),
                 playlists: playlists,
                 metadata: library,
-                home: home);
+                home: home,
+                rewind: new RewindViewModel(library, library, appSettings));
             Dispatcher.UIThread.Post(() => _ = home.LoadAsync()); // the first page shown, once the window is up
             if (account is not null)
                 StartScrobbling(new Scrobbler(playerViewModel, appSettings, account, lastFm!, library), shell);
