@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:lib="using:Shirabe.Core.Library"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             x:Class="Shirabe.Client.Views.RewindCardView"
+             x:DataType="vm:RewindViewModel"
+             Width="600" Height="800">
+    <!-- The picture "Save as image" writes. No covers: they load later than the picture is taken. -->
+    <UserControl.Resources>
+        <DataTemplate x:Key="Row" x:DataType="lib:RewindItem">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,3">
+                <TextBlock Text="{Binding Name}" FontSize="17" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Plays}" FontSize="17"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource AppBackgroundBrush}" TextElement.Foreground="{DynamicResource TextPrimaryBrush}"
+            Padding="40">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Classes="label" Text="Shirabe" />
+            <StackPanel Spacing="28">
+                <StackPanel>
+                    <TextBlock Text="{loc:T Rewind_Title}" FontSize="40" FontWeight="Bold"
+                               Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{Binding Selected.Name}" FontSize="22" />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,*,*">
+                    <StackPanel>
+                        <TextBlock Classes="value" Text="{Binding Recap.Plays}" />
+                        <TextBlock Classes="label" Text="{loc:T Rewind_Plays}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Classes="value" Text="{Binding ListenedText}" />
+                        <TextBlock Classes="label" Text="{loc:T Rewind_TimeListened}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Classes="value" Text="{Binding Recap.SongCount}" />
+                        <TextBlock Classes="label" Text="{loc:T Nav_Songs}" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel>
+                    <TextBlock Classes="heading" Text="{loc:T Rewind_TopArtists}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding CardArtists}" ItemTemplate="{StaticResource Row}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Classes="heading" Text="{loc:T Rewind_TopSongs}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding CardSongs}" ItemTemplate="{StaticResource Row}" />
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

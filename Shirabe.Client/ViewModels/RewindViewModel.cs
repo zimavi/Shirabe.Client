@@ -17,9 +17,11 @@ public sealed record RewindChoice(RewindPeriod Period, string Name)
 public sealed record RewindBar(string Label, string Description, double Height);
 
 /// <summary>The recap of what was listened to in a month or a year.</summary>
-public partial class RewindViewModel(ILibrary library, IPlayHistory history, AppSettings settings) : ViewModelBase
+public partial class RewindViewModel(ILibrary library, IPlayHistory history, AppSettings settings,
+    IFilePicker? picker = null) : ViewModelBase
 {
     private const double TallestBar = 96;
+    private const int OnCard = 5;
 
     private IReadOnlyList<Listen> _listens = [];
     private IReadOnlyList<TrackSummary> _tracks = [];
@@ -39,7 +41,7 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRecap), nameof(ListenedText), nameof(TimelineBars), nameof(HourBars),
-        nameof(IsByDay))]
+        nameof(IsByDay), nameof(CardArtists), nameof(CardSongs))]
     public partial Rewind? Recap { get; private set; }
 
     public bool HasRecap => Recap is not null;
@@ -56,6 +58,10 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
     public string ListenedText => Recap is { } recap
         ? Loc.Get("Rewind_Duration", (int)recap.Listened.TotalHours, recap.Listened.Minutes)
         : "";
+
+    public IReadOnlyList<RewindItem> CardArtists => [.. Recap?.Artists.Take(OnCard) ?? []];
+
+    public IReadOnlyList<RewindItem> CardSongs => [.. Recap?.Songs.Take(OnCard) ?? []];
 
     public bool IsByDay => Selected?.Period.Month is not null;
 
@@ -98,6 +104,27 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
         Selected = Periods.FirstOrDefault(c => c.Period == before) ?? Periods.FirstOrDefault();
         IsEmpty = Periods.Count == 0 && ErrorMessage is null;
         Rebuild(); // the same choice as before raises no change, and the plays may be new
+    }
+
+    /// <summary>Asks where to save the picture of the recap, then has <paramref name="write"/> make it there.</summary>
+    public async Task SaveImageAsync(Action<string> write)
+    {
+        if (picker is null || Selected is not { } choice) return;
+
+        var month = choice.Period.Month is { } m ? $"-{m:00}" : "";
+        var path = await picker.PickSaveAsync(Loc.Get("Rewind_SaveTitle"),
+            $"Shirabe Rewind {choice.Period.Year}{month}.png", Loc.Get("Rewind_ImageType"), "*.png");
+        if (path is null) return;
+
+        try
+        {
+            write(path);
+            ErrorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = Loc.Get("Rewind_SaveFailed", ex.Message);
+        }
     }
 
     partial void OnSelectedChanged(RewindChoice? value) => Rebuild();

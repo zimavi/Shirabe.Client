@@ -52,6 +52,47 @@ public class RewindViewModelTests
     }
 
     [Fact]
+    public async Task SavesThePictureWhereAskedAndSaysWhenItCannot()
+    {
+        var picker = new Picker { Path = "card.png" };
+        var rewind = new RewindViewModel(_library, _history, _settings, picker);
+        await Played(2026, 3);
+        await rewind.LoadAsync();
+        rewind.Selected = rewind.Periods[1];
+        var written = new List<string>();
+
+        await rewind.SaveImageAsync(written.Add);
+        Assert.Equal("Shirabe Rewind 2026-03.png", picker.Suggested);
+        Assert.Equal(["card.png"], written);
+
+        await rewind.SaveImageAsync(_ => throw new IOException("disk full"));
+        Assert.Contains("disk full", rewind.ErrorMessage);
+
+        picker.Path = null; // cancelled
+        await rewind.SaveImageAsync(written.Add);
+        Assert.Single(written);
+    }
+
+    private sealed class Picker : IFilePicker
+    {
+        public string? Path { get; set; }
+        public string? Suggested { get; private set; }
+
+        public Task<string?> PickSaveAsync(string title, string suggestedName, string description,
+            params string[] patterns)
+        {
+            Suggested = suggestedName;
+            return Task.FromResult(Path);
+        }
+
+        public Task<string?> PickOpenAsync(string title, string description, params string[] patterns) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<string>> PickOpenManyAsync(string title, string description,
+            params string[] patterns) => throw new NotSupportedException();
+    }
+
+    [Fact]
     public void OpensFromTheStartPageAndLeadsBackThere()
     {
         SynchronizationContext.SetSynchronizationContext(null);
