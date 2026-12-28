@@ -29,6 +29,27 @@ public partial class RewindViewModel
     [RelayCommand]
     private void CloseStory() => Story = null;
 
+    private static string PlayCount(int count) => Loc.Get("Rewind_PlayCount", count);
+
+    private static string Duration(TimeSpan time) =>
+        Loc.Get("Rewind_Duration", (int)time.TotalHours, time.Minutes);
+
+    private static string Day(DateOnly date) => date.ToString("M", Loc.Instance.InUse);
+
+    private static string Change(int plays) => plays.ToString("+0;-0;0", Loc.Instance.InUse);
+
+    private static List<RewindFact> SessionAndRepeat(Rewind recap)
+    {
+        var facts = new List<RewindFact>();
+        if (recap.LongestSession is { Plays: > 1 } session)
+            facts.Add(new(Loc.Get("Rewind_Session"),
+                $"{Duration(session.Length)}\n{Day(DateOnly.FromDateTime(session.StartedAt.DateTime))} · {PlayCount(session.Plays)}"));
+        if (recap.Repeat is { } repeat)
+            facts.Add(new(Loc.Get("Rewind_Repeat"),
+                $"{repeat.Song.Name}\n{Day(repeat.Date)} · {PlayCount(repeat.Song.Plays)}"));
+        return facts;
+    }
+
     // What there is nothing to say about gets no slide.
     private List<RewindSlide> Slides(Rewind recap, string period)
     {
@@ -41,11 +62,8 @@ public partial class RewindViewModel
             slides.Add(fill?.Invoke(slide) ?? slide);
         }
 
-        static string Plays(int count) => Loc.Get("Rewind_PlayCount", count);
-        static string Duration(TimeSpan time) => Loc.Get("Rewind_Duration", (int)time.TotalHours, time.Minutes);
         static RewindFact Fact(string label, object value) => new(Loc.Get(label), value.ToString()!);
         static IReadOnlyList<RewindItem> Best(IReadOnlyList<RewindItem> items) => [.. items.Take(OnCard)];
-        string Day(DateOnly date) => date.ToString("M", culture);
 
         string[] covers = [.. recap.Albums.Concat(recap.Songs).Select(i => i.ArtworkPath).OfType<string>().Distinct()];
         // Repeated to twelve, so that a few covers still fill the wall.
@@ -103,18 +121,10 @@ public partial class RewindViewModel
 
         if (recap.BusiestDay is { } busiest)
         {
-            var facts = new List<RewindFact>();
-            if (recap.LongestSession is { Plays: > 1 } session)
-                facts.Add(Fact("Rewind_Session",
-                    $"{Duration(session.Length)}\n{Day(DateOnly.FromDateTime(session.StartedAt.DateTime))} · {Plays(session.Plays)}"));
-            if (recap.Repeat is { } repeat)
-                facts.Add(Fact("Rewind_Repeat",
-                    $"{repeat.Song.Name}\n{Day(repeat.Date)} · {Plays(repeat.Song.Plays)}"));
-
             Add("Rewind_BusiestDay", Day(busiest.Date), slide => slide with
             {
-                Caption = Plays(busiest.Plays),
-                Facts = facts,
+                Caption = PlayCount(busiest.Plays),
+                Facts = SessionAndRepeat(recap),
                 BarsTitle = Loc.Get("Rewind_ByHour"),
                 Bars = HourBars,
             });
@@ -134,7 +144,7 @@ public partial class RewindViewModel
         }
 
         if (recap.Previous is { } previous)
-            Add("Rewind_Compared", (recap.Plays - previous.Plays).ToString("+0;-0;0", culture), slide => slide with
+            Add("Rewind_Compared", Change(recap.Plays - previous.Plays), slide => slide with
             {
                 Facts =
                 [

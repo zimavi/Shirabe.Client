@@ -41,7 +41,8 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRecap), nameof(ListenedText), nameof(TimelineBars), nameof(HourBars),
-        nameof(IsByDay), nameof(CardArtists), nameof(CardSongs))]
+        nameof(IsByDay), nameof(Highlights), nameof(PersonalityName), nameof(PersonalityText),
+        nameof(HasDiscoveries), nameof(NewSongs), nameof(NewArtists))]
     public partial Rewind? Recap { get; private set; }
 
     public bool HasRecap => Recap is not null;
@@ -59,9 +60,33 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
         ? Loc.Get("Rewind_Duration", (int)recap.Listened.TotalHours, recap.Listened.Minutes)
         : "";
 
-    public IReadOnlyList<RewindItem> CardArtists => [.. Recap?.Artists.Take(OnCard) ?? []];
+    /// <summary>The busiest day and the rest; empty when there is nothing to single out.</summary>
+    public IReadOnlyList<RewindFact> Highlights
+    {
+        get
+        {
+            if (Recap is not { BusiestDay: { } busiest } recap) return [];
 
-    public IReadOnlyList<RewindItem> CardSongs => [.. Recap?.Songs.Take(OnCard) ?? []];
+            List<RewindFact> facts =
+            [
+                new(Loc.Get("Rewind_BusiestDay"), $"{Day(busiest.Date)}\n{PlayCount(busiest.Plays)}"),
+                .. SessionAndRepeat(recap),
+            ];
+            if (recap.Previous is { } previous)
+                facts.Add(new(Loc.Get("Rewind_Compared"), Change(recap.Plays - previous.Plays)));
+            return facts;
+        }
+    }
+
+    public string? PersonalityName => Recap?.Personality is { } p ? Loc.Get($"Rewind_{p}") : null;
+
+    public string? PersonalityText => Recap?.Personality is { } p ? Loc.Get($"Rewind_{p}Text") : null;
+
+    public bool HasDiscoveries => Recap?.Discoveries is { SongCount: > 0 } or { ArtistCount: > 0 };
+
+    public IReadOnlyList<RewindItem> NewSongs => [.. Recap?.Discoveries?.Songs.Take(OnCard) ?? []];
+
+    public IReadOnlyList<RewindItem> NewArtists => [.. Recap?.Discoveries?.Artists.Take(OnCard) ?? []];
 
     public bool IsByDay => Selected?.Period.Month is not null;
 
@@ -105,26 +130,6 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
         Selected = Periods.FirstOrDefault(c => c.Period == before) ?? Periods.FirstOrDefault();
         IsEmpty = Periods.Count == 0 && ErrorMessage is null;
         Rebuild(); // the same choice as before raises no change, and the plays may be new
-    }
-
-    /// <summary>Asks where to save the picture of the recap, then has <paramref name="write"/> make it there.</summary>
-    public async Task SaveImageAsync(Action<string> write)
-    {
-        if (picker is null || Selected is not { } choice) return;
-
-        var path = await picker.PickSaveAsync(Loc.Get("Rewind_SaveTitle"),
-            $"{FileName(choice.Period)}.png", Loc.Get("Rewind_ImageType"), "*.png");
-        if (path is null) return;
-
-        try
-        {
-            write(path);
-            ErrorMessage = null;
-        }
-        catch (Exception ex)
-        {
-            ErrorMessage = Loc.Get("Rewind_SaveFailed", ex.Message);
-        }
     }
 
     private static string FileName(RewindPeriod period) =>

@@ -48,26 +48,28 @@
         <Style Selector="Grid.bar:pointerover Border">
             <Setter Property="Opacity" Value="0.75" />
         </Style>
-        <Style Selector="Border.stat">
+        <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
-            <Setter Property="Padding" Value="16,12" />
-            <Setter Property="Margin" Value="0,0,8,8" />
-            <Setter Property="MinWidth" Value="130" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="18,14" />
         </Style>
-        <Style Selector="Border.stat TextBlock.value">
-            <Setter Property="FontSize" Value="24" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+        <Style Selector="Border.tile">
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="MinWidth" Value="150" />
+        </Style>
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
         </Style>
     </UserControl.Styles>
 
-    <Panel>
-    <Canvas Width="0" Height="0" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Top">
-        <views:RewindCardView x:Name="Card" AutomationProperties.AccessibilityView="Raw" />
-    </Canvas>
-
     <ScrollViewer x:Name="Page" HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding IsPageShown}">
-        <StackPanel Margin="32,16,32,32" Spacing="16">
+        <StackPanel Margin="32,16,32,32" Spacing="20">
             <Button Classes="quiet" Content="{loc:T Common_Back}" Padding="14,8" Command="{Binding BackCommand}" />
 
             <Grid ColumnDefinitions="*,Auto">
@@ -77,7 +79,6 @@
                               AutomationProperties.Name="{loc:T Rewind_Period}" />
                     <Button x:Name="PlayStory" Classes="accent" Content="{loc:T Rewind_PlayStory}"
                             Command="{Binding PlayStoryCommand}" />
-                    <Button Classes="quiet" Content="{loc:T Rewind_SaveImage}" Padding="14,8" Click="OnSaveClick" />
                 </StackPanel>
             </Grid>
 
@@ -85,91 +86,160 @@
                        IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
             <StackPanel Spacing="8" IsVisible="{Binding IsHistoryOff}">
-                <TextBlock Text="{loc:T Rewind_HistoryOff}" TextWrapping="Wrap"
-                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Classes="label" Text="{loc:T Rewind_HistoryOff}" TextWrapping="Wrap" />
                 <Button Classes="quiet" Content="{loc:T Rewind_HistorySettings}" Padding="14,8"
                         Command="{Binding OpenHistorySettingsCommand}" />
             </StackPanel>
 
-            <TextBlock Text="{loc:T Rewind_Empty}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap"
-                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Classes="label" Text="{loc:T Rewind_Empty}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" />
 
-            <StackPanel Spacing="16" IsVisible="{Binding HasRecap}">
-                <WrapPanel>
-                    <Border Classes="stat">
+            <StackPanel Spacing="20" IsVisible="{Binding HasRecap}">
+                <!-- White on the slides' first gradient, whatever the theme -->
+                <Border CornerRadius="16" Padding="28,22" TextElement.Foreground="White">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Offset="0" Color="#8E1E45" />
+                            <GradientStop Offset="1" Color="#1B0B2E" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Selected.Name}" FontSize="36" FontWeight="Bold" />
+                        <StackPanel Spacing="2"
+                                    IsVisible="{Binding PersonalityName, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Text="{loc:T Rewind_Personality}" Opacity="0.8" Margin="0,8,0,0" />
+                            <TextBlock Text="{Binding PersonalityName}" FontSize="22" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding PersonalityText}" Opacity="0.8" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <WrapPanel Margin="0,0,-12,-12">
+                    <Border Classes="card tile">
                         <StackPanel>
                             <TextBlock Classes="value" Text="{Binding Recap.Plays}" />
-                            <TextBlock Text="{loc:T Rewind_Plays}" />
+                            <TextBlock Classes="label" Text="{loc:T Rewind_Plays}" />
                         </StackPanel>
                     </Border>
-                    <Border Classes="stat">
+                    <Border Classes="card tile">
                         <StackPanel>
                             <TextBlock Classes="value" Text="{Binding ListenedText}" />
-                            <TextBlock Text="{loc:T Rewind_TimeListened}" />
+                            <TextBlock Classes="label" Text="{loc:T Rewind_TimeListened}" />
                         </StackPanel>
                     </Border>
-                    <Border Classes="stat">
+                    <Border Classes="card tile">
                         <StackPanel>
                             <TextBlock Classes="value" Text="{Binding Recap.SongCount}" />
-                            <TextBlock Text="{loc:T Nav_Songs}" />
+                            <TextBlock Classes="label" Text="{loc:T Nav_Songs}" />
                         </StackPanel>
                     </Border>
-                    <Border Classes="stat">
+                    <Border Classes="card tile">
                         <StackPanel>
                             <TextBlock Classes="value" Text="{Binding Recap.ArtistCount}" />
-                            <TextBlock Text="{loc:T Nav_Artists}" />
+                            <TextBlock Classes="label" Text="{loc:T Nav_Artists}" />
                         </StackPanel>
                     </Border>
-                    <Border Classes="stat">
+                    <Border Classes="card tile">
                         <StackPanel>
                             <TextBlock Classes="value" Text="{Binding Recap.LongestStreak}" />
-                            <TextBlock Text="{loc:T Rewind_Streak}" />
+                            <TextBlock Classes="label" Text="{loc:T Rewind_Streak}" />
                         </StackPanel>
                     </Border>
                 </WrapPanel>
 
+                <StackPanel Spacing="8" IsVisible="{Binding !!Highlights.Count}">
+                    <TextBlock Classes="heading" Text="{loc:T Rewind_Highlights}" />
+                    <ItemsControl ItemsSource="{Binding Highlights}" Margin="0,0,-12,-12">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RewindFact">
+                                <Border Classes="card tile" Width="260" MinHeight="112">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="label" Text="{Binding Label}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" MaxLines="3"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
                 <!-- Side by side where there is room, else one under another -->
-                <WrapPanel>
-                    <StackPanel Width="300" Margin="0,0,24,16">
-                        <TextBlock Classes="heading" Text="{loc:T Rewind_TopSongs}" Margin="0,0,0,4" />
-                        <ItemsControl ItemsSource="{Binding Recap.Songs}" ItemTemplate="{StaticResource Item}" />
-                    </StackPanel>
-                    <StackPanel Width="300" Margin="0,0,24,16">
-                        <TextBlock Classes="heading" Text="{loc:T Rewind_TopArtists}" Margin="0,0,0,4" />
-                        <ItemsControl ItemsSource="{Binding Recap.Artists}" ItemTemplate="{StaticResource Item}" />
-                    </StackPanel>
-                    <StackPanel Width="300" Margin="0,0,24,16">
-                        <TextBlock Classes="heading" Text="{loc:T Rewind_TopAlbums}" Margin="0,0,0,4" />
-                        <ItemsControl ItemsSource="{Binding Recap.Albums}" ItemTemplate="{StaticResource Item}" />
-                    </StackPanel>
+                <WrapPanel Margin="0,0,-12,-12">
+                    <Border Classes="card tile" Width="320">
+                        <StackPanel>
+                            <TextBlock Classes="heading" Text="{loc:T Rewind_TopSongs}" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Recap.Songs}" ItemTemplate="{StaticResource Item}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card tile" Width="320">
+                        <StackPanel>
+                            <TextBlock Classes="heading" Text="{loc:T Rewind_TopArtists}" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Recap.Artists}" ItemTemplate="{StaticResource Item}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card tile" Width="320">
+                        <StackPanel>
+                            <TextBlock Classes="heading" Text="{loc:T Rewind_TopAlbums}" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Recap.Albums}" ItemTemplate="{StaticResource Item}" />
+                        </StackPanel>
+                    </Border>
                 </WrapPanel>
 
-                <StackPanel Spacing="8">
-                    <Panel>
-                        <TextBlock Classes="heading" Text="{loc:T Rewind_ByDay}" IsVisible="{Binding IsByDay}" />
-                        <TextBlock Classes="heading" Text="{loc:T Rewind_ByMonth}" IsVisible="{Binding !IsByDay}" />
-                    </Panel>
-                    <ItemsControl ItemsSource="{Binding TimelineBars}" ItemTemplate="{StaticResource Bar}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Rows="1" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
+                <StackPanel Spacing="8" IsVisible="{Binding HasDiscoveries}">
+                    <TextBlock Classes="heading" Text="{loc:T Rewind_Discoveries}" />
+                    <WrapPanel Margin="0,0,-12,-12">
+                        <Border Classes="card tile" Width="320" IsVisible="{Binding !!NewSongs.Count}">
+                            <StackPanel>
+                                <TextBlock Classes="value" Text="{Binding Recap.Discoveries.SongCount}" />
+                                <TextBlock Classes="label" Text="{loc:T Rewind_NewSongs}" Margin="0,0,0,8" />
+                                <ItemsControl ItemsSource="{Binding NewSongs}" ItemTemplate="{StaticResource Item}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="card tile" Width="320" IsVisible="{Binding !!NewArtists.Count}">
+                            <StackPanel>
+                                <TextBlock Classes="value" Text="{Binding Recap.Discoveries.ArtistCount}" />
+                                <TextBlock Classes="label" Text="{loc:T Rewind_NewArtists}" Margin="0,0,0,8" />
+                                <ItemsControl ItemsSource="{Binding NewArtists}" ItemTemplate="{StaticResource Item}" />
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
                 </StackPanel>
 
-                <StackPanel Spacing="8">
-                    <TextBlock Classes="heading" Text="{loc:T Rewind_ByHour}" />
-                    <ItemsControl ItemsSource="{Binding HourBars}" ItemTemplate="{StaticResource Bar}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Rows="1" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </StackPanel>
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <Panel>
+                            <TextBlock Classes="heading" Text="{loc:T Rewind_ByDay}" IsVisible="{Binding IsByDay}" />
+                            <TextBlock Classes="heading" Text="{loc:T Rewind_ByMonth}" IsVisible="{Binding !IsByDay}" />
+                        </Panel>
+                        <ItemsControl ItemsSource="{Binding TimelineBars}" ItemTemplate="{StaticResource Bar}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="heading" Text="{loc:T Rewind_ByHour}" />
+                        <ItemsControl ItemsSource="{Binding HourBars}" ItemTemplate="{StaticResource Bar}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>
-    </Panel>
 </UserControl>

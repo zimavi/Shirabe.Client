@@ -52,28 +52,6 @@ public class RewindViewModelTests
     }
 
     [Fact]
-    public async Task SavesThePictureWhereAskedAndSaysWhenItCannot()
-    {
-        var picker = new Picker { Path = "card.png" };
-        var rewind = new RewindViewModel(_library, _history, _settings, picker);
-        await Played(2026, 3);
-        await rewind.LoadAsync();
-        rewind.Selected = rewind.Periods[1];
-        var written = new List<string>();
-
-        await rewind.SaveImageAsync(written.Add);
-        Assert.Equal("Shirabe Rewind 2026-03.png", picker.Suggested);
-        Assert.Equal(["card.png"], written);
-
-        await rewind.SaveImageAsync(_ => throw new IOException("disk full"));
-        Assert.Contains("disk full", rewind.ErrorMessage);
-
-        picker.Path = null; // cancelled
-        await rewind.SaveImageAsync(written.Add);
-        Assert.Single(written);
-    }
-
-    [Fact]
     public async Task SavesOneSlideOrAllOfThemWithoutReplacingAnything()
     {
         var folder = Directory.CreateTempSubdirectory("shirabe-rewind-");
@@ -116,6 +94,20 @@ public class RewindViewModelTests
         {
             folder.Delete(recursive: true);
         }
+    }
+
+    [Fact]
+    public async Task SinglesOutTheHighlightsAndComparesWithTheMonthBefore()
+    {
+        await Played(2026, 2);
+        await Played(2026, 3);
+        await Played(2026, 3);
+        await _rewind.LoadAsync();
+        _rewind.Selected = _rewind.Periods[1];
+
+        Assert.Contains(new RewindFact("Plays against the time before", "+1"), _rewind.Highlights);
+        Assert.Contains(new RewindFact("Busiest day", "March 3\nPlays: 2"), _rewind.Highlights);
+        Assert.False(_rewind.HasDiscoveries); // the same song all along
     }
 
     private sealed class Picker : IFilePicker
