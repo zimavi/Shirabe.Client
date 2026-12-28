@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 
 using Shirabe.Client.ViewModels;
 
@@ -9,7 +10,16 @@ namespace Shirabe.Client.Views;
 
 public partial class RewindView : UserControl
 {
-    public RewindView() => InitializeComponent();
+    public RewindView()
+    {
+        InitializeComponent();
+        // The focus was in the slides that just closed: give it back.
+        Page.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsEnabledProperty && Page.IsEnabled && IsLoaded)
+                Dispatcher.UIThread.Post(() => PlayStory.Focus());
+        };
+    }
 
     /// <summary>Writes the summary card as a PNG, at twice its size so that it stays sharp when shared.</summary>
     public void SaveCard(string path)

@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:lib="using:Shirabe.Core.Library"
+             xmlns:views="using:Shirabe.Client.Views"
+             x:Class="Shirabe.Client.Views.RewindSlideView"
+             x:DataType="vm:RewindSlide"
+             Width="960" Height="540">
+    <!-- Drawn at 960x540 and scaled by whoever shows it; twice that is 1920x1080.
+         White on dark gradients whatever the theme. -->
+    <UserControl.Resources>
+        <DataTemplate x:Key="Row" x:DataType="lib:RewindItem">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,3">
+                <views:CoverView Width="30" Height="30" ArtworkPath="{Binding ArtworkPath}" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{Binding Plays}" FontSize="13" Opacity="0.75"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.slide">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Offset="0" Color="#8E1E45" />
+                    <GradientStop Offset="1" Color="#1B0B2E" />
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+        <Style Selector="Border.slide.t1">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="100%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="#1F4FA8" />
+                    <GradientStop Offset="1" Color="#0B1024" />
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+        <Style Selector="Border.slide.t2">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
+                    <GradientStop Offset="0" Color="#07201F" />
+                    <GradientStop Offset="1" Color="#0F6F66" />
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+        <Style Selector="Border.slide.t3">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                    <GradientStop Offset="0" Color="#6B2FA0" />
+                    <GradientStop Offset="1" Color="#2A0D16" />
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+        <Style Selector="Border.fact">
+            <Setter Property="Background" Value="#1FFFFFFF" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Opacity" Value="0.75" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="slide" Classes.t1="{Binding IsTone1}" Classes.t2="{Binding IsTone2}"
+            Classes.t3="{Binding IsTone3}" TextElement.Foreground="White" ClipToBounds="True">
+        <Panel>
+            <Viewbox Stretch="UniformToFill" Opacity="0.16">
+                <ItemsControl ItemsSource="{Binding Collage}" Width="960">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <views:CoverView Width="240" Height="240" ArtworkPath="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Viewbox>
+
+            <DockPanel Margin="44,28,36,20">
+                <TextBlock DockPanel.Dock="Bottom" Text="Shirabe" FontSize="12" Opacity="0.7" />
+                <Grid ColumnDefinitions="340,*" ColumnSpacing="40">
+                    <StackPanel VerticalAlignment="Center" Spacing="12">
+                        <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="SemiBold" Opacity="0.85"
+                                   TextWrapping="Wrap" />
+                        <views:CoverView Width="240" Height="240" HorizontalAlignment="Left"
+                                         ArtworkPath="{Binding ArtworkPath}" IsVisible="{Binding HasCover}" />
+                        <TextBlock Text="{Binding Big}" FontSize="{Binding BigSize}" FontWeight="Bold"
+                                   TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Caption}" FontSize="18" TextWrapping="Wrap" Opacity="0.85"
+                                   MaxLines="3"
+                                   IsVisible="{Binding Caption, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="14">
+                        <ItemsControl ItemsSource="{Binding Facts}" Margin="0,0,-8,-8">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RewindFact">
+                                    <Border Classes="fact">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Classes="title" Text="{Binding Label}" />
+                                            <TextBlock Text="{Binding Value}" FontSize="20" FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" MaxLines="3"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- One list takes the whole width: a hidden one takes no cell -->
+                        <UniformGrid Rows="1">
+                            <StackPanel Margin="0,0,16,0"
+                                        IsVisible="{Binding Rows, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Classes="title" Text="{Binding RowsTitle}" />
+                                <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource Row}" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding MoreRows, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Classes="title" Text="{Binding MoreRowsTitle}" />
+                                <ItemsControl ItemsSource="{Binding MoreRows}" ItemTemplate="{StaticResource Row}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <StackPanel IsVisible="{Binding Bars, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Classes="title" Text="{Binding BarsTitle}" />
+                            <ItemsControl ItemsSource="{Binding Bars}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RewindBar">
+                                        <Grid RowDefinitions="96,Auto">
+                                            <Border VerticalAlignment="Bottom" Height="{Binding Height}" Margin="1,0"
+                                                    CornerRadius="2,2,0,0" Background="#D9FFFFFF" />
+                                            <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="9"
+                                                       HorizontalAlignment="Center" Opacity="0.75" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Panel>
+    </Border>
+</UserControl>

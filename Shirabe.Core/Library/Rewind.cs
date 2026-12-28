@@ -37,6 +37,9 @@ public sealed record RewindDiscoveries(
     IReadOnlyList<RewindItem> Songs,
     IReadOnlyList<RewindItem> Artists);
 
+/// <summary>The first and last day something was played in the period, and on how many days.</summary>
+public sealed record RewindSpan(DateOnly First, DateOnly Last, int Days);
+
 /// <summary>The month or year before.</summary>
 public sealed record RewindPrevious(int Plays, TimeSpan Listened);
 
@@ -75,7 +78,11 @@ public sealed record Rewind(
     RewindSession? LongestSession,
     RewindDiscoveries? Discoveries,
     RewindPrevious? Previous,
-    RewindPersonality? Personality)
+    RewindPersonality? Personality,
+    int DaysPlayed,
+    RewindSpan? TopSongSpan,
+    RewindSpan? TopArtistSpan,
+    RewindSpan? TopAlbumSpan)
 {
     private const int Top = 10;
     private const int EnoughToJudge = 10;
@@ -112,12 +119,12 @@ public sealed record Rewind(
         var played = heard.Select(h =>
         {
             if (h.Track is not null && albumOf.TryGetValue(h.Track.RecordingId, out var album))
-                return (Key: album.Id.ToString(), Name: album.Title, album.Artist, album.ArtworkPath);
+                return (Key: album.Id.ToString(), Name: album.Title, album.Artist, album.ArtworkPath, Day: Day(h.Listen));
 
             var name = h.Track?.Album ?? h.Listen.Album;
             var artist = h.Track?.Artist ?? h.Listen.Artist;
             return (Key: string.IsNullOrWhiteSpace(name) ? "" : Key(artist, name), Name: name ?? "", Artist: artist,
-                h.Track?.ArtworkPath);
+                h.Track?.ArtworkPath, Day: Day(h.Listen));
         }).Where(a => a.Key.Length > 0);
 
         var timeline = new int[period.Month is { } month ? DateTime.DaysInMonth(period.Year, month) : 12];
@@ -131,7 +138,7 @@ public sealed record Rewind(
         var days = heard.GroupBy(h => Day(h.Listen)).OrderBy(g => g.Key).ToList();
         var busiest = days.MaxBy(g => g.Count()); // the first of equals
         var repeat = days
-            .Select(g => (g.Key, Song: Ranked(g.Select(Song))[0]))
+            .Select(g => (g.Key, Song: Ranked(g.Select(Song))[0].Item))
             .Where(d => d.Song.Plays > 1)
             .OrderByDescending(d => d.Song.Plays).FirstOrDefault();
 
@@ -145,8 +152,8 @@ public sealed record Rewind(
             discoveries = new RewindDiscoveries(
                 newSongs.Select(x => x.Key).Distinct().Count(),
                 newArtists.Select(x => x.Key).Distinct().Count(),
-                Ranked(newSongs),
-                Ranked(newArtists));
+                Items(Ranked(newSongs)),
+                Items(Ranked(newArtists)));
         }
 
         var earlier = period.Month is { } m
@@ -155,8 +162,11 @@ public sealed record Rewind(
         var previous = all.Where(h => earlier.Contains(h.Listen.StartedAt)).Select(h => h.Listen).ToList();
 
         var songCount = songs.Select(x => x.Key).Distinct().Count();
-        var topSongs = Ranked(songs);
-        var topArtists = Ranked(artists);
+        var rankedSongs = Ranked(songs);
+        var rankedArtists = Ranked(artists);
+        var rankedAlbums = Ranked(played);
+        var topSongs = Items(rankedSongs);
+        var topArtists = Items(rankedArtists);
 
         return new Rewind(
             heard.Count,
@@ -165,7 +175,7 @@ public sealed record Rewind(
             artists.Select(a => a.Key).Distinct().Count(),
             topSongs,
             topArtists,
-            Ranked(played),
+            Items(rankedAlbums),
             timeline,
             hours,
             Streak(days.Select(g => g.Key)),
@@ -174,23 +184,29 @@ public sealed record Rewind(
             Session(heard.Select(h => h.Listen)),
             discoveries,
             previous.Count == 0 ? null : new RewindPrevious(previous.Count, Total(previous)),
-            Judge(heard.Count, songCount, discoveries, topSongs, topArtists, hours));
+            Judge(heard.Count, songCount, discoveries, topSongs, topArtists, hours),
+            days.Count,
+            rankedSongs.Select(r => r.Span).FirstOrDefault(),
+            rankedArtists.Select(r => r.Span).FirstOrDefault(),
+            rankedAlbums.Select(r => r.Span).FirstOrDefault());
     }
 
-    private static (string Key, string Name, string? Artist, string? ArtworkPath) Song(
+    private static (string Key, string Name, string? Artist, string? ArtworkPath, DateOnly Day) Song(
         (Listen Listen, TrackSummary? Track) h) => (
         h.Track?.RecordingId.ToString() ?? Key(h.Listen.Artist, h.Listen.Title),
         h.Track?.Title ?? h.Listen.Title,
         h.Track?.Artist ?? h.Listen.Artist,
-        h.Track?.ArtworkPath);
+        h.Track?.ArtworkPath,
+        Day(h.Listen));
 
-    private static IEnumerable<(string Key, string Name, string? Artist, string? ArtworkPath)> ArtistsOf(
+    private static IEnumerable<(string Key, string Name, string? Artist, string? ArtworkPath, DateOnly Day)> ArtistsOf(
         (Listen Listen, TrackSummary? Track) h)
     {
         IEnumerable<string> names = h.Track is { Artists.Count: > 0 } track
             ? track.Artists.Select(a => a.Name).Distinct(StringComparer.OrdinalIgnoreCase)
             : string.IsNullOrWhiteSpace(h.Listen.Artist) ? [] : [h.Listen.Artist];
-        return names.Select(name => (name.ToUpperInvariant(), name, (string?)null, h.Track?.ArtworkPath));
+        return names.Select(name =>
+            (name.ToUpperInvariant(), name, (string?)null, h.Track?.ArtworkPath, Day(h.Listen)));
     }
 
     private static bool IsBefore(RewindPeriod period, DateTimeOffset at) =>
@@ -235,16 +251,21 @@ public sealed record Rewind(
     // Upper case on both sides of U+001F, which no name holds: equal keys are one song whatever the capitals.
     private static string Key(string? artist, string title) => $"{artist}\u001f{title}".ToUpperInvariant();
 
-    private static IReadOnlyList<RewindItem> Ranked(
-        IEnumerable<(string Key, string Name, string? Artist, string? ArtworkPath)> plays) =>
+    private static IReadOnlyList<(RewindItem Item, RewindSpan Span)> Ranked(
+        IEnumerable<(string Key, string Name, string? Artist, string? ArtworkPath, DateOnly Day)> plays) =>
     [
         .. plays.GroupBy(p => p.Key)
-            .Select(g => new RewindItem(g.First().Name, g.First().Artist, g.Count(),
-                g.Select(p => p.ArtworkPath).FirstOrDefault(path => path is not null)))
-            .OrderByDescending(i => i.Plays)
-            .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(g => (
+                Item: new RewindItem(g.First().Name, g.First().Artist, g.Count(),
+                    g.Select(p => p.ArtworkPath).FirstOrDefault(path => path is not null)),
+                Span: new RewindSpan(g.Min(p => p.Day), g.Max(p => p.Day), g.Select(p => p.Day).Distinct().Count())))
+            .OrderByDescending(r => r.Item.Plays)
+            .ThenBy(r => r.Item.Name, StringComparer.CurrentCultureIgnoreCase)
             .Take(Top)
     ];
+
+    private static IReadOnlyList<RewindItem> Items(IReadOnlyList<(RewindItem Item, RewindSpan Span)> ranked) =>
+        [.. ranked.Select(r => r.Item)];
 
     private static int Streak(IEnumerable<DateOnly> dates)
     {

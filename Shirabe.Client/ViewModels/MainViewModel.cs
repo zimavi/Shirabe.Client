@@ -117,7 +117,9 @@ public partial class MainViewModel : ViewModelBase
             };
             Immersive!.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(ImmersiveViewModel.IsOpen)) ShowSideLyrics();
+                if (e.PropertyName != nameof(ImmersiveViewModel.IsOpen)) return;
+                if (Immersive.IsOpen) Rewind?.CloseStoryCommand.Execute(null); // the slides would hide it
+                ShowSideLyrics();
             };
         }
 
@@ -206,7 +208,11 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsPlaylistsSelected));
     }
 
-    partial void OnCurrentPageChanged(ViewModelBase value) => MarkSidebar();
+    partial void OnCurrentPageChanged(ViewModelBase value)
+    {
+        if (value != Rewind) Rewind?.CloseStoryCommand.Execute(null); // the slides cover the whole window
+        MarkSidebar();
+    }
 
     private void OpenDialog(DialogViewModel dialog)
     {
@@ -417,6 +423,12 @@ public partial class MainViewModel : ViewModelBase
         if (Immersive is { IsOpen: true })
         {
             Immersive.Close();
+            return true;
+        }
+
+        if (Rewind is { Story: not null })
+        {
+            Rewind.CloseStoryCommand.Execute(null);
             return true;
         }
 

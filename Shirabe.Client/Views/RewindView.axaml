@@ -66,7 +66,7 @@
         <views:RewindCardView x:Name="Card" AutomationProperties.AccessibilityView="Raw" />
     </Canvas>
 
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <ScrollViewer x:Name="Page" HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding IsPageShown}">
         <StackPanel Margin="32,16,32,32" Spacing="16">
             <Button Classes="quiet" Content="{loc:T Common_Back}" Padding="14,8" Command="{Binding BackCommand}" />
 
@@ -75,6 +75,8 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasRecap}">
                     <ComboBox MinWidth="180" ItemsSource="{Binding Periods}" SelectedItem="{Binding Selected}"
                               AutomationProperties.Name="{loc:T Rewind_Period}" />
+                    <Button x:Name="PlayStory" Classes="accent" Content="{loc:T Rewind_PlayStory}"
+                            Command="{Binding PlayStoryCommand}" />
                     <Button Classes="quiet" Content="{loc:T Rewind_SaveImage}" Padding="14,8" Click="OnSaveClick" />
                 </StackPanel>
             </Grid>

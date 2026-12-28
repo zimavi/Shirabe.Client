@@ -81,6 +81,7 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
     // shortcut: reads the whole history and library on each visit; query by period when that gets noticeable
     public async Task LoadAsync()
     {
+        Story = null; // a visit starts on the page
         IsHistoryOff = !settings.KeepPlayHistory;
         try
         {

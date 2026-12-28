@@ -160,6 +160,18 @@ public class RewindTests
     }
 
     [Fact]
+    public void SaysWhenTheTopSongWasPlayed()
+    {
+        var song = Track("Song", "Artist");
+        Listen[] listens = [Of(song, At(3, 9)), Of(song, At(3, 2)), Of(song, At(3, 2))];
+
+        var rewind = Rewind.Build(March, listens, [song], []);
+
+        Assert.Equal(new RewindSpan(new DateOnly(2026, 3, 2), new DateOnly(2026, 3, 9), 2), rewind.TopSongSpan);
+        Assert.Equal(2, rewind.DaysPlayed);
+    }
+
+    [Fact]
     public void AnEmptyPeriodIsAllZeroes()
     {
         var rewind = Rewind.Build(March, [], [], []);

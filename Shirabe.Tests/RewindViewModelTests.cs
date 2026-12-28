@@ -93,6 +93,49 @@ public class RewindViewModelTests
     }
 
     [Fact]
+    public async Task SlidesAdvanceByThemselvesUntilTheLastAndCloseOnEscape()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        await Played(2026, 3);
+        var home = new HomeViewModel(library: _library, history: _history);
+        var shell = new MainViewModel(null, null, null, home: home, rewind: _rewind);
+        home.OpenRewindCommand.Execute(null);
+
+        _rewind.PlayStoryCommand.Execute(null);
+        var story = _rewind.Story!;
+        // Nothing about discoveries or the year before: there is nothing earlier than this one play.
+        Assert.DoesNotContain(story.Slides, s => s.Heading is "Songs new to you" or "Plays against the time before");
+        Assert.All(story.Slides, s => Assert.DoesNotContain("Rewind_", s.Heading + s.Big + s.Caption));
+
+        story.Tick(TimeSpan.FromSeconds(4));
+        Assert.Equal((0, 0.5), (story.Index, story.Segments[0].Fill));
+        story.IsPaused = true;
+        story.Tick(TimeSpan.FromSeconds(12));
+        Assert.Equal(0, story.Index);
+        story.IsPaused = false;
+        for (var i = 0; i < story.Slides.Count + 2; i++) story.Tick(TimeSpan.FromSeconds(8));
+        Assert.Equal(story.Slides.Count - 1, story.Index);
+        Assert.False(story.NextCommand.CanExecute(null));
+
+        Assert.True(shell.GoBack());
+        Assert.Null(_rewind.Story);
+        Assert.Same(_rewind, shell.CurrentPage);
+    }
+
+    [Fact]
+    public async Task SlidesStayPutWithReducedMotion()
+    {
+        _settings.ReduceMotion = true;
+        await Played(2026, 3);
+        await _rewind.LoadAsync();
+        _rewind.PlayStoryCommand.Execute(null);
+
+        _rewind.Story!.Tick(TimeSpan.FromMinutes(1));
+
+        Assert.Equal(0, _rewind.Story.Index);
+    }
+
+    [Fact]
     public void OpensFromTheStartPageAndLeadsBackThere()
     {
         SynchronizationContext.SetSynchronizationContext(null);
