@@ -851,6 +851,7 @@
   </data>
   <data name="Home_ViewAll" xml:space="preserve"><value>すべて表示</value>
         <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
+  <!-- Rewind -->
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>再生中の曲はありません</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
