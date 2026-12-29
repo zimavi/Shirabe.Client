@@ -153,11 +153,27 @@ internal sealed class FakePlaylistStore : IPlaylistStore
         return Task.FromResult(id);
     }
 
-    public Task<Guid> CreateSmartAsync(string name, SmartRules rules, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException();
+    /// <summary>The rules stored for each smart playlist.</summary>
+    public Dictionary<Guid, SmartRules> Rules { get; } = [];
 
-    public Task SetRulesAsync(Guid playlistId, SmartRules rules, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException();
+    public async Task<Guid> CreateSmartAsync(string name, SmartRules rules,
+        CancellationToken cancellationToken = default)
+    {
+        var id = await CreateAsync(name, null, cancellationToken);
+        Rules[id] = rules;
+        return id;
+    }
+
+    public Task SetRulesAsync(Guid playlistId, SmartRules rules, CancellationToken cancellationToken = default)
+    {
+        Fail();
+        Rules[playlistId] = rules;
+        Changed();
+        return Task.CompletedTask;
+    }
+
+    public Task<SmartPreview> PreviewAsync(Guid? playlistId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new SmartPreview([], _ => []));
 
     public Task SetChoiceAsync(Guid playlistId, Guid recordingId, SongChoice choice,
         CancellationToken cancellationToken = default) => throw new NotSupportedException();

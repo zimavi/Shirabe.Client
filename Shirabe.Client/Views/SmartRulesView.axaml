@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             x:Class="Shirabe.Client.Views.SmartRulesView"
+             x:DataType="vm:SmartRulesViewModel">
+    <!-- The rules part of the playlist dialog. -->
+    <StackPanel Spacing="10">
+        <WrapPanel IsVisible="{Binding CanUsePresets}" ItemSpacing="8" LineSpacing="8">
+            <TextBlock Text="{loc:T Smart_StartFrom}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <Button Classes="quiet" Padding="10,6" Content="{loc:T Smart_PresetAdded}"
+                    Command="{Binding RecentlyAddedCommand}" />
+            <Button Classes="quiet" Padding="10,6" Content="{loc:T Smart_PresetMostPlayed}"
+                    Command="{Binding MostPlayedCommand}" />
+            <Button Classes="quiet" Padding="10,6" Content="{loc:T Smart_PresetNeverPlayed}"
+                    Command="{Binding NeverPlayedCommand}" />
+        </WrapPanel>
+
+        <ComboBox SelectedIndex="{Binding MatchIndex}" IsVisible="{Binding HasSeveralGroups}">
+            <ComboBoxItem Content="{loc:T Smart_MatchGroupsAll}" />
+            <ComboBoxItem Content="{loc:T Smart_MatchGroupsAny}" />
+        </ComboBox>
+
+        <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SmartGroupViewModel">
+                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource RadiusMedium}" Padding="12" Margin="0,0,0,8">
+                        <StackPanel Spacing="8">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Classes="quiet" Padding="10,6"
+                                        Content="{loc:T Smart_RemoveGroup}" Command="{Binding RemoveCommand}" />
+                                <ComboBox SelectedIndex="{Binding MatchIndex}" HorizontalAlignment="Left">
+                                    <ComboBoxItem Content="{loc:T Smart_MatchAll}" />
+                                    <ComboBoxItem Content="{loc:T Smart_MatchAny}" />
+                                </ComboBox>
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Rules}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SmartRuleViewModel">
+                                        <StackPanel Spacing="4" Margin="0,0,0,8">
+                                            <Grid ColumnDefinitions="200,160,*,Auto" ColumnSpacing="8">
+                                                <ComboBox Grid.Column="0" HorizontalAlignment="Stretch"
+                                                          ItemsSource="{Binding Subjects}"
+                                                          SelectedItem="{Binding SelectedSubject}"
+                                                          AutomationProperties.Name="{loc:T Smart_Subject}" />
+                                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                                                          ItemsSource="{Binding Operators}"
+                                                          SelectedItem="{Binding SelectedOperator}"
+                                                          AutomationProperties.Name="{loc:T Smart_Condition}" />
+                                                <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="8"
+                                                      IsVisible="{Binding IsText}">
+                                                    <TextBox Grid.Column="0" Text="{Binding Value}"
+                                                             PlaceholderText="{Binding Placeholder}"
+                                                             AutomationProperties.Name="{loc:T Smart_Value}" />
+                                                    <TextBox Grid.Column="1" Width="90" Text="{Binding SecondValue}"
+                                                             PlaceholderText="{Binding Placeholder}"
+                                                             IsVisible="{Binding ShowSecond}"
+                                                             AutomationProperties.Name="{loc:T Smart_SecondValue}" />
+                                                </Grid>
+                                                <ComboBox Grid.Column="2" SelectedIndex="{Binding BoolIndex}"
+                                                          IsVisible="{Binding IsBool}"
+                                                          AutomationProperties.Name="{loc:T Smart_Value}">
+                                                    <ComboBoxItem Content="{loc:T Smart_Yes}" />
+                                                    <ComboBoxItem Content="{loc:T Smart_No}" />
+                                                </ComboBox>
+                                                <Button Grid.Column="3" Classes="quiet" Padding="10,6"
+                                                        Content="✕" Command="{Binding RemoveCommand}"
+                                                        ToolTip.Tip="{loc:T Smart_RemoveRule}"
+                                                        AutomationProperties.Name="{loc:T Smart_RemoveRule}" />
+                                            </Grid>
+                                            <TextBlock Text="{loc:T Smart_Ignored}" FontSize="12"
+                                                       Foreground="IndianRed" IsVisible="{Binding IsBroken}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="quiet" Padding="10,6" Content="{loc:T Smart_AddRule}"
+                                    Command="{Binding AddRuleCommand}" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Classes="quiet" Padding="10,6" Content="{loc:T Smart_AddGroup}" Command="{Binding AddGroupCommand}" />
+
+        <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <TextBlock Text="{loc:T Smart_SortBy}" VerticalAlignment="Center" />
+            <ComboBox MinWidth="150" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
+                      AutomationProperties.Name="{loc:T Smart_SortBy}" />
+            <CheckBox Content="{loc:T Smart_Descending}" IsChecked="{Binding Descending}"
+                      IsVisible="{Binding CanSortDescending}" />
+            <TextBlock Text="{loc:T Smart_Limit}" VerticalAlignment="Center" Margin="12,0,0,0" />
+            <ComboBox MinWidth="110" ItemsSource="{Binding Limits}" SelectedIndex="{Binding LimitIndex}"
+                      AutomationProperties.Name="{loc:T Smart_Limit}" />
+            <TextBox Width="80" Text="{Binding LimitText}" IsVisible="{Binding HasLimit}"
+                     AutomationProperties.Name="{loc:T Smart_Limit}" />
+        </WrapPanel>
+
+        <TextBlock Text="{Binding PreviewText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+    </StackPanel>
+</UserControl>

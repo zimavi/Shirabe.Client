@@ -17,6 +17,25 @@ public sealed partial class LocalLibrary
         IReadOnlyList<FieldDefinition> Definitions,
         ILookup<Guid, SmartPlaylistChoice> Choices);
 
+    public async Task<SmartPreview> PreviewAsync(Guid? playlistId, CancellationToken cancellationToken = default)
+    {
+        await using var db = new LibraryDbContext(_options);
+        var library = await LoadSmartLibraryAsync(db, cancellationToken);
+        return new SmartPreview(library.Definitions, rules =>
+            [.. Select(rules, playlistId, library).Select(s => s.Track)]);
+    }
+
+    private static IReadOnlyList<SmartSong> Select(SmartRules rules, Guid? playlistId, SmartLibrary library)
+    {
+        var choices = playlistId is { } id
+            ? library.Choices[id].OrderBy(c => c.ChosenUtcTicks).ThenBy(c => c.Id).ToList()
+            : [];
+        return SmartPlaylist.Songs(rules, library.Songs, library.Definitions,
+            [.. choices.Where(c => c.IsPinned).Select(c => c.RecordingId)],
+            choices.Where(c => !c.IsPinned).Select(c => c.RecordingId).ToHashSet(),
+            DateTimeOffset.Now, playlistId?.GetHashCode() ?? 0);
+    }
+
     private async Task<SmartLibrary> LoadSmartLibraryAsync(LibraryDbContext db, CancellationToken cancellationToken)
     {
         var documents = await ResolveDocumentsAsync(db, cancellationToken);
@@ -72,8 +91,7 @@ public sealed partial class LocalLibrary
             ? []
             :
             [
-                .. SmartPlaylist.Songs(rules, library.Songs, library.Definitions, pinned, excluded,
-                        DateTimeOffset.Now, playlist.Id.GetHashCode())
+                .. Select(rules, playlist.Id, library)
                     .Select(s => new PlaylistEntrySummary(s.Track.RecordingId, s.Track, s.IsAvailable)),
             ];
 

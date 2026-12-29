@@ -5,6 +5,7 @@ using Shirabe.Client.Converters;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Core.Library;
+using Shirabe.Core.Playlists;
 
 namespace Shirabe.Client.ViewModels;
 
@@ -256,9 +257,17 @@ public partial class PlaylistsViewModel : SongPageViewModel
     }
 
     [RelayCommand]
-    private void New()
+    private void New() => ShowNewEditor(null);
+
+    [RelayCommand]
+    private async Task NewSmartAsync()
     {
-        var editor = new PlaylistEditorViewModel(store, filePicker: filePicker);
+        if (await RulesEditorAsync(null, null) is { } rules) ShowNewEditor(rules);
+    }
+
+    private void ShowNewEditor(SmartRulesViewModel? smart)
+    {
+        var editor = new PlaylistEditorViewModel(store, filePicker: filePicker, smart: smart);
         editor.Saved += async (_, id) =>
         {
             SearchText = null;
@@ -270,13 +279,25 @@ public partial class PlaylistsViewModel : SongPageViewModel
     }
 
     [RelayCommand]
-    private void Edit()
+    private async Task EditAsync()
     {
-        if (OpenSummary is not { } playlist) return;
+        if (OpenPlaylist is not { Summary: var playlist } open) return;
 
-        var editor = new PlaylistEditorViewModel(store, playlist, filePicker: filePicker);
+        // Rules written by a newer version cannot be read; saving over them would lose them, so only the rest is edited.
+        SmartRulesViewModel? smart = null;
+        if (open.Rules is { } rules && (smart = await RulesEditorAsync(playlist.Id, rules)) is null) return;
+
+        var editor = new PlaylistEditorViewModel(store, playlist, filePicker: filePicker, smart: smart);
         editor.Saved += async (_, _) => await LoadAsync();
         EditorRequested?.Invoke(this, editor);
+    }
+
+    private async Task<SmartRulesViewModel?> RulesEditorAsync(Guid? playlistId, SmartRules? rules)
+    {
+        SmartRulesViewModel? editor = null;
+        await TryChangeAsync(async () =>
+            editor = new SmartRulesViewModel(await store.PreviewAsync(playlistId), rules));
+        return editor;
     }
 
     [RelayCommand]

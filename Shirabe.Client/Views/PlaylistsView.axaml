@@ -23,6 +23,8 @@
                              AutomationProperties.Name="{loc:T Playlists_Search}" />
                     <Button Classes="quiet" Content="{loc:T Playlists_Import}" Padding="14,8"
                             IsVisible="{Binding CanUseFiles}" Command="{Binding ImportCommand}" />
+                    <Button Classes="quiet" Content="{loc:T Smart_New}" Padding="14,8"
+                            Command="{Binding NewSmartCommand}" />
                     <Button Classes="accent" Content="{loc:T Playlists_New}" Command="{Binding NewCommand}" />
                 </StackPanel>
             </Grid>

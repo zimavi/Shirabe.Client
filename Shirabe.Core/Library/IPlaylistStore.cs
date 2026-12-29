@@ -1,4 +1,5 @@
 using Shirabe.Core.Playlists;
+using Shirabe.Metadata;
 
 namespace Shirabe.Core.Library;
 
@@ -36,6 +37,12 @@ public interface IPlaylistStore
     /// <exception cref="InvalidOperationException">There is no such smart playlist, or the song is not in the library.</exception>
     Task SetChoiceAsync(Guid playlistId, Guid recordingId, SongChoice choice,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// What rules would give, for an editor to show as they are typed. The library is read once, here.
+    /// </summary>
+    /// <param name="playlistId">The smart playlist being edited, whose pins and exclusions count; null for a new one.</param>
+    Task<SmartPreview> PreviewAsync(Guid? playlistId, CancellationToken cancellationToken = default);
 
     /// <summary>Renames a playlist and replaces its description; a blank description removes it.</summary>
     /// <exception cref="ArgumentException">The name is empty, or the name or description is too long.</exception>
@@ -87,6 +94,12 @@ public sealed record PlaylistSummary(
     TimeSpan Duration,
     bool HasCustomCover = false,
     bool IsSmart = false);
+
+/// <param name="Definitions">The custom fields rules can test.</param>
+/// <param name="Songs">The songs some rules select, in their order.</param>
+public sealed record SmartPreview(
+    IReadOnlyList<FieldDefinition> Definitions,
+    Func<SmartRules, IReadOnlyList<TrackSummary>> Songs);
 
 public enum SongChoice { None, Pinned, Excluded }
 
