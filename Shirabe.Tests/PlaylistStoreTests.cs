@@ -130,6 +130,21 @@ public class PlaylistStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task A_smart_playlist_is_exported_with_the_songs_it_shows_in_their_order()
+    {
+        var id = await _library.CreateSmartAsync("All", new SmartRules(true, []), Ct);
+        await _library.SetChoiceAsync(id, _second, SongChoice.Pinned, Ct);
+        await _library.SetChoiceAsync(id, _first, SongChoice.Excluded, Ct);
+        var file = Path.Combine(_music, "all.m3u8");
+
+        var export = await _library.ExportAsync(id, file, Ct);
+
+        Assert.Equal((2, 0), (export.Exported, export.Skipped.Count));
+        Assert.Equal(["a2.flac", "b1.flac"], M3u.Parse(await File.ReadAllTextAsync(file, Ct)).Entries
+            .Select(e => e.Location));
+    }
+
+    [Fact]
     public async Task Playlists_are_listed_by_name_and_names_may_repeat()
     {
         await _library.CreateAsync("beta", [_first], Ct);

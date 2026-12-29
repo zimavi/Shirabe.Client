@@ -323,9 +323,22 @@ public partial class PlaylistsViewModel : SongPageViewModel
         if (await RulesEditorAsync(null, null) is { } rules) ShowNewEditor(rules);
     }
 
-    private void ShowNewEditor(SmartRulesViewModel? smart)
+    private void ShowNewEditor(SmartRulesViewModel? smart) =>
+        ShowAndOpen(new PlaylistEditorViewModel(store, filePicker: filePicker, smart: smart));
+
+    /// <summary>Starts an ordinary playlist holding the songs the open smart playlist has now.</summary>
+    [RelayCommand]
+    private void SaveAsPlaylist()
     {
-        var editor = new PlaylistEditorViewModel(store, filePicker: filePicker, smart: smart);
+        if (!IsSmart || OpenPlaylist is not { Entries.Count: > 0 } open) return;
+
+        ShowAndOpen(new PlaylistEditorViewModel(store, songs: [.. open.Entries.Select(e => e.Track.RecordingId)],
+            filePicker: filePicker, copyOf: open.Summary));
+    }
+
+    // The new playlist is opened once it is saved.
+    private void ShowAndOpen(PlaylistEditorViewModel editor)
+    {
         editor.Saved += async (_, id) =>
         {
             SearchText = null;

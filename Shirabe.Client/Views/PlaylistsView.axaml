@@ -159,6 +159,9 @@
                                         Command="{Binding ShuffleCommand}" CommandParameter="{Binding OpenSummary}" />
                                 <Button Classes="quiet" Content="{Binding ExcludedText}" Padding="16,8" Margin="0,0,8,0"
                                         IsVisible="{Binding HasExcluded}" Command="{Binding ShowExcludedCommand}" />
+                                <Button Classes="quiet" Content="{loc:T Smart_SaveAsPlaylist}" Padding="16,8"
+                                        Margin="0,0,8,0" IsVisible="{Binding IsSmart}"
+                                        IsEnabled="{Binding !IsOpenEmpty}" Command="{Binding SaveAsPlaylistCommand}" />
                                 <Button Classes="quiet" Content="{loc:T Playlists_Edit}" Padding="16,8" Margin="0,0,8,0"
                                         Command="{Binding EditCommand}" />
                                 <Button Classes="quiet" Content="{loc:T Playlists_Export}" Padding="16,8" Margin="0,0,8,0"

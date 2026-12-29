@@ -82,6 +82,23 @@ public class PlaylistsViewModelTests
     }
 
     [Fact]
+    public async Task A_smart_playlist_is_saved_as_an_ordinary_one_which_then_opens()
+    {
+        var song = new TrackSummary(Guid.NewGuid(), "One", null, null, null, "file:///one.mp3");
+        var id = _store.Add("Unheard", song);
+        _store.Rules[id] = new SmartRules(true, []);
+        await _viewModel.ShowAsync(id);
+
+        _viewModel.SaveAsPlaylistCommand.Execute(null);
+        Assert.Equal("Unheard", _editor!.Name);
+        await _editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.NotEqual(id, _viewModel.OpenSummary!.Id);
+        Assert.False(_viewModel.IsSmart);
+        Assert.Equal(song.RecordingId, Assert.Single(_viewModel.OpenRows).Entry.Track.RecordingId);
+    }
+
+    [Fact]
     public async Task Search_filters_by_name_and_says_when_nothing_matches()
     {
         _store.Add("Evening");

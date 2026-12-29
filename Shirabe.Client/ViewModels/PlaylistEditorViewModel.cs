@@ -30,8 +30,10 @@ public partial class PlaylistEditorViewModel : DialogViewModel
     /// <param name="songs">What a new playlist holds from the start.</param>
     /// <param name="filePicker">Null: no picture can be chosen.</param>
     /// <param name="smart">The rules, for a smart playlist; null for an ordinary one.</param>
+    /// <param name="copyOf">A new playlist starts with this one's name, description and chosen cover.</param>
     public PlaylistEditorViewModel(IPlaylistStore store, PlaylistSummary? playlist = null,
-        IReadOnlyList<Guid>? songs = null, IFilePicker? filePicker = null, SmartRulesViewModel? smart = null)
+        IReadOnlyList<Guid>? songs = null, IFilePicker? filePicker = null, SmartRulesViewModel? smart = null,
+        PlaylistSummary? copyOf = null)
     {
         Smart = smart;
         _store = store;
@@ -40,6 +42,13 @@ public partial class PlaylistEditorViewModel : DialogViewModel
         _filePicker = filePicker;
         Name = playlist?.Name ?? "";
         Description = playlist?.Description;
+        if (copyOf is not null)
+        {
+            Name = copyOf.Name;
+            Description = copyOf.Description;
+            if (copyOf.HasCustomCover) _chosenPicture = copyOf.ArtworkPath;
+        }
+
         if (smart is not null)
             smart.PresetChosen += (_, name) =>
             {

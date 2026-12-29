@@ -1754,4 +1754,6 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Title of the dialog listing them.</comment></data>
     <data name="Smart_AllowAgain" xml:space="preserve"><value>Allow again</value>
         <comment>Button beside an excluded song.</comment></data>
+    <data name="Smart_SaveAsPlaylist" xml:space="preserve"><value>Save as playlist</value>
+        <comment>Button on a smart playlist: copies its current songs into an ordinary playlist.</comment></data>
 </root>
