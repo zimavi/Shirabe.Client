@@ -16,6 +16,15 @@ public sealed record RewindChoice(RewindPeriod Period, string Name)
 /// <summary>One bar of a chart. <paramref name="Description"/> is what a screen reader and the tooltip say.</summary>
 public sealed record RewindBar(string Label, string Description, int Value, double Height);
 
+/// <param name="Level">0 for no plays, else 1 to 4 by how close it comes to the most played hour.</param>
+public sealed record RewindCell(string Description, int Level)
+{
+    /// <summary>How solid the accent colour is over the empty square.</summary>
+    public double Strength => Level switch { 0 => 0, 1 => 0.3, 2 => 0.5, 3 => 0.75, _ => 1 };
+}
+
+public sealed record RewindWeekRow(string Day, IReadOnlyList<RewindCell> Hours);
+
 /// <summary>The recap of what was listened to in a month or a year.</summary>
 public partial class RewindViewModel(ILibrary library, IPlayHistory history, AppSettings settings,
     IFilePicker? picker = null, IFolderPicker? folderPicker = null) : ViewModelBase
@@ -41,6 +50,7 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRecap), nameof(ListenedText), nameof(TimelineBars), nameof(HourBars),
+        nameof(WeekRows),
         nameof(IsByDay), nameof(Highlights), nameof(PersonalityName), nameof(PersonalityText),
         nameof(HasDiscoveries), nameof(NewSongs), nameof(NewArtists))]
     public partial Rewind? Recap { get; private set; }
@@ -100,6 +110,36 @@ public partial class RewindViewModel(ILibrary library, IPlayHistory history, App
             return Bars(Recap.Timeline, i => IsByDay ? $"{i + 1}" : months[i]);
         }
     }
+
+    public IReadOnlyList<RewindWeekRow> WeekRows
+    {
+        get
+        {
+            if (Recap is not { } recap) return [];
+
+            var format = Loc.Instance.InUse.DateTimeFormat;
+            var most = Math.Max(1, recap.WeekHours.Max());
+            return
+            [
+                .. Enumerable.Range(0, 7).Select(row =>
+                {
+                    var day = ((int)format.FirstDayOfWeek + row) % 7;
+                    return new RewindWeekRow(format.AbbreviatedDayNames[day],
+                    [
+                        .. Enumerable.Range(0, 24).Select(hour =>
+                        {
+                            var plays = recap.WeekHours[day * 24 + hour];
+                            return new RewindCell(
+                                Loc.Get("Rewind_HourCell", format.DayNames[day], hour, plays),
+                                (4 * plays + most - 1) / most);
+                        }),
+                    ]);
+                }),
+            ];
+        }
+    }
+
+    public IReadOnlyList<int> HourLabels { get; } = [.. Enumerable.Range(0, 24)];
 
     public IReadOnlyList<RewindBar> HourBars => Recap is null ? [] : Bars(Recap.Hours, i => $"{i}");
 

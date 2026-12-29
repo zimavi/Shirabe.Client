@@ -899,6 +899,14 @@
         <comment>Heading of a bar chart.</comment></data>
     <data name="Rewind_ByHour" xml:space="preserve"><value>Plays by hour of the day</value>
         <comment>Heading of a bar chart.</comment></data>
+    <data name="Rewind_ByWeekHour" xml:space="preserve"><value>Plays by weekday and hour</value>
+        <comment>Heading of a grid of squares, one per hour of each weekday.</comment></data>
+    <data name="Rewind_HourCell" xml:space="preserve"><value>{0}, {1}:00. Plays: {2}</value>
+        <comment>Tooltip of a square in that grid. {0} is the weekday, {1} the hour from 0 to 23, {2} the number of plays.</comment></data>
+    <data name="Rewind_Less" xml:space="preserve"><value>Less</value>
+        <comment>Left end of the colour key of that grid, before the faintest square.</comment></data>
+    <data name="Rewind_More" xml:space="preserve"><value>More</value>
+        <comment>Right end of the colour key of that grid, after the strongest square.</comment></data>
     <data name="Rewind_Empty" xml:space="preserve"><value>Nothing to show yet. Songs you listen to will appear here.</value>
         <comment>Shown when the listening history is empty.</comment></data>
     <data name="Rewind_HistoryOff" xml:space="preserve"><value>Listening history is off, so new plays are not counted.</value>

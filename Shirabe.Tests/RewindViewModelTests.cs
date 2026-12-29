@@ -110,6 +110,21 @@ public class RewindViewModelTests
         Assert.False(_rewind.HasDiscoveries); // the same song all along
     }
 
+    [Fact]
+    public async Task LaysTheHoursOutByWeekdayAndShadesThemAgainstTheMostPlayed()
+    {
+        await Played(2026, 3);
+        await _rewind.LoadAsync();
+
+        var rows = _rewind.WeekRows;
+
+        Assert.Equal(7, rows.Count);
+        Assert.All(rows, row => Assert.Equal(24, row.Hours.Count));
+        var played = Assert.Single(rows.SelectMany(row => row.Hours), cell => cell.Level > 0);
+        Assert.Equal(4, played.Level);
+        Assert.EndsWith("Plays: 1", played.Description);
+    }
+
     private sealed class Picker : IFilePicker
     {
         public string? Path { get; set; }
