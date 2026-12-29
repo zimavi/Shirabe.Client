@@ -100,6 +100,26 @@ public partial class PlaylistActions : ViewModelBase
         });
     }
 
+    /// <summary>Pins songs to a smart playlist, in the order given.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task PinAsync(PlaylistAddition? addition)
+    {
+        if (addition is null) return;
+
+        var (playlist, tracks) = addition;
+        try
+        {
+            foreach (var track in tracks)
+                await _store.SetChoiceAsync(playlist.Id, track.RecordingId, SongChoice.Pinned);
+        }
+        catch (Exception ex)
+        {
+            _notifications.Show(playlist.Name, Loc.Get("Playlists_ChangeFailed", ex.Message));
+        }
+
+        Added?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Asks for a name and creates a playlist holding these songs.</summary>
     [RelayCommand]
     private void New(IReadOnlyList<TrackSummary>? tracks)

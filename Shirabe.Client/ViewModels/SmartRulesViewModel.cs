@@ -133,7 +133,9 @@ public partial class SmartRulesViewModel : ViewModelBase
 
     [RelayCommand]
     private void MostPlayed() =>
-        Preset("Smart_PresetMostPlayed", new SmartRules(true, [], SmartSort.PlayCount, true, 25));
+        Preset("Smart_PresetMostPlayed", new SmartRules(true,
+            [new SmartRuleGroup(true, [new SmartRule(RuleField.PlayCount, RuleOperator.More, "0")])],
+            SmartSort.PlayCount, true, 25));
 
     [RelayCommand]
     private void NeverPlayed() => Preset("Smart_PresetNeverPlayed", new SmartRules(true,

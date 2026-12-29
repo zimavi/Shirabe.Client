@@ -54,6 +54,34 @@ public class PlaylistsViewModelTests
     }
 
     [Fact]
+    public async Task Songs_are_pinned_excluded_and_allowed_again()
+    {
+        var song = new TrackSummary(Guid.NewGuid(), "One", null, null, null, "file:///one.mp3");
+        var id = _store.Add("All", song);
+        _store.Rules[id] = new SmartRules(true, []);
+        DialogViewModel? dialog = null;
+        _viewModel.DialogRequested += (_, requested) => dialog = requested;
+        await _viewModel.ShowAsync(id);
+
+        await _viewModel.TogglePinCommand.ExecuteAsync(_viewModel.OpenRows[0]);
+        Assert.True(_viewModel.OpenRows[0].IsPinned);
+        await _viewModel.TogglePinCommand.ExecuteAsync(_viewModel.OpenRows[0]);
+        Assert.False(_viewModel.OpenRows[0].IsPinned);
+
+        await _viewModel.ExcludeCommand.ExecuteAsync(_viewModel.OpenRows[0]);
+        Assert.True(_viewModel.HasExcluded);
+        _viewModel.ShowExcludedCommand.Execute(null);
+        var excluded = Assert.IsType<ExcludedSongsViewModel>(dialog);
+        var closed = false;
+        excluded.Closed += (_, _) => closed = true;
+        await excluded.AllowAgainCommand.ExecuteAsync(excluded.Songs[0]);
+
+        Assert.True(closed); // nothing is left to show
+        Assert.False(_viewModel.HasExcluded);
+        Assert.Equal((id, song.RecordingId, SongChoice.None), _store.Choices[^1]);
+    }
+
+    [Fact]
     public async Task Search_filters_by_name_and_says_when_nothing_matches()
     {
         _store.Add("Evening");

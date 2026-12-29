@@ -13,8 +13,11 @@ namespace Shirabe.Client.ViewModels;
 public sealed record PlaylistRow(IReadOnlyList<PlaylistSummary> Playlists);
 
 /// <summary>An entry of the open playlist, as its row shows it.</summary>
-public sealed partial class PlaylistEntryRow(PlaylistEntrySummary entry) : ObservableObject
+public sealed partial class PlaylistEntryRow(PlaylistEntrySummary entry, bool isPinned = false) : ObservableObject
 {
+    /// <summary>Pinned to the open smart playlist.</summary>
+    public bool IsPinned => isPinned;
+
     public PlaylistEntrySummary Entry => entry;
 
     /// <summary>The player has this song loaded.</summary>
@@ -83,7 +86,7 @@ public partial class PlaylistsViewModel : SongPageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPlaylistOpen), nameof(OpenSummary), nameof(OpenDetails), nameof(BackText),
-        nameof(IsOpenEmpty), nameof(CanPlayOpen), nameof(DeleteQuestion), nameof(IsSmart), nameof(OpenEmptyText))]
+        nameof(IsOpenEmpty), nameof(CanPlayOpen), nameof(DeleteQuestion), nameof(IsSmart), nameof(OpenEmptyText), nameof(HasExcluded), nameof(ExcludedText))]
     public partial PlaylistDetails? OpenPlaylist { get; private set; }
 
     [ObservableProperty] public partial IReadOnlyList<PlaylistEntryRow> OpenRows { get; private set; } = [];
@@ -111,6 +114,39 @@ public partial class PlaylistsViewModel : SongPageViewModel
 
     /// <summary>The open playlist is filled by rules: its songs cannot be moved or taken out by hand.</summary>
     public bool IsSmart => OpenSummary?.IsSmart == true;
+
+    public bool HasExcluded => OpenPlaylist is { Excluded.Count: > 0 };
+
+    public string ExcludedText => Loc.Get("Smart_ExcludedCount", OpenPlaylist?.Excluded.Count ?? 0);
+
+    /// <summary>The shell shows this dialog, as it does the editor.</summary>
+    public event EventHandler<DialogViewModel>? DialogRequested;
+
+    [RelayCommand]
+    private Task TogglePinAsync(PlaylistEntryRow? row) =>
+        row is null ? Task.CompletedTask : ChooseAsync(row, row.IsPinned ? SongChoice.None : SongChoice.Pinned);
+
+    [RelayCommand]
+    private Task ExcludeAsync(PlaylistEntryRow? row) =>
+        row is null ? Task.CompletedTask : ChooseAsync(row, SongChoice.Excluded);
+
+    private async Task ChooseAsync(PlaylistEntryRow row, SongChoice choice)
+    {
+        if (!IsSmart || OpenSummary is not { Id: var id }) return;
+
+        if (await TryChangeAsync(() => store.SetChoiceAsync(id, row.Entry.Track.RecordingId, choice)))
+            await LoadAsync();
+    }
+
+    [RelayCommand]
+    private void ShowExcluded()
+    {
+        if (OpenPlaylist is not { Excluded.Count: > 0 } playlist) return;
+
+        var dialog = new ExcludedSongsViewModel(store, playlist.Summary.Id, playlist.Excluded);
+        dialog.Changed += async (_, _) => await LoadAsync();
+        DialogRequested?.Invoke(this, dialog);
+    }
 
     public string OpenEmptyText => Loc.Get(!IsSmart ? "Playlists_NoSongs"
         : OpenPlaylist?.Rules is null ? "Smart_NewerRules"
@@ -224,7 +260,9 @@ public partial class PlaylistsViewModel : SongPageViewModel
     {
         if (oldValue?.Summary.Id != newValue?.Summary.Id) IsConfirmingDelete = false;
         var selected = SelectedRow?.Entry.EntryId; // before the list lets go of it with the old rows
-        OpenRows = newValue is null ? [] : [.. newValue.Entries.Select(e => new PlaylistEntryRow(e))];
+        OpenRows = newValue is null ? [] : [
+            .. newValue.Entries.Select(e => new PlaylistEntryRow(e, newValue.Pinned.Contains(e.Track.RecordingId))),
+        ];
         SelectedRow = OpenRows.FirstOrDefault(r => r.Entry.EntryId == selected);
         MarkCurrent();
     }

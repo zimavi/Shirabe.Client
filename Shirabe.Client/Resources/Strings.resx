@@ -1738,4 +1738,20 @@ May your year be filled with great music and even greater memories.</value>
         <comment>On an opened smart playlist with nothing in it.</comment></data>
     <data name="Smart_NewerRules" xml:space="preserve"><value>These rules were made by a newer version of Shirabe.</value>
         <comment>On an opened smart playlist whose rules cannot be read.</comment></data>
+    <data name="Smart_PinTo" xml:space="preserve"><value>Pin to smart playlist</value>
+        <comment>Song menu entry with the smart playlists under it.</comment></data>
+    <data name="Smart_Pin" xml:space="preserve"><value>Pin</value>
+        <comment>Song menu entry: keep this song at the top of this smart playlist.</comment></data>
+    <data name="Smart_Unpin" xml:space="preserve"><value>Unpin</value>
+        <comment>Song menu entry.</comment></data>
+    <data name="Smart_Exclude" xml:space="preserve"><value>Exclude from this playlist</value>
+        <comment>Song menu entry on a smart playlist.</comment></data>
+    <data name="Smart_Pinned" xml:space="preserve"><value>Pinned</value>
+        <comment>Tooltip and screen reader name of the pin beside a song.</comment></data>
+    <data name="Smart_ExcludedCount" xml:space="preserve"><value>Excluded: {0}</value>
+        <comment>Button on a smart playlist. {0} is the number of songs.</comment></data>
+    <data name="Smart_ExcludedTitle" xml:space="preserve"><value>Excluded songs</value>
+        <comment>Title of the dialog listing them.</comment></data>
+    <data name="Smart_AllowAgain" xml:space="preserve"><value>Allow again</value>
+        <comment>Button beside an excluded song.</comment></data>
 </root>

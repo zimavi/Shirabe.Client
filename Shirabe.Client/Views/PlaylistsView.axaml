@@ -157,6 +157,8 @@
                                 <Button Classes="quiet" Content="{loc:T Playlists_Shuffle}" Padding="16,8" Margin="0,0,8,0"
                                         IsEnabled="{Binding CanPlayOpen}"
                                         Command="{Binding ShuffleCommand}" CommandParameter="{Binding OpenSummary}" />
+                                <Button Classes="quiet" Content="{Binding ExcludedText}" Padding="16,8" Margin="0,0,8,0"
+                                        IsVisible="{Binding HasExcluded}" Command="{Binding ShowExcludedCommand}" />
                                 <Button Classes="quiet" Content="{loc:T Playlists_Edit}" Padding="16,8" Margin="0,0,8,0"
                                         Command="{Binding EditCommand}" />
                                 <Button Classes="quiet" Content="{loc:T Playlists_Export}" Padding="16,8" Margin="0,0,8,0"
@@ -201,6 +203,7 @@
                             <MenuItem x:Name="EntryAddToQueue" Header="{loc:T Songs_AddToQueue}"
                                       Click="OnEntryAddToQueueClick" />
                             <MenuItem x:Name="EntryAddToPlaylist" Header="{loc:T Playlists_AddTo}" />
+                            <MenuItem x:Name="EntryPinTo" Header="{loc:T Smart_PinTo}" />
                             <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
                             <Separator x:Name="EntryOrderSeparator" />
                             <MenuItem x:Name="EntryMoveUp" Header="{loc:T Common_MoveUp}" InputGesture="Alt+Up"
@@ -212,6 +215,10 @@
                             <MenuItem x:Name="EntryMoveToBottom" Header="{loc:T Playlists_MoveToBottom}"
                                       Click="OnEntryMoveToBottomClick" />
                             <Separator />
+                            <MenuItem x:Name="EntryPin" Header="{loc:T Smart_Pin}" Click="OnEntryPinClick" />
+                            <MenuItem x:Name="EntryUnpin" Header="{loc:T Smart_Unpin}" Click="OnEntryPinClick" />
+                            <MenuItem x:Name="EntryExclude" Header="{loc:T Smart_Exclude}"
+                                      Click="OnEntryExcludeClick" />
                             <MenuItem x:Name="EntryRemove" Header="{loc:T Playlists_RemoveSong}" Click="OnEntryRemoveClick" />
                             <MenuItem x:Name="EntryProperties" Header="{loc:T Songs_Properties}"
                                       Click="OnEntryPropertiesClick" />
@@ -233,8 +240,14 @@
                                     <PathIcon Data="{DynamicResource Icon.Play}" />
                                 </Button>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <TextBlock Classes="title" Text="{Binding Entry.Track.Title}"
-                                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <DockPanel>
+                                        <PathIcon DockPanel.Dock="Left" Data="{DynamicResource Icon.Pin}" Width="12"
+                                                  Height="12" Margin="0,0,6,0" IsVisible="{Binding IsPinned}"
+                                                  ToolTip.Tip="{loc:T Smart_Pinned}"
+                                                  AutomationProperties.Name="{loc:T Smart_Pinned}" />
+                                        <TextBlock Classes="title" Text="{Binding Entry.Track.Title}"
+                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
                                     <TextBlock Text="{loc:T Playlists_Unavailable}" FontSize="12"
                                                IsVisible="{Binding !Entry.IsAvailable}"
                                                TextTrimming="CharacterEllipsis" />

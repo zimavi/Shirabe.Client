@@ -62,11 +62,15 @@ public partial class PlaylistsView : UserControl
         var viewModel = DataContext as PlaylistsViewModel;
         EntryOrderSeparator.IsVisible = EntryMoveUp.IsVisible = EntryMoveDown.IsVisible = EntryMoveToTop.IsVisible =
             EntryMoveToBottom.IsVisible = EntryRemove.IsVisible = viewModel?.IsSmart != true;
+        EntryPin.IsVisible = viewModel?.IsSmart == true && !row.IsPinned;
+        EntryUnpin.IsVisible = viewModel?.IsSmart == true && row.IsPinned;
+        EntryExclude.IsVisible = viewModel?.IsSmart == true;
         ArtistMenu.Fill(GoToArtist, row.Entry.Track, viewModel?.ShowArtistCommand);
         PlaylistMenu.Fill(EntryAddToPlaylist, [row.Entry.Track], viewModel?.PlaylistActions);
+        PlaylistMenu.FillPins(EntryPinTo, [row.Entry.Track], viewModel?.PlaylistActions);
         // A song without a file can only be taken out.
         EntryPlay.IsEnabled = EntryPlayNext.IsEnabled = EntryAddToQueue.IsEnabled =
-            EntryAddToPlaylist.IsEnabled = GoToArtist.IsEnabled = EntryProperties.IsEnabled = row.Entry.IsAvailable;
+            EntryAddToPlaylist.IsEnabled = EntryPinTo.IsEnabled = GoToArtist.IsEnabled = EntryProperties.IsEnabled = row.Entry.IsAvailable;
 
         var index = viewModel?.IndexOf(row) ?? -1;
         EntryMoveUp.IsEnabled = EntryMoveToTop.IsEnabled = index > 0;
@@ -81,6 +85,12 @@ public partial class PlaylistsView : UserControl
 
     private void OnEntryAddToQueueClick(object? sender, RoutedEventArgs e) =>
         RunOnEntry(viewModel => viewModel.AddEntryToQueueCommand, row => row);
+
+    private void OnEntryPinClick(object? sender, RoutedEventArgs e) =>
+        RunOnEntry(viewModel => viewModel.TogglePinCommand, row => row);
+
+    private void OnEntryExcludeClick(object? sender, RoutedEventArgs e) =>
+        RunOnEntry(viewModel => viewModel.ExcludeCommand, row => row);
 
     private void OnEntryMoveUpClick(object? sender, RoutedEventArgs e) =>
         Move(viewModel => viewModel.MoveUpCommand.ExecuteAsync(_menuEntry));

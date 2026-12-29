@@ -191,8 +191,17 @@ internal sealed class FakePlaylistStore : IPlaylistStore
     public Task<SmartPreview> PreviewAsync(Guid? playlistId, CancellationToken cancellationToken = default) =>
         Task.FromResult(new SmartPreview([], _ => []));
 
+    /// <summary>Every choice made, in order.</summary>
+    public List<(Guid Playlist, Guid Song, SongChoice Choice)> Choices { get; } = [];
+
     public Task SetChoiceAsync(Guid playlistId, Guid recordingId, SongChoice choice,
-        CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        CancellationToken cancellationToken = default)
+    {
+        Fail();
+        Choices.Add((playlistId, recordingId, choice));
+        Changed();
+        return Task.CompletedTask;
+    }
 
     public Task UpdateAsync(Guid playlistId, string name, string? description,
         CancellationToken cancellationToken = default)
@@ -273,8 +282,13 @@ internal sealed class FakePlaylistStore : IPlaylistStore
                 duration, Covers.ContainsKey(id), Rules.ContainsKey(id)), entries)
         {
             Rules = Rules.GetValueOrDefault(id),
+            Pinned = [.. Latest(id, SongChoice.Pinned)],
+            Excluded = [.. Latest(id, SongChoice.Excluded).Select(song => Songs[song])],
         };
     }
+
+    private IEnumerable<Guid> Latest(Guid playlist, SongChoice choice) => Choices.Where(c => c.Playlist == playlist)
+        .GroupBy(c => c.Song).Where(g => g.Last().Choice == choice).Select(g => g.Key);
 
     private PlaylistEntrySummary Entry(Guid recordingId) => new(
         Guid.CreateVersion7(),
