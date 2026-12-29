@@ -119,7 +119,8 @@ public class SmartPlaylistTests
     public void Rules_survive_json_and_other_text_is_refused()
     {
         var rules = Rules(new SmartRule(RuleField.Year, RuleOperator.Between, "1990", "1999"))
-            with { Sort = SmartSort.Random, MaxCount = 25, MaxDuration = TimeSpan.FromHours(1) };
+            with
+        { Sort = SmartSort.Random, MaxCount = 25, MaxDuration = TimeSpan.FromHours(1) };
 
         Assert.Equal(rules.ToJson(), SmartRules.FromJson(rules.ToJson()).ToJson());
         Assert.Throws<InvalidDataException>(() => SmartRules.FromJson("{}"));
