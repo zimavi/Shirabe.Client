@@ -634,6 +634,9 @@ public partial class PlayerViewModel : ViewModelBase
     private void ToggleMiniPlayer() => IsMiniPlayerOpen = !IsMiniPlayerOpen;
 
     [RelayCommand]
+    private void ToggleDesktopLyrics() => IsDesktopLyricsOpen = !IsDesktopLyricsOpen;
+
+    [RelayCommand]
     private void ToggleQueue() => IsQueueOpen = !IsQueueOpen;
 
     [RelayCommand]

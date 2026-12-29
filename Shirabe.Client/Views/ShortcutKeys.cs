@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
@@ -14,6 +15,27 @@ internal static class ShortcutKeys
         e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift
         && e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown
             or Key.Enter;
+
+    /// <summary>
+    /// Shortcuts for a small window: before the focused control, except for the keys controls move around with.
+    /// </summary>
+    /// <param name="run">Whether the action was used up.</param>
+    public static void Listen(Window window, MainViewModel shell, Func<ShortcutAction, bool> run)
+    {
+        void Handle(KeyEventArgs e)
+        {
+            if (Find(e, shell) is { } action) e.Handled = run(action);
+        }
+
+        window.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (!IsNavigationKey(e) || e.Source is TopLevel) Handle(e);
+        }, RoutingStrategies.Tunnel);
+        window.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (IsNavigationKey(e)) Handle(e);
+        });
+    }
 
     /// <summary>The action of the press; null when it has none or the key belongs to the focused control.</summary>
     public static ShortcutAction? Find(KeyEventArgs e, MainViewModel shell)

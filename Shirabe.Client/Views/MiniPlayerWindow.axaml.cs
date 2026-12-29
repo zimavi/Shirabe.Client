@@ -29,30 +29,16 @@ public partial class MiniPlayerWindow : Window
         ApplyPin();
         RestorePosition();
 
-        // As in the main window: before the focused control, except for the keys controls move around with.
-        AddHandler(KeyDownEvent, (_, e) =>
-        {
-            if (!ShortcutKeys.IsNavigationKey(e) || e.Source is TopLevel) RunShortcut(e);
-        }, RoutingStrategies.Tunnel);
-        AddHandler(KeyDownEvent, (_, e) =>
-        {
-            if (ShortcutKeys.IsNavigationKey(e)) RunShortcut(e);
-        });
+        ShortcutKeys.Listen(this, shell, RunShortcut);
     }
 
-    private void RunShortcut(KeyEventArgs e)
+    private bool RunShortcut(ShortcutAction action)
     {
-        if (ShortcutKeys.Find(e, _shell) is not { } action) return;
+        if (action != ShortcutAction.MiniPlayer)
+            return CompactWindows.IsPlaybackShortcut(action) && _shell.Run(action);
 
-        if (action == ShortcutAction.MiniPlayer)
-        {
-            e.Handled = true;
-            Close(); // as with the X: the main window comes back if it is away
-        }
-        else if (CompactWindows.IsPlaybackShortcut(action))
-        {
-            e.Handled = _shell.Run(action);
-        }
+        Close(); // as with the X: the main window comes back if it is away
+        return true;
     }
 
     private void RestorePosition()

@@ -90,9 +90,11 @@ public sealed class CompactWindows
         if (!_isMainShown() && !_player.IsMiniPlayerOpen) _showMain();
     }
 
-    /// <summary>Opens and closes the compact player with its switch, and watches the main window.</summary>
-    public void Attach(Window main, Func<Window> createMini)
+    /// <summary>Opens and closes the small windows with their switches, and watches the main window.</summary>
+    public void Attach(Window main, Func<Window> createMini, Func<Window> createLyrics)
     {
+        Follow(nameof(PlayerViewModel.IsDesktopLyricsOpen), () => _player.IsDesktopLyricsOpen, createLyrics,
+            LyricsClosedByUser);
         Follow(nameof(PlayerViewModel.IsMiniPlayerOpen), () => _player.IsMiniPlayerOpen, createMini,
             () => _player.IsMiniPlayerOpen = false);
 

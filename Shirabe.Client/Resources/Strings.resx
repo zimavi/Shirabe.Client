@@ -1766,4 +1766,10 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Name of a switch in Settings.</comment></data>
     <data name="General_MiniOnMinimizeDescription" xml:space="preserve"><value>Minimizing Shirabe opens the mini player instead of leaving it on the taskbar.</value>
         <comment>Explains the "Mini player on minimize" switch.</comment></data>
+    <data name="Player_DesktopLyrics" xml:space="preserve"><value>Desktop lyrics</value>
+        <comment>Button, tray menu item and settings section: a small window that stays on top and shows the words of the song being sung.</comment></data>
+    <data name="Lyrics_DesktopSize" xml:space="preserve"><value>Desktop lyrics text size</value>
+        <comment>Name of a slider in Settings.</comment></data>
+    <data name="Lyrics_DesktopSizeDescription" xml:space="preserve"><value>The line being sung; the lines before and after it are smaller.</value>
+        <comment>Explains the "Desktop lyrics text size" slider.</comment></data>
 </root>

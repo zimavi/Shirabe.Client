@@ -44,6 +44,14 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial int[]? MiniPlayerPosition { get; set; }
 
+    /// <summary>Size of the current line in the desktop lyrics window, in points.</summary>
+    [ObservableProperty]
+    public partial double DesktopLyricsTextSize { get; set; } = 22;
+
+    /// <summary>Where the desktop lyrics were last closed: x and y in screen pixels, then the width; null before that.</summary>
+    [ObservableProperty]
+    public partial double[]? DesktopLyricsPlace { get; set; }
+
     /// <summary>The white tray icon instead of the coloured one.</summary>
     [ObservableProperty]
     public partial bool WhiteTrayIcon { get; set; } = !OperatingSystem.IsWindows();

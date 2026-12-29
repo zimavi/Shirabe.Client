@@ -53,6 +53,11 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
+                    <Button Classes="icon" Classes.active="{Binding IsDesktopLyricsOpen}"
+                            Command="{Binding ToggleDesktopLyricsCommand}" ToolTip.Tip="{loc:T Player_DesktopLyrics}"
+                            AutomationProperties.Name="{loc:T Player_DesktopLyrics}">
+                        <PathIcon Data="{DynamicResource Icon.Lyrics}" Width="18" Height="18" />
+                    </Button>
                     <Button x:Name="PinButton" Classes="icon" Click="OnPin" ToolTip.Tip="{loc:T MiniPlayer_Pin}"
                             AutomationProperties.Name="{loc:T MiniPlayer_Pin}">
                         <PathIcon Data="{DynamicResource Icon.Pin}" />

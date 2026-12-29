@@ -1,0 +1,108 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Shirabe.Client.ViewModels"
+        xmlns:views="using:Shirabe.Client.Views"
+        xmlns:loc="using:Shirabe.Client.Localization"
+        x:Class="Shirabe.Client.Views.DesktopLyricsWindow"
+        x:DataType="vm:LyricsViewModel"
+        Icon="/Assets/app.ico"
+        Title="Shirabe"
+        Width="640" MinWidth="360"
+        SizeToContent="Height"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        Background="{DynamicResource AppBackgroundBrush}">
+    <!-- The height follows the text (see the code); the person sets the width. The sizes come from the text size setting. -->
+    <Window.Resources>
+        <ItemsPanelTemplate x:Key="CentredWords">
+            <views:BaselineWrapPanel IsCentred="True" />
+        </ItemsPanelTemplate>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="TextBlock.neighbour">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="{DynamicResource DesktopLyricsSide}" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="StackPanel.now TextBlock.lyric">
+            <Setter Property="TextAlignment" Value="Center" />
+        </Style>
+        <Style Selector="StackPanel.now ItemsControl">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="StackPanel.now StackPanel.pause">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="StackPanel.now :is(Control).small">
+            <Setter Property="TextElement.FontSize" Value="{DynamicResource DesktopLyricsSide}" />
+        </Style>
+        <Style Selector="Button.close">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Border.card:pointerover Button.close, Button.close:focus-visible">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </Window.Styles>
+
+    <Border x:Name="Card" Classes="card" Background="{DynamicResource PanelBrush}">
+        <Panel>
+            <StackPanel Margin="40,14" Spacing="4" IsVisible="{Binding IsSynced}" VerticalAlignment="Center">
+                <TextBlock Classes="neighbour" Text="{Binding Neighbourhood.Previous.Text, FallbackValue=''}" />
+
+                <ItemsControl Classes="caption" ItemsSource="{Binding Neighbourhood.Current}"
+                              TextElement.Foreground="{DynamicResource AccentBrush}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LyricLineViewModel">
+                            <StackPanel Classes="now" IsVisible="{Binding IsShown}">
+                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LyricDots}"
+                                                IsVisible="{Binding IsPause}" />
+                                <TextBlock Classes="lyric" Text="{Binding Text}" TextWrapping="Wrap"
+                                           IsVisible="{Binding ShowsText}" />
+                                <ItemsControl Classes="lead" ItemsSource="{Binding Words}" IsVisible="{Binding HasWords}"
+                                              ItemsPanel="{StaticResource CentredWords}"
+                                              ItemTemplate="{StaticResource LyricWord}" />
+                                <TextBlock Classes="lyric aside small" Text="{Binding Background}" TextWrapping="Wrap"
+                                           IsVisible="{Binding BackgroundTextVisible}" />
+                                <ItemsControl Classes="aside small" ItemsSource="{Binding BackgroundWords}"
+                                              IsVisible="{Binding BackgroundWordsVisible}"
+                                              ItemsPanel="{StaticResource CentredWords}"
+                                              ItemTemplate="{StaticResource LyricWord}" />
+                                <Panel Classes="small" IsVisible="{Binding RomanizationVisible}">
+                                    <TextBlock Classes="lyric" Text="{Binding Romanization}" TextWrapping="Wrap"
+                                               IsVisible="{Binding HasRomanizationText}" />
+                                    <ItemsControl ItemsSource="{Binding RomanizationWords}"
+                                                  IsVisible="{Binding HasRomanizationWords}"
+                                                  ItemsPanel="{StaticResource CentredWords}"
+                                                  ItemTemplate="{StaticResource LyricWord}" />
+                                </Panel>
+                                <TextBlock Classes="lyric translation small" Text="{Binding Translation}"
+                                           TextWrapping="Wrap" IsVisible="{Binding TranslationVisible}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Classes="neighbour" Text="{Binding Neighbourhood.Next.Text, FallbackValue=''}" />
+            </StackPanel>
+
+            <!-- No timed lyrics (none, plain ones, or still being looked up): the song. Its context is the player. -->
+            <Panel IsVisible="{Binding !IsSynced}">
+                <StackPanel x:Name="Song" x:DataType="vm:PlayerViewModel" Margin="40,22" Spacing="4"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap"
+                               Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Classes="neighbour" Text="{Binding Subtitle}" />
+                </StackPanel>
+            </Panel>
+
+            <Button Classes="icon close" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4"
+                    Click="OnClose" ToolTip.Tip="{loc:T Common_Close}" AutomationProperties.Name="{loc:T Common_Close}">
+                <PathIcon Data="{DynamicResource Icon.Close}" Width="14" Height="14" />
+            </Button>
+        </Panel>
+    </Border>
+</Window>

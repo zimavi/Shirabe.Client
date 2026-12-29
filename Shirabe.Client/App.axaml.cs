@@ -118,6 +118,11 @@ public partial class App : Application
                     var mini = new MiniPlayerWindow(mainViewModel, compact.Expand) { DataContext = compactPlayer };
                     mini.Classes.Set("motion", !settings.ReduceMotion);
                     return mini;
+                }, () =>
+                {
+                    var lyrics = new DesktopLyricsWindow(mainViewModel);
+                    lyrics.Classes.Set("motion", !settings.ReduceMotion);
+                    return lyrics;
                 });
             }
 
@@ -323,19 +328,24 @@ public partial class App : Application
             AddItem("Player_Next", command: player.NextCommand);
             menu.Add(new NativeMenuItemSeparator());
 
-            var mini = new NativeMenuItem
+            // A checkable item that follows one of the player's switches.
+            void AddSwitch(string key, string property, ICommand command, Func<bool> isOn)
             {
-                Command = player.ToggleMiniPlayerCommand, ToggleType = MenuItemToggleType.CheckBox,
-            };
-            void SetMiniText() => mini.Header = Loc.Get("Player_MiniPlayer");
-            SetMiniText();
-            Loc.Instance.LanguageChanged += (_, _) => SetMiniText();
-            player.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(PlayerViewModel.IsMiniPlayerOpen))
-                    mini.IsChecked = player.IsMiniPlayerOpen;
-            };
-            menu.Add(mini);
+                var item = new NativeMenuItem { Command = command, ToggleType = MenuItemToggleType.CheckBox };
+                void SetText() => item.Header = Loc.Get(key);
+                SetText();
+                Loc.Instance.LanguageChanged += (_, _) => SetText();
+                player.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == property) item.IsChecked = isOn();
+                };
+                menu.Add(item);
+            }
+
+            AddSwitch("Player_MiniPlayer", nameof(PlayerViewModel.IsMiniPlayerOpen), player.ToggleMiniPlayerCommand,
+                () => player.IsMiniPlayerOpen);
+            AddSwitch("Player_DesktopLyrics", nameof(PlayerViewModel.IsDesktopLyricsOpen),
+                player.ToggleDesktopLyricsCommand, () => player.IsDesktopLyricsOpen);
             menu.Add(new NativeMenuItemSeparator());
         }
 
