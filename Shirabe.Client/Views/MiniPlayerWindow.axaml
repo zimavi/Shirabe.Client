@@ -1,0 +1,12 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Shirabe.Client.ViewModels"
+        x:Class="Shirabe.Client.Views.MiniPlayerWindow"
+        x:DataType="vm:PlayerViewModel"
+        Icon="/Assets/app.ico"
+        Title="Shirabe"
+        Width="440" Height="160"
+        CanResize="False"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        Background="{DynamicResource PanelBrush}" />

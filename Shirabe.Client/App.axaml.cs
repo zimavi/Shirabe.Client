@@ -103,7 +103,20 @@ public partial class App : Application
         {
             var window = new MainWindow { DataContext = mainViewModel };
             desktop.MainWindow = window;
-            SetUpTray(desktop, window, mainViewModel.Player, settings, mainViewModel.ShowFromMenu);
+            CompactWindows? compact = null;
+            if (mainViewModel.Player is { } compactPlayer)
+            {
+                compact = new CompactWindows(compactPlayer, settings,
+                    () => window.IsVisible && window.WindowState != WindowState.Minimized, () => ShowWindow(window));
+                compact.Attach(window, () =>
+                {
+                    var mini = new MiniPlayerWindow { DataContext = compactPlayer };
+                    mini.Classes.Set("motion", !settings.ReduceMotion);
+                    return mini;
+                });
+            }
+
+            SetUpTray(desktop, window, mainViewModel.Player, settings, mainViewModel.ShowFromMenu, compact);
             var releases = Changelog.Embedded();
             if (releases.Count > 0
                 && mainViewModel.Settings.Pages.OfType<AboutViewModel>().FirstOrDefault() is { } about)
@@ -155,7 +168,11 @@ public partial class App : Application
             }
 
             // Animation styles apply under ".motion" (Styles/Controls.axaml); "Reduce motion" removes the class.
-            void SyncMotion() => window.Classes.Set("motion", !settings.ReduceMotion);
+            void SyncMotion()
+            {
+                foreach (var open in desktop.Windows.Append(window)) open.Classes.Set("motion", !settings.ReduceMotion);
+            }
+
             settings.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(AppSettings.ReduceMotion)) SyncMotion();
@@ -254,11 +271,11 @@ public partial class App : Application
 
     /// <summary>
     /// Tray icon with Open, media controls and Quit. Closing the window hides it instead of ending the app, unless the
-    /// user turned "Keep running in the tray" off. On macOS also the app menu and the Dock icon, which bring the
+    /// user turned "Keep running in the tray" off and no small window is open. On macOS also the app menu and the Dock icon, which bring the
     /// window back the same way.
     /// </summary>
     private void SetUpTray(IClassicDesktopStyleApplicationLifetime desktop, Window window, PlayerViewModel? player,
-        AppSettings settings, Action<bool> showSettings)
+        AppSettings settings, Action<bool> showSettings, CompactWindows? compact)
     {
         if (TrayIcon.GetIcons(this)?.FirstOrDefault() is not { } tray) return;
 
@@ -335,7 +352,9 @@ public partial class App : Application
         // Only the user's own close (X, Alt+F4) is intercepted: Quit and OS shutdown must still end the app.
         window.Closing += (_, e) =>
         {
-            if (e.CloseReason != WindowCloseReason.WindowClosing || !settings.KeepRunningInTray) return;
+            // Also while a small window is open: the app goes on, and a closed window could not be shown again.
+            if (e.CloseReason != WindowCloseReason.WindowClosing
+                || !(settings.KeepRunningInTray || compact?.HasOpenWindow == true)) return;
             e.Cancel = true;
             if (!OperatingSystem.IsMacOS() || window.WindowState != WindowState.FullScreen)
             {

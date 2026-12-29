@@ -32,6 +32,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool KeepRunningInTray { get; set; } = !OperatingSystem.IsLinux();
 
+    /// <summary>Minimizing the main window opens the compact player.</summary>
+    [ObservableProperty]
+    public partial bool MiniPlayerOnMinimize { get; set; }
+
     /// <summary>The white tray icon instead of the coloured one.</summary>
     [ObservableProperty]
     public partial bool WhiteTrayIcon { get; set; } = !OperatingSystem.IsWindows();
