@@ -29,6 +29,8 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
 
     public DbSet<PlaylistEntry> PlaylistEntries => Set<PlaylistEntry>();
 
+    public DbSet<SmartPlaylistChoice> SmartPlaylistChoices => Set<SmartPlaylistChoice>();
+
     public DbSet<PluginCover> PluginCovers => Set<PluginCover>();
 
     public DbSet<PlayEntry> Plays => Set<PlayEntry>();
@@ -84,6 +86,14 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
             e.HasOne<Playlist>().WithMany(p => p.Entries).HasForeignKey(x => x.PlaylistId);
             e.HasOne(x => x.Recording).WithMany().HasForeignKey(x => x.RecordingId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.PlaylistId, x.Position });
+        });
+
+        modelBuilder.Entity<SmartPlaylistChoice>(e =>
+        {
+            // As for entries.
+            e.HasOne<Playlist>().WithMany().HasForeignKey(x => x.PlaylistId);
+            e.HasOne(x => x.Recording).WithMany().HasForeignKey(x => x.RecordingId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.PlaylistId, x.RecordingId }).IsUnique();
         });
 
         modelBuilder.Entity<PluginCover>(e =>

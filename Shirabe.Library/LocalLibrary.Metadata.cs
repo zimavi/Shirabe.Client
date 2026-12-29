@@ -50,6 +50,7 @@ public sealed partial class LocalLibrary
         row.Label = string.IsNullOrWhiteSpace(definition.Label) ? null : definition.Label.Trim();
         row.Description = string.IsNullOrWhiteSpace(definition.Description) ? null : definition.Description.Trim();
         await db.SaveChangesAsync(cancellationToken);
+        OnSmartSongsChanged();
     }
 
     public async Task RemoveDefinitionAsync(string key, CancellationToken cancellationToken = default)
@@ -59,6 +60,7 @@ public sealed partial class LocalLibrary
             throw new InvalidOperationException($"\"{key}\" still has values on some songs, so it cannot be removed.");
 
         await db.MetadataDefinitions.Where(d => d.Key == key).ExecuteDeleteAsync(cancellationToken);
+        OnSmartSongsChanged();
     }
 
     public async Task<IReadOnlyList<FieldValue>> GetFieldsAsync(Guid recordingId,
@@ -119,6 +121,7 @@ public sealed partial class LocalLibrary
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        OnSmartSongsChanged();
     }
 
     public async Task RemoveFieldAsync(Guid recordingId, string key, CancellationToken cancellationToken = default)
@@ -127,6 +130,7 @@ public sealed partial class LocalLibrary
         await db.MetadataEntries
             .Where(e => e.RecordingId == recordingId && e.Layer == MetadataLayers.Personal && e.Key == key)
             .ExecuteDeleteAsync(cancellationToken);
+        OnSmartSongsChanged();
     }
 
     public async Task<IReadOnlyList<FileTag>> ReadFileTagsAsync(Guid recordingId,

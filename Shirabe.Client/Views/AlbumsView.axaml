@@ -170,6 +170,7 @@
                         <MenuItem Header="{loc:T Songs_PlayNext}" Click="OnTrackPlayNextClick" />
                         <MenuItem Header="{loc:T Songs_AddToQueue}" Click="OnTrackAddToQueueClick" />
                         <MenuItem x:Name="TrackAddToPlaylist" Header="{loc:T Playlists_AddTo}" />
+                        <MenuItem x:Name="TrackPinTo" Header="{loc:T Smart_PinTo}" />
                         <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
                         <Separator />
                         <MenuItem Header="{loc:T Songs_Properties}" Click="OnTrackPropertiesClick" />

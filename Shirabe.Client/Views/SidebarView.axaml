@@ -89,8 +89,12 @@
                                         AutomationProperties.Name="{Binding Name}">
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
                                         <views:CoverView Width="28" Height="28" ArtworkPath="{Binding ArtworkPath}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis" />
+                                        <DockPanel Grid.Column="1">
+                                            <PathIcon DockPanel.Dock="Left" Classes="smart-mark" IsVisible="{Binding IsSmart}"
+                                                      ToolTip.Tip="{loc:T Smart_Mark}" AutomationProperties.Name="{loc:T Smart_Mark}" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
                                     </Grid>
                                 </Button>
                             </DataTemplate>

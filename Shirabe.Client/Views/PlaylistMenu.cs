@@ -18,6 +18,23 @@ internal static class PlaylistMenu
         foreach (var entry in Items(tracks, actions)) item.Items.Add(entry);
     }
 
+    /// <summary>Fills a "Pin to smart playlist" entry; hidden while there is no smart playlist.</summary>
+    public static void FillPins(MenuItem item, IReadOnlyList<TrackSummary> tracks, PlaylistActions? actions)
+    {
+        item.Items.Clear();
+        var targets = actions?.Playlists.Where(p => p.IsSmart).ToList() ?? [];
+        item.IsVisible = targets.Count > 0 && tracks.Count > 0;
+        if (!item.IsVisible) return;
+
+        foreach (var playlist in targets)
+            item.Items.Add(new MenuItem
+            {
+                Header = new TextBlock { Text = playlist.Name },
+                Command = actions!.PinCommand,
+                CommandParameter = new PlaylistAddition(playlist, tracks),
+            });
+    }
+
     /// <summary>The choices themselves, for a menu that is nothing else.</summary>
     public static IEnumerable<Control> Items(IReadOnlyList<TrackSummary> tracks, PlaylistActions actions)
     {
@@ -27,8 +44,10 @@ internal static class PlaylistMenu
             Command = actions.NewCommand,
             CommandParameter = tracks,
         };
-        if (actions.Playlists.Count > 0) yield return new Separator();
-        foreach (var playlist in actions.Playlists)
+        // A smart playlist takes no songs by hand.
+        var targets = actions.Playlists.Where(p => !p.IsSmart).ToList();
+        if (targets.Count > 0) yield return new Separator();
+        foreach (var playlist in targets)
             // In a TextBlock: a plain header would take an underscore in the name for an access key.
             yield return new MenuItem
             {

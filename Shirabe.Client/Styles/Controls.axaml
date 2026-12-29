@@ -983,4 +983,12 @@
     <Style Selector=":is(Control).idle :is(Control)">
         <Setter Property="Cursor" Value="None" />
     </Style>
+
+    <!-- In front of the name of a smart playlist -->
+    <Style Selector="PathIcon.smart-mark">
+        <Setter Property="Data" Value="{DynamicResource Icon.Sparkle}" />
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="12" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
 </Styles>

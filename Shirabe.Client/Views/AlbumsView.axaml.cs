@@ -61,6 +61,7 @@ public partial class AlbumsView : UserControl
             var viewModel = DataContext as AlbumsViewModel;
             ArtistMenu.Fill(GoToArtist, _menuSong.Track, viewModel?.ShowArtistCommand);
             PlaylistMenu.Fill(TrackAddToPlaylist, [_menuSong.Track], viewModel?.PlaylistActions);
+            PlaylistMenu.FillPins(TrackPinTo, [_menuSong.Track], viewModel?.PlaylistActions);
         }
     }
 

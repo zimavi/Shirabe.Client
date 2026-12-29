@@ -388,6 +388,7 @@ public sealed partial class LocalLibrary : ILibrary, IFolderScanner, IMetadataSt
         }
 
         await SaveBatchAsync(ct);
+        OnSmartSongsChanged();
         return new ScanResult(added, updated, unchanged, markedMissing, failed, documentProblems);
     }
 

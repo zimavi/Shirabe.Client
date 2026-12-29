@@ -81,6 +81,7 @@ public partial class ArtistsView : UserControl
             var viewModel = DataContext as ArtistsViewModel;
             ArtistMenu.Fill(GoToArtist, _menuSong, viewModel?.ShowArtistCommand);
             PlaylistMenu.Fill(AddToPlaylist, [_menuSong], viewModel?.PlaylistActions);
+            PlaylistMenu.FillPins(PinTo, [_menuSong], viewModel?.PlaylistActions);
         }
     }
 

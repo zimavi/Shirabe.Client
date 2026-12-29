@@ -29,18 +29,44 @@ public partial class PlaylistEditorViewModel : DialogViewModel
     /// <param name="playlist">The playlist to edit; null creates a new one.</param>
     /// <param name="songs">What a new playlist holds from the start.</param>
     /// <param name="filePicker">Null: no picture can be chosen.</param>
+    /// <param name="smart">The rules, for a smart playlist; null for an ordinary one.</param>
+    /// <param name="copyOf">A new playlist starts with this one's name, description and chosen cover.</param>
     public PlaylistEditorViewModel(IPlaylistStore store, PlaylistSummary? playlist = null,
-        IReadOnlyList<Guid>? songs = null, IFilePicker? filePicker = null)
+        IReadOnlyList<Guid>? songs = null, IFilePicker? filePicker = null, SmartRulesViewModel? smart = null,
+        PlaylistSummary? copyOf = null)
     {
+        Smart = smart;
         _store = store;
         _playlist = playlist;
         _songs = songs;
         _filePicker = filePicker;
         Name = playlist?.Name ?? "";
         Description = playlist?.Description;
+        if (copyOf is not null)
+        {
+            Name = copyOf.Name;
+            Description = copyOf.Description;
+            if (copyOf.HasCustomCover) _chosenPicture = copyOf.ArtworkPath;
+        }
+
+        if (smart is not null)
+            smart.PresetChosen += (_, name) =>
+            {
+                // A name the person typed stays.
+                if (string.IsNullOrWhiteSpace(Name) || Name == _presetName) Name = name;
+                _presetName = name;
+            };
     }
 
-    public string Title => Loc.Get(_playlist is null ? "Playlists_New" : "Playlists_EditTitle");
+    private string? _presetName;
+
+    public SmartRulesViewModel? Smart { get; }
+
+    public double DialogWidth => Smart is null ? 520 : 720;
+
+    public string Title => Loc.Get(_playlist is null
+        ? Smart is null ? "Playlists_New" : "Smart_New"
+        : "Playlists_EditTitle");
 
     public string SaveText => Loc.Get(_playlist is null ? "Playlists_Create" : "Common_Save");
 
@@ -103,7 +129,11 @@ public partial class PlaylistEditorViewModel : DialogViewModel
         Guid id;
         try
         {
-            id = _playlist?.Id ?? (_createdId ??= await _store.CreateAsync(Name, _songs));
+            var existing = _playlist?.Id ?? _createdId;
+            id = existing ?? (_createdId = Smart is null
+                ? await _store.CreateAsync(Name, _songs)
+                : await _store.CreateSmartAsync(Name, Smart.Build())).Value;
+            if (Smart is not null && existing is not null) await _store.SetRulesAsync(id, Smart.Build());
             // The picture first, as it is what most likely fails: then nothing else of an edit has changed yet.
             if (_chosenPicture is not null || _removePicture) await _store.SetCoverAsync(id, _chosenPicture);
             await _store.UpdateAsync(id, Name, Description);

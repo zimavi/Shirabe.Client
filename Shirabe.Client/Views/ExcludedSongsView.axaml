@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Shirabe.Client.ViewModels"
+             xmlns:views="using:Shirabe.Client.Views"
+             xmlns:lib="using:Shirabe.Core.Library"
+             xmlns:loc="using:Shirabe.Client.Localization"
+             x:Class="Shirabe.Client.Views.ExcludedSongsView"
+             x:DataType="vm:ExcludedSongsViewModel">
+    <Border Width="520" Background="{DynamicResource SidebarBrush}"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusMedium}" Padding="24,20">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{loc:T Smart_ExcludedTitle}" FontSize="20" FontWeight="SemiBold"
+                       Margin="0,0,0,12" />
+            <Button x:Name="CloseButton" DockPanel.Dock="Bottom" Classes="quiet" Content="{loc:T Common_Close}"
+                    Padding="14,8" HorizontalAlignment="Right" Margin="0,12,0,0" Command="{Binding CancelCommand}" />
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding ErrorMessage}" FontSize="12" Foreground="IndianRed"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ScrollViewer MaxHeight="360" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Songs}" Margin="0,0,12,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="lib:TrackSummary">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,4">
+                                <views:CoverView Width="36" Height="36" ArtworkPath="{Binding ArtworkPath}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Artist}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Classes="quiet" Padding="12,6"
+                                        Content="{loc:T Smart_AllowAgain}" CommandParameter="{Binding}"
+                                        Command="{Binding $parent[views:ExcludedSongsView].((vm:ExcludedSongsViewModel)DataContext).AllowAgainCommand}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

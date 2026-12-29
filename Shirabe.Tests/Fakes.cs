@@ -1,5 +1,6 @@
 using Shirabe.Client.Services;
 using Shirabe.Core.Library;
+using Shirabe.Core.Playlists;
 
 namespace Shirabe.Tests;
 
@@ -121,6 +122,18 @@ internal sealed class FakePlaylistStore : IPlaylistStore
 
     public event EventHandler? PlaylistsChanged;
 
+    /// <summary>The songs of a playlist change behind the page's back, as a smart one's do.</summary>
+    public void Refill(Guid id, params TrackSummary[] tracks)
+    {
+        var i = Index(id);
+        _playlists[i].Entries.Clear();
+        _playlists[i].Entries.AddRange(tracks.Select(t =>
+        {
+            Songs[t.RecordingId] = t;
+            return new PlaylistEntrySummary(t.RecordingId, t, true);
+        }));
+    }
+
     public Guid Add(string name, params TrackSummary[] tracks)
     {
         foreach (var track in tracks) Songs[track.RecordingId] = track;
@@ -150,6 +163,44 @@ internal sealed class FakePlaylistStore : IPlaylistStore
         _playlists.Add((id, name.Trim(), null, [.. (recordingIds ?? []).Select(Entry)]));
         Changed();
         return Task.FromResult(id);
+    }
+
+    public event EventHandler? SmartSongsChanged;
+
+    public void RaiseSmartSongsChanged() => SmartSongsChanged?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>The rules stored for each smart playlist.</summary>
+    public Dictionary<Guid, SmartRules> Rules { get; } = [];
+
+    public async Task<Guid> CreateSmartAsync(string name, SmartRules rules,
+        CancellationToken cancellationToken = default)
+    {
+        var id = await CreateAsync(name, null, cancellationToken);
+        Rules[id] = rules;
+        return id;
+    }
+
+    public Task SetRulesAsync(Guid playlistId, SmartRules rules, CancellationToken cancellationToken = default)
+    {
+        Fail();
+        Rules[playlistId] = rules;
+        Changed();
+        return Task.CompletedTask;
+    }
+
+    public Task<SmartPreview> PreviewAsync(Guid? playlistId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new SmartPreview([], _ => []));
+
+    /// <summary>Every choice made, in order.</summary>
+    public List<(Guid Playlist, Guid Song, SongChoice Choice)> Choices { get; } = [];
+
+    public Task SetChoiceAsync(Guid playlistId, Guid recordingId, SongChoice choice,
+        CancellationToken cancellationToken = default)
+    {
+        Fail();
+        Choices.Add((playlistId, recordingId, choice));
+        Changed();
+        return Task.CompletedTask;
     }
 
     public Task UpdateAsync(Guid playlistId, string name, string? description,
@@ -228,8 +279,16 @@ internal sealed class FakePlaylistStore : IPlaylistStore
         var duration = entries.Aggregate(TimeSpan.Zero, (sum, e) => sum + (e.Track.Duration ?? TimeSpan.Zero));
         return new PlaylistDetails(
             new PlaylistSummary(id, playlist.Name, playlist.Description, Covers.GetValueOrDefault(id), entries.Length,
-                duration, Covers.ContainsKey(id)), entries);
+                duration, Covers.ContainsKey(id), Rules.ContainsKey(id)), entries)
+        {
+            Rules = Rules.GetValueOrDefault(id),
+            Pinned = [.. Latest(id, SongChoice.Pinned)],
+            Excluded = [.. Latest(id, SongChoice.Excluded).Select(song => Songs[song])],
+        };
     }
+
+    private IEnumerable<Guid> Latest(Guid playlist, SongChoice choice) => Choices.Where(c => c.Playlist == playlist)
+        .GroupBy(c => c.Song).Where(g => g.Last().Choice == choice).Select(g => g.Key);
 
     private PlaylistEntrySummary Entry(Guid recordingId) => new(
         Guid.CreateVersion7(),
