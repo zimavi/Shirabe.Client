@@ -17,6 +17,10 @@ public sealed partial class LocalLibrary
         IReadOnlyList<FieldDefinition> Definitions,
         ILookup<Guid, SmartPlaylistChoice> Choices);
 
+    public event EventHandler? SmartSongsChanged;
+
+    private void OnSmartSongsChanged() => SmartSongsChanged?.Invoke(this, EventArgs.Empty);
+
     public async Task<SmartPreview> PreviewAsync(Guid? playlistId, CancellationToken cancellationToken = default)
     {
         await using var db = new LibraryDbContext(_options);

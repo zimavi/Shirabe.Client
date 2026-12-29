@@ -193,10 +193,10 @@ public partial class MainViewModel : ViewModelBase
     {
         var playlists = PlaylistActions?.Playlists ?? [];
         // Most changes of songs change nothing here, and building the entries anew would drop the keyboard focus.
-        if (playlists.Select(p => (p.Id, p.Name, p.ArtworkPath))
-            .SequenceEqual(SidebarPlaylists.Select(p => (p.Id, p.Name, p.ArtworkPath)))) return;
+        if (playlists.Select(p => (p.Id, p.Name, p.ArtworkPath, p.IsSmart))
+            .SequenceEqual(SidebarPlaylists.Select(p => (p.Id, p.Name, p.ArtworkPath, p.IsSmart)))) return;
 
-        SidebarPlaylists = [.. playlists.Select(p => new SidebarPlaylist(p.Id, p.Name, p.ArtworkPath))];
+        SidebarPlaylists = [.. playlists.Select(p => new SidebarPlaylist(p.Id, p.Name, p.ArtworkPath, p.IsSmart))];
         MarkSidebar();
     }
 

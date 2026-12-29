@@ -48,8 +48,7 @@ public partial class PlaylistActions : ViewModelBase
         try
         {
             var playlists = await _store.GetPlaylistsAsync();
-            // A smart playlist takes no songs by hand. A slower, older load must not win.
-            if (load == _loads) Playlists = [.. playlists.Where(p => !p.IsSmart)];
+            if (load == _loads) Playlists = playlists; // a slower, older load must not win
         }
         catch (Exception)
         {

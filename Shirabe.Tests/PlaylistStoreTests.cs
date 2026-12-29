@@ -71,9 +71,12 @@ public class PlaylistStoreTests : IDisposable
         var id = await _library.CreateSmartAsync("Unheard", rules, Ct);
         Assert.Equal(3, (await Get(id)).Entries.Count);
 
+        var refills = 0;
+        _library.SmartSongsChanged += (_, _) => refills++;
         await _library.AddAsync(new Play(Guid.CreateVersion7(), _first, DateTimeOffset.Now, TimeSpan.FromSeconds(1),
             TimeSpan.FromSeconds(1), "First Song", null, null, null), Ct);
 
+        Assert.Equal(1, refills);
         var playlist = await Get(id);
         Assert.Equal([_single, _second], Songs(playlist));
         Assert.True(playlist.Summary.IsSmart);

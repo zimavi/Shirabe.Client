@@ -1,6 +1,7 @@
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
+using Shirabe.Core.Playlists;
 
 using Xunit;
 
@@ -23,6 +24,33 @@ public class PlaylistsViewModelTests
         _viewModel = new PlaylistsViewModel(_store, _player, filePicker: _picker, files: _files);
         _viewModel.Reported += (_, notice) => _notices.Add(notice);
         _viewModel.EditorRequested += (_, editor) => _editor = editor;
+    }
+
+    [Fact]
+    public async Task An_open_smart_playlist_fills_itself_anew_and_cannot_be_edited_by_hand()
+    {
+        var first = new TrackSummary(Guid.NewGuid(), "One", null, null, null, "file:///one.mp3");
+        var second = first with { RecordingId = Guid.NewGuid(), Title = "Two" };
+        var id = _store.Add("All", first, second);
+        _store.Rules[id] = new SmartRules(true, []);
+        await _viewModel.ShowAsync(id);
+        var rows = _viewModel.OpenRows;
+
+        await _viewModel.RemoveEntryCommand.ExecuteAsync(rows[0]);
+        await _viewModel.MoveDownCommand.ExecuteAsync(rows[0]);
+        _store.RaiseSmartSongsChanged(); // nothing differs: the rows are not built anew
+
+        Assert.True(_viewModel.IsSmart);
+        Assert.Same(rows, _viewModel.OpenRows);
+        Assert.Null(_viewModel.ErrorMessage);
+
+        _store.Refill(id, second);
+        _store.RaiseSmartSongsChanged();
+        Assert.Equal("Two", Assert.Single(_viewModel.OpenRows).Entry.Track.Title);
+
+        _store.Refill(id);
+        _store.RaiseSmartSongsChanged();
+        Assert.Equal("No songs match the rules.", _viewModel.OpenEmptyText);
     }
 
     [Fact]

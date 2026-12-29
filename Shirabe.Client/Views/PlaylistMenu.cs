@@ -27,8 +27,10 @@ internal static class PlaylistMenu
             Command = actions.NewCommand,
             CommandParameter = tracks,
         };
-        if (actions.Playlists.Count > 0) yield return new Separator();
-        foreach (var playlist in actions.Playlists)
+        // A smart playlist takes no songs by hand.
+        var targets = actions.Playlists.Where(p => !p.IsSmart).ToList();
+        if (targets.Count > 0) yield return new Separator();
+        foreach (var playlist in targets)
             // In a TextBlock: a plain header would take an underscore in the name for an access key.
             yield return new MenuItem
             {

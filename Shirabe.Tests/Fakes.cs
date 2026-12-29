@@ -122,6 +122,18 @@ internal sealed class FakePlaylistStore : IPlaylistStore
 
     public event EventHandler? PlaylistsChanged;
 
+    /// <summary>The songs of a playlist change behind the page's back, as a smart one's do.</summary>
+    public void Refill(Guid id, params TrackSummary[] tracks)
+    {
+        var i = Index(id);
+        _playlists[i].Entries.Clear();
+        _playlists[i].Entries.AddRange(tracks.Select(t =>
+        {
+            Songs[t.RecordingId] = t;
+            return new PlaylistEntrySummary(t.RecordingId, t, true);
+        }));
+    }
+
     public Guid Add(string name, params TrackSummary[] tracks)
     {
         foreach (var track in tracks) Songs[track.RecordingId] = track;
@@ -152,6 +164,10 @@ internal sealed class FakePlaylistStore : IPlaylistStore
         Changed();
         return Task.FromResult(id);
     }
+
+    public event EventHandler? SmartSongsChanged;
+
+    public void RaiseSmartSongsChanged() => SmartSongsChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>The rules stored for each smart playlist.</summary>
     public Dictionary<Guid, SmartRules> Rules { get; } = [];
@@ -254,7 +270,10 @@ internal sealed class FakePlaylistStore : IPlaylistStore
         var duration = entries.Aggregate(TimeSpan.Zero, (sum, e) => sum + (e.Track.Duration ?? TimeSpan.Zero));
         return new PlaylistDetails(
             new PlaylistSummary(id, playlist.Name, playlist.Description, Covers.GetValueOrDefault(id), entries.Length,
-                duration, Covers.ContainsKey(id)), entries);
+                duration, Covers.ContainsKey(id), Rules.ContainsKey(id)), entries)
+        {
+            Rules = Rules.GetValueOrDefault(id),
+        };
     }
 
     private PlaylistEntrySummary Entry(Guid recordingId) => new(

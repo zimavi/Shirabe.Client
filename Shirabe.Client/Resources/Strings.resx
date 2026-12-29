@@ -1732,4 +1732,10 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Sort order.</comment></data>
     <data name="Smart_Sort_Random" xml:space="preserve"><value>Random</value>
         <comment>Sort order.</comment></data>
+    <data name="Smart_Mark" xml:space="preserve"><value>Smart playlist</value>
+        <comment>Tooltip and screen reader name of the star beside such a playlist.</comment></data>
+    <data name="Smart_NoMatches" xml:space="preserve"><value>No songs match the rules.</value>
+        <comment>On an opened smart playlist with nothing in it.</comment></data>
+    <data name="Smart_NewerRules" xml:space="preserve"><value>These rules were made by a newer version of Shirabe.</value>
+        <comment>On an opened smart playlist whose rules cannot be read.</comment></data>
 </root>

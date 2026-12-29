@@ -70,10 +70,14 @@
                                                             Width="{Binding $parent[views:PlaylistsView].((vm:PlaylistsViewModel)DataContext).CoverSize, FallbackValue=160}"
                                                             Height="{Binding $parent[views:PlaylistsView].((vm:PlaylistsViewModel)DataContext).CoverSize}"
                                                             ArtworkPath="{Binding ArtworkPath}" />
-                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
-                                                                   Margin="0,8,0,0"
-                                                                   TextTrimming="CharacterEllipsis"
-                                                                   ToolTip.Tip="{Binding Name}" />
+                                                        <DockPanel Margin="0,8,0,0">
+                                                            <PathIcon DockPanel.Dock="Left" Classes="smart-mark" IsVisible="{Binding IsSmart}"
+                                                                      ToolTip.Tip="{loc:T Smart_Mark}" AutomationProperties.Name="{loc:T Smart_Mark}" />
+                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                                      
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       ToolTip.Tip="{Binding Name}" />
+                                                        </DockPanel>
                                                         <TextBlock
                                                             Text="{Binding SongCount, Converter={x:Static conv:SongCountConverter.Instance}}"
                                                             FontSize="12"
@@ -133,8 +137,12 @@
                         <views:CoverView Grid.Column="0" Width="160" Height="160"
                                          ArtworkPath="{Binding OpenSummary.ArtworkPath}" />
                         <StackPanel Grid.Column="1" Spacing="4" Margin="24,0,0,0" VerticalAlignment="Bottom">
-                            <TextBlock Classes="page-title" Text="{Binding OpenSummary.Name}" TextWrapping="Wrap"
-                                       MaxLines="2" TextTrimming="CharacterEllipsis" />
+                            <DockPanel>
+                                <PathIcon DockPanel.Dock="Left" Classes="smart-mark" IsVisible="{Binding $parent[UserControl].((vm:PlaylistsViewModel)DataContext).IsSmart}"
+                                          ToolTip.Tip="{loc:T Smart_Mark}" AutomationProperties.Name="{loc:T Smart_Mark}" />
+                                <TextBlock Classes="page-title" Text="{Binding OpenSummary.Name}" TextWrapping="Wrap"
+                                           MaxLines="2" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
                             <TextBlock Text="{Binding OpenDetails}" Foreground="{DynamicResource TextSecondaryBrush}"
                                        TextWrapping="Wrap" />
                             <!-- Cut after a few lines, so that the songs stay in sight; the tooltip has all of it -->
@@ -194,7 +202,7 @@
                                       Click="OnEntryAddToQueueClick" />
                             <MenuItem x:Name="EntryAddToPlaylist" Header="{loc:T Playlists_AddTo}" />
                             <MenuItem x:Name="GoToArtist" Header="{loc:T Songs_GoToArtist}" />
-                            <Separator />
+                            <Separator x:Name="EntryOrderSeparator" />
                             <MenuItem x:Name="EntryMoveUp" Header="{loc:T Common_MoveUp}" InputGesture="Alt+Up"
                                       Click="OnEntryMoveUpClick" />
                             <MenuItem x:Name="EntryMoveDown" Header="{loc:T Common_MoveDown}"
@@ -204,7 +212,7 @@
                             <MenuItem x:Name="EntryMoveToBottom" Header="{loc:T Playlists_MoveToBottom}"
                                       Click="OnEntryMoveToBottomClick" />
                             <Separator />
-                            <MenuItem Header="{loc:T Playlists_RemoveSong}" Click="OnEntryRemoveClick" />
+                            <MenuItem x:Name="EntryRemove" Header="{loc:T Playlists_RemoveSong}" Click="OnEntryRemoveClick" />
                             <MenuItem x:Name="EntryProperties" Header="{loc:T Songs_Properties}"
                                       Click="OnEntryPropertiesClick" />
                         </ContextMenu>
@@ -257,7 +265,7 @@
                 <Border x:Name="DropLine" Height="2" CornerRadius="1" VerticalAlignment="Top" IsVisible="False"
                         IsHitTestVisible="False" Background="{DynamicResource AccentBrush}" />
 
-                <TextBlock Text="{loc:T Playlists_NoSongs}" IsVisible="{Binding IsOpenEmpty}"
+                <TextBlock Text="{Binding OpenEmptyText}" IsVisible="{Binding IsOpenEmpty}" TextWrapping="Wrap"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Panel>

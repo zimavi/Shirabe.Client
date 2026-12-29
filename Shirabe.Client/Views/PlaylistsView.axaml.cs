@@ -60,6 +60,8 @@ public partial class PlaylistsView : UserControl
         }
 
         var viewModel = DataContext as PlaylistsViewModel;
+        EntryOrderSeparator.IsVisible = EntryMoveUp.IsVisible = EntryMoveDown.IsVisible = EntryMoveToTop.IsVisible =
+            EntryMoveToBottom.IsVisible = EntryRemove.IsVisible = viewModel?.IsSmart != true;
         ArtistMenu.Fill(GoToArtist, row.Entry.Track, viewModel?.ShowArtistCommand);
         PlaylistMenu.Fill(EntryAddToPlaylist, [row.Entry.Track], viewModel?.PlaylistActions);
         // A song without a file can only be taken out.
@@ -131,14 +133,37 @@ public partial class PlaylistsView : UserControl
         base.OnAttachedToVisualTree(e);
         _viewModel = DataContext as PlaylistsViewModel;
         _shownPlaylist = _viewModel?.OpenSummary?.Id;
-        if (_viewModel is not null) _viewModel.PropertyChanged += OnViewModelChanged;
+        if (_viewModel is null) return;
+        _viewModel.PropertyChanged += OnViewModelChanged;
+        _viewModel.PropertyChanging += OnViewModelChanging;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        if (_viewModel is not null) _viewModel.PropertyChanged -= OnViewModelChanged;
+        if (_viewModel is not null)
+        {
+            _viewModel.PropertyChanged -= OnViewModelChanged;
+            _viewModel.PropertyChanging -= OnViewModelChanging;
+        }
+
         _viewModel = null;
+    }
+
+    // A smart playlist fills itself anew while it is being read: the list stays scrolled where it was.
+    private void OnViewModelChanging(object? sender, System.ComponentModel.PropertyChangingEventArgs e)
+    {
+        if (e.PropertyName != nameof(PlaylistsViewModel.OpenRows) || sender is not PlaylistsViewModel { IsSmart: true }
+            || EntryList.FindDescendantOfType<ScrollViewer>() is not { } scroll) return;
+
+        var offset = scroll.Offset;
+        var shown = _shownPlaylist;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if ((DataContext as PlaylistsViewModel)?.OpenSummary?.Id != shown) return;
+            EntryList.UpdateLayout();
+            scroll.Offset = offset;
+        }, DispatcherPriority.Loaded);
     }
 
     // The button that was pressed disappears, so the keyboard focus is moved along.

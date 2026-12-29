@@ -12,6 +12,12 @@ public interface IPlaylistStore
     /// <summary>Raised after a playlist was created, changed or deleted, possibly not on the UI thread.</summary>
     event EventHandler? PlaylistsChanged;
 
+    /// <summary>
+    /// Raised when something rules test changed (history, custom fields, a scan), so that smart playlists may hold other
+    /// songs now; possibly not on the UI thread.
+    /// </summary>
+    event EventHandler? SmartSongsChanged;
+
     /// <summary>All playlists, sorted by name.</summary>
     Task<IReadOnlyList<PlaylistSummary>> GetPlaylistsAsync(CancellationToken cancellationToken = default);
 

@@ -61,6 +61,7 @@ public partial class PlaylistsView
     private async void OnEntryPointerMoved(object? sender, PointerEventArgs e)
     {
         if (_pressed is not var (press, at, row)) return;
+        if (DataContext is PlaylistsViewModel { IsSmart: true }) return;
         if (!e.GetCurrentPoint(EntryList).Properties.IsLeftButtonPressed)
         {
             _pressed = null; // let go somewhere that did not tell

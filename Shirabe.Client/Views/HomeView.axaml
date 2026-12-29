@@ -141,8 +141,12 @@
                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,0,52,0">
                                             <views:CoverView Width="64" Height="64" ArtworkPath="{Binding ArtworkPath}" />
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
-                                                           TextTrimming="CharacterEllipsis" />
+                                                <DockPanel>
+                                                    <PathIcon DockPanel.Dock="Left" Classes="smart-mark" IsVisible="{Binding IsSmart}"
+                                                              ToolTip.Tip="{loc:T Smart_Mark}" AutomationProperties.Name="{loc:T Smart_Mark}" />
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
                                                 <TextBlock Text="{Binding SongCount, Converter={x:Static conv:SongCountConverter.Instance}}"
                                                            FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
