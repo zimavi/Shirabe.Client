@@ -631,6 +631,9 @@ public partial class PlayerViewModel : ViewModelBase
     });
 
     [RelayCommand]
+    private void ToggleMiniPlayer() => IsMiniPlayerOpen = !IsMiniPlayerOpen;
+
+    [RelayCommand]
     private void ToggleQueue() => IsQueueOpen = !IsQueueOpen;
 
     [RelayCommand]

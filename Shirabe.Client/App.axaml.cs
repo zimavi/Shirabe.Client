@@ -107,10 +107,15 @@ public partial class App : Application
             if (mainViewModel.Player is { } compactPlayer)
             {
                 compact = new CompactWindows(compactPlayer, settings,
-                    () => window.IsVisible && window.WindowState != WindowState.Minimized, () => ShowWindow(window));
+                    () => window.IsVisible && window.WindowState != WindowState.Minimized, () => ShowWindow(window),
+                    // Posted: it can be asked for while the window is still busy minimizing.
+                    () => Dispatcher.UIThread.Post(() =>
+                    {
+                        if (compactPlayer.IsMiniPlayerOpen) HideWindow(window);
+                    }));
                 compact.Attach(window, () =>
                 {
-                    var mini = new MiniPlayerWindow(settings, compact.Expand) { DataContext = compactPlayer };
+                    var mini = new MiniPlayerWindow(mainViewModel, compact.Expand) { DataContext = compactPlayer };
                     mini.Classes.Set("motion", !settings.ReduceMotion);
                     return mini;
                 });
@@ -290,13 +295,7 @@ public partial class App : Application
         // Items go into the menu declared in App.axaml; replacing it (tray.Menu = new ...) crashes the macOS backend.
         if (tray.Menu is not { } menu) return;
 
-        IDisposable? pendingHide = null;
-
-        void Open()
-        {
-            pendingHide?.Dispose();
-            ShowWindow(window);
-        }
+        void Open() => ShowWindow(window);
 
         // Each item gets its text from a key, again whenever the language changes.
         void AddItem(string key, Action? click = null, ICommand? command = null, NativeMenu? into = null, int at = 0)
@@ -322,6 +321,21 @@ public partial class App : Application
             AddItem("Player_Previous", command: player.PreviousCommand);
             menu.Add(playPause);
             AddItem("Player_Next", command: player.NextCommand);
+            menu.Add(new NativeMenuItemSeparator());
+
+            var mini = new NativeMenuItem
+            {
+                Command = player.ToggleMiniPlayerCommand, ToggleType = MenuItemToggleType.CheckBox,
+            };
+            void SetMiniText() => mini.Header = Loc.Get("Player_MiniPlayer");
+            SetMiniText();
+            Loc.Instance.LanguageChanged += (_, _) => SetMiniText();
+            player.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(PlayerViewModel.IsMiniPlayerOpen))
+                    mini.IsChecked = player.IsMiniPlayerOpen;
+            };
+            menu.Add(mini);
             menu.Add(new NativeMenuItemSeparator());
         }
 
@@ -356,22 +370,31 @@ public partial class App : Application
             if (e.CloseReason != WindowCloseReason.WindowClosing
                 || !(settings.KeepRunningInTray || compact?.HasOpenWindow == true)) return;
             e.Cancel = true;
-            if (!OperatingSystem.IsMacOS() || window.WindowState != WindowState.FullScreen)
-            {
-                window.Hide();
-                return;
-            }
-
-            // Hiding a full-screen window on macOS leaves its space behind, black: leave full screen first.
-            window.WindowState = WindowState.Normal;
-            // shortcut: the animation is waited out by time; watch for windowDidExitFullScreen if a slow Mac needs it.
-            pendingHide = DispatcherTimer.RunOnce(window.Hide, TimeSpan.FromSeconds(1.5));
+            HideWindow(window);
         };
+    }
+
+    // A hide that waits for macOS to leave full screen; showing the window again calls it off.
+    private static IDisposable? _pendingHide;
+
+    private static void HideWindow(Window window)
+    {
+        if (!OperatingSystem.IsMacOS() || window.WindowState != WindowState.FullScreen)
+        {
+            window.Hide();
+            return;
+        }
+
+        // Hiding a full-screen window on macOS leaves its space behind, black: leave full screen first.
+        window.WindowState = WindowState.Normal;
+        // shortcut: the animation is waited out by time; watch for windowDidExitFullScreen if a slow Mac needs it.
+        _pendingHide = DispatcherTimer.RunOnce(window.Hide, TimeSpan.FromSeconds(1.5));
     }
 
     // Brings the window to the front, also out of the tray.
     private static void ShowWindow(Window window)
     {
+        _pendingHide?.Dispose();
         window.Show();
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();

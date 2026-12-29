@@ -40,6 +40,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool MiniPlayerPinned { get; set; }
 
+    /// <summary>Where the compact player was last closed, in screen pixels (x, y); null before that.</summary>
+    [ObservableProperty]
+    public partial int[]? MiniPlayerPosition { get; set; }
+
     /// <summary>The white tray icon instead of the coloured one.</summary>
     [ObservableProperty]
     public partial bool WhiteTrayIcon { get; set; } = !OperatingSystem.IsWindows();

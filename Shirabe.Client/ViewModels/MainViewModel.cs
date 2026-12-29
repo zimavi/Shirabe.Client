@@ -385,6 +385,7 @@ public partial class MainViewModel : ViewModelBase
                     ShortcutAction.Queue => Player.ToggleQueueCommand,
                     ShortcutAction.SectionToggle => Player.ToggleSectionCommand,
                     ShortcutAction.Immersive => Immersive!.ToggleCommand,
+                    ShortcutAction.MiniPlayer => Player.ToggleMiniPlayerCommand,
                     ShortcutAction.Home => ShowHomeCommand,
                     ShortcutAction.Songs => ShowSongsCommand,
                     ShortcutAction.Albums => ShowAlbumsCommand,

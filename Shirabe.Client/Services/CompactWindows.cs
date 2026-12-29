@@ -6,8 +6,9 @@ using Shirabe.Client.ViewModels;
 namespace Shirabe.Client.Services;
 
 /// <summary>
-/// The small windows beside the main one: when they open by themselves, when they close, and when the main window has to
-/// come back so that the person is not left without one. <see cref="Attach"/> makes the real windows follow.
+/// The small windows of the app: when they open by themselves, when they close, and when the main window makes way or has
+/// to come back so that the person is not left without one. The compact player takes the main window's place.
+/// <see cref="Attach"/> makes the real windows follow.
 /// </summary>
 public sealed class CompactWindows
 {
@@ -18,7 +19,8 @@ public sealed class CompactWindows
     private bool _openedByMinimize;
 
     /// <param name="isMainShown">The main window is on screen: visible and not minimized.</param>
-    public CompactWindows(PlayerViewModel player, AppSettings settings, Func<bool> isMainShown, Action showMain)
+    public CompactWindows(PlayerViewModel player, AppSettings settings, Func<bool> isMainShown, Action showMain,
+        Action hideMain)
     {
         _player = player;
         _settings = settings;
@@ -28,11 +30,33 @@ public sealed class CompactWindows
         _player.ArtistRequested += (_, _) => _showMain();
         _player.PropertyChanged += (_, e) =>
         {
-            // However it was closed: the next one opened by hand is not to be closed by a restore.
-            if (e.PropertyName == nameof(PlayerViewModel.IsMiniPlayerOpen) && !_player.IsMiniPlayerOpen)
-                _openedByMinimize = false;
+            if (e.PropertyName != nameof(PlayerViewModel.IsMiniPlayerOpen)) return;
+
+            if (_player.IsMiniPlayerOpen)
+            {
+                hideMain();
+                return;
+            }
+
+            // However it was closed: the next one opened by hand is not to be closed by a restore, and the main window
+            // comes back if it is away.
+            _openedByMinimize = false;
+            if (!_isMainShown()) _showMain();
         };
     }
+
+    /// <summary>The shortcuts that work in a small window: the ones that control playback.</summary>
+    public static bool IsPlaybackShortcut(ShortcutAction action) => action is ShortcutAction.PlayPause
+        or ShortcutAction.SeekBack or ShortcutAction.SeekForward or ShortcutAction.Previous or ShortcutAction.Next
+        or ShortcutAction.VolumeUp or ShortcutAction.VolumeDown or ShortcutAction.Mute or ShortcutAction.Shuffle
+        or ShortcutAction.Repeat;
+
+    /// <summary>
+    /// A remembered window position that can still be used: a bit of the window's top, where it can be dragged, is on a
+    /// screen. False after its monitor was unplugged.
+    /// </summary>
+    public static bool IsOnScreen(PixelPoint position, IEnumerable<PixelRect> screens) =>
+        screens.Any(screen => screen.Contains(position + new PixelPoint(100, 20)));
 
     public bool HasOpenWindow => _player.IsMiniPlayerOpen || _player.IsDesktopLyricsOpen;
 
@@ -56,14 +80,10 @@ public sealed class CompactWindows
         _player.IsMiniPlayerOpen = false;
     }
 
-    /// <summary>The window was closed from itself, not by a toggle elsewhere (the tray must not bring the main one up).</summary>
-    public void MiniClosedByUser()
-    {
-        _player.IsMiniPlayerOpen = false;
-        if (!_isMainShown()) _showMain();
-    }
-
-    /// <inheritdoc cref="MiniClosedByUser"/>
+    /// <summary>
+    /// The desktop lyrics were closed from their own window, not by a toggle elsewhere (the tray must not bring the main
+    /// window up).
+    /// </summary>
     public void LyricsClosedByUser()
     {
         _player.IsDesktopLyricsOpen = false;
@@ -73,7 +93,8 @@ public sealed class CompactWindows
     /// <summary>Opens and closes the compact player with its switch, and watches the main window.</summary>
     public void Attach(Window main, Func<Window> createMini)
     {
-        Follow(nameof(PlayerViewModel.IsMiniPlayerOpen), () => _player.IsMiniPlayerOpen, createMini, MiniClosedByUser);
+        Follow(nameof(PlayerViewModel.IsMiniPlayerOpen), () => _player.IsMiniPlayerOpen, createMini,
+            () => _player.IsMiniPlayerOpen = false);
 
         main.PropertyChanged += (_, e) =>
         {

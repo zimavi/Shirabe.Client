@@ -85,48 +85,21 @@ public partial class MainView : UserControl
     {
         // With nothing focused (or immersive mode itself), no control wants any key, and Avalonia would use an arrow to
         // focus a button.
-        if (!IsNavigationKey(e) || e.Source is TopLevel or ImmersiveView) RunShortcut(e);
+        if (!ShortcutKeys.IsNavigationKey(e) || e.Source is TopLevel or ImmersiveView) RunShortcut(e);
     }
 
     // ...except the plain keys controls move around with: those are shortcuts only when no control wanted them.
     private void OnKeyDownLast(object? sender, KeyEventArgs e)
     {
-        if (IsNavigationKey(e)) RunShortcut(e);
+        if (ShortcutKeys.IsNavigationKey(e)) RunShortcut(e);
         else if (e is { Key: Key.Escape, KeyModifiers: KeyModifiers.None } && DataContext is MainViewModel viewModel)
             e.Handled = viewModel.GoBack(); // dialogs handle Esc themselves, before it gets here
     }
 
-    private static bool IsNavigationKey(KeyEventArgs e) =>
-        e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift
-        && e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown
-            or Key.Enter;
-
     private void RunShortcut(KeyEventArgs e)
     {
-        if (e.Handled || DataContext is not MainViewModel viewModel) return;
-
-        // Typing keeps its keys, and so does a shortcut button that is waiting for one.
-        if (e.Source is TextBox or Button { DataContext: ShortcutRowViewModel { IsCapturing: true } }) return;
-
-        // Space presses the focused button, switch or menu item.
-        if (e is { Key: Key.Space, KeyModifiers: KeyModifiers.None }
-            && e.Source is Button or ComboBox or ComboBoxItem or MenuItem) return;
-
-        // The window can be given these keys as well; acting on both would undo itself.
-        if (viewModel.SystemHandlesMediaKeys
-            && e.Key is Key.MediaPlayPause or Key.MediaNextTrack or Key.MediaPreviousTrack) return;
-
-        var action = e.Key switch
-        {
-            Key.MediaPlayPause => ShortcutAction.PlayPause,
-            Key.MediaNextTrack => ShortcutAction.Next,
-            Key.MediaPreviousTrack => ShortcutAction.Previous,
-            _ => Shortcuts.Find(viewModel.Settings.Settings, Shortcuts.Gesture(
-                e.KeyModifiers.HasFlag(KeyModifiers.Control), e.KeyModifiers.HasFlag(KeyModifiers.Alt),
-                e.KeyModifiers.HasFlag(KeyModifiers.Shift), e.KeyModifiers.HasFlag(KeyModifiers.Meta),
-                e.Key.ToString())),
-        };
-        if (action is { } found) e.Handled = viewModel.Run(found);
+        if (DataContext is MainViewModel viewModel && ShortcutKeys.Find(e, viewModel) is { } action)
+            e.Handled = viewModel.Run(action);
     }
 
     private static void OnDragOver(object? sender, DragEventArgs e) =>

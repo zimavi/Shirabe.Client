@@ -1,3 +1,5 @@
+using Avalonia;
+
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 
@@ -12,7 +14,17 @@ public class CompactWindowsTests
     private bool _mainShown = true;
     private int _broughtBack;
 
-    private CompactWindows Create() => new(_player, _settings, () => _mainShown, () => _broughtBack++);
+    private int _hidden;
+
+    private CompactWindows Create() => new(_player, _settings, () => _mainShown, () =>
+    {
+        _broughtBack++;
+        _mainShown = true;
+    }, () =>
+    {
+        _hidden++;
+        _mainShown = false;
+    });
 
     [Fact]
     public void MinimizeOpensTheCompactPlayerOnlyWhenAskedFor()
@@ -53,18 +65,15 @@ public class CompactWindowsTests
     }
 
     [Fact]
-    public void ClosingTheCompactPlayerBringsBackAMainWindowThatIsAway()
+    public void TheCompactPlayerTakesTheMainWindowsPlaceAndGivesItBack()
     {
-        var windows = Create();
+        Create();
         _player.IsMiniPlayerOpen = true;
-        windows.MiniClosedByUser();
+        Assert.Equal(1, _hidden);
         Assert.Equal(0, _broughtBack);
 
-        _mainShown = false;
-        _player.IsMiniPlayerOpen = true;
-        windows.MiniClosedByUser();
+        _player.IsMiniPlayerOpen = false; // from the tray, the shortcut or its X alike
         Assert.Equal(1, _broughtBack);
-        Assert.False(windows.HasOpenWindow);
     }
 
     [Fact]
@@ -89,6 +98,24 @@ public class CompactWindowsTests
         Create();
         _player.ShowArtistCommand.Execute("Someone");
         Assert.Equal(1, _broughtBack);
+    }
+
+    [Fact]
+    public void OnlyPlaybackShortcutsWorkInASmallWindow()
+    {
+        Assert.True(CompactWindows.IsPlaybackShortcut(ShortcutAction.PlayPause));
+        Assert.True(CompactWindows.IsPlaybackShortcut(ShortcutAction.VolumeDown));
+        Assert.False(CompactWindows.IsPlaybackShortcut(ShortcutAction.Songs));
+        Assert.False(CompactWindows.IsPlaybackShortcut(ShortcutAction.Immersive));
+    }
+
+    [Fact]
+    public void APositionOnNoScreenIsNotUsed()
+    {
+        PixelRect[] screens = [new(0, 0, 1920, 1040)];
+        Assert.True(CompactWindows.IsOnScreen(new PixelPoint(1500, 900), screens));
+        Assert.True(CompactWindows.IsOnScreen(new PixelPoint(-50, 0), screens)); // partly off, still draggable
+        Assert.False(CompactWindows.IsOnScreen(new PixelPoint(2500, 100), screens)); // the second monitor is gone
     }
 
     [Fact]

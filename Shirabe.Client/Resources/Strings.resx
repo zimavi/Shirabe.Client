@@ -1760,4 +1760,10 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Tooltip and accessible name of the pin button of the compact player (a small window with the playback controls): keeps that window above other windows.</comment></data>
     <data name="MiniPlayer_Expand" xml:space="preserve"><value>Back to the main window</value>
         <comment>Tooltip and accessible name of the button of the compact player that closes it and shows the full app window.</comment></data>
+    <data name="Player_MiniPlayer" xml:space="preserve"><value>Mini player</value>
+        <comment>Button, tray menu item and keyboard shortcut that open or close a small window with the playback controls.</comment></data>
+    <data name="General_MiniOnMinimize" xml:space="preserve"><value>Mini player on minimize</value>
+        <comment>Name of a switch in Settings.</comment></data>
+    <data name="General_MiniOnMinimizeDescription" xml:space="preserve"><value>Minimizing Shirabe opens the mini player instead of leaving it on the taskbar.</value>
+        <comment>Explains the "Mini player on minimize" switch.</comment></data>
 </root>
