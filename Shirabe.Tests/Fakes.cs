@@ -1,5 +1,6 @@
 using Shirabe.Client.Services;
 using Shirabe.Core.Library;
+using Shirabe.Core.Playlists;
 
 namespace Shirabe.Tests;
 
@@ -151,6 +152,15 @@ internal sealed class FakePlaylistStore : IPlaylistStore
         Changed();
         return Task.FromResult(id);
     }
+
+    public Task<Guid> CreateSmartAsync(string name, SmartRules rules, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException();
+
+    public Task SetRulesAsync(Guid playlistId, SmartRules rules, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException();
+
+    public Task SetChoiceAsync(Guid playlistId, Guid recordingId, SongChoice choice,
+        CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     public Task UpdateAsync(Guid playlistId, string name, string? description,
         CancellationToken cancellationToken = default)

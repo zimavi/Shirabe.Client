@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 using Shirabe.Core.Library;
+using Shirabe.Core.Playlists;
 using Shirabe.Library;
 
 using Xunit;
@@ -60,6 +61,69 @@ public class PlaylistStoreTests : IDisposable
         Assert.Equal(1.5, playlist.Summary.Duration.TotalSeconds, precision: 1);
         Assert.Equal("Artist A", playlist.Entries[0].Track.Artist);
         Assert.Equal(1, _changes);
+    }
+
+    [Fact]
+    public async Task A_smart_playlist_is_filled_from_the_library_and_history_each_time_it_is_read()
+    {
+        var rules = new SmartRules(true,
+            [new SmartRuleGroup(true, [new SmartRule(RuleField.PlayCount, RuleOperator.Is, "0")])]);
+        var id = await _library.CreateSmartAsync("Unheard", rules, Ct);
+        Assert.Equal(3, (await Get(id)).Entries.Count);
+
+        await _library.AddAsync(new Play(Guid.CreateVersion7(), _first, DateTimeOffset.Now, TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(1), "First Song", null, null, null), Ct);
+
+        var playlist = await Get(id);
+        Assert.Equal([_single, _second], Songs(playlist));
+        Assert.True(playlist.Summary.IsSmart);
+        Assert.Equal(rules.ToJson(), playlist.Rules!.ToJson());
+        var listed = Assert.Single(await _library.GetPlaylistsAsync(Ct));
+        Assert.Equal((2, true), (listed.SongCount, listed.IsSmart));
+
+        await _library.SetRulesAsync(id, rules with { MaxCount = 1 }, Ct);
+        Assert.Single((await Get(id)).Entries);
+    }
+
+    [Fact]
+    public async Task Songs_can_be_pinned_and_excluded_and_taken_back()
+    {
+        var id = await _library.CreateSmartAsync("All", new SmartRules(true, []), Ct);
+
+        await _library.SetChoiceAsync(id, _second, SongChoice.Pinned, Ct);
+        await _library.SetChoiceAsync(id, _first, SongChoice.Excluded, Ct);
+        var playlist = await Get(id);
+        Assert.Equal([_second, _single], Songs(playlist));
+        Assert.Equal([_second], playlist.Pinned);
+        Assert.Equal([_first], playlist.Excluded.Select(t => t.RecordingId));
+
+        await _library.SetChoiceAsync(id, _first, SongChoice.None, Ct);
+        await _library.SetChoiceAsync(id, _second, SongChoice.Excluded, Ct);
+        playlist = await Get(id);
+        Assert.Equal([_first, _single], Songs(playlist));
+        Assert.Empty(playlist.Pinned);
+
+        // Removing a song from the library takes its choice with it; so does deleting the playlist.
+        await _library.RemoveAsync([_second], Ct);
+        Assert.Empty((await Get(id)).Excluded);
+        await _library.SetChoiceAsync(id, _first, SongChoice.Pinned, Ct);
+        await _library.DeleteAsync(id, Ct);
+        await _library.RemoveAsync([_first], Ct);
+    }
+
+    [Fact]
+    public async Task The_songs_of_a_smart_playlist_cannot_be_edited_by_hand_nor_an_ordinary_one_given_rules()
+    {
+        var smart = await _library.CreateSmartAsync("All", new SmartRules(true, []), Ct);
+        var ordinary = await _library.CreateAsync("Mine", [_first], Ct);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _library.AddAsync(smart, [_first], true, Ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _library.RemoveEntryAsync(smart, _first, Ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _library.MoveEntryAsync(smart, _first, 0, Ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _library.SetRulesAsync(ordinary, new SmartRules(true, []), Ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _library.SetChoiceAsync(ordinary, _first, SongChoice.Pinned, Ct));
     }
 
     [Fact]

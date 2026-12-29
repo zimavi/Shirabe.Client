@@ -1,3 +1,5 @@
+using Shirabe.Core.Playlists;
+
 namespace Shirabe.Core.Library;
 
 /// <summary>
@@ -22,6 +24,19 @@ public interface IPlaylistStore
     Task<Guid> CreateAsync(string name, IReadOnlyList<Guid>? recordingIds = null,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Creates a smart playlist, whose songs are whatever matches its rules when it is read.</summary>
+    /// <exception cref="ArgumentException">The name is empty or too long.</exception>
+    Task<Guid> CreateSmartAsync(string name, SmartRules rules, CancellationToken cancellationToken = default);
+
+    /// <summary>Replaces the rules of a smart playlist; pins and exclusions stay.</summary>
+    /// <exception cref="InvalidOperationException">There is no such smart playlist.</exception>
+    Task SetRulesAsync(Guid playlistId, SmartRules rules, CancellationToken cancellationToken = default);
+
+    /// <summary>Pins a song to a smart playlist, excludes it from it, or takes either back.</summary>
+    /// <exception cref="InvalidOperationException">There is no such smart playlist, or the song is not in the library.</exception>
+    Task SetChoiceAsync(Guid playlistId, Guid recordingId, SongChoice choice,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Renames a playlist and replaces its description; a blank description removes it.</summary>
     /// <exception cref="ArgumentException">The name is empty, or the name or description is too long.</exception>
     /// <exception cref="InvalidOperationException">There is no such playlist.</exception>
@@ -39,7 +54,10 @@ public interface IPlaylistStore
     /// <summary>Deletes a playlist and its entries; the songs stay. Does nothing if there is no such playlist.</summary>
     Task DeleteAsync(Guid playlistId, CancellationToken cancellationToken = default);
 
-    /// <summary>Appends songs to the end of a playlist.</summary>
+    /// <summary>
+    /// Appends songs to the end of a playlist. This, removing and moving are refused for a smart playlist, with an
+    /// <see cref="InvalidOperationException"/>.
+    /// </summary>
     /// <param name="allowDuplicates">False: songs the playlist already has are left out.</param>
     /// <returns>The songs left out as already present, in the order given.</returns>
     /// <exception cref="InvalidOperationException">There is no such playlist, or a song is not in the library.</exception>
@@ -67,9 +85,22 @@ public sealed record PlaylistSummary(
     string? ArtworkPath,
     int SongCount,
     TimeSpan Duration,
-    bool HasCustomCover = false);
+    bool HasCustomCover = false,
+    bool IsSmart = false);
 
-public sealed record PlaylistDetails(PlaylistSummary Summary, IReadOnlyList<PlaylistEntrySummary> Entries);
+public enum SongChoice { None, Pinned, Excluded }
+
+/// <param name="Entries">For a smart playlist, the songs that match now; an entry's id is its recording id.</param>
+public sealed record PlaylistDetails(PlaylistSummary Summary, IReadOnlyList<PlaylistEntrySummary> Entries)
+{
+    /// <summary>Null for an ordinary playlist, and for rules that cannot be read (written by a newer version).</summary>
+    public SmartRules? Rules { get; init; }
+
+    /// <summary>The pinned songs of a smart playlist, in the order they were pinned.</summary>
+    public IReadOnlyList<Guid> Pinned { get; init; } = [];
+
+    public IReadOnlyList<TrackSummary> Excluded { get; init; } = [];
+}
 
 /// <param name="IsAvailable">False when the song has no file at present; it cannot be played then.</param>
 public sealed record PlaylistEntrySummary(Guid EntryId, TrackSummary Track, bool IsAvailable);

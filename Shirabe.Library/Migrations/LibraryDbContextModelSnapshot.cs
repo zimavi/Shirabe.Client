@@ -246,6 +246,9 @@ namespace Shirabe.Library.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Rules")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.ToTable("Playlists");
@@ -394,6 +397,33 @@ namespace Shirabe.Library.Migrations
                     b.ToTable("ReleaseTracks");
                 });
 
+            modelBuilder.Entity("Shirabe.Library.Model.SmartPlaylistChoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ChosenUtcTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsPinned")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("PlaylistId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RecordingId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordingId");
+
+                    b.HasIndex("PlaylistId", "RecordingId")
+                        .IsUnique();
+
+                    b.ToTable("SmartPlaylistChoices");
+                });
+
             modelBuilder.Entity("Shirabe.Library.Model.StoredMetadataDocument", b =>
                 {
                     b.Property<Guid>("Id")
@@ -537,6 +567,23 @@ namespace Shirabe.Library.Migrations
                     b.Navigation("Recording");
 
                     b.Navigation("Release");
+                });
+
+            modelBuilder.Entity("Shirabe.Library.Model.SmartPlaylistChoice", b =>
+                {
+                    b.HasOne("Shirabe.Library.Model.Playlist", null)
+                        .WithMany()
+                        .HasForeignKey("PlaylistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Shirabe.Library.Model.Recording", "Recording")
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Recording");
                 });
 
             modelBuilder.Entity("Shirabe.Library.Model.StoredMetadataDocument", b =>

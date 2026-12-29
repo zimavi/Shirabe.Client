@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using Shirabe.Core.Library;
+using Shirabe.Core.Playlists;
 using Shirabe.Library.Model;
 
 namespace Shirabe.Library;
@@ -21,10 +22,14 @@ public sealed partial class LocalLibrary : IPlaylistStore
         var entries = (await db.PlaylistEntries.AsNoTracking().ToListAsync(cancellationToken))
             .ToLookup(e => e.PlaylistId);
         var songs = await LoadPlaylistSongsAsync(db, db.PlaylistEntries, cancellationToken);
+        // The whole library, so only read when there is a smart playlist to fill.
+        var smart = playlists.Any(p => p.Rules is not null) ? await LoadSmartLibraryAsync(db, cancellationToken) : null;
 
         return
         [
-            .. playlists.Select(p => Summarize(p, ToEntries(entries[p.Id], songs)))
+            .. playlists.Select(p => p.Rules is null
+                    ? Summarize(p, ToEntries(entries[p.Id], songs))
+                    : FillSmart(p, smart!).Summary)
                 .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(p => p.Id),
         ];
     }
@@ -36,6 +41,7 @@ public sealed partial class LocalLibrary : IPlaylistStore
         var playlist = await db.Playlists.AsNoTracking()
             .SingleOrDefaultAsync(p => p.Id == playlistId, cancellationToken);
         if (playlist is null) return null;
+        if (playlist.Rules is not null) return FillSmart(playlist, await LoadSmartLibraryAsync(db, cancellationToken));
 
         var own = db.PlaylistEntries.Where(e => e.PlaylistId == playlistId);
         var rows = await own.AsNoTracking().ToListAsync(cancellationToken);
@@ -49,9 +55,59 @@ public sealed partial class LocalLibrary : IPlaylistStore
         return await InsertPlaylistAsync(RequirePlaylistName(name), null, null, recordingIds, cancellationToken);
     }
 
+    public async Task<Guid> CreateSmartAsync(string name, SmartRules rules,
+        CancellationToken cancellationToken = default)
+    {
+        return await InsertPlaylistAsync(RequirePlaylistName(name), null, null, null, cancellationToken,
+            rules.ToJson());
+    }
+
+    public async Task SetRulesAsync(Guid playlistId, SmartRules rules, CancellationToken cancellationToken = default)
+    {
+        await using var db = new LibraryDbContext(_options);
+        var playlist = await FindSmartPlaylistAsync(db, playlistId, cancellationToken);
+        playlist.Rules = rules.ToJson();
+        playlist.ModifiedUtcTicks = DateTime.UtcNow.Ticks;
+        await db.SaveChangesAsync(cancellationToken);
+
+        OnPlaylistsChanged();
+    }
+
+    public async Task SetChoiceAsync(Guid playlistId, Guid recordingId, SongChoice choice,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = new LibraryDbContext(_options);
+        var playlist = await FindSmartPlaylistAsync(db, playlistId, cancellationToken);
+        await RequireRecordingsAsync(db, [recordingId], cancellationToken);
+        var row = await db.SmartPlaylistChoices.SingleOrDefaultAsync(
+            c => c.PlaylistId == playlistId && c.RecordingId == recordingId, cancellationToken);
+        var now = DateTime.UtcNow.Ticks;
+
+        if (choice == SongChoice.None)
+        {
+            if (row is null) return;
+            db.SmartPlaylistChoices.Remove(row);
+        }
+        else
+        {
+            var pinned = choice == SongChoice.Pinned;
+            if (row?.IsPinned == pinned) return; // pinning again keeps its place
+            if (row is null)
+                db.SmartPlaylistChoices.Add(
+                    row = new SmartPlaylistChoice { PlaylistId = playlistId, RecordingId = recordingId });
+            row.IsPinned = pinned;
+            row.ChosenUtcTicks = now;
+        }
+
+        playlist.ModifiedUtcTicks = now;
+        await db.SaveChangesAsync(cancellationToken);
+
+        OnPlaylistsChanged();
+    }
+
     // Everything at once, so that a new playlist is never seen half made.
     private async Task<Guid> InsertPlaylistAsync(string name, string? description, string? coverFile,
-        IReadOnlyList<Guid>? recordingIds, CancellationToken cancellationToken)
+        IReadOnlyList<Guid>? recordingIds, CancellationToken cancellationToken, string? rules = null)
     {
         var now = DateTime.UtcNow.Ticks;
         var playlist = new Playlist
@@ -59,6 +115,7 @@ public sealed partial class LocalLibrary : IPlaylistStore
             Name = name,
             Description = description,
             CoverFile = coverFile,
+            Rules = rules,
             CreatedUtcTicks = now,
             ModifiedUtcTicks = now,
         };
@@ -132,6 +189,7 @@ public sealed partial class LocalLibrary : IPlaylistStore
     {
         await using var db = new LibraryDbContext(_options);
         var playlist = await FindPlaylistAsync(db, playlistId, cancellationToken, withEntries: true);
+        RefuseSmart(playlist);
         await RequireRecordingsAsync(db, recordingIds, cancellationToken);
 
         var present = playlist.Entries.Select(e => e.RecordingId).ToHashSet();
@@ -171,6 +229,7 @@ public sealed partial class LocalLibrary : IPlaylistStore
         await using var db = new LibraryDbContext(_options);
         var playlist = await db.Playlists.Include(p => p.Entries)
             .SingleOrDefaultAsync(p => p.Id == playlistId, cancellationToken);
+        if (playlist is not null) RefuseSmart(playlist);
         var entry = playlist?.Entries.SingleOrDefault(e => e.Id == entryId);
         if (playlist is null || entry is null) return;
 
@@ -185,6 +244,7 @@ public sealed partial class LocalLibrary : IPlaylistStore
     {
         await using var db = new LibraryDbContext(_options);
         var playlist = await FindPlaylistAsync(db, playlistId, cancellationToken, withEntries: true);
+        RefuseSmart(playlist);
         var order = InOrder(playlist.Entries);
         var entry = order.SingleOrDefault(e => e.Id == entryId)
                     ?? throw new InvalidOperationException("That song is not in the playlist.");
@@ -237,7 +297,8 @@ public sealed partial class LocalLibrary : IPlaylistStore
             : entries.Where(e => e.IsAvailable).Select(e => e.Track.ArtworkPath).FirstOrDefault(p => p is not null),
         entries.Count,
         entries.Aggregate(TimeSpan.Zero, (sum, e) => sum + (e.Track.Duration ?? TimeSpan.Zero)),
-        playlist.CoverFile is not null);
+        playlist.CoverFile is not null,
+        playlist.Rules is not null);
 
     private static async Task<Playlist> FindPlaylistAsync(LibraryDbContext db, Guid playlistId,
         CancellationToken cancellationToken, bool withEntries = false)
@@ -245,6 +306,21 @@ public sealed partial class LocalLibrary : IPlaylistStore
         IQueryable<Playlist> playlists = withEntries ? db.Playlists.Include(p => p.Entries) : db.Playlists;
         return await playlists.SingleOrDefaultAsync(p => p.Id == playlistId, cancellationToken)
                ?? throw new InvalidOperationException("That playlist is not in the library.");
+    }
+
+    private static async Task<Playlist> FindSmartPlaylistAsync(LibraryDbContext db, Guid playlistId,
+        CancellationToken cancellationToken)
+    {
+        var playlist = await FindPlaylistAsync(db, playlistId, cancellationToken);
+        return playlist.Rules is not null
+            ? playlist
+            : throw new InvalidOperationException("That is not a smart playlist.");
+    }
+
+    private static void RefuseSmart(Playlist playlist)
+    {
+        if (playlist.Rules is not null)
+            throw new InvalidOperationException("The songs of a smart playlist come from its rules.");
     }
 
     private static async Task RequireRecordingsAsync(LibraryDbContext db, IReadOnlyList<Guid> recordingIds,
