@@ -57,6 +57,7 @@ public enum RewindPersonality
 /// <summary>The recap of a period.</summary>
 /// <param name="Timeline">Plays per day of the month, or per month of the year.</param>
 /// <param name="Hours">Plays by the hour of the day they started in.</param>
+/// <param name="WeekHours">The same for each day of the week: 24 hours of Sunday, then of Monday and so on.</param>
 /// <param name="LongestStreak">The most days in a row with a play.</param>
 /// <param name="Repeat">Null when no song was played twice on one day.</param>
 /// <param name="Discoveries">Null when nothing was listened to before the period: everything would be new.</param>
@@ -72,6 +73,7 @@ public sealed record Rewind(
     IReadOnlyList<RewindItem> Albums,
     IReadOnlyList<int> Timeline,
     IReadOnlyList<int> Hours,
+    IReadOnlyList<int> WeekHours,
     int LongestStreak,
     RewindDay? BusiestDay,
     RewindRepeat? Repeat,
@@ -129,10 +131,12 @@ public sealed record Rewind(
 
         var timeline = new int[period.Month is { } month ? DateTime.DaysInMonth(period.Year, month) : 12];
         var hours = new int[24];
+        var weekHours = new int[7 * 24];
         foreach (var (listen, _) in heard)
         {
             timeline[(period.Month is null ? listen.StartedAt.Month : listen.StartedAt.Day) - 1]++;
             hours[listen.StartedAt.Hour]++;
+            weekHours[(int)listen.StartedAt.DayOfWeek * 24 + listen.StartedAt.Hour]++;
         }
 
         var days = heard.GroupBy(h => Day(h.Listen)).OrderBy(g => g.Key).ToList();
@@ -178,6 +182,7 @@ public sealed record Rewind(
             Items(rankedAlbums),
             timeline,
             hours,
+            weekHours,
             Streak(days.Select(g => g.Key)),
             busiest is null ? null : new RewindDay(busiest.Key, busiest.Count()),
             repeat.Song is null ? null : new RewindRepeat(repeat.Song, repeat.Key),

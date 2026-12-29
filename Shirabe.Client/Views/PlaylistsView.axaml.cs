@@ -60,11 +60,17 @@ public partial class PlaylistsView : UserControl
         }
 
         var viewModel = DataContext as PlaylistsViewModel;
+        EntryOrderSeparator.IsVisible = EntryMoveUp.IsVisible = EntryMoveDown.IsVisible = EntryMoveToTop.IsVisible =
+            EntryMoveToBottom.IsVisible = EntryRemove.IsVisible = viewModel?.IsSmart != true;
+        EntryPin.IsVisible = viewModel?.IsSmart == true && !row.IsPinned;
+        EntryUnpin.IsVisible = viewModel?.IsSmart == true && row.IsPinned;
+        EntryExclude.IsVisible = viewModel?.IsSmart == true;
         ArtistMenu.Fill(GoToArtist, row.Entry.Track, viewModel?.ShowArtistCommand);
         PlaylistMenu.Fill(EntryAddToPlaylist, [row.Entry.Track], viewModel?.PlaylistActions);
+        PlaylistMenu.FillPins(EntryPinTo, [row.Entry.Track], viewModel?.PlaylistActions);
         // A song without a file can only be taken out.
         EntryPlay.IsEnabled = EntryPlayNext.IsEnabled = EntryAddToQueue.IsEnabled =
-            EntryAddToPlaylist.IsEnabled = GoToArtist.IsEnabled = EntryProperties.IsEnabled = row.Entry.IsAvailable;
+            EntryAddToPlaylist.IsEnabled = EntryPinTo.IsEnabled = GoToArtist.IsEnabled = EntryProperties.IsEnabled = row.Entry.IsAvailable;
 
         var index = viewModel?.IndexOf(row) ?? -1;
         EntryMoveUp.IsEnabled = EntryMoveToTop.IsEnabled = index > 0;
@@ -79,6 +85,12 @@ public partial class PlaylistsView : UserControl
 
     private void OnEntryAddToQueueClick(object? sender, RoutedEventArgs e) =>
         RunOnEntry(viewModel => viewModel.AddEntryToQueueCommand, row => row);
+
+    private void OnEntryPinClick(object? sender, RoutedEventArgs e) =>
+        RunOnEntry(viewModel => viewModel.TogglePinCommand, row => row);
+
+    private void OnEntryExcludeClick(object? sender, RoutedEventArgs e) =>
+        RunOnEntry(viewModel => viewModel.ExcludeCommand, row => row);
 
     private void OnEntryMoveUpClick(object? sender, RoutedEventArgs e) =>
         Move(viewModel => viewModel.MoveUpCommand.ExecuteAsync(_menuEntry));
@@ -131,14 +143,37 @@ public partial class PlaylistsView : UserControl
         base.OnAttachedToVisualTree(e);
         _viewModel = DataContext as PlaylistsViewModel;
         _shownPlaylist = _viewModel?.OpenSummary?.Id;
-        if (_viewModel is not null) _viewModel.PropertyChanged += OnViewModelChanged;
+        if (_viewModel is null) return;
+        _viewModel.PropertyChanged += OnViewModelChanged;
+        _viewModel.PropertyChanging += OnViewModelChanging;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        if (_viewModel is not null) _viewModel.PropertyChanged -= OnViewModelChanged;
+        if (_viewModel is not null)
+        {
+            _viewModel.PropertyChanged -= OnViewModelChanged;
+            _viewModel.PropertyChanging -= OnViewModelChanging;
+        }
+
         _viewModel = null;
+    }
+
+    // A smart playlist fills itself anew while it is being read: the list stays scrolled where it was.
+    private void OnViewModelChanging(object? sender, System.ComponentModel.PropertyChangingEventArgs e)
+    {
+        if (e.PropertyName != nameof(PlaylistsViewModel.OpenRows) || sender is not PlaylistsViewModel { IsSmart: true }
+            || EntryList.FindDescendantOfType<ScrollViewer>() is not { } scroll) return;
+
+        var offset = scroll.Offset;
+        var shown = _shownPlaylist;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if ((DataContext as PlaylistsViewModel)?.OpenSummary?.Id != shown) return;
+            EntryList.UpdateLayout();
+            scroll.Offset = offset;
+        }, DispatcherPriority.Loaded);
     }
 
     // The button that was pressed disappears, so the keyboard focus is moved along.

@@ -1,0 +1,82 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Shirabe.Client.ViewModels"
+        xmlns:views="using:Shirabe.Client.Views"
+        xmlns:loc="using:Shirabe.Client.Localization"
+        x:Class="Shirabe.Client.Views.MiniPlayerWindow"
+        x:DataType="vm:PlayerViewModel"
+        Icon="/Assets/app.ico"
+        Title="Shirabe"
+        Width="480" Height="164"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        Background="{DynamicResource AppBackgroundBrush}">
+    <!-- The panel colour is see-through by itself: the window's own background keeps the desktop out. -->
+    <Border Background="{DynamicResource PanelBrush}">
+    <Grid RowDefinitions="*,Auto" ColumnDefinitions="Auto,*" Margin="14,8,14,8" ColumnSpacing="12">
+        <views:CoverView Width="84" Height="84" VerticalAlignment="Center" ArtworkPath="{Binding ArtworkPath}" />
+
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <StackPanel Margin="0,4,0,0" Spacing="2">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <!-- The artist; replaced by the reason when the last attempt to play failed -->
+                    <Panel IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNull}}">
+                        <views:ArtistLinks Artists="{Binding CurrentTrack.Artists}" HorizontalAlignment="Left"
+                                           TextElement.FontSize="12"
+                                           TextElement.Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Command="{Binding ShowArtistCommand}" />
+                        <!-- A song outside the library has no artists to link to -->
+                        <TextBlock Text="{Binding Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   IsVisible="{Binding !CurrentTrack.Artists.Count, FallbackValue=True}" />
+                    </Panel>
+                    <TextBlock Text="{Binding ErrorMessage}" FontSize="12" MaxLines="1" Foreground="IndianRed"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ErrorMessage}"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Classes="icon" ToolTip.Tip="{loc:T Player_Volume}"
+                            AutomationProperties.Name="{loc:T Player_Volume}">
+                        <Panel>
+                            <PathIcon Data="{DynamicResource Icon.VolumeOff}" IsVisible="{Binding IsVolumeMuted}" />
+                            <PathIcon Data="{DynamicResource Icon.VolumeMute}" IsVisible="{Binding IsVolumeLow}" />
+                            <PathIcon Data="{DynamicResource Icon.VolumeDown}" IsVisible="{Binding IsVolumeMedium}" />
+                            <PathIcon Data="{DynamicResource Icon.Volume}" IsVisible="{Binding IsVolumeHigh}" />
+                        </Panel>
+                        <Button.Flyout>
+                            <Flyout Placement="Bottom">
+                                <views:VolumeView />
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Classes="icon" Classes.active="{Binding IsDesktopLyricsOpen}"
+                            Command="{Binding ToggleDesktopLyricsCommand}" ToolTip.Tip="{loc:T Player_DesktopLyrics}"
+                            AutomationProperties.Name="{loc:T Player_DesktopLyrics}">
+                        <PathIcon Data="{DynamicResource Icon.Lyrics}" Width="18" Height="18" />
+                    </Button>
+                    <Button x:Name="PinButton" Classes="icon" Click="OnPin" ToolTip.Tip="{loc:T MiniPlayer_Pin}"
+                            AutomationProperties.Name="{loc:T MiniPlayer_Pin}">
+                        <PathIcon Data="{DynamicResource Icon.Pin}" />
+                    </Button>
+                    <Button Classes="icon" Click="OnExpand" ToolTip.Tip="{loc:T MiniPlayer_Expand}"
+                            AutomationProperties.Name="{loc:T MiniPlayer_Expand}">
+                        <PathIcon Data="{DynamicResource Icon.Expand}" Width="16" Height="16" />
+                    </Button>
+                    <Button Classes="icon" Click="OnClose" ToolTip.Tip="{loc:T Common_Close}"
+                            AutomationProperties.Name="{loc:T Common_Close}">
+                        <PathIcon Data="{DynamicResource Icon.Close}" Width="16" Height="16" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <views:TransportView Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+        </Grid>
+
+        <views:SeekBarView Grid.Row="1" Grid.ColumnSpan="2" Classes="stacked" />
+    </Grid>
+    </Border>
+</Window>

@@ -27,6 +27,8 @@ It works fully offline on your own files. No account, no server.
   where they are. It remembers your folders, so you can rescan them from Settings → General. Queue, shuffle, repeat,
   volume, keyboard shortcuts you can change, and it remembers where you left off. It appears in the system's media
   controls on Windows, Linux (MPRIS) and macOS (Now Playing), so media keys work while the window is hidden.
+- **Mini player and desktop lyrics.** A small window with the controls takes the place of the main one, and can stay
+  on top. Another shows the lines being sung over whatever else you are doing.
 - **Play just part of a song.** Pick a start and an end (drag on the seek bar, Shift + drag to draw one, type the times,
   or right-click a synced lyric line) and only that part plays; with repeat one it loops. It is kept for the song, and
   a switch turns it off without losing it.

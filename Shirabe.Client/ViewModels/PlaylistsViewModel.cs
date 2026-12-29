@@ -5,6 +5,7 @@ using Shirabe.Client.Converters;
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Core.Library;
+using Shirabe.Core.Playlists;
 
 namespace Shirabe.Client.ViewModels;
 
@@ -12,8 +13,11 @@ namespace Shirabe.Client.ViewModels;
 public sealed record PlaylistRow(IReadOnlyList<PlaylistSummary> Playlists);
 
 /// <summary>An entry of the open playlist, as its row shows it.</summary>
-public sealed partial class PlaylistEntryRow(PlaylistEntrySummary entry) : ObservableObject
+public sealed partial class PlaylistEntryRow(PlaylistEntrySummary entry, bool isPinned = false) : ObservableObject
 {
+    /// <summary>Pinned to the open smart playlist.</summary>
+    public bool IsPinned => isPinned;
+
     public PlaylistEntrySummary Entry => entry;
 
     /// <summary>The player has this song loaded.</summary>
@@ -51,6 +55,7 @@ public partial class PlaylistsViewModel : SongPageViewModel
         this.player = player;
 
         // Both live as long as the app, so there is nothing to unsubscribe.
+        store.SmartSongsChanged += (_, _) => OnUiThread(() => _ = RefreshSmartAsync());
         player.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PlayerViewModel.CurrentTrack)) MarkCurrent();
@@ -81,7 +86,7 @@ public partial class PlaylistsViewModel : SongPageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPlaylistOpen), nameof(OpenSummary), nameof(OpenDetails), nameof(BackText),
-        nameof(IsOpenEmpty), nameof(CanPlayOpen), nameof(DeleteQuestion))]
+        nameof(IsOpenEmpty), nameof(CanPlayOpen), nameof(DeleteQuestion), nameof(IsSmart), nameof(OpenEmptyText), nameof(HasExcluded), nameof(ExcludedText))]
     public partial PlaylistDetails? OpenPlaylist { get; private set; }
 
     [ObservableProperty] public partial IReadOnlyList<PlaylistEntryRow> OpenRows { get; private set; } = [];
@@ -106,6 +111,46 @@ public partial class PlaylistsViewModel : SongPageViewModel
     public PlaylistSummary? OpenSummary => OpenPlaylist?.Summary;
 
     public bool IsOpenEmpty => OpenPlaylist is { Entries.Count: 0 };
+
+    /// <summary>The open playlist is filled by rules: its songs cannot be moved or taken out by hand.</summary>
+    public bool IsSmart => OpenSummary?.IsSmart == true;
+
+    public bool HasExcluded => OpenPlaylist is { Excluded.Count: > 0 };
+
+    public string ExcludedText => Loc.Get("Smart_ExcludedCount", OpenPlaylist?.Excluded.Count ?? 0);
+
+    /// <summary>The shell shows this dialog, as it does the editor.</summary>
+    public event EventHandler<DialogViewModel>? DialogRequested;
+
+    [RelayCommand]
+    private Task TogglePinAsync(PlaylistEntryRow? row) =>
+        row is null ? Task.CompletedTask : ChooseAsync(row, row.IsPinned ? SongChoice.None : SongChoice.Pinned);
+
+    [RelayCommand]
+    private Task ExcludeAsync(PlaylistEntryRow? row) =>
+        row is null ? Task.CompletedTask : ChooseAsync(row, SongChoice.Excluded);
+
+    private async Task ChooseAsync(PlaylistEntryRow row, SongChoice choice)
+    {
+        if (!IsSmart || OpenSummary is not { Id: var id }) return;
+
+        if (await TryChangeAsync(() => store.SetChoiceAsync(id, row.Entry.Track.RecordingId, choice)))
+            await LoadAsync();
+    }
+
+    [RelayCommand]
+    private void ShowExcluded()
+    {
+        if (OpenPlaylist is not { Excluded.Count: > 0 } playlist) return;
+
+        var dialog = new ExcludedSongsViewModel(store, playlist.Summary.Id, playlist.Excluded);
+        dialog.Changed += async (_, _) => await LoadAsync();
+        DialogRequested?.Invoke(this, dialog);
+    }
+
+    public string OpenEmptyText => Loc.Get(!IsSmart ? "Playlists_NoSongs"
+        : OpenPlaylist?.Rules is null ? "Smart_NewerRules"
+        : "Smart_NoMatches");
 
     public bool CanPlayOpen => OpenPlaylist?.Entries.Any(e => e.IsAvailable) == true;
 
@@ -199,11 +244,25 @@ public partial class PlaylistsViewModel : SongPageViewModel
         else OpenPlaylist = details;
     }
 
+    // The page keeps its place and selection unless the songs really are different.
+    private async Task RefreshSmartAsync()
+    {
+        if (!IsSmart || OpenSummary is not { Id: var id }) return;
+
+        PlaylistDetails? details = null;
+        await TryChangeAsync(async () => details = await store.GetPlaylistAsync(id));
+        if (details is not null && _openId == id && OpenPlaylist is { } open
+            && !details.Entries.SequenceEqual(open.Entries))
+            OpenPlaylist = details;
+    }
+
     partial void OnOpenPlaylistChanged(PlaylistDetails? oldValue, PlaylistDetails? newValue)
     {
         if (oldValue?.Summary.Id != newValue?.Summary.Id) IsConfirmingDelete = false;
         var selected = SelectedRow?.Entry.EntryId; // before the list lets go of it with the old rows
-        OpenRows = newValue is null ? [] : [.. newValue.Entries.Select(e => new PlaylistEntryRow(e))];
+        OpenRows = newValue is null ? [] : [
+            .. newValue.Entries.Select(e => new PlaylistEntryRow(e, newValue.Pinned.Contains(e.Track.RecordingId))),
+        ];
         SelectedRow = OpenRows.FirstOrDefault(r => r.Entry.EntryId == selected);
         MarkCurrent();
     }
@@ -256,9 +315,30 @@ public partial class PlaylistsViewModel : SongPageViewModel
     }
 
     [RelayCommand]
-    private void New()
+    private void New() => ShowNewEditor(null);
+
+    [RelayCommand]
+    private async Task NewSmartAsync()
     {
-        var editor = new PlaylistEditorViewModel(store, filePicker: filePicker);
+        if (await RulesEditorAsync(null, null) is { } rules) ShowNewEditor(rules);
+    }
+
+    private void ShowNewEditor(SmartRulesViewModel? smart) =>
+        ShowAndOpen(new PlaylistEditorViewModel(store, filePicker: filePicker, smart: smart));
+
+    /// <summary>Starts an ordinary playlist holding the songs the open smart playlist has now.</summary>
+    [RelayCommand]
+    private void SaveAsPlaylist()
+    {
+        if (!IsSmart || OpenPlaylist is not { Entries.Count: > 0 } open) return;
+
+        ShowAndOpen(new PlaylistEditorViewModel(store, songs: [.. open.Entries.Select(e => e.Track.RecordingId)],
+            filePicker: filePicker, copyOf: open.Summary));
+    }
+
+    // The new playlist is opened once it is saved.
+    private void ShowAndOpen(PlaylistEditorViewModel editor)
+    {
         editor.Saved += async (_, id) =>
         {
             SearchText = null;
@@ -270,13 +350,25 @@ public partial class PlaylistsViewModel : SongPageViewModel
     }
 
     [RelayCommand]
-    private void Edit()
+    private async Task EditAsync()
     {
-        if (OpenSummary is not { } playlist) return;
+        if (OpenPlaylist is not { Summary: var playlist } open) return;
 
-        var editor = new PlaylistEditorViewModel(store, playlist, filePicker: filePicker);
+        // Rules written by a newer version cannot be read; saving over them would lose them, so only the rest is edited.
+        SmartRulesViewModel? smart = null;
+        if (open.Rules is { } rules && (smart = await RulesEditorAsync(playlist.Id, rules)) is null) return;
+
+        var editor = new PlaylistEditorViewModel(store, playlist, filePicker: filePicker, smart: smart);
         editor.Saved += async (_, _) => await LoadAsync();
         EditorRequested?.Invoke(this, editor);
+    }
+
+    private async Task<SmartRulesViewModel?> RulesEditorAsync(Guid? playlistId, SmartRules? rules)
+    {
+        SmartRulesViewModel? editor = null;
+        await TryChangeAsync(async () =>
+            editor = new SmartRulesViewModel(await store.PreviewAsync(playlistId), rules));
+        return editor;
     }
 
     [RelayCommand]
@@ -303,6 +395,7 @@ public partial class PlaylistsViewModel : SongPageViewModel
     [RelayCommand]
     private async Task RemoveEntryAsync(PlaylistEntryRow? row)
     {
+        if (IsSmart) return;
         if (row is null || OpenSummary is not { } playlist) return;
 
         if (await TryChangeAsync(() => store.RemoveEntryAsync(playlist.Id, row.Entry.EntryId)))
@@ -339,7 +432,7 @@ public partial class PlaylistsViewModel : SongPageViewModel
     // Changes the stored order only: a queue already made from the playlist keeps its own.
     private async Task MoveAsync(PlaylistEntryRow? row, Func<int, int> target)
     {
-        if (row is null || OpenSummary is not { } playlist) return;
+        if (row is null || IsSmart || OpenSummary is not { } playlist) return;
 
         var from = IndexOf(row);
         if (from < 0) return;

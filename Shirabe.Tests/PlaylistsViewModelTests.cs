@@ -1,6 +1,7 @@
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
+using Shirabe.Core.Playlists;
 
 using Xunit;
 
@@ -23,6 +24,78 @@ public class PlaylistsViewModelTests
         _viewModel = new PlaylistsViewModel(_store, _player, filePicker: _picker, files: _files);
         _viewModel.Reported += (_, notice) => _notices.Add(notice);
         _viewModel.EditorRequested += (_, editor) => _editor = editor;
+    }
+
+    [Fact]
+    public async Task An_open_smart_playlist_fills_itself_anew_and_cannot_be_edited_by_hand()
+    {
+        var first = new TrackSummary(Guid.NewGuid(), "One", null, null, null, "file:///one.mp3");
+        var second = first with { RecordingId = Guid.NewGuid(), Title = "Two" };
+        var id = _store.Add("All", first, second);
+        _store.Rules[id] = new SmartRules(true, []);
+        await _viewModel.ShowAsync(id);
+        var rows = _viewModel.OpenRows;
+
+        await _viewModel.RemoveEntryCommand.ExecuteAsync(rows[0]);
+        await _viewModel.MoveDownCommand.ExecuteAsync(rows[0]);
+        _store.RaiseSmartSongsChanged(); // nothing differs: the rows are not built anew
+
+        Assert.True(_viewModel.IsSmart);
+        Assert.Same(rows, _viewModel.OpenRows);
+        Assert.Null(_viewModel.ErrorMessage);
+
+        _store.Refill(id, second);
+        _store.RaiseSmartSongsChanged();
+        Assert.Equal("Two", Assert.Single(_viewModel.OpenRows).Entry.Track.Title);
+
+        _store.Refill(id);
+        _store.RaiseSmartSongsChanged();
+        Assert.Equal("No songs match the rules.", _viewModel.OpenEmptyText);
+    }
+
+    [Fact]
+    public async Task Songs_are_pinned_excluded_and_allowed_again()
+    {
+        var song = new TrackSummary(Guid.NewGuid(), "One", null, null, null, "file:///one.mp3");
+        var id = _store.Add("All", song);
+        _store.Rules[id] = new SmartRules(true, []);
+        DialogViewModel? dialog = null;
+        _viewModel.DialogRequested += (_, requested) => dialog = requested;
+        await _viewModel.ShowAsync(id);
+
+        await _viewModel.TogglePinCommand.ExecuteAsync(_viewModel.OpenRows[0]);
+        Assert.True(_viewModel.OpenRows[0].IsPinned);
+        await _viewModel.TogglePinCommand.ExecuteAsync(_viewModel.OpenRows[0]);
+        Assert.False(_viewModel.OpenRows[0].IsPinned);
+
+        await _viewModel.ExcludeCommand.ExecuteAsync(_viewModel.OpenRows[0]);
+        Assert.True(_viewModel.HasExcluded);
+        _viewModel.ShowExcludedCommand.Execute(null);
+        var excluded = Assert.IsType<ExcludedSongsViewModel>(dialog);
+        var closed = false;
+        excluded.Closed += (_, _) => closed = true;
+        await excluded.AllowAgainCommand.ExecuteAsync(excluded.Songs[0]);
+
+        Assert.True(closed); // nothing is left to show
+        Assert.False(_viewModel.HasExcluded);
+        Assert.Equal((id, song.RecordingId, SongChoice.None), _store.Choices[^1]);
+    }
+
+    [Fact]
+    public async Task A_smart_playlist_is_saved_as_an_ordinary_one_which_then_opens()
+    {
+        var song = new TrackSummary(Guid.NewGuid(), "One", null, null, null, "file:///one.mp3");
+        var id = _store.Add("Unheard", song);
+        _store.Rules[id] = new SmartRules(true, []);
+        await _viewModel.ShowAsync(id);
+
+        _viewModel.SaveAsPlaylistCommand.Execute(null);
+        Assert.Equal("Unheard", _editor!.Name);
+        await _editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.NotEqual(id, _viewModel.OpenSummary!.Id);
+        Assert.False(_viewModel.IsSmart);
+        Assert.Equal(song.RecordingId, Assert.Single(_viewModel.OpenRows).Entry.Track.RecordingId);
     }
 
     [Fact]

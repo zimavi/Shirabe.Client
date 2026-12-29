@@ -17,6 +17,7 @@ public sealed partial class LocalLibrary
 
         // The database refuses to delete a song that personal data hangs off; the person asked for both to go.
         await entries.ExecuteDeleteAsync(cancellationToken);
+        await db.SmartPlaylistChoices.Where(c => ids.Contains(c.RecordingId)).ExecuteDeleteAsync(cancellationToken);
         await db.MetadataEntries.Where(m => ids.Contains(m.RecordingId)).ExecuteDeleteAsync(cancellationToken);
         await db.MetadataDocuments.Where(d => ids.Contains(d.RecordingId)).ExecuteDeleteAsync(cancellationToken);
         await db.Plays.Where(p => ids.Contains(p.RecordingId)).ExecuteDeleteAsync(cancellationToken);
@@ -48,6 +49,8 @@ public sealed partial class LocalLibrary
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        if (changed.Count > 0) OnPlaylistsChanged();
+        // Smart playlists have no entries to tell by, so any of them may have lost a song.
+        if (changed.Count > 0 || await db.Playlists.AnyAsync(p => p.Rules != null, cancellationToken))
+            OnPlaylistsChanged();
     }
 }

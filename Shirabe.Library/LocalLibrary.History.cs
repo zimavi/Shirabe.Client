@@ -27,6 +27,7 @@ public sealed partial class LocalLibrary : IPlayHistory
             Duration = play.Duration,
         });
         await db.SaveChangesAsync(cancellationToken);
+        OnSmartSongsChanged();
     }
 
     public async Task UpdateAsync(Guid playId, TimeSpan listened, TimeSpan heard,
@@ -97,6 +98,7 @@ public sealed partial class LocalLibrary : IPlayHistory
             }
         }
 
+        OnSmartSongsChanged();
         if (failure is not null) throw failure;
     }
 

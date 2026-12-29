@@ -11,6 +11,9 @@ namespace Shirabe.Client.Views;
 /// </summary>
 public sealed class BaselineWrapPanel : Panel
 {
+    /// <summary>Each line in the middle of the panel, not at its left.</summary>
+    public bool IsCentred { get; set; }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         foreach (var child in Children) child.Measure(new Size(availableSize.Width, double.PositiveInfinity));
@@ -20,7 +23,7 @@ public sealed class BaselineWrapPanel : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var places = Flow(Measured(), finalSize.Width).Places;
+        var places = Flow(Measured(), finalSize.Width, IsCentred).Places;
         for (var i = 0; i < Children.Count; i++) Children[i].Arrange(places[i]);
 
         return finalSize;
@@ -36,7 +39,8 @@ public sealed class BaselineWrapPanel : Panel
 
     /// <summary>Where items go in lines no wider than <paramref name="width"/>, and the room they take.</summary>
     /// <param name="items">The size of each, and how far below its top its baseline is.</param>
-    public static (Size Size, Rect[] Places) Flow(IReadOnlyList<(Size Size, double Baseline)> items, double width)
+    public static (Size Size, Rect[] Places) Flow(IReadOnlyList<(Size Size, double Baseline)> items, double width,
+        bool centred = false)
     {
         var places = new Rect[items.Count];
         double widest = 0, top = 0;
@@ -53,7 +57,7 @@ public sealed class BaselineWrapPanel : Panel
                 below = Math.Max(below, size.Height - baseline);
             }
 
-            for (double x = 0; start < end; start++)
+            for (var x = centred ? Math.Max(0, (width - used) / 2) : 0; start < end; start++)
             {
                 var (size, baseline) = items[start];
                 places[start] = new Rect(new Point(x, top + above - baseline), size);

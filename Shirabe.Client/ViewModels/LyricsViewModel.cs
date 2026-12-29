@@ -109,6 +109,15 @@ public sealed record LyricCaption(IReadOnlyList<LyricLineViewModel> Lines)
     public bool IsBreak => Lines is [{ IsPause: true }];
 }
 
+/// <summary>
+/// What the desktop lyrics show at one moment: the line being sung (several when they overlap, a pause during a break,
+/// none before the first line) between the lines with words before and after it.
+/// </summary>
+public sealed record LyricNeighbourhood(
+    LyricLineViewModel? Previous,
+    IReadOnlyList<LyricLineViewModel> Current,
+    LyricLineViewModel? Next);
+
 /// <summary>One row of the lyrics panel.</summary>
 public sealed partial class LyricLineViewModel : ObservableObject
 {
@@ -429,6 +438,10 @@ public partial class LyricsViewModel : ViewModelBase
     [ObservableProperty]
     public partial LyricCaption? Caption { get; private set; }
 
+    /// <summary>For the desktop lyrics; null without timed lyrics.</summary>
+    [ObservableProperty]
+    public partial LyricNeighbourhood? Neighbourhood { get; private set; }
+
     /// <summary>Timed lyrics follow the song; plain ones are only text.</summary>
     [ObservableProperty]
     public partial bool IsSynced { get; set; }
@@ -508,6 +521,7 @@ public partial class LyricsViewModel : ViewModelBase
         _timeline = [];
         _active.Clear();
         Caption = null;
+        Neighbourhood = null;
         Lines = [];
         IsMissing = false; // not "no lyrics": the answer is not in yet
     }
@@ -530,6 +544,7 @@ public partial class LyricsViewModel : ViewModelBase
             ];
         ApplyDisplaySettings();
         Caption = null;
+        Neighbourhood = null;
         IsMissing = lyrics is null;
         OnPropertyChanged(nameof(NoLyricsText));
         OnPropertyChanged(nameof(NoLyricsHint));
@@ -566,6 +581,8 @@ public partial class LyricsViewModel : ViewModelBase
         for (var row = 0; row < Lines.Count; row++)
             Lines[row].IsPassed = row < LatestIndex && !_active.Contains(row);
 
+        UpdateNeighbourhood();
+
         // A new one only when other lines are shown: the view fades from one to the next.
         LyricsTimeline.Captioned(_timeline, _sungNow, position, _captioned);
         var current = LatestIndex;
@@ -578,6 +595,26 @@ public partial class LyricsViewModel : ViewModelBase
         }
 
         if (Caption.IsBreak) Caption.Lines[0].UpdateWords(position); // fills the dots
+    }
+
+    // A new one only when other lines are shown, as with the caption.
+    private void UpdateNeighbourhood()
+    {
+        var current = new List<LyricLineViewModel>();
+        for (var i = _sungNow.Count - 1; i >= 0; i--)
+            if (_timeline[_sungNow[i]].Text.Length > 0)
+                current.Add(Lines[_sungNow[i]]);
+        if (current.Count == 0 && LatestIndex >= 0) current.Add(Lines[LatestIndex]); // a break: its dots
+
+        var previous = CurrentIndex - 1;
+        while (previous >= 0 && _timeline[previous].Text.Length == 0) previous--;
+
+        var before = previous >= 0 ? Lines[previous] : null;
+        var after = NextWithText(LatestIndex) is { } next ? Lines[next] : null;
+        if (Neighbourhood is { } shown && shown.Previous == before && shown.Next == after
+            && shown.Current.SequenceEqual(current)) return;
+
+        Neighbourhood = new LyricNeighbourhood(before, current, after);
     }
 
     private int? NextWithText(int after)

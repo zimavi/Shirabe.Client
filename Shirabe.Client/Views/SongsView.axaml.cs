@@ -132,6 +132,7 @@ public partial class SongsView : UserControl
             var tracks = Selected();
             ArtistMenu.Fill(GoToArtist, _menuTrack, viewModel?.ShowArtistCommand);
             PlaylistMenu.Fill(AddToPlaylist, tracks, viewModel?.PlaylistActions);
+            PlaylistMenu.FillPins(PinTo, tracks, viewModel?.PlaylistActions);
             // These two are about one song.
             if (tracks.Count > 1) GoToArtist.IsVisible = false;
             PropertiesItem.IsVisible = tracks.Count <= 1;

@@ -899,6 +899,14 @@
         <comment>Heading of a bar chart.</comment></data>
     <data name="Rewind_ByHour" xml:space="preserve"><value>Plays by hour of the day</value>
         <comment>Heading of a bar chart.</comment></data>
+    <data name="Rewind_ByWeekHour" xml:space="preserve"><value>Plays by weekday and hour</value>
+        <comment>Heading of a grid of squares, one per hour of each weekday.</comment></data>
+    <data name="Rewind_HourCell" xml:space="preserve"><value>{0}, {1}:00. Plays: {2}</value>
+        <comment>Tooltip of a square in that grid. {0} is the weekday, {1} the hour from 0 to 23, {2} the number of plays.</comment></data>
+    <data name="Rewind_Less" xml:space="preserve"><value>Less</value>
+        <comment>Left end of the colour key of that grid, before the faintest square.</comment></data>
+    <data name="Rewind_More" xml:space="preserve"><value>More</value>
+        <comment>Right end of the colour key of that grid, after the strongest square.</comment></data>
     <data name="Rewind_Empty" xml:space="preserve"><value>Nothing to show yet. Songs you listen to will appear here.</value>
         <comment>Shown when the listening history is empty.</comment></data>
     <data name="Rewind_HistoryOff" xml:space="preserve"><value>Listening history is off, so new plays are not counted.</value>
@@ -1606,4 +1614,162 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Studio: error. {0} is the file path, {1} is the reason from the system.</comment></data>
     <data name="Studio_FileChanged" xml:space="preserve"><value>The file has changed since it was opened, so it was not overwritten. Use "Save as file..." or open it again.</value>
         <comment>Studio: error when saving back to a file that something else has written. "Save as file..." is the menu entry.</comment></data>
+    <data name="Smart_New" xml:space="preserve"><value>New smart playlist</value>
+        <comment>Button that creates a playlist filled by rules, and the title of its dialog.</comment></data>
+    <data name="Smart_StartFrom" xml:space="preserve"><value>Start from</value>
+        <comment>Before the buttons that fill in ready-made rules.</comment></data>
+    <data name="Smart_PresetAdded" xml:space="preserve"><value>Recently added</value>
+        <comment>Ready-made smart playlist, also used as its name.</comment></data>
+    <data name="Smart_PresetMostPlayed" xml:space="preserve"><value>Most played</value>
+        <comment>Ready-made smart playlist, also used as its name.</comment></data>
+    <data name="Smart_PresetNeverPlayed" xml:space="preserve"><value>Never played</value>
+        <comment>Ready-made smart playlist, also used as its name.</comment></data>
+    <data name="Smart_MatchGroupsAll" xml:space="preserve"><value>Match all groups</value>
+        <comment>Choice: a song must satisfy every group of rules.</comment></data>
+    <data name="Smart_MatchGroupsAny" xml:space="preserve"><value>Match any group</value>
+        <comment>Choice: a song must satisfy at least one group of rules.</comment></data>
+    <data name="Smart_MatchAll" xml:space="preserve"><value>Match all of these</value>
+        <comment>Choice: a song must satisfy every rule of the group.</comment></data>
+    <data name="Smart_MatchAny" xml:space="preserve"><value>Match any of these</value>
+        <comment>Choice: a song must satisfy at least one rule of the group.</comment></data>
+    <data name="Smart_AddRule" xml:space="preserve"><value>Add rule</value>
+        <comment>Button.</comment></data>
+    <data name="Smart_AddGroup" xml:space="preserve"><value>Add group</value>
+        <comment>Button: adds a group of rules.</comment></data>
+    <data name="Smart_RemoveRule" xml:space="preserve"><value>Remove rule</value>
+        <comment>Button.</comment></data>
+    <data name="Smart_RemoveGroup" xml:space="preserve"><value>Remove group</value>
+        <comment>Button.</comment></data>
+    <data name="Smart_Ignored" xml:space="preserve"><value>This rule is ignored until it is complete and valid.</value>
+        <comment>Under a rule that cannot be used.</comment></data>
+    <data name="Smart_MissingField" xml:space="preserve"><value>{0} (missing field)</value>
+        <comment>A custom field that no longer exists. {0} is its key.</comment></data>
+    <data name="Smart_Subject" xml:space="preserve"><value>What the rule tests</value>
+        <comment>Screen reader name of a list.</comment></data>
+    <data name="Smart_Condition" xml:space="preserve"><value>Condition</value>
+        <comment>Screen reader name of a list.</comment></data>
+    <data name="Smart_Value" xml:space="preserve"><value>Value</value>
+        <comment>Screen reader name of a text box.</comment></data>
+    <data name="Smart_SecondValue" xml:space="preserve"><value>Upper value</value>
+        <comment>Screen reader name of the second box of “between”.</comment></data>
+    <data name="Smart_Days" xml:space="preserve"><value>days</value>
+        <comment>Hint in the box of “in the last … days”.</comment></data>
+    <data name="Smart_Yes" xml:space="preserve"><value>Yes</value>
+        <comment>Value of a yes/no field.</comment></data>
+    <data name="Smart_No" xml:space="preserve"><value>No</value>
+        <comment>Value of a yes/no field.</comment></data>
+    <data name="Smart_SortBy" xml:space="preserve"><value>Sort by</value>
+        <comment>Before the sort list.</comment></data>
+    <data name="Smart_Descending" xml:space="preserve"><value>Reverse order</value>
+        <comment>Check box: largest, newest or Z first.</comment></data>
+    <data name="Smart_Limit" xml:space="preserve"><value>Limit</value>
+        <comment>Before the limit list.</comment></data>
+    <data name="Smart_LimitNone" xml:space="preserve"><value>No limit</value>
+        <comment>Limit choice.</comment></data>
+    <data name="Smart_LimitSongs" xml:space="preserve"><value>Songs</value>
+        <comment>Limit choice: the number typed is a number of songs.</comment></data>
+    <data name="Smart_LimitMinutes" xml:space="preserve"><value>Minutes</value>
+        <comment>Limit choice: the number typed is minutes of music.</comment></data>
+    <data name="Smart_LimitHours" xml:space="preserve"><value>Hours</value>
+        <comment>Limit choice: the number typed is hours of music.</comment></data>
+    <data name="Smart_Field_Title" xml:space="preserve"><value>Title</value>
+        <comment>Rule field.</comment></data>
+    <data name="Smart_Field_Artist" xml:space="preserve"><value>Artist</value>
+        <comment>Rule field.</comment></data>
+    <data name="Smart_Field_Album" xml:space="preserve"><value>Album</value>
+        <comment>Rule field.</comment></data>
+    <data name="Smart_Field_Year" xml:space="preserve"><value>Year</value>
+        <comment>Rule field.</comment></data>
+    <data name="Smart_Field_Duration" xml:space="preserve"><value>Duration</value>
+        <comment>Rule field.</comment></data>
+    <data name="Smart_Field_Added" xml:space="preserve"><value>Date added</value>
+        <comment>Rule field.</comment></data>
+    <data name="Smart_Field_PlayCount" xml:space="preserve"><value>Play count</value>
+        <comment>Rule field.</comment></data>
+    <data name="Smart_Field_LastPlayed" xml:space="preserve"><value>Last played</value>
+        <comment>Rule field.</comment></data>
+    <data name="Smart_Op_Is" xml:space="preserve"><value>is</value>
+        <comment>Rule condition.</comment></data>
+    <data name="Smart_Op_IsNot" xml:space="preserve"><value>is not</value>
+        <comment>Rule condition.</comment></data>
+    <data name="Smart_Op_Contains" xml:space="preserve"><value>contains</value>
+        <comment>Rule condition.</comment></data>
+    <data name="Smart_Op_NotContains" xml:space="preserve"><value>does not contain</value>
+        <comment>Rule condition.</comment></data>
+    <data name="Smart_Op_Less" xml:space="preserve"><value>is less than</value>
+        <comment>Rule condition.</comment></data>
+    <data name="Smart_Op_More" xml:space="preserve"><value>is more than</value>
+        <comment>Rule condition.</comment></data>
+    <data name="Smart_Op_Between" xml:space="preserve"><value>is between</value>
+        <comment>Rule condition, followed by two boxes.</comment></data>
+    <data name="Smart_Op_InLast" xml:space="preserve"><value>in the last</value>
+        <comment>Rule condition, followed by a number of days.</comment></data>
+    <data name="Smart_Op_NotInLast" xml:space="preserve"><value>not in the last</value>
+        <comment>Rule condition, followed by a number of days.</comment></data>
+    <data name="Smart_Op_Before" xml:space="preserve"><value>is before</value>
+        <comment>Rule condition, followed by a date.</comment></data>
+    <data name="Smart_Op_After" xml:space="preserve"><value>is after</value>
+        <comment>Rule condition, followed by a date.</comment></data>
+    <data name="Smart_Op_Has" xml:space="preserve"><value>has</value>
+        <comment>Rule condition for a field holding a list.</comment></data>
+    <data name="Smart_Op_HasNot" xml:space="preserve"><value>does not have</value>
+        <comment>Rule condition for a field holding a list.</comment></data>
+    <data name="Smart_Sort_Title" xml:space="preserve"><value>Title</value>
+        <comment>Sort order.</comment></data>
+    <data name="Smart_Sort_Artist" xml:space="preserve"><value>Artist</value>
+        <comment>Sort order.</comment></data>
+    <data name="Smart_Sort_Album" xml:space="preserve"><value>Album</value>
+        <comment>Sort order.</comment></data>
+    <data name="Smart_Sort_Year" xml:space="preserve"><value>Year</value>
+        <comment>Sort order.</comment></data>
+    <data name="Smart_Sort_Duration" xml:space="preserve"><value>Duration</value>
+        <comment>Sort order.</comment></data>
+    <data name="Smart_Sort_Added" xml:space="preserve"><value>Date added</value>
+        <comment>Sort order.</comment></data>
+    <data name="Smart_Sort_PlayCount" xml:space="preserve"><value>Play count</value>
+        <comment>Sort order.</comment></data>
+    <data name="Smart_Sort_LastPlayed" xml:space="preserve"><value>Last played</value>
+        <comment>Sort order.</comment></data>
+    <data name="Smart_Sort_Random" xml:space="preserve"><value>Random</value>
+        <comment>Sort order.</comment></data>
+    <data name="Smart_Mark" xml:space="preserve"><value>Smart playlist</value>
+        <comment>Tooltip and screen reader name of the star beside such a playlist.</comment></data>
+    <data name="Smart_NoMatches" xml:space="preserve"><value>No songs match the rules.</value>
+        <comment>On an opened smart playlist with nothing in it.</comment></data>
+    <data name="Smart_NewerRules" xml:space="preserve"><value>These rules were made by a newer version of Shirabe.</value>
+        <comment>On an opened smart playlist whose rules cannot be read.</comment></data>
+    <data name="Smart_PinTo" xml:space="preserve"><value>Pin to smart playlist</value>
+        <comment>Song menu entry with the smart playlists under it.</comment></data>
+    <data name="Smart_Pin" xml:space="preserve"><value>Pin</value>
+        <comment>Song menu entry: keep this song at the top of this smart playlist.</comment></data>
+    <data name="Smart_Unpin" xml:space="preserve"><value>Unpin</value>
+        <comment>Song menu entry.</comment></data>
+    <data name="Smart_Exclude" xml:space="preserve"><value>Exclude from this playlist</value>
+        <comment>Song menu entry on a smart playlist.</comment></data>
+    <data name="Smart_Pinned" xml:space="preserve"><value>Pinned</value>
+        <comment>Tooltip and screen reader name of the pin beside a song.</comment></data>
+    <data name="Smart_ExcludedCount" xml:space="preserve"><value>Excluded: {0}</value>
+        <comment>Button on a smart playlist. {0} is the number of songs.</comment></data>
+    <data name="Smart_ExcludedTitle" xml:space="preserve"><value>Excluded songs</value>
+        <comment>Title of the dialog listing them.</comment></data>
+    <data name="Smart_AllowAgain" xml:space="preserve"><value>Allow again</value>
+        <comment>Button beside an excluded song.</comment></data>
+    <data name="Smart_SaveAsPlaylist" xml:space="preserve"><value>Save as playlist</value>
+        <comment>Button on a smart playlist: copies its current songs into an ordinary playlist.</comment></data>
+    <data name="MiniPlayer_Pin" xml:space="preserve"><value>Keep on top</value>
+        <comment>Tooltip and accessible name of the pin button of the compact player (a small window with the playback controls): keeps that window above other windows.</comment></data>
+    <data name="MiniPlayer_Expand" xml:space="preserve"><value>Back to the main window</value>
+        <comment>Tooltip and accessible name of the button of the compact player that closes it and shows the full app window.</comment></data>
+    <data name="Player_MiniPlayer" xml:space="preserve"><value>Mini player</value>
+        <comment>Button, tray menu item and keyboard shortcut that open or close a small window with the playback controls.</comment></data>
+    <data name="General_MiniOnMinimize" xml:space="preserve"><value>Mini player on minimize</value>
+        <comment>Name of a switch in Settings.</comment></data>
+    <data name="General_MiniOnMinimizeDescription" xml:space="preserve"><value>Minimizing Shirabe opens the mini player instead of leaving it on the taskbar.</value>
+        <comment>Explains the "Mini player on minimize" switch.</comment></data>
+    <data name="Player_DesktopLyrics" xml:space="preserve"><value>Desktop lyrics</value>
+        <comment>Button, tray menu item and settings section: a small window that stays on top and shows the words of the song being sung.</comment></data>
+    <data name="Lyrics_DesktopSize" xml:space="preserve"><value>Desktop lyrics text size</value>
+        <comment>Name of a slider in Settings.</comment></data>
+    <data name="Lyrics_DesktopSizeDescription" xml:space="preserve"><value>The line being sung; the lines before and after it are smaller.</value>
+        <comment>Explains the "Desktop lyrics text size" slider.</comment></data>
 </root>
