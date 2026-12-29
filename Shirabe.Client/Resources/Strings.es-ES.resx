@@ -845,6 +845,121 @@
   </data>
   <data name="Home_ViewAll" xml:space="preserve"><value>Ver todo</value>
         <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
+  <!-- Rewind -->
+  <data name="Rewind_CardText" xml:space="preserve"><value>Lo que escuchaste por mes y año</value>
+        <comment>Under the Rewind heading on the start page.</comment></data>
+  <data name="Rewind_Period" xml:space="preserve"><value>Periodo</value>
+        <comment>Accessible name of the list of months and years on the Rewind page.</comment></data>
+  <data name="Rewind_Plays" xml:space="preserve"><value>Reproducciones</value>
+        <comment>Label of a number: how many times songs were played.</comment></data>
+  <data name="Rewind_TimeListened" xml:space="preserve"><value>Tiempo de escucha</value>
+        <comment>Label of a duration.</comment></data>
+  <data name="Rewind_Streak" xml:space="preserve"><value>Mayor racha de días</value>
+        <comment>Label of a number: the most days in a row with a song played.</comment></data>
+  <data name="Rewind_TopSongs" xml:space="preserve"><value>Canciones más escuchadas</value>
+        <comment>Heading over the songs played most.</comment></data>
+  <data name="Rewind_TopArtists" xml:space="preserve"><value>Artistas más escuchados</value>
+        <comment>Heading over the artists played most.</comment></data>
+  <data name="Rewind_TopAlbums" xml:space="preserve"><value>Álbumes más escuchados</value>
+        <comment>Heading over the albums played most.</comment></data>
+  <data name="Rewind_ByDay" xml:space="preserve"><value>Reproducciones por día del mes</value>
+        <comment>Heading of a bar chart.</comment></data>
+  <data name="Rewind_ByMonth" xml:space="preserve"><value>Reproducciones por mes</value>
+        <comment>Heading of a bar chart.</comment></data>
+  <data name="Rewind_ByHour" xml:space="preserve"><value>Reproducciones por hora del día</value>
+        <comment>Heading of a bar chart.</comment></data>
+  <data name="Rewind_ByWeekHour" xml:space="preserve"><value>Reproducciones por día de la semana y hora</value>
+        <comment>Heading of a grid of squares, one per hour of each weekday.</comment></data>
+  <data name="Rewind_HourCell" xml:space="preserve"><value>{0}, {1}:00. Reproducciones: {2}</value>
+        <comment>Tooltip of a square in that grid. {0} is the weekday, {1} the hour from 0 to 23, {2} the number of plays.</comment></data>
+  <data name="Rewind_Less" xml:space="preserve"><value>Menos</value>
+        <comment>Left end of the colour key of that grid, before the faintest square.</comment></data>
+  <data name="Rewind_More" xml:space="preserve"><value>Más</value>
+        <comment>Right end of the colour key of that grid, after the strongest square.</comment></data>
+  <data name="Rewind_Empty" xml:space="preserve"><value>Todavía no hay nada que mostrar. Las canciones que escuches aparecerán aquí.</value>
+        <comment>Shown when the listening history is empty.</comment></data>
+  <data name="Rewind_HistoryOff" xml:space="preserve"><value>El historial de escucha está desactivado, por lo que no se cuentan las nuevas reproducciones.</value>
+        <comment>Note on the Rewind page.</comment></data>
+  <data name="Rewind_HistorySettings" xml:space="preserve"><value>Abrir ajustes</value>
+        <comment>Button next to that note.</comment></data>
+  <data name="Rewind_ImageType" xml:space="preserve"><value>Imagen PNG</value>
+        <comment>File type named in the save dialog.</comment></data>
+  <data name="Rewind_SaveFailed" xml:space="preserve"><value>No se pudo guardar la imagen: {0}</value>
+        <comment>Error. {0} is the reason from the system.</comment></data>
+  <data name="Rewind_PlayStory" xml:space="preserve"><value>Reproducir diapositivas</value>
+        <comment>Button on the Rewind page: shows the recap one full-screen picture at a time.</comment></data>
+  <data name="Rewind_Close" xml:space="preserve"><value>Cerrar</value>
+        <comment>Button that closes the slides.</comment></data>
+  <data name="Rewind_Intro" xml:space="preserve"><value>Tu escucha, paso a paso</value>
+        <comment>First slide, under the name of the month or year.</comment></data>
+  <data name="Rewind_PlayCount" xml:space="preserve"><value>Reproducciones: {0}</value>
+        <comment>{0} is how many times something was played.</comment></data>
+  <data name="Rewind_TopSong" xml:space="preserve"><value>Canción más escuchada</value>
+        <comment>Heading of a slide.</comment></data>
+  <data name="Rewind_TopArtist" xml:space="preserve"><value>Artista más escuchado</value>
+        <comment>Heading of a slide.</comment></data>
+  <data name="Rewind_TopAlbum" xml:space="preserve"><value>Álbum más escuchado</value>
+        <comment>Heading of a slide.</comment></data>
+  <data name="Rewind_BusiestDay" xml:space="preserve"><value>Día más activo</value>
+        <comment>Heading of a slide: the day with the most plays.</comment></data>
+  <data name="Rewind_Repeat" xml:space="preserve"><value>En repetición</value>
+        <comment>Heading of a slide: the song played most often within one day.</comment></data>
+  <data name="Rewind_Session" xml:space="preserve"><value>Sesión más larga</value>
+        <comment>Heading of a slide: the longest time listened without a break.</comment></data>
+  <data name="Rewind_NewSongs" xml:space="preserve"><value>Canciones nuevas para ti</value>
+        <comment>Heading of a slide, over the number of songs played for the first time.</comment></data>
+  <data name="Rewind_NewArtists" xml:space="preserve"><value>Artistas nuevos para ti</value>
+        <comment>Heading of a slide, over the number of artists played for the first time.</comment></data>
+  <data name="Rewind_Compared" xml:space="preserve"><value>Reproducciones respecto al periodo anterior</value>
+        <comment>Heading of a slide: more or fewer plays than the previous month or year.</comment></data>
+  <data name="Rewind_DaysPlayed" xml:space="preserve"><value>Días de escucha</value>
+        <comment>Label of a number: on how many days something was played.</comment></data>
+  <data name="Rewind_PerDay" xml:space="preserve"><value>Reproducciones por día de escucha</value>
+        <comment>Label of an average.</comment></data>
+  <data name="Rewind_Share" xml:space="preserve"><value>Porcentaje de todas las reproducciones</value>
+        <comment>Label of a percentage.</comment></data>
+  <data name="Rewind_Between" xml:space="preserve"><value>Primera y última reproducción</value>
+        <comment>Label of one or two dates.</comment></data>
+  <data name="Rewind_Before" xml:space="preserve"><value>Reproducciones anteriores</value>
+        <comment>Label of a number: plays in the previous month or year.</comment></data>
+  <data name="Rewind_TimeBefore" xml:space="preserve"><value>Tiempo anterior</value>
+        <comment>Label of a duration: time listened in the previous month or year.</comment></data>
+  <data name="Rewind_Personality" xml:space="preserve"><value>Tu perfil de oyente</value>
+        <comment>Heading of a slide, followed by one of the labels below, such as "Night owl".</comment></data>
+  <data name="Rewind_RepeatListener" xml:space="preserve"><value>Oyente repetitivo</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_RepeatListenerText" xml:space="preserve"><value>Una canción volvía una y otra vez.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_Explorer" xml:space="preserve"><value>Explorador</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_ExplorerText" xml:space="preserve"><value>Gran parte de lo que escuchaste era nuevo para ti.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_NightOwl" xml:space="preserve"><value>Noctámbulo</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_NightOwlText" xml:space="preserve"><value>Escuchaste mucha música de madrugada.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_EarlyBird" xml:space="preserve"><value>Madrugador</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_EarlyBirdText" xml:space="preserve"><value>Escuchaste mucha música temprano por la mañana.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_Loyalist" xml:space="preserve"><value>Fan fiel</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_LoyalistText" xml:space="preserve"><value>Un artista recibió gran parte de tu atención.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_AllRounder" xml:space="preserve"><value>Todoterreno</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_AllRounderText" xml:space="preserve"><value>Un poco de todo, a cualquier hora.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_SaveSlide" xml:space="preserve"><value>Guardar diapositiva</value>
+        <comment>Button under the slides, and the title of its save dialog: saves the slide on screen as a picture.</comment></data>
+  <data name="Rewind_SaveAll" xml:space="preserve"><value>Guardar todo</value>
+        <comment>Button under the slides: saves every slide as a picture into a folder.</comment></data>
+  <data name="Rewind_Saved" xml:space="preserve"><value>Guardado en {0}</value>
+        <comment>Shown after saving pictures. {0} is a file or folder path.</comment></data>
+  <data name="Rewind_Highlights" xml:space="preserve"><value>Momentos destacados</value>
+        <comment>Heading on the Rewind page over the busiest day, longest session and the like.</comment></data>
+  <data name="Rewind_Discoveries" xml:space="preserve"><value>Descubrimientos</value>
+        <comment>Heading on the Rewind page over what was played for the first time.</comment></data>
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Sin reproducción</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
@@ -1464,4 +1579,160 @@ Que tu año esté lleno de buena música y recuerdos aún mejores.</value>
         <comment>Studio: error. {0} is the file path, {1} is the reason from the system.</comment></data>
   <data name="Studio_FileChanged" xml:space="preserve"><value>El archivo cambió desde que se abrió y no se sobrescribió. Usa «Guardar como archivo...» o ábrelo de nuevo.</value>
         <comment>Studio: error when saving back to a file that something else has written. "Save as file..." is the menu entry.</comment></data>
+  <data name="Smart_New" xml:space="preserve"><value>Nueva lista inteligente</value>
+        <comment>Button that creates a playlist filled by rules, and the title of its dialog.</comment></data>
+  <data name="Smart_StartFrom" xml:space="preserve"><value>Empezar desde</value>
+        <comment>Before the buttons that fill in ready-made rules.</comment></data>
+  <data name="Smart_PresetAdded" xml:space="preserve"><value>Añadidas recientemente</value>
+        <comment>Ready-made smart playlist, also used as its name.</comment></data>
+  <data name="Smart_PresetMostPlayed" xml:space="preserve"><value>Más reproducidas</value>
+        <comment>Ready-made smart playlist, also used as its name.</comment></data>
+  <data name="Smart_PresetNeverPlayed" xml:space="preserve"><value>Nunca reproducidas</value>
+        <comment>Ready-made smart playlist, also used as its name.</comment></data>
+  <data name="Smart_MatchGroupsAll" xml:space="preserve"><value>Coincidir con todos los grupos</value>
+        <comment>Choice: a song must satisfy every group of rules.</comment></data>
+  <data name="Smart_MatchGroupsAny" xml:space="preserve"><value>Coincidir con cualquier grupo</value>
+        <comment>Choice: a song must satisfy at least one group of rules.</comment></data>
+  <data name="Smart_MatchAll" xml:space="preserve"><value>Cumplir todas estas condiciones</value>
+        <comment>Choice: a song must satisfy every rule of the group.</comment></data>
+  <data name="Smart_MatchAny" xml:space="preserve"><value>Cumplir cualquiera de estas condiciones</value>
+        <comment>Choice: a song must satisfy at least one rule of the group.</comment></data>
+  <data name="Smart_AddRule" xml:space="preserve"><value>Añadir regla</value>
+        <comment>Button.</comment></data>
+  <data name="Smart_AddGroup" xml:space="preserve"><value>Añadir grupo</value>
+        <comment>Button: adds a group of rules.</comment></data>
+  <data name="Smart_RemoveRule" xml:space="preserve"><value>Eliminar regla</value>
+        <comment>Button.</comment></data>
+  <data name="Smart_RemoveGroup" xml:space="preserve"><value>Eliminar grupo</value>
+        <comment>Button.</comment></data>
+  <data name="Smart_Ignored" xml:space="preserve"><value>Esta regla se ignora hasta que esté completa y sea válida.</value>
+        <comment>Under a rule that cannot be used.</comment></data>
+  <data name="Smart_MissingField" xml:space="preserve"><value>{0} (campo ausente)</value>
+        <comment>A custom field that no longer exists. {0} is its key.</comment></data>
+  <data name="Smart_Subject" xml:space="preserve"><value>Campo que comprueba la regla</value>
+        <comment>Screen reader name of a list.</comment></data>
+  <data name="Smart_Condition" xml:space="preserve"><value>Condición</value>
+        <comment>Screen reader name of a list.</comment></data>
+  <data name="Smart_Value" xml:space="preserve"><value>Valor</value>
+        <comment>Screen reader name of a text box.</comment></data>
+  <data name="Smart_SecondValue" xml:space="preserve"><value>Valor superior</value>
+        <comment>Screen reader name of the second box of “between”.</comment></data>
+  <data name="Smart_Days" xml:space="preserve"><value>días</value>
+        <comment>Hint in the box of “in the last … days”.</comment></data>
+  <data name="Smart_Yes" xml:space="preserve"><value>Sí</value>
+        <comment>Value of a yes/no field.</comment></data>
+  <data name="Smart_SortBy" xml:space="preserve"><value>Ordenar por</value>
+        <comment>Before the sort list.</comment></data>
+  <data name="Smart_Descending" xml:space="preserve"><value>Orden inverso</value>
+        <comment>Check box: largest, newest or Z first.</comment></data>
+  <data name="Smart_Limit" xml:space="preserve"><value>Límite</value>
+        <comment>Before the limit list.</comment></data>
+  <data name="Smart_LimitNone" xml:space="preserve"><value>Sin límite</value>
+        <comment>Limit choice.</comment></data>
+  <data name="Smart_LimitSongs" xml:space="preserve"><value>Canciones</value>
+        <comment>Limit choice: the number typed is a number of songs.</comment></data>
+  <data name="Smart_LimitMinutes" xml:space="preserve"><value>Minutos</value>
+        <comment>Limit choice: the number typed is minutes of music.</comment></data>
+  <data name="Smart_LimitHours" xml:space="preserve"><value>Horas</value>
+        <comment>Limit choice: the number typed is hours of music.</comment></data>
+  <data name="Smart_Field_Title" xml:space="preserve"><value>Título</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Artist" xml:space="preserve"><value>Artista</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Album" xml:space="preserve"><value>Álbum</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Year" xml:space="preserve"><value>Año</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Duration" xml:space="preserve"><value>Duración</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Added" xml:space="preserve"><value>Fecha de adición</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_PlayCount" xml:space="preserve"><value>Número de reproducciones</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_LastPlayed" xml:space="preserve"><value>Última reproducción</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Op_Is" xml:space="preserve"><value>es</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_IsNot" xml:space="preserve"><value>no es</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_Contains" xml:space="preserve"><value>contiene</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_NotContains" xml:space="preserve"><value>no contiene</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_Less" xml:space="preserve"><value>es menor que</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_More" xml:space="preserve"><value>es mayor que</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_Between" xml:space="preserve"><value>está entre</value>
+        <comment>Rule condition, followed by two boxes.</comment></data>
+  <data name="Smart_Op_InLast" xml:space="preserve"><value>en los últimos</value>
+        <comment>Rule condition, followed by a number of days.</comment></data>
+  <data name="Smart_Op_NotInLast" xml:space="preserve"><value>no en los últimos</value>
+        <comment>Rule condition, followed by a number of days.</comment></data>
+  <data name="Smart_Op_Before" xml:space="preserve"><value>es anterior a</value>
+        <comment>Rule condition, followed by a date.</comment></data>
+  <data name="Smart_Op_After" xml:space="preserve"><value>es posterior a</value>
+        <comment>Rule condition, followed by a date.</comment></data>
+  <data name="Smart_Op_Has" xml:space="preserve"><value>tiene</value>
+        <comment>Rule condition for a field holding a list.</comment></data>
+  <data name="Smart_Op_HasNot" xml:space="preserve"><value>no tiene</value>
+        <comment>Rule condition for a field holding a list.</comment></data>
+  <data name="Smart_Sort_Title" xml:space="preserve"><value>Título</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Artist" xml:space="preserve"><value>Artista</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Album" xml:space="preserve"><value>Álbum</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Year" xml:space="preserve"><value>Año</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Duration" xml:space="preserve"><value>Duración</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Added" xml:space="preserve"><value>Fecha de adición</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_PlayCount" xml:space="preserve"><value>Número de reproducciones</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_LastPlayed" xml:space="preserve"><value>Última reproducción</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Random" xml:space="preserve"><value>Aleatorio</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Mark" xml:space="preserve"><value>Lista inteligente</value>
+        <comment>Tooltip and screen reader name of the star beside such a playlist.</comment></data>
+  <data name="Smart_NoMatches" xml:space="preserve"><value>Ninguna canción cumple las reglas.</value>
+        <comment>On an opened smart playlist with nothing in it.</comment></data>
+  <data name="Smart_NewerRules" xml:space="preserve"><value>Estas reglas se crearon con una versión más reciente de Shirabe.</value>
+        <comment>On an opened smart playlist whose rules cannot be read.</comment></data>
+  <data name="Smart_PinTo" xml:space="preserve"><value>Fijar en lista inteligente</value>
+        <comment>Song menu entry with the smart playlists under it.</comment></data>
+  <data name="Smart_Pin" xml:space="preserve"><value>Fijar</value>
+        <comment>Song menu entry: keep this song at the top of this smart playlist.</comment></data>
+  <data name="Smart_Unpin" xml:space="preserve"><value>Desfijar</value>
+        <comment>Song menu entry.</comment></data>
+  <data name="Smart_Exclude" xml:space="preserve"><value>Excluir de esta lista</value>
+        <comment>Song menu entry on a smart playlist.</comment></data>
+  <data name="Smart_Pinned" xml:space="preserve"><value>Fijadas</value>
+        <comment>Tooltip and screen reader name of the pin beside a song.</comment></data>
+  <data name="Smart_ExcludedCount" xml:space="preserve"><value>Excluidas: {0}</value>
+        <comment>Button on a smart playlist. {0} is the number of songs.</comment></data>
+  <data name="Smart_ExcludedTitle" xml:space="preserve"><value>Canciones excluidas</value>
+        <comment>Title of the dialog listing them.</comment></data>
+  <data name="Smart_AllowAgain" xml:space="preserve"><value>Permitir de nuevo</value>
+        <comment>Button beside an excluded song.</comment></data>
+  <data name="Smart_SaveAsPlaylist" xml:space="preserve"><value>Guardar como lista de reproducción</value>
+        <comment>Button on a smart playlist: copies its current songs into an ordinary playlist.</comment></data>
+  <data name="MiniPlayer_Pin" xml:space="preserve"><value>Mantener encima</value>
+        <comment>Tooltip and accessible name of the pin button of the compact player (a small window with the playback controls): keeps that window above other windows.</comment></data>
+  <data name="MiniPlayer_Expand" xml:space="preserve"><value>Volver a la ventana principal</value>
+        <comment>Tooltip and accessible name of the button of the compact player that closes it and shows the full app window.</comment></data>
+  <data name="Player_MiniPlayer" xml:space="preserve"><value>Minirreproductor</value>
+        <comment>Button, tray menu item and keyboard shortcut that open or close a small window with the playback controls.</comment></data>
+  <data name="General_MiniOnMinimize" xml:space="preserve"><value>Minirreproductor al minimizar</value>
+        <comment>Name of a switch in Settings.</comment></data>
+  <data name="General_MiniOnMinimizeDescription" xml:space="preserve"><value>Al minimizar Shirabe se abre el minirreproductor en lugar de dejarlo en la barra de tareas.</value>
+        <comment>Explains the "Mini player on minimize" switch.</comment></data>
+  <data name="Player_DesktopLyrics" xml:space="preserve"><value>Letras en el escritorio</value>
+        <comment>Button, tray menu item and settings section: a small window that stays on top and shows the words of the song being sung.</comment></data>
+  <data name="Lyrics_DesktopSize" xml:space="preserve"><value>Tamaño del texto de las letras en el escritorio</value>
+        <comment>Name of a slider in Settings.</comment></data>
+  <data name="Lyrics_DesktopSizeDescription" xml:space="preserve"><value>La línea que se está cantando; las líneas anterior y posterior son más pequeñas.</value>
+        <comment>Explains the "Desktop lyrics text size" slider.</comment></data>
 </root>

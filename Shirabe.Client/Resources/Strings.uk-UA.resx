@@ -859,6 +859,125 @@
   </data>
   <data name="Home_ViewAll" xml:space="preserve"><value>Переглянути всі</value>
         <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
+  <!-- Rewind -->
+  <data name="Rewind_Title" xml:space="preserve"><value>Rewind</value>
+        <comment>Name of the page that sums up what was listened to in a month or year. Also the button on the start page that opens it.</comment></data>
+  <data name="Rewind_CardText" xml:space="preserve"><value>Що ви слухали за місяцями та роками</value>
+        <comment>Under the Rewind heading on the start page.</comment></data>
+  <data name="Rewind_Period" xml:space="preserve"><value>Період</value>
+        <comment>Accessible name of the list of months and years on the Rewind page.</comment></data>
+  <data name="Rewind_Plays" xml:space="preserve"><value>Прослуховувань</value>
+        <comment>Label of a number: how many times songs were played.</comment></data>
+  <data name="Rewind_TimeListened" xml:space="preserve"><value>Час прослуховування</value>
+        <comment>Label of a duration.</comment></data>
+  <data name="Rewind_Duration" xml:space="preserve"><value>{0} год {1} хв</value>
+        <comment>A duration. {0} is the hours, {1} the minutes.</comment></data>
+  <data name="Rewind_Streak" xml:space="preserve"><value>Найдовша серія днів</value>
+        <comment>Label of a number: the most days in a row with a song played.</comment></data>
+  <data name="Rewind_TopSongs" xml:space="preserve"><value>Топ композицій</value>
+        <comment>Heading over the songs played most.</comment></data>
+  <data name="Rewind_TopArtists" xml:space="preserve"><value>Топ виконавців</value>
+        <comment>Heading over the artists played most.</comment></data>
+  <data name="Rewind_TopAlbums" xml:space="preserve"><value>Топ альбомів</value>
+        <comment>Heading over the albums played most.</comment></data>
+  <data name="Rewind_ByDay" xml:space="preserve"><value>Прослуховувань за днями місяця</value>
+        <comment>Heading of a bar chart.</comment></data>
+  <data name="Rewind_ByMonth" xml:space="preserve"><value>Прослуховувань за місяцями</value>
+        <comment>Heading of a bar chart.</comment></data>
+  <data name="Rewind_ByHour" xml:space="preserve"><value>Прослуховувань за годинами доби</value>
+        <comment>Heading of a bar chart.</comment></data>
+  <data name="Rewind_ByWeekHour" xml:space="preserve"><value>Прослуховувань за днями тижня та годинами</value>
+        <comment>Heading of a grid of squares, one per hour of each weekday.</comment></data>
+  <data name="Rewind_HourCell" xml:space="preserve"><value>{0}, {1}:00. Прослуховувань: {2}</value>
+        <comment>Tooltip of a square in that grid. {0} is the weekday, {1} the hour from 0 to 23, {2} the number of plays.</comment></data>
+  <data name="Rewind_Less" xml:space="preserve"><value>Менше</value>
+        <comment>Left end of the colour key of that grid, before the faintest square.</comment></data>
+  <data name="Rewind_More" xml:space="preserve"><value>Більше</value>
+        <comment>Right end of the colour key of that grid, after the strongest square.</comment></data>
+  <data name="Rewind_Empty" xml:space="preserve"><value>Поки що нічого показувати. Тут з’являться композиції, які ви слухаєте.</value>
+        <comment>Shown when the listening history is empty.</comment></data>
+  <data name="Rewind_HistoryOff" xml:space="preserve"><value>Історію прослуховувань вимкнено, тому нові прослуховування не враховуються.</value>
+        <comment>Note on the Rewind page.</comment></data>
+  <data name="Rewind_HistorySettings" xml:space="preserve"><value>Відкрити налаштування</value>
+        <comment>Button next to that note.</comment></data>
+  <data name="Rewind_ImageType" xml:space="preserve"><value>Зображення PNG</value>
+        <comment>File type named in the save dialog.</comment></data>
+  <data name="Rewind_SaveFailed" xml:space="preserve"><value>Не вдалося зберегти зображення: {0}</value>
+        <comment>Error. {0} is the reason from the system.</comment></data>
+  <data name="Rewind_PlayStory" xml:space="preserve"><value>Відтворити слайди</value>
+        <comment>Button on the Rewind page: shows the recap one full-screen picture at a time.</comment></data>
+  <data name="Rewind_Close" xml:space="preserve"><value>Закрити</value>
+        <comment>Button that closes the slides.</comment></data>
+  <data name="Rewind_Intro" xml:space="preserve"><value>Ваша історія прослуховувань, крок за кроком</value>
+        <comment>First slide, under the name of the month or year.</comment></data>
+  <data name="Rewind_PlayCount" xml:space="preserve"><value>Прослуховувань: {0}</value>
+        <comment>{0} is how many times something was played.</comment></data>
+  <data name="Rewind_TopSong" xml:space="preserve"><value>Найпопулярніша композиція</value>
+        <comment>Heading of a slide.</comment></data>
+  <data name="Rewind_TopArtist" xml:space="preserve"><value>Найпопулярніший виконавець</value>
+        <comment>Heading of a slide.</comment></data>
+  <data name="Rewind_TopAlbum" xml:space="preserve"><value>Найпопулярніший альбом</value>
+        <comment>Heading of a slide.</comment></data>
+  <data name="Rewind_BusiestDay" xml:space="preserve"><value>Найактивніший день</value>
+        <comment>Heading of a slide: the day with the most plays.</comment></data>
+  <data name="Rewind_Repeat" xml:space="preserve"><value>На повторі</value>
+        <comment>Heading of a slide: the song played most often within one day.</comment></data>
+  <data name="Rewind_Session" xml:space="preserve"><value>Найдовший сеанс</value>
+        <comment>Heading of a slide: the longest time listened without a break.</comment></data>
+  <data name="Rewind_NewSongs" xml:space="preserve"><value>Нові для вас композиції</value>
+        <comment>Heading of a slide, over the number of songs played for the first time.</comment></data>
+  <data name="Rewind_NewArtists" xml:space="preserve"><value>Нові для вас виконавці</value>
+        <comment>Heading of a slide, over the number of artists played for the first time.</comment></data>
+  <data name="Rewind_Compared" xml:space="preserve"><value>Прослуховування порівняно з попереднім періодом</value>
+        <comment>Heading of a slide: more or fewer plays than the previous month or year.</comment></data>
+  <data name="Rewind_DaysPlayed" xml:space="preserve"><value>Дні прослуховування</value>
+        <comment>Label of a number: on how many days something was played.</comment></data>
+  <data name="Rewind_PerDay" xml:space="preserve"><value>Прослуховувань за активний день</value>
+        <comment>Label of an average.</comment></data>
+  <data name="Rewind_Share" xml:space="preserve"><value>Частка всіх прослуховувань</value>
+        <comment>Label of a percentage.</comment></data>
+  <data name="Rewind_Between" xml:space="preserve"><value>Перше й останнє прослуховування</value>
+        <comment>Label of one or two dates.</comment></data>
+  <data name="Rewind_Before" xml:space="preserve"><value>Прослуховувань раніше</value>
+        <comment>Label of a number: plays in the previous month or year.</comment></data>
+  <data name="Rewind_TimeBefore" xml:space="preserve"><value>Час раніше</value>
+        <comment>Label of a duration: time listened in the previous month or year.</comment></data>
+  <data name="Rewind_Personality" xml:space="preserve"><value>Ваш тип слухача</value>
+        <comment>Heading of a slide, followed by one of the labels below, such as "Night owl".</comment></data>
+  <data name="Rewind_RepeatListener" xml:space="preserve"><value>Любитель повторів</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_RepeatListenerText" xml:space="preserve"><value>Одна композиція постійно поверталася.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_Explorer" xml:space="preserve"><value>Дослідник</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_ExplorerText" xml:space="preserve"><value>Багато з прослуханого було для вас новим.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_NightOwl" xml:space="preserve"><value>Нічна сова</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_NightOwlText" xml:space="preserve"><value>Ви часто слухали музику пізно вночі.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_EarlyBird" xml:space="preserve"><value>Жайворонок</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_EarlyBirdText" xml:space="preserve"><value>Ви часто слухали музику рано вранці.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_Loyalist" xml:space="preserve"><value>Відданий шанувальник</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_LoyalistText" xml:space="preserve"><value>Один виконавець привернув особливо багато вашої уваги.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_AllRounder" xml:space="preserve"><value>Універсальний слухач</value>
+        <comment>Label for how someone listened.</comment></data>
+  <data name="Rewind_AllRounderText" xml:space="preserve"><value>Трохи всього, у будь-який час.</value>
+        <comment>Explains the label.</comment></data>
+  <data name="Rewind_SaveSlide" xml:space="preserve"><value>Зберегти слайд</value>
+        <comment>Button under the slides, and the title of its save dialog: saves the slide on screen as a picture.</comment></data>
+  <data name="Rewind_SaveAll" xml:space="preserve"><value>Зберегти все</value>
+        <comment>Button under the slides: saves every slide as a picture into a folder.</comment></data>
+  <data name="Rewind_Saved" xml:space="preserve"><value>Збережено до {0}</value>
+        <comment>Shown after saving pictures. {0} is a file or folder path.</comment></data>
+  <data name="Rewind_Highlights" xml:space="preserve"><value>Найяскравіші моменти</value>
+        <comment>Heading on the Rewind page over the busiest day, longest session and the like.</comment></data>
+  <data name="Rewind_Discoveries" xml:space="preserve"><value>Відкриття</value>
+        <comment>Heading on the Rewind page over what was played for the first time.</comment></data>
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Нічого не відтворюється</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
@@ -1480,4 +1599,162 @@
         <comment>Studio: error. {0} is the file path, {1} is the reason from the system.</comment></data>
   <data name="Studio_FileChanged" xml:space="preserve"><value>Файл змінився після відкриття, тому його не перезаписано. Скористайтеся «Зберегти як файл...» або відкрийте його знову.</value>
         <comment>Studio: error when saving back to a file that something else has written. "Save as file..." is the menu entry.</comment></data>
+  <data name="Smart_New" xml:space="preserve"><value>Новий розумний список відтворення</value>
+        <comment>Button that creates a playlist filled by rules, and the title of its dialog.</comment></data>
+  <data name="Smart_StartFrom" xml:space="preserve"><value>Почати з</value>
+        <comment>Before the buttons that fill in ready-made rules.</comment></data>
+  <data name="Smart_PresetAdded" xml:space="preserve"><value>Нещодавно додані</value>
+        <comment>Ready-made smart playlist, also used as its name.</comment></data>
+  <data name="Smart_PresetMostPlayed" xml:space="preserve"><value>Найчастіше відтворювані</value>
+        <comment>Ready-made smart playlist, also used as its name.</comment></data>
+  <data name="Smart_PresetNeverPlayed" xml:space="preserve"><value>Ніколи не відтворювані</value>
+        <comment>Ready-made smart playlist, also used as its name.</comment></data>
+  <data name="Smart_MatchGroupsAll" xml:space="preserve"><value>Відповідність усім групам</value>
+        <comment>Choice: a song must satisfy every group of rules.</comment></data>
+  <data name="Smart_MatchGroupsAny" xml:space="preserve"><value>Відповідність будь-якій групі</value>
+        <comment>Choice: a song must satisfy at least one group of rules.</comment></data>
+  <data name="Smart_MatchAll" xml:space="preserve"><value>Усі ці умови</value>
+        <comment>Choice: a song must satisfy every rule of the group.</comment></data>
+  <data name="Smart_MatchAny" xml:space="preserve"><value>Будь-яка з цих умов</value>
+        <comment>Choice: a song must satisfy at least one rule of the group.</comment></data>
+  <data name="Smart_AddRule" xml:space="preserve"><value>Додати правило</value>
+        <comment>Button.</comment></data>
+  <data name="Smart_AddGroup" xml:space="preserve"><value>Додати групу</value>
+        <comment>Button: adds a group of rules.</comment></data>
+  <data name="Smart_RemoveRule" xml:space="preserve"><value>Видалити правило</value>
+        <comment>Button.</comment></data>
+  <data name="Smart_RemoveGroup" xml:space="preserve"><value>Видалити групу</value>
+        <comment>Button.</comment></data>
+  <data name="Smart_Ignored" xml:space="preserve"><value>Це правило ігнорується, доки його не буде повністю й коректно заповнено.</value>
+        <comment>Under a rule that cannot be used.</comment></data>
+  <data name="Smart_MissingField" xml:space="preserve"><value>{0} (відсутнє поле)</value>
+        <comment>A custom field that no longer exists. {0} is its key.</comment></data>
+  <data name="Smart_Subject" xml:space="preserve"><value>Поле для перевірки</value>
+        <comment>Screen reader name of a list.</comment></data>
+  <data name="Smart_Condition" xml:space="preserve"><value>Умова</value>
+        <comment>Screen reader name of a list.</comment></data>
+  <data name="Smart_Value" xml:space="preserve"><value>Значення</value>
+        <comment>Screen reader name of a text box.</comment></data>
+  <data name="Smart_SecondValue" xml:space="preserve"><value>Верхнє значення</value>
+        <comment>Screen reader name of the second box of “between”.</comment></data>
+  <data name="Smart_Days" xml:space="preserve"><value>дн.</value>
+        <comment>Hint in the box of “in the last … days”.</comment></data>
+  <data name="Smart_Yes" xml:space="preserve"><value>Так</value>
+        <comment>Value of a yes/no field.</comment></data>
+  <data name="Smart_No" xml:space="preserve"><value>Ні</value>
+        <comment>Value of a yes/no field.</comment></data>
+  <data name="Smart_SortBy" xml:space="preserve"><value>Сортувати за</value>
+        <comment>Before the sort list.</comment></data>
+  <data name="Smart_Descending" xml:space="preserve"><value>Зворотний порядок</value>
+        <comment>Check box: largest, newest or Z first.</comment></data>
+  <data name="Smart_Limit" xml:space="preserve"><value>Обмеження</value>
+        <comment>Before the limit list.</comment></data>
+  <data name="Smart_LimitNone" xml:space="preserve"><value>Без обмежень</value>
+        <comment>Limit choice.</comment></data>
+  <data name="Smart_LimitSongs" xml:space="preserve"><value>Композицій</value>
+        <comment>Limit choice: the number typed is a number of songs.</comment></data>
+  <data name="Smart_LimitMinutes" xml:space="preserve"><value>Хвилин</value>
+        <comment>Limit choice: the number typed is minutes of music.</comment></data>
+  <data name="Smart_LimitHours" xml:space="preserve"><value>Годин</value>
+        <comment>Limit choice: the number typed is hours of music.</comment></data>
+  <data name="Smart_Field_Title" xml:space="preserve"><value>Назва</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Artist" xml:space="preserve"><value>Виконавець</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Album" xml:space="preserve"><value>Альбом</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Year" xml:space="preserve"><value>Рік</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Duration" xml:space="preserve"><value>Тривалість</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_Added" xml:space="preserve"><value>Дата додавання</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_PlayCount" xml:space="preserve"><value>Кількість прослуховувань</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Field_LastPlayed" xml:space="preserve"><value>Останнє прослуховування</value>
+        <comment>Rule field.</comment></data>
+  <data name="Smart_Op_Is" xml:space="preserve"><value>є</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_IsNot" xml:space="preserve"><value>не є</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_Contains" xml:space="preserve"><value>містить</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_NotContains" xml:space="preserve"><value>не містить</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_Less" xml:space="preserve"><value>менше ніж</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_More" xml:space="preserve"><value>більше ніж</value>
+        <comment>Rule condition.</comment></data>
+  <data name="Smart_Op_Between" xml:space="preserve"><value>між</value>
+        <comment>Rule condition, followed by two boxes.</comment></data>
+  <data name="Smart_Op_InLast" xml:space="preserve"><value>за останні</value>
+        <comment>Rule condition, followed by a number of days.</comment></data>
+  <data name="Smart_Op_NotInLast" xml:space="preserve"><value>не за останні</value>
+        <comment>Rule condition, followed by a number of days.</comment></data>
+  <data name="Smart_Op_Before" xml:space="preserve"><value>раніше ніж</value>
+        <comment>Rule condition, followed by a date.</comment></data>
+  <data name="Smart_Op_After" xml:space="preserve"><value>пізніше ніж</value>
+        <comment>Rule condition, followed by a date.</comment></data>
+  <data name="Smart_Op_Has" xml:space="preserve"><value>має</value>
+        <comment>Rule condition for a field holding a list.</comment></data>
+  <data name="Smart_Op_HasNot" xml:space="preserve"><value>не має</value>
+        <comment>Rule condition for a field holding a list.</comment></data>
+  <data name="Smart_Sort_Title" xml:space="preserve"><value>Назва</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Artist" xml:space="preserve"><value>Виконавець</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Album" xml:space="preserve"><value>Альбом</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Year" xml:space="preserve"><value>Рік</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Duration" xml:space="preserve"><value>Тривалість</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Added" xml:space="preserve"><value>Дата додавання</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_PlayCount" xml:space="preserve"><value>Кількість прослуховувань</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_LastPlayed" xml:space="preserve"><value>Останнє прослуховування</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Sort_Random" xml:space="preserve"><value>Випадково</value>
+        <comment>Sort order.</comment></data>
+  <data name="Smart_Mark" xml:space="preserve"><value>Розумний список відтворення</value>
+        <comment>Tooltip and screen reader name of the star beside such a playlist.</comment></data>
+  <data name="Smart_NoMatches" xml:space="preserve"><value>Жодна композиція не відповідає правилам.</value>
+        <comment>On an opened smart playlist with nothing in it.</comment></data>
+  <data name="Smart_NewerRules" xml:space="preserve"><value>Ці правила створено в новішій версії Shirabe.</value>
+        <comment>On an opened smart playlist whose rules cannot be read.</comment></data>
+  <data name="Smart_PinTo" xml:space="preserve"><value>Закріпити в розумному списку відтворення</value>
+        <comment>Song menu entry with the smart playlists under it.</comment></data>
+  <data name="Smart_Pin" xml:space="preserve"><value>Закріпити</value>
+        <comment>Song menu entry: keep this song at the top of this smart playlist.</comment></data>
+  <data name="Smart_Unpin" xml:space="preserve"><value>Відкріпити</value>
+        <comment>Song menu entry.</comment></data>
+  <data name="Smart_Exclude" xml:space="preserve"><value>Виключити з цього списку відтворення</value>
+        <comment>Song menu entry on a smart playlist.</comment></data>
+  <data name="Smart_Pinned" xml:space="preserve"><value>Закріплено</value>
+        <comment>Tooltip and screen reader name of the pin beside a song.</comment></data>
+  <data name="Smart_ExcludedCount" xml:space="preserve"><value>Виключено: {0}</value>
+        <comment>Button on a smart playlist. {0} is the number of songs.</comment></data>
+  <data name="Smart_ExcludedTitle" xml:space="preserve"><value>Виключені композиції</value>
+        <comment>Title of the dialog listing them.</comment></data>
+  <data name="Smart_AllowAgain" xml:space="preserve"><value>Дозволити знову</value>
+        <comment>Button beside an excluded song.</comment></data>
+  <data name="Smart_SaveAsPlaylist" xml:space="preserve"><value>Зберегти як список відтворення</value>
+        <comment>Button on a smart playlist: copies its current songs into an ordinary playlist.</comment></data>
+  <data name="MiniPlayer_Pin" xml:space="preserve"><value>Поверх інших вікон</value>
+        <comment>Tooltip and accessible name of the pin button of the compact player (a small window with the playback controls): keeps that window above other windows.</comment></data>
+  <data name="MiniPlayer_Expand" xml:space="preserve"><value>Повернутися до головного вікна</value>
+        <comment>Tooltip and accessible name of the button of the compact player that closes it and shows the full app window.</comment></data>
+  <data name="Player_MiniPlayer" xml:space="preserve"><value>Мініпрогравач</value>
+        <comment>Button, tray menu item and keyboard shortcut that open or close a small window with the playback controls.</comment></data>
+  <data name="General_MiniOnMinimize" xml:space="preserve"><value>Мініпрогравач при згортанні</value>
+        <comment>Name of a switch in Settings.</comment></data>
+  <data name="General_MiniOnMinimizeDescription" xml:space="preserve"><value>При згортанні Shirabe відкривається мініпрогравач замість згортання до панелі завдань.</value>
+        <comment>Explains the "Mini player on minimize" switch.</comment></data>
+  <data name="Player_DesktopLyrics" xml:space="preserve"><value>Текст пісні на робочому столі</value>
+        <comment>Button, tray menu item and settings section: a small window that stays on top and shows the words of the song being sung.</comment></data>
+  <data name="Lyrics_DesktopSize" xml:space="preserve"><value>Розмір тексту пісні на робочому столі</value>
+        <comment>Name of a slider in Settings.</comment></data>
+  <data name="Lyrics_DesktopSizeDescription" xml:space="preserve"><value>Розмір поточного рядка пісні; попередній і наступний рядки менші.</value>
+        <comment>Explains the "Desktop lyrics text size" slider.</comment></data>
 </root>
