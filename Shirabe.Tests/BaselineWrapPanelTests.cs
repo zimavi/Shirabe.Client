@@ -39,4 +39,13 @@ public class BaselineWrapPanelTests
         Assert.Equal([new Rect(0, 0, 150, 20), new Rect(0, 20, 20, 20)], places);
         Assert.Equal(new Size(150, 40), size);
     }
+
+    [Fact]
+    public void Centred_lines_each_stand_in_the_middle()
+    {
+        (Size, double) word = (new Size(40, 10), 8);
+        var places = BaselineWrapPanel.Flow([word, word, word], 100, centred: true).Places;
+
+        Assert.Equal([10, 50, 30], places.Select(p => p.X));
+    }
 }

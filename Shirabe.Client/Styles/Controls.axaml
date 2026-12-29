@@ -612,6 +612,10 @@
         <Setter Property="Opacity" Value="1" />
         <Setter Property="IsHitTestVisible" Value="True" />
     </Style>
+    <Style Selector="views|LyricsView.immersive Button.desktop-lyrics">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
     <!-- A button that can be pressed but has nothing to show -->
     <Style Selector="Button.icon.unavailable">
         <Setter Property="Opacity" Value="0.4" />

@@ -22,7 +22,7 @@
                 <ColumnDefinition Width="1.6*" />
                 <!-- Wide enough for the buttons and the volume slider in the narrowest window; the code-behind widens
                      it where the Lyrics button has its label -->
-                <ColumnDefinition Width="*" MinWidth="380" />
+                <ColumnDefinition Width="*" MinWidth="420" />
             </Grid.ColumnDefinitions>
 
             <!-- Now playing -->
@@ -92,6 +92,11 @@
                 <views:VolumeView />
                 <views:SpeedButtonView />
                 <views:SectionButtonView />
+                <Button Classes="icon" Classes.active="{Binding IsMiniPlayerOpen}"
+                        Command="{Binding ToggleMiniPlayerCommand}"
+                        ToolTip.Tip="{loc:Hint MiniPlayer}" AutomationProperties.Name="{loc:T Player_MiniPlayer}">
+                    <PathIcon Data="{DynamicResource Icon.MiniPlayer}" Width="18" Height="18" />
+                </Button>
                 <Button Classes="icon"
                         Command="{Binding $parent[views:MainView].((vm:MainViewModel)DataContext).Immersive.ToggleCommand}"
                         ToolTip.Tip="{loc:Hint Immersive}" AutomationProperties.Name="{loc:T Player_Immersive}">

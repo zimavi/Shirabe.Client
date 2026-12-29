@@ -54,6 +54,11 @@
                 <ToggleSwitch IsChecked="{Binding Settings.KeepRunningInTray}"
                               AutomationProperties.Name="{loc:T General_KeepInTray}" />
             </views:SettingRow>
+            <views:SettingRow Title="{loc:T General_MiniOnMinimize}"
+                              Description="{loc:T General_MiniOnMinimizeDescription}">
+                <ToggleSwitch IsChecked="{Binding Settings.MiniPlayerOnMinimize}"
+                              AutomationProperties.Name="{loc:T General_MiniOnMinimize}" />
+            </views:SettingRow>
             <views:SettingRow Title="{loc:T General_WhiteTrayIcon}" Description="{loc:T General_WhiteTrayIconDescription}">
                 <ToggleSwitch IsChecked="{Binding Settings.WhiteTrayIcon}"
                               AutomationProperties.Name="{loc:T General_WhiteTrayIcon}" />

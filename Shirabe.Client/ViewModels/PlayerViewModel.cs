@@ -188,6 +188,12 @@ public partial class PlayerViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool IsLyricsOpen { get; set; }
 
+    /// <summary>The compact player window, see <see cref="Services.CompactWindows"/>. Not kept between starts.</summary>
+    [ObservableProperty]
+    public partial bool IsMiniPlayerOpen { get; set; }
+
+    [ObservableProperty] public partial bool IsDesktopLyricsOpen { get; set; }
+
     partial void OnIsQueueOpenChanged(bool value)
     {
         if (value) IsLyricsOpen = false;
@@ -623,6 +629,12 @@ public partial class PlayerViewModel : ViewModelBase
         RepeatMode.All => RepeatMode.One,
         _ => RepeatMode.Off,
     });
+
+    [RelayCommand]
+    private void ToggleMiniPlayer() => IsMiniPlayerOpen = !IsMiniPlayerOpen;
+
+    [RelayCommand]
+    private void ToggleDesktopLyrics() => IsDesktopLyricsOpen = !IsDesktopLyricsOpen;
 
     [RelayCommand]
     private void ToggleQueue() => IsQueueOpen = !IsQueueOpen;

@@ -45,6 +45,7 @@ public partial class MainViewModel : ViewModelBase
         Rewind = rewind;
         Settings = settings ?? new SettingsViewModel(new AppSettings(), new ThemeCatalog([], []));
         Lyrics = player is null ? null : new LyricsViewModel(player, lyricsSource, Settings.Settings);
+        DesktopLyrics = player is null ? null : new LyricsViewModel(player, lyricsSource, Settings.Settings);
         Immersive = player is null ? null : new ImmersiveViewModel(player, lyricsSource, Settings.Settings, metadata);
         _studioFactory = studioFactory;
         Player = player;
@@ -115,6 +116,8 @@ public partial class MainViewModel : ViewModelBase
             player.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(PlayerViewModel.IsLyricsOpen)) ShowSideLyrics();
+                if (e.PropertyName == nameof(PlayerViewModel.IsDesktopLyricsOpen))
+                    DesktopLyrics!.IsActive = player.IsDesktopLyricsOpen;
             };
             Immersive!.PropertyChanged += (_, e) =>
             {
@@ -292,6 +295,9 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>The lyrics panel's content; null when there is no player.</summary>
     public LyricsViewModel? Lyrics { get; }
 
+    /// <summary>The lyrics of the desktop window: looked up and followed only while it is open.</summary>
+    public LyricsViewModel? DesktopLyrics { get; }
+
     public SettingsViewModel Settings { get; }
 
     /// <summary>Immersive mode; null when there is no player.</summary>
@@ -385,6 +391,7 @@ public partial class MainViewModel : ViewModelBase
                     ShortcutAction.Queue => Player.ToggleQueueCommand,
                     ShortcutAction.SectionToggle => Player.ToggleSectionCommand,
                     ShortcutAction.Immersive => Immersive!.ToggleCommand,
+                    ShortcutAction.MiniPlayer => Player.ToggleMiniPlayerCommand,
                     ShortcutAction.Home => ShowHomeCommand,
                     ShortcutAction.Songs => ShowSongsCommand,
                     ShortcutAction.Albums => ShowAlbumsCommand,

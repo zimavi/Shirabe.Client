@@ -27,6 +27,7 @@ public enum ShortcutAction
     Playlists,
     Studio,
     Settings,
+    MiniPlayer,
 }
 
 /// <summary>
@@ -95,6 +96,7 @@ public static class Shortcuts
         ShortcutAction.Artists => "Nav_Artists",
         ShortcutAction.Playlists => "Nav_Playlists",
         ShortcutAction.Studio => "Nav_Studio",
+        ShortcutAction.MiniPlayer => "Player_MiniPlayer",
         _ => "Nav_Settings",
     };
 

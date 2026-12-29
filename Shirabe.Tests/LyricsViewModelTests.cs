@@ -70,6 +70,45 @@ public class LyricsViewModelTests
     }
 
     [Fact]
+    public async Task The_neighbourhood_is_the_current_line_between_the_lines_with_words_around_it()
+    {
+        var song = Song("A");
+        _lyrics.IsActive = true;
+        await _player.PlayAsync(song);
+        _source.Answer(song, Timed((5, "one"), (10, "two"), (15, ""), (20, "three")));
+        await Settle();
+
+        string Shown() => _lyrics.Neighbourhood is { } n
+            ? $"{n.Previous?.Text}|{string.Join("+", n.Current.Select(l => l.IsPause ? "..." : l.Text))}|{n.Next?.Text}"
+            : "";
+
+        At(1);
+        Assert.Equal("||one", Shown()); // before the first line only what comes
+        At(6);
+        Assert.Equal("|one|two", Shown());
+        At(11);
+        Assert.Equal("one|two|three", Shown());
+        At(16);
+        Assert.Equal("two|...|three", Shown()); // a break
+        At(25);
+        Assert.Equal("two|three|", Shown());
+        At(6); // a seek back
+        Assert.Equal("|one|two", Shown());
+    }
+
+    [Fact]
+    public async Task Lyrics_without_times_have_no_neighbourhood()
+    {
+        var song = Song("A");
+        _lyrics.IsActive = true;
+        await _player.PlayAsync(song);
+        _source.Answer(song, Plain("alpha", "beta"));
+        await Settle();
+
+        Assert.Null(_lyrics.Neighbourhood);
+    }
+
+    [Fact]
     public async Task Nothing_is_looked_up_while_the_panel_is_closed_and_opening_it_looks_up_the_song_that_is_loaded()
     {
         var a = Song("A");

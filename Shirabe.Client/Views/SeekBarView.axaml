@@ -7,18 +7,36 @@
              mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="20"
              x:Class="Shirabe.Client.Views.SeekBarView"
              x:DataType="vm:PlayerViewModel">
-    <!-- Position, slider, length. Used by the player bar and immersive mode. -->
-    <Grid ColumnDefinitions="Auto,*,Auto">
-        <TextBlock Grid.Column="0" Text="{Binding PositionText}" FontSize="12" MinWidth="36"
+    <!-- Position, slider, length. Used by the player bar and immersive mode; with the class "stacked" (the compact
+         player) the times are under the slider. Where each part goes is in the styles, so that the class can move it. -->
+    <UserControl.Styles>
+        <Style Selector="Slider, views|SectionRange">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="8,0" />
+        </Style>
+        <Style Selector="TextBlock.length">
+            <Setter Property="Grid.Column" Value="2" />
+        </Style>
+        <Style Selector="views|SeekBarView.stacked Slider, views|SeekBarView.stacked views|SectionRange">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="views|SeekBarView.stacked TextBlock">
+            <Setter Property="Grid.Row" Value="1" />
+        </Style>
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+        <TextBlock Text="{Binding PositionText}" FontSize="12" MinWidth="36"
                    VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-        <Slider Grid.Column="1" Classes="shirabe" Theme="{StaticResource ShirabeSlider}" Minimum="0"
+        <Slider Classes="shirabe" Theme="{StaticResource ShirabeSlider}" Minimum="0"
                 Maximum="{Binding SeekMaximum}"
                 Value="{Binding PositionSeconds, Mode=TwoWay}"
-                IsEnabled="{Binding HasMedia}" Margin="8,0" VerticalAlignment="Center" />
+                IsEnabled="{Binding HasMedia}" VerticalAlignment="Center" />
         <!-- The section, over the slider: grips to drag, and Shift + drag makes a new one. -->
-        <views:SectionRange x:Name="SectionBar" Grid.Column="1" Margin="8,0" Section="{Binding Section}"
+        <views:SectionRange x:Name="SectionBar" Section="{Binding Section}"
                             Length="{Binding DurationSeconds}" />
-        <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="12" MinWidth="36"
+        <TextBlock Classes="length" Text="{Binding DurationText}" FontSize="12" MinWidth="36"
                    TextAlignment="Right" VerticalAlignment="Center"
                    Foreground="{DynamicResource TextSecondaryBrush}" />
     </Grid>

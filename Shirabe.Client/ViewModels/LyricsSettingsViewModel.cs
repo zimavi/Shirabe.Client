@@ -15,6 +15,8 @@ public sealed class LyricsSettingsViewModel : SettingsPageViewModel
         settings.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppSettings.LyricsTextSize)) OnPropertyChanged(nameof(TextSizeText));
+            if (e.PropertyName == nameof(AppSettings.DesktopLyricsTextSize))
+                OnPropertyChanged(nameof(DesktopTextSizeText));
             else if (e.PropertyName == nameof(AppSettings.LyricsDelayMs)) OnPropertyChanged(nameof(DelayText));
             else if (e.PropertyName == nameof(AppSettings.LyricsLinePosition))
                 OnPropertyChanged(nameof(LinePositionText));
@@ -53,4 +55,7 @@ public sealed class LyricsSettingsViewModel : SettingsPageViewModel
         var ms => Loc.Get("Lyrics_DelayValue",
             string.Create(CultureInfo.InvariantCulture, $"{(ms > 0 ? "+" : "")}{ms:0}")),
     };
+
+    public string DesktopTextSizeText =>
+        string.Create(CultureInfo.InvariantCulture, $"{Settings.DesktopLyricsTextSize:0}");
 }

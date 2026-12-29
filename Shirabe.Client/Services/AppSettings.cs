@@ -32,6 +32,26 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool KeepRunningInTray { get; set; } = !OperatingSystem.IsLinux();
 
+    /// <summary>Minimizing the main window opens the compact player.</summary>
+    [ObservableProperty]
+    public partial bool MiniPlayerOnMinimize { get; set; }
+
+    /// <summary>The compact player stays above other windows.</summary>
+    [ObservableProperty]
+    public partial bool MiniPlayerPinned { get; set; }
+
+    /// <summary>Where the compact player was last closed, in screen pixels (x, y); null before that.</summary>
+    [ObservableProperty]
+    public partial int[]? MiniPlayerPosition { get; set; }
+
+    /// <summary>Size of the current line in the desktop lyrics window, in points.</summary>
+    [ObservableProperty]
+    public partial double DesktopLyricsTextSize { get; set; } = 22;
+
+    /// <summary>Where the desktop lyrics were last closed: x and y in screen pixels, then the width; null before that.</summary>
+    [ObservableProperty]
+    public partial double[]? DesktopLyricsPlace { get; set; }
+
     /// <summary>The white tray icon instead of the coloured one.</summary>
     [ObservableProperty]
     public partial bool WhiteTrayIcon { get; set; } = !OperatingSystem.IsWindows();
