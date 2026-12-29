@@ -843,6 +843,7 @@
   </data>
   <data name="Home_ViewAll" xml:space="preserve"><value>Tout afficher</value>
         <comment>Button next to a section of the start page: opens the page with everything in it.</comment></data>
+  <!-- Rewind -->
   <!-- Player messages and startup problems -->
   <data name="Player_NothingPlaying" xml:space="preserve"><value>Aucune lecture en cours</value>
         <comment>Title in the player bar while no song is loaded.</comment></data>
