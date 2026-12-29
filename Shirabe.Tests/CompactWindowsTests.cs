@@ -84,6 +84,14 @@ public class CompactWindowsTests
     }
 
     [Fact]
+    public void AnArtistPressedBringsTheMainWindowForward()
+    {
+        Create();
+        _player.ShowArtistCommand.Execute("Someone");
+        Assert.Equal(1, _broughtBack);
+    }
+
+    [Fact]
     public void ExpandShowsTheMainWindowAndClosesTheCompactPlayer()
     {
         var windows = Create();

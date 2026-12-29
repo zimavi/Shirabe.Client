@@ -1756,4 +1756,8 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Button beside an excluded song.</comment></data>
     <data name="Smart_SaveAsPlaylist" xml:space="preserve"><value>Save as playlist</value>
         <comment>Button on a smart playlist: copies its current songs into an ordinary playlist.</comment></data>
+    <data name="MiniPlayer_Pin" xml:space="preserve"><value>Keep on top</value>
+        <comment>Tooltip and accessible name of the pin button of the compact player (a small window with the playback controls): keeps that window above other windows.</comment></data>
+    <data name="MiniPlayer_Expand" xml:space="preserve"><value>Back to the main window</value>
+        <comment>Tooltip and accessible name of the button of the compact player that closes it and shows the full app window.</comment></data>
 </root>

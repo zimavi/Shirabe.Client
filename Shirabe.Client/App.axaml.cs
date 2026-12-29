@@ -110,7 +110,7 @@ public partial class App : Application
                     () => window.IsVisible && window.WindowState != WindowState.Minimized, () => ShowWindow(window));
                 compact.Attach(window, () =>
                 {
-                    var mini = new MiniPlayerWindow { DataContext = compactPlayer };
+                    var mini = new MiniPlayerWindow(settings, compact.Expand) { DataContext = compactPlayer };
                     mini.Classes.Set("motion", !settings.ReduceMotion);
                     return mini;
                 });

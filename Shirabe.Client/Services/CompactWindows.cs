@@ -24,6 +24,8 @@ public sealed class CompactWindows
         _settings = settings;
         _isMainShown = isMainShown;
         _showMain = showMain;
+        // An artist pressed in the compact player is shown in the main window, so that one has to be in sight.
+        _player.ArtistRequested += (_, _) => _showMain();
         _player.PropertyChanged += (_, e) =>
         {
             // However it was closed: the next one opened by hand is not to be closed by a restore.
