@@ -32,6 +32,8 @@ public class RewindTests
         Assert.Equal(31, rewind.Timeline.Count);
         Assert.Equal((1, 1), (rewind.Timeline[0], rewind.Timeline[30]));
         Assert.Equal((1, 1), (rewind.Hours[0], rewind.Hours[23]));
+        // March 1st 2026 is a Sunday, the 31st a Tuesday.
+        Assert.Equal((1, 1), (rewind.WeekHours[0], rewind.WeekHours[2 * 24 + 23]));
     }
 
     [Fact]

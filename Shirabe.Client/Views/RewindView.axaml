@@ -63,6 +63,26 @@
             <Setter Property="FontSize" Value="28" />
             <Setter Property="FontWeight" Value="Bold" />
         </Style>
+        <Style Selector="Border.cell">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource DividerBrush}" />
+        </Style>
+        <!-- At once and above the square, like the count over a bar -->
+        <Style Selector="Border.cell.hour">
+            <Setter Property="ToolTip.ShowDelay" Value="0" />
+            <Setter Property="ToolTip.Placement" Value="Top" />
+            <Setter Property="ToolTip.VerticalOffset" Value="-4" />
+        </Style>
+        <Style Selector="Border.cell.hour:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Border.cell Border">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        </Style>
         <Style Selector="TextBlock.label">
             <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
         </Style>
@@ -229,14 +249,72 @@
 
                 <Border Classes="card">
                     <StackPanel Spacing="8">
-                        <TextBlock Classes="heading" Text="{loc:T Rewind_ByHour}" />
-                        <ItemsControl ItemsSource="{Binding HourBars}" ItemTemplate="{StaticResource Bar}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Rows="1" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
+                        <TextBlock Classes="heading" Text="{loc:T Rewind_ByWeekHour}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel HorizontalAlignment="Left" Spacing="3" Margin="0,0,0,4">
+                                <ItemsControl ItemsSource="{Binding HourLabels}" Margin="48,0,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="3" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:Int32">
+                                            <TextBlock Classes="label" Text="{Binding}" Width="18" FontSize="10"
+                                                       TextAlignment="Center" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding WeekRows}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="3" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:RewindWeekRow">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Classes="label" Text="{Binding Day}" Width="48"
+                                                           FontSize="12" VerticalAlignment="Center" />
+                                                <ItemsControl ItemsSource="{Binding Hours}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" Spacing="3" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:RewindCell">
+                                                            <Border Classes="cell hour" ToolTip.Tip="{Binding Description}"
+                                                                    AutomationProperties.Name="{Binding Description}">
+                                                                <Border Opacity="{Binding Strength}" />
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Right"
+                                            Margin="0,5,0,0">
+                                    <TextBlock Classes="label" Text="{loc:T Rewind_Less}" FontSize="12" Margin="0,0,4,0" />
+                                    <Border Classes="cell" />
+                                    <Border Classes="cell">
+                                        <Border Opacity="0.3" />
+                                    </Border>
+                                    <Border Classes="cell">
+                                        <Border Opacity="0.5" />
+                                    </Border>
+                                    <Border Classes="cell">
+                                        <Border Opacity="0.75" />
+                                    </Border>
+                                    <Border Classes="cell">
+                                        <Border Opacity="1" />
+                                    </Border>
+                                    <TextBlock Classes="label" Text="{loc:T Rewind_More}" FontSize="12" Margin="4,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
                     </StackPanel>
                 </Border>
             </StackPanel>
