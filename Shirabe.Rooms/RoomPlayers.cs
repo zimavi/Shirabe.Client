@@ -1,0 +1,69 @@
+namespace Shirabe.Rooms;
+
+/// <summary>A song of the host's queue. The id stays with that entry while it is in the queue.</summary>
+public sealed record HostEntry(Guid Id, RoomTrack Track);
+
+/// <summary>The host's own player, whose queue is the room's.</summary>
+public interface IHostPlayer
+{
+    IReadOnlyList<HostEntry> Queue { get; }
+
+    /// <summary>Where <see cref="Queue"/> is, or -1.</summary>
+    int CurrentIndex { get; }
+
+    bool IsPlaying { get; }
+    TimeSpan Position { get; }
+    double Speed { get; }
+
+    /// <summary>The queue, the song, playing or paused, a seek or the speed changed.</summary>
+    event Action Changed;
+
+    void Play();
+    void Pause();
+    void Seek(TimeSpan position);
+    void Next();
+    void Previous();
+
+    /// <summary>The new entry's id, or null when the host has no such song.</summary>
+    Task<Guid?> AddAsync(RoomTrack track, bool playNext);
+
+    bool Remove(Guid id);
+    bool Move(Guid id, int index);
+}
+
+/// <summary>A member's player, which does what the host's does with the member's own files.</summary>
+public interface IMemberPlayer
+{
+    /// <summary>Loads the member's own copy, paused; false, and silent, when there is none.</summary>
+    Task<bool> LoadAsync(RoomTrack track);
+
+    /// <summary>Falls silent.</summary>
+    void Unload();
+
+    /// <summary>What follows without a gap or with a fade, or nothing.</summary>
+    Task PrepareNextAsync(RoomTrack? next, TimeSpan crossfade);
+
+    /// <summary>The player went on by itself to what it was told follows.</summary>
+    event Action Advanced;
+
+    TimeSpan Position { get; }
+    bool IsPlaying { get; }
+    double Speed { set; }
+
+    void Play();
+    void Pause();
+    void Seek(TimeSpan position);
+}
+
+public static class SongMatch
+{
+    private static readonly long Slack = 2000;
+
+    /// <summary>Same title, artist and album, and lengths within two seconds.</summary>
+    public static bool Same(RoomTrack a, RoomTrack b) =>
+        Text(a.Title, b.Title) && Text(a.Artist, b.Artist) && Text(a.Album, b.Album) &&
+        Math.Abs(a.DurationMs - b.DurationMs) <= Slack;
+
+    private static bool Text(string? a, string? b) =>
+        string.Equals(a?.Trim() ?? "", b?.Trim() ?? "", StringComparison.OrdinalIgnoreCase);
+}
