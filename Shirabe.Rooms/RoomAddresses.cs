@@ -33,10 +33,14 @@ public static class RoomAddresses
         return found;
     }
 
+    /// <summary>How many a DHT entry lists; a link has room for fewer.</summary>
+    public const int MaxListed = 8;
+
     /// <summary>
     /// Public addresses first (one of each family), then VPNs, then the home network, the one with a way out ahead.
     /// </summary>
-    public static IReadOnlyList<IPEndPoint> Pick(IEnumerable<AdapterAddress> addresses, int port)
+    public static IReadOnlyList<IPEndPoint> Pick(IEnumerable<AdapterAddress> addresses, int port,
+        int max = InviteLink.MaxAddresses)
     {
         var ranked = addresses
             .Where(a => Usable(a.Address) && !Named(a.Adapter, Virtual))
@@ -49,7 +53,7 @@ public static class RoomAddresses
         return ranked
             // A computer often has several public IPv6 addresses for the same link.
             .DistinctBy(a => a.Kind == 0 ? (object)(a.Kind, a.Address.AddressFamily) : a.Address)
-            .Take(InviteLink.MaxAddresses)
+            .Take(max)
             .Select(a => new IPEndPoint(a.Address, port))
             .ToList();
     }
@@ -57,10 +61,9 @@ public static class RoomAddresses
     /// <summary>
     /// The same list with the address the internet sees in front: it is the one a friend elsewhere needs.
     /// </summary>
-    public static IReadOnlyList<IPEndPoint> WithPublic(IPEndPoint? seen, IReadOnlyList<IPEndPoint> picked) =>
-        seen is null
-            ? picked
-            : picked.Where(p => !p.Address.Equals(seen.Address)).Prepend(seen).Take(InviteLink.MaxAddresses).ToList();
+    public static IReadOnlyList<IPEndPoint> WithPublic(IPEndPoint? seen, IReadOnlyList<IPEndPoint> picked,
+        int max = InviteLink.MaxAddresses) =>
+        seen is null ? picked : picked.Where(p => !p.Address.Equals(seen.Address)).Prepend(seen).Take(max).ToList();
 
     private static bool Usable(IPAddress a) =>
         !IPAddress.IsLoopback(a) && (a.AddressFamily == AddressFamily.InterNetwork

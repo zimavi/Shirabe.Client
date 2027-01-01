@@ -95,6 +95,13 @@ public partial class AppSettings : ObservableObject
         set => SetProperty(ref field, value ?? "");
     } = "";
 
+    /// <summary>DHT nodes to start from instead of the built-in ones; empty for the built-in.</summary>
+    public string RoomDhtNodes
+    {
+        get;
+        set => SetProperty(ref field, value ?? "");
+    } = "";
+
     /// <summary>What members of this user's rooms may do, unless set apart.</summary>
     [ObservableProperty]
     public partial RoomPermission RoomPermission { get; set; } = RoomPermission.Listen;

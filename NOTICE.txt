@@ -80,3 +80,9 @@ Copyright (c) Ruslan Pyrch
 https://github.com/RevenantX/LiteNetLib
 
 Licensed under the MIT License, whose text is given above for Tmds.DBus.
+
+9. Bouncy Castle (BouncyCastle.Cryptography)
+Copyright (c) 2000-2024 The Legion of the Bouncy Castle Inc.
+https://github.com/bcgit/bc-csharp
+
+Licensed under the MIT License, whose text is given above for Tmds.DBus.

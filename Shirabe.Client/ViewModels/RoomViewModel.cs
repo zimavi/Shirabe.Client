@@ -146,6 +146,17 @@ public sealed partial class RoomViewModel : ViewModelBase
 
     public string BuiltInStunServers { get; } = string.Join('\n', Stun.BuiltIn);
 
+    public string DhtNodes
+    {
+        get => _settings.RoomDhtNodes;
+        set => _settings.RoomDhtNodes = value.Trim();
+    }
+
+    public string BuiltInDhtNodes { get; } = string.Join('\n', Stun.DhtNodes(""));
+
+    private InternetLookup? Lookup() =>
+        UseInternet ? new InternetLookup(Stun.Servers(StunServers), Stun.DhtNodes(DhtNodes)) : null;
+
     public IReadOnlyList<int> Sizes { get; } = Enumerable.Range(2, RoomLimits.MaxMembers - 1).ToList();
 
     public int Size
@@ -210,10 +221,17 @@ public sealed partial class RoomViewModel : ViewModelBase
         Stage = RoomStage.Host;
         Refresh();
 
-        var seen = UseInternet ? await host.FindPublicAddressAsync(Stun.Servers(StunServers)) : null;
+        var lookup = Lookup();
+        var seen = lookup is null ? null : await host.FindPublicAddressAsync(lookup.Stun);
         if (_host != host) return; // closed meanwhile
-        var picked = RoomAddresses.Pick(RoomAddresses.Local(), host.Port);
+        var local = RoomAddresses.Local();
+        var picked = RoomAddresses.Pick(local, host.Port);
         Invite = host.Invite(RoomAddresses.WithPublic(seen, picked)).ToString();
+        if (lookup is not null)
+        {
+            var all = RoomAddresses.Pick(local, host.Port, RoomAddresses.MaxListed);
+            _ = host.AdvertiseAsync(RoomAddresses.WithPublic(seen, all, RoomAddresses.MaxListed), lookup.Dht);
+        }
     }
 
     [RelayCommand]
@@ -260,7 +278,7 @@ public sealed partial class RoomViewModel : ViewModelBase
         {
             using var identity = await IdentityAsync();
             var client = await RoomClient.ConnectAsync(invite, identity, profile.Nickname, profile.PictureHash,
-                AppVersion.Current.Version, ConnectFor, attempt.Token);
+                AppVersion.Current.Version, ConnectFor, attempt.Token, Lookup());
             if (_joining != attempt) // cancelled meanwhile
             {
                 await client.DisposeAsync();

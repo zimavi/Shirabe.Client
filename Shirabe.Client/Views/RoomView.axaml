@@ -60,6 +60,13 @@
                              PlaceholderText="{Binding BuiltInStunServers}"
                              AutomationProperties.Name="{loc:T Room_Stun}" />
                 </views:SettingRow>
+                <views:SettingRow Title="{loc:T Room_Dht}" Description="{loc:T Room_StunDescription}"
+                                  IsVisible="{Binding UseInternet}">
+                    <TextBox Text="{Binding DhtNodes, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True"
+                             MaxLength="1000" Width="260" MinHeight="76"
+                             PlaceholderText="{Binding BuiltInDhtNodes}"
+                             AutomationProperties.Name="{loc:T Room_Dht}" />
+                </views:SettingRow>
                 <Button Classes="accent" Content="{loc:T Room_Open}" Command="{Binding OpenRoomCommand}"
                         HorizontalAlignment="Left" Margin="0,4,0,0" />
 

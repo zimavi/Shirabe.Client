@@ -13,14 +13,19 @@ public static class Stun
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(2);
 
     /// <summary>The user's list, one <c>name:port</c> per line; the built-in one when there is none.</summary>
-    public static IReadOnlyList<string> Servers(string typed)
+    public static IReadOnlyList<string> Servers(string typed) => Own(typed, BuiltIn);
+
+    /// <summary>Like <see cref="Servers"/>, for the DHT's starting nodes.</summary>
+    public static IReadOnlyList<string> DhtNodes(string typed) => Own(typed, Dht.BuiltIn);
+
+    private static IReadOnlyList<string> Own(string typed, IReadOnlyList<string> builtIn)
     {
         var own = typed.Split(['\n', '\r', ' ', ','], StringSplitOptions.RemoveEmptyEntries)
             .Where(line => Parse(line) is not null).Take(MaxServers).ToList();
-        return own.Count > 0 ? own : BuiltIn;
+        return own.Count > 0 ? own : builtIn;
     }
 
-    private static (string Host, int Port)? Parse(string text)
+    internal static (string Host, int Port)? Parse(string text)
     {
         var colon = text.LastIndexOf(':');
         return colon > 0 && int.TryParse(text[(colon + 1)..], out var port) && port is > 0 and <= ushort.MaxValue

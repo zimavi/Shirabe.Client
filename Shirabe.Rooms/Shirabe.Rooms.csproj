@@ -7,6 +7,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="Shirabe.Tests"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BouncyCastle.Cryptography"/>
         <PackageReference Include="LiteNetLib"/>
     </ItemGroup>
 </Project>

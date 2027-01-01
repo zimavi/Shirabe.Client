@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Cryptography;
 using System.Threading.Channels;
 
@@ -25,15 +26,28 @@ public sealed class RoomClient : IAsyncDisposable
 
     public ChannelReader<RoomMessage> Messages => _messages.Reader;
 
+    /// <param name="internet">Also look for the host through these; null: the link's addresses only.</param>
     /// <exception cref="TimeoutException">No address of the link turned out to be the room.</exception>
     public static async Task<RoomClient> ConnectAsync(InviteLink invite, ECDsa identity, string nickname,
-        string? pictureHash, string appVersion, TimeSpan timeout, CancellationToken cancellationToken = default)
+        string? pictureHash, string appVersion, TimeSpan timeout, CancellationToken cancellationToken = default,
+        InternetLookup? internet = null)
     {
         var client = new RoomClient();
         try
         {
             client.Start(invite, identity, nickname, pictureHash, appVersion);
-            await client._connected.Task.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);
+            using var looking = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var search = internet is null ? Task.CompletedTask : client.SearchAsync(invite, internet, looking.Token);
+            try
+            {
+                await client._connected.Task.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                await looking.CancelAsync().ConfigureAwait(false);
+                await search.ConfigureAwait(false);
+            }
+
             return client;
         }
         catch
@@ -41,6 +55,22 @@ public sealed class RoomClient : IAsyncDisposable
             await client.DisposeAsync().ConfigureAwait(false);
             throw;
         }
+    }
+
+    // Says in the DHT where this member is, and dials whatever the host lists there.
+    private async Task SearchAsync(InviteLink invite, InternetLookup internet, CancellationToken stop)
+    {
+        var (_, seen) = await Stun.FindAsync(_link.Mux, internet.Stun).ConfigureAwait(false);
+        var own = RoomAddresses.Pick(RoomAddresses.Local(), _link.Mux.Port, RoomAddresses.MaxListed);
+        var dht = new Dht(_link.Mux, invite.Secret, internet.Dht);
+        await Rendezvous.MemberAsync(dht, RoomAddresses.WithPublic(seen, own, RoomAddresses.MaxListed), Dial, stop)
+            .ConfigureAwait(false);
+    }
+
+    private void Dial(IPEndPoint address)
+    {
+        if (!_connected.Task.IsCompleted && _link.Mux.LocalFor(address) is { } local)
+            _link.Manager.Connect(local, RoomLink.Key);
     }
 
     private void Start(InviteLink invite, ECDsa identity, string nickname, string? pictureHash, string appVersion)
@@ -89,10 +119,10 @@ public sealed class RoomClient : IAsyncDisposable
             if (tries.Remove(peer, out var attempt)) attempt.Dispose();
         };
 
+        // Dialling must go on while the host learns of this member and opens its router: half a minute, not 5 seconds.
+        _link.Manager.MaxConnectAttempts = 60;
         _link.Start(0, takeStrangers: false);
-        foreach (var address in invite.Addresses)
-            if (_link.Mux.LocalFor(address) is { } local)
-                _link.Manager.Connect(local, RoomLink.Key);
+        foreach (var address in invite.Addresses) Dial(address);
     }
 
     public void Send(RoomMessage message)

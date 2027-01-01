@@ -63,5 +63,6 @@ public sealed partial class AboutViewModel : SettingsPageViewModel
         new("DiscordRichPresence", "MIT", "https://github.com/Lachee/discord-rpc-csharp"),
         new("Velopack", "MIT", "https://github.com/velopack/velopack"),
         new("LiteNetLib", "MIT", "https://github.com/RevenantX/LiteNetLib"),
+        new("Bouncy Castle", "MIT", "https://github.com/bcgit/bc-csharp"),
     ];
 }

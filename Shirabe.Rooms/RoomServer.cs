@@ -67,6 +67,7 @@ public sealed class RoomServer(RoomKeys room) : IAsyncDisposable
     private static readonly TimeSpan HandshakeTime = TimeSpan.FromSeconds(10);
 
     private readonly RoomLink _link = new();
+    private readonly CancellationTokenSource _closing = new();
 
     /// <summary>A connection proved it has the link: answer with <see cref="RoomPeer.Admit"/> or Close.</summary>
     public event Action<RoomPeer>? Joining;
@@ -91,6 +92,14 @@ public sealed class RoomServer(RoomKeys room) : IAsyncDisposable
         if (server is not null) KeepOpen(server);
         return seen;
     }
+
+    /// <summary>
+    /// Lists these addresses in the DHT for whoever has the link, and opens the router towards members who list
+    /// theirs, until the room closes. Call after <see cref="Start"/>, once.
+    /// </summary>
+    /// <param name="secret">The invite's.</param>
+    public Task AdvertiseAsync(byte[] secret, IReadOnlyList<IPEndPoint> addresses, IReadOnlyList<string> dhtNodes) =>
+        Rendezvous.HostAsync(_link.Mux, new Dht(_link.Mux, secret, dhtNodes), addresses, _closing.Token);
 
     private void KeepOpen(IPEndPoint server) => _link.After(KeepOpenEvery, () =>
     {
@@ -158,6 +167,7 @@ public sealed class RoomServer(RoomKeys room) : IAsyncDisposable
     /// <summary>Closes the room: members are told, then the port.</summary>
     public async ValueTask DisposeAsync()
     {
+        await _closing.CancelAsync().ConfigureAwait(false);
         var peers = new List<LiteNetPeer>();
         _link.Manager.GetConnectedPeers(peers);
         foreach (var peer in peers)

@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 namespace Shirabe.Rooms;
 
 /// <summary>
-/// The one UDP socket a room shows to the world. STUN answers are taken out here; everything else is carried to and
+/// The one UDP socket a room shows to the world. STUN and DHT are taken out here; everything else is carried to and
 /// from the transport over this computer's loopback, through one local socket per remote address. One socket for all
 /// of it, because a router's opening belongs to the port that made it.
 /// </summary>
@@ -17,6 +17,9 @@ internal sealed class UdpMux : IDisposable
     private const int MaxRelays = 256;
     private const long IdleMs = 60_000;
     private const uint StunCookie = 0x2112A442;
+
+    // Sent at an address to open this side's router for what comes back; it means nothing else.
+    private static readonly byte[] PunchText = "SHRBPUNCH1"u8.ToArray();
 
     private sealed class Relay(Socket local)
     {
@@ -28,6 +31,8 @@ internal sealed class UdpMux : IDisposable
     private readonly bool _takeStrangers;
     private readonly ConcurrentDictionary<IPEndPoint, Relay> _relays = new();
     private readonly ConcurrentDictionary<string, TaskCompletionSource<IPEndPoint?>> _asked = new();
+    private readonly ConcurrentDictionary<string, (IPEndPoint From,
+        TaskCompletionSource<Dictionary<string, object>?> Answer)> _dht = new();
     private IPEndPoint _transport = null!;
     private volatile bool _closed;
 
@@ -92,6 +97,31 @@ internal sealed class UdpMux : IDisposable
             _asked.TryRemove(id, out _);
         }
     }
+
+    /// <summary>Sends a DHT query and waits for that node's answer; null when none comes.</summary>
+    public async Task<Dictionary<string, object>?> AskDhtAsync(byte[] transaction, byte[] packet, IPEndPoint node,
+        TimeSpan timeout)
+    {
+        var id = Convert.ToHexString(transaction);
+        var answer = new TaskCompletionSource<Dictionary<string, object>?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        _dht[id] = (node, answer);
+        try
+        {
+            Send(packet, node);
+            return await answer.Task.WaitAsync(timeout).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            return null;
+        }
+        finally
+        {
+            _dht.TryRemove(id, out _);
+        }
+    }
+
+    public void Punch(IPEndPoint to) => Send(PunchText, to);
 
     private void Send(ReadOnlySpan<byte> data, IPEndPoint to)
     {
@@ -176,6 +206,16 @@ internal sealed class UdpMux : IDisposable
                     _asked.TryGetValue(Convert.ToHexString(data.Slice(8, 12)), out var answer))
                 {
                     answer.TrySetResult(MappedAddress(data));
+                    continue;
+                }
+
+                if (data.SequenceEqual(PunchText)) continue;
+                // A DHT packet, asked for or not: never the transport's, whose packets do not read as one.
+                if (Bencode.TryDecode(data) is { } message && message.ContainsKey("y"))
+                {
+                    if (message.GetValueOrDefault("t") is byte[] t &&
+                        _dht.TryGetValue(Convert.ToHexString(t), out var query) && query.From.Equals(from))
+                        query.Answer.TrySetResult(message);
                     continue;
                 }
 
