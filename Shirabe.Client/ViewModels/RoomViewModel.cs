@@ -24,6 +24,8 @@ public enum RoomStage
 
 public sealed record PermissionOption(RoomPermission Level, string Name);
 
+public sealed record QualityOption(RoomQuality Value, string Name);
+
 /// <summary>One person in the room, as the list shows them.</summary>
 public sealed class RoomMemberRow(
     MemberInfo info,
@@ -143,6 +145,17 @@ public sealed partial class RoomViewModel : ViewModelBase
         set => _settings.RoomStreaming = value;
     }
 
+    [ObservableProperty] public partial IReadOnlyList<QualityOption> Qualities { get; private set; } = [];
+
+    public QualityOption? Quality
+    {
+        get => Qualities.FirstOrDefault(q => q.Value == _settings.RoomQuality);
+        set
+        {
+            if (value is not null) _settings.RoomQuality = value.Value;
+        }
+    }
+
     public bool UseInternet
     {
         get => _settings.RoomUseInternet;
@@ -211,6 +224,9 @@ public sealed partial class RoomViewModel : ViewModelBase
 
     /// <summary>The current song is on its way from the host.</summary>
     [ObservableProperty] public partial bool IsSongArriving { get; private set; }
+
+    /// <summary>What this member hears is a smaller copy from the host.</summary>
+    [ObservableProperty] public partial bool IsSongCompressed { get; private set; }
 
     /// <summary>Someone other than this user is in the room they host.</summary>
     public bool HasFriends => _host?.Members.Count > 1;
@@ -319,7 +335,10 @@ public sealed partial class RoomViewModel : ViewModelBase
             }
 
             var member = new RoomMemberPlayer(_player, _songs, text => Told?.Invoke(text));
-            var session = new RoomMemberSession(client, member, _friends.Value, profile, _post);
+            var session = new RoomMemberSession(client, member, _friends.Value, profile, _post)
+            {
+                Quality = _settings.RoomQuality,
+            };
             (_member, _session) = (member, session);
             session.Changed += OnMemberChanged;
             session.Ended += OnEnded;
@@ -382,7 +401,7 @@ public sealed partial class RoomViewModel : ViewModelBase
         _asking?.Dialog.Withdraw();
         _asking = null;
         Invite = null;
-        IsSongMissing = IsSongArriving = false;
+        IsSongMissing = IsSongArriving = IsSongCompressed = false;
         Stage = RoomStage.Out;
         Refresh();
 
@@ -521,6 +540,10 @@ public sealed partial class RoomViewModel : ViewModelBase
             case nameof(AppSettings.RoomPort): OnPropertyChanged(nameof(Port)); break;
             case nameof(AppSettings.RoomOpenPort): OnPropertyChanged(nameof(OpenRouterPort)); break;
             case nameof(AppSettings.RoomUseInternet): OnPropertyChanged(nameof(UseInternet)); break;
+            case nameof(AppSettings.RoomQuality):
+                if (_session is not null) _session.Quality = _settings.RoomQuality;
+                OnPropertyChanged(nameof(Quality));
+                break;
             case nameof(AppSettings.RoomSize) or nameof(AppSettings.RoomPermission)
                 or nameof(AppSettings.CrossfadeSeconds) or nameof(AppSettings.RoomStreaming):
                 OnPropertyChanged(nameof(Streaming));
@@ -573,6 +596,7 @@ public sealed partial class RoomViewModel : ViewModelBase
         }
 
         IsSongArriving = session.IsArriving;
+        IsSongCompressed = session.IsCompressed;
         IsSongMissing = session.IsMissing && !IsSongArriving;
         Refresh();
     }
@@ -604,6 +628,13 @@ public sealed partial class RoomViewModel : ViewModelBase
             new(RoomPermission.Control, Loc.Get("Room_Control")),
         ];
         OnPropertyChanged(nameof(DefaultPermission));
+        Qualities =
+        [
+            new(RoomQuality.Automatic, Loc.Get("Room_QualityAutomatic")),
+            new(RoomQuality.Original, Loc.Get("Room_QualityOriginal")),
+            new(RoomQuality.Compressed, Loc.Get("Room_QualityCompressed")),
+        ];
+        OnPropertyChanged(nameof(Quality));
 
         var members = _host?.Members ?? _session?.Members ?? [];
         var manager = _host is null ? null : this;

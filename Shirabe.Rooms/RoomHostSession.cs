@@ -267,7 +267,7 @@ public sealed class RoomHostSession : IAsyncDisposable
                 AnnounceMembers();
                 break;
             case Have { HasIt: false } lacking:
-                Stream(member, lacking.EntryId);
+                await StreamAsync(member, lacking.EntryId, lacking.Compressed);
                 break;
             case Offer offer:
                 Receive(member, offer);
@@ -331,7 +331,8 @@ public sealed class RoomHostSession : IAsyncDisposable
             member.Refused = (offer.EntryId, refused);
             member.Peer.Send(new Cancel(offer.Transfer));
         }
-        else member.Upload = new Upload(offer.Transfer, offer.EntryId, new ArrivingSong(offer.Length));
+        else member.Upload = new Upload(offer.Transfer, offer.EntryId,
+            new ArrivingSong(offer.Length) { Compressed = offer.Compressed });
     }
 
     private void DropUpload(Member member)
@@ -343,7 +344,7 @@ public sealed class RoomHostSession : IAsyncDisposable
     }
 
     // Only what plays now and next: a member cannot collect the queue, or the library, by asking.
-    private void Stream(Member member, Guid entry)
+    private async Task StreamAsync(Member member, Guid entry, bool compressed)
     {
         var index = _player.CurrentIndex;
         var wanted = index >= 0 && _player.Queue.Skip(index).Take(2).Any(e => e.Id == entry);
@@ -352,7 +353,20 @@ public sealed class RoomHostSession : IAsyncDisposable
 
         var transfer = _nextTransfer++;
         member.Sending[entry] = transfer;
-        member.Peer.Send(new Offer(transfer, entry, song.Length));
+        if (!compressed || song.Compressed) Send(member, entry, transfer, song);
+        else
+        {
+            var smaller = await _player.CompressAsync(entry);
+            _post(() => Send(member, entry, transfer, smaller ?? song));
+        }
+    }
+
+    private void Send(Member member, Guid entry, int transfer, HostSong song)
+    {
+        // Called off, or the member gone, while it was being made smaller.
+        if (_closed || !_members.Contains(member) || member.Sending.GetValueOrDefault(entry) != transfer) return;
+
+        member.Peer.Send(new Offer(transfer, entry, song.Length, song.Compressed, song.CanShrink));
         member.Peer.SendSong(transfer, song.Length, song.Read);
     }
 

@@ -1,3 +1,4 @@
+using Shirabe.Audio;
 using Shirabe.Client.Localization;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
@@ -19,7 +20,8 @@ internal sealed class ArrivingSource(ArrivingSong song) : IMediaSource
 /// ask the host. Make it, give it the session with <see cref="Join"/>, and <see cref="LeaveAsync"/> when the room is over.
 /// </summary>
 /// <param name="tell">Shows the user a short message, such as why something was not done.</param>
-public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Action<string> tell)
+public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Action<string> tell,
+    Func<Stream, CancellationToken, byte[]>? compress = null)
     : IMemberPlayer, IRoomControls
 {
     private RoomMemberSession? _session;
@@ -145,7 +147,9 @@ public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Ac
                 RoomHostPlayer.FileOf(track.MediaUri) is { Length: > 0 and <= RoomLimits.MaxSongBytes } file)
             {
                 tell(Loc.Get("Room_Sending", track.Title));
-                error = await session.UploadAsync(tags, asNext, file);
+                error = await session.UploadAsync(tags, asNext, file, RoomSongs.CanShrink(file, tags.DurationMs)
+                    ? () => RoomSongs.SmallerAsync(file, tags.DurationMs, compress ?? OpusCompressor.Compress)
+                    : null);
             }
 
             if (_session != session) return; // left meanwhile

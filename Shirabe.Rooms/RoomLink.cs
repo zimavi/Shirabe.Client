@@ -67,9 +67,14 @@ internal sealed class RoomLink : IDisposable
 
     public static void Feed(NetPeer peer, SongSender songs, Action<RoomMessage> send)
     {
+        // Reading the file takes a turn's time at most: a slow disk must not hold up what else is said and heard.
+        var until = Environment.TickCount64 + 20;
         while (peer.ConnectionState == ConnectionState.Connected &&
                peer.GetPacketsCountInReliableQueue(0, true) < QueuedParts && songs.Next() is { } part)
+        {
             send(part);
+            if (Environment.TickCount64 >= until) break;
+        }
     }
 
     public void CloseSoon(NetPeer peer) => After(Linger, () => peer.Disconnect());

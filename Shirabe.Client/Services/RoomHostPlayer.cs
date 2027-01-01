@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
+using Shirabe.Audio;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
 using Shirabe.Core.Playback;
@@ -18,11 +19,17 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
     // Songs members sent, by the address they have in the queue. Kept while they are in it.
     private readonly Dictionary<string, ArrivingSong> _sent = [];
 
+    // Smaller copies of the current and next song, made once for all who need them.
+    private readonly Dictionary<Guid, Task<HostSong?>> _smaller = [];
+    private readonly Func<Stream, CancellationToken, byte[]> _compress;
+
     // The entry whose song is loaded. While the next one loads, the queue has moved on but the position has not.
     private QueueItem? _loaded;
 
-    public RoomHostPlayer(PlayerViewModel player, SongIndex songs)
+    public RoomHostPlayer(PlayerViewModel player, SongIndex songs,
+        Func<Stream, CancellationToken, byte[]>? compress = null)
     {
+        _compress = compress ?? OpusCompressor.Compress;
         _player = player;
         _songs = songs;
         _loaded = Marked();
@@ -108,7 +115,12 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
 
     public HostSong? Open(Guid id)
     {
-        if (Find(id) is not { } item) return null;
+        if (Find(id) is not { } item || Original(item) is not { } song) return null;
+        return song with { CanShrink = RoomSongs.CanShrink(song, SongIndex.Tags(item.Track).DurationMs) };
+    }
+
+    private HostSong? Original(QueueItem item)
+    {
         if (!_sent.TryGetValue(item.Track.MediaUri, out var song)) return FileOf(item.Track.MediaUri);
 
         return new HostSong(song.Length, (offset, buffer) =>
@@ -116,7 +128,19 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
             using var stream = song.OpenRead();
             stream.Position = offset;
             return stream.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
-        });
+        }, song.Compressed);
+    }
+
+    public Task<HostSong?> CompressAsync(Guid id)
+    {
+        var near = Queue.Skip(Math.Max(0, CurrentIndex)).Take(2).Select(entry => entry.Id).ToList();
+        foreach (var old in _smaller.Keys.Where(key => key != id && !near.Contains(key)).ToList()) _smaller.Remove(old);
+
+        if (!_smaller.TryGetValue(id, out var made))
+            _smaller[id] = made = Find(id) is { } item && Open(id) is { } song
+                ? RoomSongs.SmallerAsync(song, SongIndex.Tags(item.Track).DurationMs, _compress)
+                : Task.FromResult<HostSong?>(null);
+        return made;
     }
 
     /// <summary>A song's file, to send; null when it is no file.</summary>

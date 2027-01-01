@@ -5,7 +5,11 @@ public sealed record HostEntry(Guid Id, RoomTrack Track);
 
 /// <summary>The host's file of a song, to send on.</summary>
 /// <param name="Read">Fills the buffer from that place in the file; how much it filled. Called on a network thread.</param>
-public sealed record HostSong(long Length, Func<long, byte[], int> Read);
+public sealed record HostSong(
+    long Length,
+    Func<long, byte[], int> Read,
+    bool Compressed = false,
+    bool CanShrink = false);
 
 /// <summary>The host's own player, whose queue is the room's.</summary>
 public interface IHostPlayer
@@ -40,6 +44,9 @@ public interface IHostPlayer
 
     /// <summary>That entry's file; null when it has none that may be streamed.</summary>
     HostSong? Open(Guid id);
+
+    /// <summary>A smaller copy of it; null when there is none to be had, or none that would be smaller.</summary>
+    Task<HostSong?> CompressAsync(Guid id);
 
     bool Remove(Guid id);
     bool Move(Guid id, int index);

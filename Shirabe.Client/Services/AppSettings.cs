@@ -92,6 +92,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool RoomStreaming { get; set; }
 
+    /// <summary>In someone's room, whether songs come and go as files or as smaller copies.</summary>
+    [ObservableProperty]
+    public partial RoomQuality RoomQuality { get; set; }
+
     /// <summary>While hosting, ask the home router to forward the room's port (UPnP).</summary>
     [ObservableProperty]
     public partial bool RoomOpenPort { get; set; }

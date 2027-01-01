@@ -49,6 +49,15 @@ public enum CommandError
     NoRoom,
 }
 
+/// <summary>What a member receives, and sends, of a song: the file, or a smaller copy.</summary>
+public enum RoomQuality
+{
+    /// <summary>The file, until the connection turns out too slow for it.</summary>
+    Automatic,
+    Original,
+    Compressed,
+}
+
 public static class RoomLimits
 {
     public const int DefaultMembers = 5;
@@ -250,7 +259,8 @@ public sealed record Result(int Id, CommandError? Error = null) : RoomMessage
     private protected override bool IsValid() => Error is not { } error || Enum.IsDefined(error);
 }
 
-public sealed record Have(Guid EntryId, bool HasIt) : RoomMessage;
+/// <param name="Compressed">Without it: send the smaller copy.</param>
+public sealed record Have(Guid EntryId, bool HasIt, bool Compressed = false) : RoomMessage;
 
 public sealed record Ping(int Id, long SentMs) : RoomMessage;
 
@@ -263,7 +273,8 @@ public sealed record Kick : RoomMessage;
 public sealed record Closed : RoomMessage;
 
 /// <summary>A song follows in <see cref="Chunk"/>s: the queue entry's, or with a command's song, the command's.</summary>
-public sealed record Offer(int Transfer, Guid EntryId, long Length) : RoomMessage
+public sealed record Offer(int Transfer, Guid EntryId, long Length, bool Compressed = false, bool CanShrink = false)
+    : RoomMessage
 {
     private protected override bool IsValid() => Length is > 0 and <= RoomLimits.MaxSongBytes;
 }

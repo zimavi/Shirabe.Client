@@ -2000,4 +2000,22 @@ May your year be filled with great music and even greater memories.</value>
   <data name="Room_HostFull" xml:space="preserve">
     <value>The host cannot hold more songs from friends. Remove some from the queue first.</value>
   </data>
+  <data name="Room_Quality" xml:space="preserve">
+    <value>Song quality</value>
+  </data>
+  <data name="Room_QualityDescription" xml:space="preserve">
+    <value>For rooms you join: songs you receive or send. Automatic switches to a smaller copy when your connection is too slow.</value>
+  </data>
+  <data name="Room_QualityAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Room_QualityOriginal" xml:space="preserve">
+    <value>Always original</value>
+  </data>
+  <data name="Room_QualityCompressed" xml:space="preserve">
+    <value>Always compressed</value>
+  </data>
+  <data name="Room_SongCompressed" xml:space="preserve">
+    <value>You hear a compressed copy (Opus 160 kbit/s).</value>
+  </data>
 </root>

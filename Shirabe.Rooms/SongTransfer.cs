@@ -43,6 +43,12 @@ public sealed class ArrivingSong
 
     public long Length => _bytes.Length;
 
+    /// <summary>A smaller copy, not the file itself.</summary>
+    public bool Compressed { get; init; }
+
+    /// <summary>The sender has a smaller copy to send instead.</summary>
+    public bool CanShrink { get; init; }
+
     /// <summary>A reader waited for a part and gave up: the line is slower than the playing.</summary>
     public bool Starved => _starved;
 

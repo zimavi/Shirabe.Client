@@ -394,6 +394,51 @@ public sealed class RoomSessionTests : IAsyncDisposable
     });
 
     [Fact]
+    public async Task ASlowLine_GetsTheSmallerCopy()
+    {
+        var room = Open(streaming: true);
+        using var identity = Identity();
+        var member = await Enter(room, identity);
+        _host.Smaller = Song(50_000);
+        _host.Delay = 100; // 19 s for the whole file
+        _host.At = TimeSpan.FromSeconds(195); // and the song is nearly over
+
+        Do(() => _host.Enqueue(Rare, Song(6_000_000)));
+
+        await Until(() =>
+        {
+            member.Session.Tick();
+            return member.Session.IsCompressed && member.Player.Streamed is { IsComplete: true };
+        });
+        Assert.Equal(_host.Smaller, Read(member.Player.Streamed!));
+    }
+
+    [Theory]
+    [InlineData(RoomQuality.Compressed, true)]
+    [InlineData(RoomQuality.Original, false)]
+    public async Task TheMembersChoice_DecidesWhatIsSentEachWay(RoomQuality quality, bool small)
+    {
+        var room = Open(level: RoomPermission.Queue, streaming: true);
+        using var identity = Identity();
+        var member = await Enter(room, identity);
+        member.Session.Quality = quality;
+        var down = Song(200_000);
+        var up = Song(100_000);
+        _host.Smaller = Song(1000);
+        var upSmall = Song(2000);
+
+        Do(() => _host.Enqueue(Rare, down));
+        await Until(() => member.Player.Streamed is { IsComplete: true });
+        Assert.Equal(small ? _host.Smaller : down, Read(member.Player.Streamed!));
+
+        Task<CommandError?> sent = null!;
+        Do(() => sent = member.Session.UploadAsync(Rare, false, FileOf(up),
+            () => Task.FromResult<HostSong?>(new HostSong(upSmall.Length, FileOf(upSmall).Read, Compressed: true))));
+        Assert.Null(await sent.WaitAsync(TimeSpan.FromSeconds(10), Cancel));
+        lock (_gate) Assert.Equal(small ? upSmall : up, _host.Files[_host.Entries[^1].Id]);
+    }
+
+    [Fact]
     public async Task AMembersSong_IsSentToTheHost_AndAdded()
     {
         var room = Open(level: RoomPermission.Queue, streaming: true);
@@ -473,12 +518,14 @@ public sealed class RoomSessionTests : IAsyncDisposable
         {
             Opened.Add(id);
             if (!Files.TryGetValue(id, out var file)) return null;
+            var canShrink = Smaller is not null;
             return new HostSong(file.Length, (offset, buffer) =>
             {
+                Thread.Sleep(Delay);
                 var count = (int)Math.Min(buffer.Length, file.Length - offset);
                 file.AsSpan((int)offset, count).CopyTo(buffer);
                 return count;
-            });
+            }, CanShrink: canShrink);
         }
 
         public Guid Enqueue(RoomTrack track, byte[] file)
@@ -515,6 +562,13 @@ public sealed class RoomSessionTests : IAsyncDisposable
         public void Previous() => Set(() => Index--);
 
         public long HeldBytes { get; set; }
+
+        public byte[]? Smaller;
+        public int Delay; // per part, for a line that is slow
+
+        public Task<HostSong?> CompressAsync(Guid id) => Task.FromResult(Smaller is { } small
+            ? new HostSong(small.Length, FileOf(small).Read, Compressed: true)
+            : null);
 
         public Task<Guid?> AddAsync(RoomTrack track, bool playNext, ArrivingSong? sent = null)
         {

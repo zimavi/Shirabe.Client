@@ -16,6 +16,10 @@ public sealed class RoomMemberSession : IAsyncDisposable
     // How long the host may still be on the song this player has already faded out of.
     private static readonly long BehindMs = 3000;
 
+    // How long a transfer is watched before its line is judged, and how much must be left of it to be worth a switch.
+    private static readonly long JudgeAfterMs = 3000;
+    private static readonly long WorthSwitchingMs = 10_000;
+
     private readonly RoomClient _client;
     private readonly IMemberPlayer _player;
     private readonly FriendList _friends;
@@ -38,6 +42,9 @@ public sealed class RoomMemberSession : IAsyncDisposable
     private Guid? _loaded; // the entry the player was last given, found or not
     private Guid? _prepared;
     private (Guid? Entry, long At) _left; // what the player went on from by itself
+    private bool _slowDown; // a song did not come fast enough
+    private bool _slowUp; // or did not go
+    private Uploading? _uploading;
     private bool _applying;
     private bool _again;
     private bool _over;
@@ -46,9 +53,21 @@ public sealed class RoomMemberSession : IAsyncDisposable
     {
         public int Transfer;
         public ArrivingSong? Song;
-        public long Since;
+        public long Since; // of its first part
+        public bool AskedCompressed;
         public bool WaitForAll; // it ran dry once
         public bool Failed; // all of it came, and it still cannot be played
+    }
+
+    private sealed class Uploading
+    {
+        public required int Transfer { get; init; }
+        public required long Length { get; init; }
+        public required long PlaysForMs { get; init; }
+        public required bool CanShrink { get; init; }
+        public long Read; // set where the parts are read, off the posting thread
+        public long Since;
+        public bool Restart;
     }
 
     public RoomMemberSession(RoomClient client, IMemberPlayer player, FriendList friends, RoomProfile profile,
@@ -79,7 +98,15 @@ public sealed class RoomMemberSession : IAsyncDisposable
 
     /// <summary>The current song is missing and on its way from the host.</summary>
     public bool IsArriving =>
-        IsMissing && _loaded is { } id && _streams.GetValueOrDefault(id) is { Song: not null, Failed: false };
+        IsMissing && _loaded is { } id && _streams.GetValueOrDefault(id) is { Failed: false } stream &&
+        (stream.Song is not null || stream.AskedCompressed); // the host takes a moment to make that copy
+
+    /// <summary>What this member asks for and sends; a change is heard from the next song.</summary>
+    public RoomQuality Quality { get; set; }
+
+    /// <summary>What is heard is the host's smaller copy.</summary>
+    public bool IsCompressed =>
+        !IsMissing && _loaded is { } id && _streams.GetValueOrDefault(id) is { Song.Compressed: true };
 
     public event Action? Changed;
 
@@ -99,7 +126,9 @@ public sealed class RoomMemberSession : IAsyncDisposable
                     break;
                 case Offer offer:
                     // The current and the next, and a little room for ones just called off.
-                    var song = _arriving.Count < 4 ? new ArrivingSong(offer.Length) : null;
+                    var song = _arriving.Count < 4
+                        ? new ArrivingSong(offer.Length) { Compressed = offer.Compressed, CanShrink = offer.CanShrink }
+                        : null;
                     if (song is not null) _arriving[offer.Transfer] = song;
                     _post(() => Take(offer, song));
                     break;
@@ -140,25 +169,92 @@ public sealed class RoomMemberSession : IAsyncDisposable
     /// <summary>
     /// Sends the host a song it lacks and has it added; null when it is in the queue. One song at a time.
     /// </summary>
-    public async Task<CommandError?> UploadAsync(RoomTrack track, bool playNext, HostSong file)
+    /// <param name="compress">Makes the smaller copy; null from it when there is none.</param>
+    public async Task<CommandError?> UploadAsync(RoomTrack track, bool playNext, HostSong file,
+        Func<Task<HostSong?>>? compress = null)
     {
         await _sending.WaitAsync(); // not ConfigureAwait(false): what follows belongs where the rest happens
         try
         {
-            if (_over) return CommandError.NotAllowed;
+            HostSong? smaller = null;
+            while (true)
+            {
+                if (compress is not null && smaller is null &&
+                    (Quality == RoomQuality.Compressed || Quality == RoomQuality.Automatic && _slowUp))
+                {
+                    smaller = await compress();
+                    compress = null; // once is enough, whatever came of it
+                }
 
-            var transfer = --_sent;
-            var id = Guid.NewGuid();
-            _client.Send(new Offer(transfer, id, file.Length));
-            _client.SendSong(transfer, file.Length, file.Read);
-            var error = await SendAsync(CommandKind.Add, id, track, playNext: playNext);
-            _client.StopSong(transfer);
-            return error;
+                if (_over) return CommandError.NotAllowed;
+
+                var song = smaller ?? file;
+                var upload = new Uploading
+                {
+                    Transfer = --_sent,
+                    Length = song.Length,
+                    PlaysForMs = track.DurationMs,
+                    CanShrink = compress is not null,
+                };
+                _uploading = upload;
+                var id = Guid.NewGuid();
+                _client.Send(new Offer(upload.Transfer, id, song.Length, song.Compressed));
+                _client.SendSong(upload.Transfer, song.Length, (offset, buffer) =>
+                {
+                    var read = song.Read(offset, buffer);
+                    if (Interlocked.Read(ref upload.Since) == 0) Interlocked.Exchange(ref upload.Since, _clock());
+                    Interlocked.Add(ref upload.Read, read);
+                    return read;
+                });
+                var error = await SendAsync(CommandKind.Add, id, track, playNext: playNext);
+                _client.StopSong(upload.Transfer);
+                _uploading = null;
+                if (error is null || !upload.Restart) return error;
+            }
         }
         finally
         {
+            _uploading = null;
             _sending.Release();
         }
+    }
+
+    // The line is not carrying the file: what is on its way is called off, and the smaller copy asked for or sent.
+    private void Judge()
+    {
+        if (Quality != RoomQuality.Automatic) return;
+
+        if (_uploading is { CanShrink: true, Restart: false } up &&
+            TooSlow(up.Length, Interlocked.Read(ref up.Read), Interlocked.Read(ref up.Since), up.PlaysForMs))
+        {
+            _slowUp = up.Restart = true;
+            _client.StopSong(up.Transfer);
+            _client.Send(new Cancel(up.Transfer));
+        }
+
+        if (_slowDown || _state is not { } state ||
+            Queue.Entries.FirstOrDefault(e => e.Id == state.EntryId) is not { Track.DurationMs: > 0 } current) return;
+
+        // Both the current song and the next must be here before the current one is over.
+        var left = (long)((current.Track.DurationMs - HostPosition.TotalMilliseconds) / state.Speed);
+        if (!_streams.Values.Any(s => s is { AskedCompressed: false, Song: { IsComplete: false } song } &&
+                                      (song.Starved || TooSlow(song.Length, song.Received, s.Since, left)))) return;
+
+        _slowDown = true;
+        // A file with no smaller copy goes on coming as it is: starting it again would gain nothing.
+        var again = _streams.Where(s => s.Value is { AskedCompressed: false, Song: { IsComplete: false, CanShrink: true } })
+            .Select(s => s.Key).ToList();
+        foreach (var id in again) Lose(id);
+        if (again.Count > 0) _ = ApplyAsync(); // asks again
+    }
+
+    private bool TooSlow(long length, long done, long since, long dueInMs)
+    {
+        var passed = _clock() - since;
+        if (since == 0 || done <= 0 || passed < JudgeAfterMs) return false;
+
+        var arrivesIn = (length - done) / (done / (double)passed);
+        return arrivesIn >= Math.Max(dueInMs * 0.7, WorthSwitchingMs);
     }
 
     /// <summary>Call about once a second: measures the clocks and corrects drift.</summary>
@@ -172,6 +268,8 @@ public sealed class RoomMemberSession : IAsyncDisposable
             _pinged = _clock();
             _client.Send(new Ping(++_nextId, _pinged));
         }
+
+        Judge();
 
         // The line could not keep up: silence until all of it is here.
         if (!IsMissing && _loaded is { } id &&
@@ -287,7 +385,7 @@ public sealed class RoomMemberSession : IAsyncDisposable
         if (_over) return;
         if (song is not null && _streams.GetValueOrDefault(offer.EntryId) is { Song: null } asked)
         {
-            (asked.Transfer, asked.Song, asked.Since) = (offer.Transfer, song, _clock());
+            (asked.Transfer, asked.Song) = (offer.Transfer, song);
             Changed?.Invoke();
             return;
         }
@@ -300,6 +398,7 @@ public sealed class RoomMemberSession : IAsyncDisposable
     {
         var (id, stream) = _streams.FirstOrDefault(s => s.Value.Song is not null && s.Value.Transfer == transfer);
         if (_over || stream?.Song is not { } song) return; // called off
+        if (stream.Since == 0) stream.Since = _clock();
 
         var waiting = IsMissing && id == _loaded && Ready(id);
         var nextIsIn = song.IsComplete && id != _loaded && _prepared == id;
@@ -338,8 +437,10 @@ public sealed class RoomMemberSession : IAsyncDisposable
 
     private void Ask(Guid entry)
     {
-        if (Settings is { Streaming: true } && !_streams.TryAdd(entry, new Incoming())) return;
-        _client.Send(new Have(entry, false));
+        var compressed = Quality == RoomQuality.Compressed || Quality == RoomQuality.Automatic && _slowDown;
+        if (Settings is { Streaming: true } && !_streams.TryAdd(entry, new Incoming { AskedCompressed = compressed }))
+            return;
+        _client.Send(new Have(entry, false, compressed));
     }
 
     // Enough has come to start where the host is, and the rest should come before it is needed.
@@ -352,7 +453,7 @@ public sealed class RoomMemberSession : IAsyncDisposable
 
         var at = HostPosition.TotalMilliseconds / entry.Track.DurationMs;
         var passed = _clock() - stream.Since;
-        if (passed < 1000 || !song.CanStartAt(at)) return false;
+        if (stream.Since == 0 || passed < 1000 || !song.CanStartAt(at)) return false;
 
         var arrivesIn = (song.Length - song.Received) / (song.Received / (double)passed);
         var playsFor = (1 - at) * entry.Track.DurationMs / (_state?.Speed ?? 1);

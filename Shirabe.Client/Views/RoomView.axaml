@@ -52,6 +52,11 @@
                 <views:SettingRow Title="{loc:T Room_Streaming}" Description="{loc:T Room_StreamingDescription}">
                     <ToggleSwitch IsChecked="{Binding Streaming}" AutomationProperties.Name="{loc:T Room_Streaming}" />
                 </views:SettingRow>
+                <views:SettingRow Title="{loc:T Room_Quality}" Description="{loc:T Room_QualityDescription}">
+                    <ComboBox ItemsSource="{Binding Qualities}" SelectedItem="{Binding Quality}" MinWidth="200"
+                              DisplayMemberBinding="{Binding Name, DataType=vm:QualityOption}"
+                              AutomationProperties.Name="{loc:T Room_Quality}" />
+                </views:SettingRow>
                 <views:SettingRow Title="{loc:T Room_Internet}" Description="{loc:T Room_InternetDescription}">
                     <ToggleSwitch IsChecked="{Binding UseInternet}"
                                   AutomationProperties.Name="{loc:T Room_Internet}" />
@@ -118,6 +123,15 @@
                     </views:SettingRow>
                 </StackPanel>
 
+                <StackPanel IsVisible="{Binding IsMember}">
+                    <views:SettingRow Title="{loc:T Room_Quality}" Description="{loc:T Room_QualityDescription}">
+                        <ComboBox ItemsSource="{Binding Qualities}" SelectedItem="{Binding Quality}" MinWidth="200"
+                                  DisplayMemberBinding="{Binding Name, DataType=vm:QualityOption}"
+                                  AutomationProperties.Name="{loc:T Room_Quality}" />
+                    </views:SettingRow>
+                </StackPanel>
+
+                <TextBlock Text="{loc:T Room_SongCompressed}" TextWrapping="Wrap" IsVisible="{Binding IsSongCompressed}" />
                 <TextBlock Text="{loc:T Room_SongArriving}" TextWrapping="Wrap" IsVisible="{Binding IsSongArriving}" />
                 <TextBlock Text="{loc:T Room_SongMissing}" TextWrapping="Wrap" IsVisible="{Binding IsSongMissing}" />
 
