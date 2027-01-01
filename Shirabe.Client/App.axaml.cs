@@ -23,6 +23,7 @@ using Shirabe.Core.Metadata;
 using Shirabe.Core.Playback;
 using Shirabe.Library;
 using Shirabe.PluginHost;
+using Shirabe.Rooms;
 
 namespace Shirabe.Client;
 
@@ -248,7 +249,17 @@ public partial class App : Application
             {
                 var wanted = settings.DiscordPresenceEnabled && DiscordPresence.ApplicationId.Length > 0 &&
                              mainViewModel.Player is not null;
-                if (wanted && presence is null) presence = new DiscordPresence(mainViewModel.Player!, settings, new PluginCoverSource(plugins));
+                if (wanted && presence is null)
+                {
+                    presence = new DiscordPresence(mainViewModel.Player!, settings, new PluginCoverSource(plugins));
+                    // An invite is a link like any other: the user is asked before anything is connected to.
+                    presence.JoinAsked += secret => Dispatcher.UIThread.Post(async () =>
+                    {
+                        ShowWindow(window);
+                        await OpenArgumentsAsync([InviteLink.Prefix + secret]);
+                    });
+                    presence.Room = room?.DiscordOffer;
+                }
                 else if (!wanted && presence is not null)
                 {
                     presence.Dispose();
@@ -261,6 +272,12 @@ public partial class App : Application
                 if (e.PropertyName == nameof(AppSettings.DiscordPresenceEnabled)) SyncPresence();
             };
             SyncPresence();
+            if (room is not null)
+                room.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(RoomViewModel.DiscordOffer) && presence is not null)
+                        presence.Room = room.DiscordOffer;
+                };
             var session = new SessionStore(Path.Combine(dataFolder, "session.json"), settings);
             var gcLog = player is null ? null : GcLog.FromEnvironment(player); // only with SHIRABE_GC_LOG set
             var gcMode = player is null ? null : new PlaybackGcMode(player);

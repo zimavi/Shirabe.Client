@@ -5,6 +5,8 @@ using System.Security;
 
 using Microsoft.Win32;
 
+using Shirabe.Client.Services;
+
 namespace Shirabe.Client.Desktop;
 
 /// <summary>
@@ -45,7 +47,11 @@ static class UrlScheme
     /// <summary>For the uninstaller (Windows).</summary>
     public static void Unregister()
     {
-        if (OperatingSystem.IsWindows()) Registry.CurrentUser.DeleteSubKeyTree(WindowsKey, throwOnMissingSubKey: false);
+        if (!OperatingSystem.IsWindows()) return;
+        Registry.CurrentUser.DeleteSubKeyTree(WindowsKey, throwOnMissingSubKey: false);
+        // The one Discord invites start the app with.
+        Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\discord-{DiscordPresence.ApplicationId}",
+            throwOnMissingSubKey: false);
     }
 
     private static void RegisterLinux(string exe)

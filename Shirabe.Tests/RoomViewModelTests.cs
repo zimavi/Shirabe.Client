@@ -62,6 +62,26 @@ public sealed class RoomViewModelTests : IAsyncDisposable
         Assert.Equal(["open", "close"], _router);
     }
 
+    [Fact]
+    public async Task AHostedRoomIsOfferedToDiscord_UnlessSwitchedOff()
+    {
+        Assert.Null(_host.DiscordOffer);
+        await _host.OpenRoomCommand.ExecuteAsync(null);
+
+        var offer = _host.DiscordOffer!;
+        Assert.Equal(Parse(_host.Invite!).Payload, offer.Secret);
+        Assert.NotEqual(offer.Secret, offer.PartyId);
+        Assert.Equal((1, _hostSettings.RoomSize), (offer.Count, offer.Max));
+
+        _hostSettings.RoomDiscordInvite = false;
+        Assert.Null(_host.DiscordOffer);
+        _hostSettings.RoomDiscordInvite = true;
+        Assert.Equal(offer, _host.DiscordOffer);
+
+        await _host.LeaveAsync();
+        Assert.Null(_host.DiscordOffer);
+    }
+
     [Theory]
     [InlineData("203.0.113.9", true)]
     [InlineData("192.168.1.2", false)]

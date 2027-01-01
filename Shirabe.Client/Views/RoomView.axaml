@@ -57,6 +57,9 @@
                               DisplayMemberBinding="{Binding Name, DataType=vm:QualityOption}"
                               AutomationProperties.Name="{loc:T Room_Quality}" />
                 </views:SettingRow>
+                <views:SettingRow Title="{loc:T Room_Discord}" Description="{loc:T Room_DiscordDescription}">
+                    <ToggleSwitch IsChecked="{Binding DiscordInvite}" AutomationProperties.Name="{loc:T Room_Discord}" />
+                </views:SettingRow>
                 <views:SettingRow Title="{loc:T Room_Internet}" Description="{loc:T Room_InternetDescription}">
                     <ToggleSwitch IsChecked="{Binding UseInternet}"
                                   AutomationProperties.Name="{loc:T Room_Internet}" />
@@ -120,6 +123,9 @@
                     </views:SettingRow>
                     <views:SettingRow Title="{loc:T Room_Streaming}" Description="{loc:T Room_StreamingDescription}">
                         <ToggleSwitch IsChecked="{Binding Streaming}" AutomationProperties.Name="{loc:T Room_Streaming}" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="{loc:T Room_Discord}" Description="{loc:T Room_DiscordDescription}">
+                        <ToggleSwitch IsChecked="{Binding DiscordInvite}" AutomationProperties.Name="{loc:T Room_Discord}" />
                     </views:SettingRow>
                 </StackPanel>
 

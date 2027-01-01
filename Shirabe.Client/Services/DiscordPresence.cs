@@ -9,9 +9,13 @@ using Shirabe.Core.Library;
 
 namespace Shirabe.Client.Services;
 
+/// <summary>A hosted room as Discord may offer it to others.</summary>
+/// <param name="Secret">The invite link's payload: whoever Discord gives it to can ask to come in.</param>
+public sealed record DiscordRoom(string PartyId, string Secret, int Count, int Max);
+
 /// <summary>
-/// Shows the song that is playing as a "Listening to" card on the user's Discord profile. Does nothing if
-/// Discord is not running. Paused or stopped playback removes the card (Discord cannot show a paused bar).
+/// Shows the song that is playing as a "Listening to" card on the user's Discord profile, and offers the room the user
+/// hosts there. Does nothing if Discord is not running.
 /// </summary>
 public sealed class DiscordPresence : IDisposable
 {
@@ -38,18 +42,84 @@ public sealed class DiscordPresence : IDisposable
     // What the plugins said about the last song asked about: the card is redrawn on every seek, and must not ask again.
     private (TrackSummary Track, string Asking, Task<string?> Url)? _asked;
 
+    // Discord was told how to start this app; without that it takes no invites.
+    private readonly bool _joinable;
+    private DiscordRoom? _room;
+
     public DiscordPresence(PlayerViewModel player, AppSettings settings, PluginCoverSource? plugins = null)
     {
         _player = player;
         _settings = settings;
         _plugins = plugins;
         _client = new DiscordRpcClient(ApplicationId);
+        _joinable = Register(_client);
+        if (_joinable)
+        {
+            _client.OnJoin += (_, message) => JoinAsked?.Invoke(message.Secret);
+            // Yes to whoever asks: the room itself then asks about anyone it does not know.
+            _client.OnJoinRequested += (_, message) =>
+            {
+                if (_room is not null) _client.Respond(message, true);
+            };
+            _client.Subscribe(EventType.Join | EventType.JoinRequest);
+        }
+
         _client.Initialize();
         _player.PropertyChanged += OnPlayerPropertyChanged;
         _player.Seeked += OnSeeked;
         _player.TrackLoaded += OnTrackLoaded;
         _settings.PropertyChanged += OnSettingsChanged;
         if (_player.IsPlaying) Update(); // switched on while a song is playing
+    }
+
+    /// <summary>The user accepted an invite, or was let into a room they asked to join. Off the UI thread.</summary>
+    public event Action<string>? JoinAsked;
+
+    /// <summary>The room to offer on the card; null for none.</summary>
+    public DiscordRoom? Room
+    {
+        set
+        {
+            if (_room == value) return;
+            _room = value;
+            // A room shows a card of its own accord; without one, an empty player shows none.
+            if (value is null && _player.CurrentTrack is null) _client.ClearPresence();
+            else Update();
+        }
+    }
+
+    // The discord-<id>:// address, with which Discord starts the app for an invite when it is not running.
+    private static bool Register(DiscordRpcClient client)
+    {
+        var exe = Environment.GetEnvironmentVariable("APPIMAGE") ?? Environment.ProcessPath;
+        // Run through "dotnet Shirabe.dll", the path is dotnet's, which is no use to Discord.
+        if (exe is null || Path.GetFileNameWithoutExtension(exe).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        try
+        {
+            return client.RegisterUriScheme(null, exe);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            // The library writes the registry or desktop files, each system failing in its own way.
+            return false;
+        }
+    }
+
+    /// <summary>Puts the room on a card. Discord takes no link button beside it.</summary>
+    public static RichPresence Offer(RichPresence presence, DiscordRoom room)
+    {
+        presence.Party = new Party
+        {
+            ID = room.PartyId,
+            Size = room.Count,
+            Max = room.Max,
+            Privacy = Party.PrivacySetting.Private,
+        };
+        presence.Secrets = new Secrets { JoinSecret = room.Secret };
+        presence.Buttons = null;
+        return presence;
     }
 
     public void Dispose()
@@ -133,11 +203,12 @@ public sealed class DiscordPresence : IDisposable
 
     private void SetPresence(string? cover)
     {
-        _client.SetPresence(Build(_player.Title, _player.Subtitle, _player.Album, cover, _player.IsPlaying,
+        var presence = Build(_player.Title, _player.Subtitle, _player.Album, cover, _player.IsPlaying,
             _player.IsRepeatActive, _player.IsRepeatOne,
             TimeSpan.FromSeconds(_player.PositionSeconds / _player.EffectiveSpeed),
             TimeSpan.FromSeconds(_player.DurationSeconds / _player.EffectiveSpeed),
-            DateTime.UtcNow, _player.CurrentTrack?.LinkUrl, _player.CurrentTrack?.LinkLabel));
+            DateTime.UtcNow, _player.CurrentTrack?.LinkUrl, _player.CurrentTrack?.LinkLabel);
+        _client.SetPresence(_joinable && _room is { } room ? Offer(presence, room) : presence);
     }
 
     /// <summary>Title on the first line, artist on the second, album on the third. Timestamps make the progress bar.</summary>

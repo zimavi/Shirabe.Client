@@ -2018,4 +2018,10 @@ May your year be filled with great music and even greater memories.</value>
   <data name="Room_SongCompressed" xml:space="preserve">
     <value>You hear a compressed copy (Opus 160 kbit/s).</value>
   </data>
+  <data name="Room_Discord" xml:space="preserve">
+    <value>Invite through Discord</value>
+  </data>
+  <data name="Room_DiscordDescription" xml:space="preserve">
+    <value>Your Discord card offers Invite and Ask to Join while you host. You still approve each new friend here. Needs Discord presence to be on.</value>
+  </data>
 </root>

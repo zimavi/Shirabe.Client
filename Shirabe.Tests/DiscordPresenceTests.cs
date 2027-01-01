@@ -51,6 +51,19 @@ public class DiscordPresenceTests
     }
 
     [Fact]
+    public void A_room_takes_the_place_of_the_link_button()
+    {
+        var presence = DiscordPresence.Build("Song", null, null, null, true, false, false, TimeSpan.Zero, TimeSpan.Zero,
+            Now, "https://example.com/story", "The story");
+
+        DiscordPresence.Offer(presence, new DiscordRoom("party", "secret", 2, 5));
+
+        Assert.Null(presence.Buttons);
+        Assert.Equal("secret", presence.Secrets.JoinSecret);
+        Assert.Equal(("party", 2, 5), (presence.Party.ID, presence.Party.Size, presence.Party.Max));
+    }
+
+    [Fact]
     public void Fields_discord_would_reject_are_fitted()
     {
         var presence = DiscordPresence.Build(new string('я', 200), null, "A", null, true, false, false, TimeSpan.Zero,

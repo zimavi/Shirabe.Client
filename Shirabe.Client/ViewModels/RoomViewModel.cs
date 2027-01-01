@@ -214,6 +214,23 @@ public sealed partial class RoomViewModel : ViewModelBase
     /// <summary>The link of the room this user hosts.</summary>
     [ObservableProperty] public partial string? Invite { get; private set; }
 
+    /// <summary>What the Discord card may offer: this user's open room, if they want it there.</summary>
+    [ObservableProperty] public partial DiscordRoom? DiscordOffer { get; private set; }
+
+    public bool DiscordInvite
+    {
+        get => _settings.RoomDiscordInvite;
+        set => _settings.RoomDiscordInvite = value;
+    }
+
+    partial void OnInviteChanged(string? value) => UpdateDiscordOffer();
+
+    private void UpdateDiscordOffer() =>
+        DiscordOffer = _settings.RoomDiscordInvite && _host is { } host && InviteLink.TryParse(Invite, out var link)
+            ? new DiscordRoom(Convert.ToHexString(link.RoomHash), link.Payload, host.Members.Count,
+                host.Settings.Size)
+            : null;
+
     /// <summary>What went wrong with the last thing asked for.</summary>
     [ObservableProperty] public partial string? Problem { get; private set; }
 
@@ -540,6 +557,10 @@ public sealed partial class RoomViewModel : ViewModelBase
             case nameof(AppSettings.RoomPort): OnPropertyChanged(nameof(Port)); break;
             case nameof(AppSettings.RoomOpenPort): OnPropertyChanged(nameof(OpenRouterPort)); break;
             case nameof(AppSettings.RoomUseInternet): OnPropertyChanged(nameof(UseInternet)); break;
+            case nameof(AppSettings.RoomDiscordInvite):
+                OnPropertyChanged(nameof(DiscordInvite));
+                UpdateDiscordOffer();
+                break;
             case nameof(AppSettings.RoomQuality):
                 if (_session is not null) _session.Quality = _settings.RoomQuality;
                 OnPropertyChanged(nameof(Quality));
@@ -621,6 +642,7 @@ public sealed partial class RoomViewModel : ViewModelBase
 
     private void Refresh()
     {
+        UpdateDiscordOffer();
         Permissions =
         [
             new(RoomPermission.Listen, Loc.Get("Room_Listen")),

@@ -96,6 +96,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial RoomQuality RoomQuality { get; set; }
 
+    /// <summary>While hosting, offer the room on the Discord card.</summary>
+    [ObservableProperty]
+    public partial bool RoomDiscordInvite { get; set; } = true;
+
     /// <summary>While hosting, ask the home router to forward the room's port (UPnP).</summary>
     [ObservableProperty]
     public partial bool RoomOpenPort { get; set; }
