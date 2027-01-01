@@ -23,6 +23,7 @@ using Shirabe.Core.Metadata;
 using Shirabe.Core.Playback;
 using Shirabe.Library;
 using Shirabe.PluginHost;
+using Shirabe.Rooms;
 
 namespace Shirabe.Client;
 
@@ -42,6 +43,9 @@ public partial class App : Application
     /// not there for this project). macOS is handled here, Linux by <see cref="Mpris"/>.
     /// </summary>
     public Func<Window, IMediaCentre?>? MediaCentre { get; init; }
+
+    /// <summary>Hears of later starts, which hand over what they were asked to open. Set by the desktop head.</summary>
+    public SingleInstance? Instance { get; init; }
 
     public override void Initialize()
     {
@@ -246,25 +250,44 @@ public partial class App : Application
                 player?.Dispose();
             };
 
-            if (mainViewModel.Player is { } playerViewModel)
+            // "Open with Shirabe" / `Shirabe.Client.Desktop.exe song.mp3`, and the same from a later start while this one runs.
+            // A metadata document opens in Studio; anything else is audio to play.
+            async Task OpenArgumentsAsync(IReadOnlyList<string> args)
             {
-                Dispatcher.UIThread.Post(async () =>
+                // A link comes from outside: nothing else that arrives with one is acted on.
+                if (args.FirstOrDefault(arg => arg.StartsWith("shirabe:", StringComparison.OrdinalIgnoreCase)) is { } text)
+                {
+                    // shortcut: nothing joins yet; the room page (step 3) takes the link from here
+                    Trace.WriteLine(InviteLink.TryParse(text, out _) ? "An invite link arrived." : "Not an invite link.");
+                    return;
+                }
+
+                if (args.FirstOrDefault(arg => arg != SafeModeOption) is not { } path) return;
+
+                if (path.EndsWith(".shirabe.json", StringComparison.OrdinalIgnoreCase))
+                    await mainViewModel.OpenInStudioAsync(path);
+                else if (mainViewModel.Player is { } opener) await opener.OpenAsync(path);
+            }
+
+            Dispatcher.UIThread.Post(async () =>
+            {
+                if (mainViewModel.Player is { } playerViewModel)
                 {
                     // Bring back the last session (paused), then save changes from here on.
                     if (settings.ResumeLastSession && session.Load() is { } saved)
                         await playerViewModel.RestoreAsync(saved);
                     session.Attach(playerViewModel);
+                }
 
-                    // "Open with Shirabe" / `Shirabe.Client.Desktop.exe song.mp3`: play the first argument instead of the restored song.
-                    // A metadata document opens in Studio; anything else is audio to play.
-                    if (desktop.Args?.Where(arg => arg != SafeModeOption).ToArray() is [var path, ..])
-                    {
-                        if (path.EndsWith(".shirabe.json", StringComparison.OrdinalIgnoreCase))
-                            await mainViewModel.OpenInStudioAsync(path);
-                        else await playerViewModel.OpenAsync(path);
-                    }
-                });
-            }
+                // The first argument plays instead of the restored song.
+                await OpenArgumentsAsync(desktop.Args ?? []);
+
+                Instance?.Listen(args => Dispatcher.UIThread.Post(async () =>
+                {
+                    ShowWindow(window);
+                    await OpenArgumentsAsync(args);
+                }));
+            });
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime singleViewFactoryApplicationLifetime)
         {

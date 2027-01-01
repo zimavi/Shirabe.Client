@@ -62,5 +62,6 @@ public sealed partial class AboutViewModel : SettingsPageViewModel
         new("SQLite", "Public domain", "https://sqlite.org/"),
         new("DiscordRichPresence", "MIT", "https://github.com/Lachee/discord-rpc-csharp"),
         new("Velopack", "MIT", "https://github.com/velopack/velopack"),
+        new("LiteNetLib", "MIT", "https://github.com/RevenantX/LiteNetLib"),
     ];
 }

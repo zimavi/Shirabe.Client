@@ -74,3 +74,9 @@ Licensed under the MIT License, whose text is given above for Tmds.DBus.
 7. Freeverb
 Copyright (c) 2000 Jezar at Dreampoint - public domain
 The room reverb algorithm of Hibiki Audio.
+
+8. LiteNetLib
+Copyright (c) Ruslan Pyrch
+https://github.com/RevenantX/LiteNetLib
+
+Licensed under the MIT License, whose text is given above for Tmds.DBus.

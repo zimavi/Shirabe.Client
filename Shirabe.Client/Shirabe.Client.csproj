@@ -44,6 +44,7 @@
         <ProjectReference Include="..\Shirabe.Audio\Shirabe.Audio.csproj"/>
         <ProjectReference Include="..\Shirabe.Library\Shirabe.Library.csproj"/>
         <ProjectReference Include="..\Shirabe.PluginHost\Shirabe.PluginHost.csproj"/>
+        <ProjectReference Include="..\Shirabe.Rooms\Shirabe.Rooms.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
