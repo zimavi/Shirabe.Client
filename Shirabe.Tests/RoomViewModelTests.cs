@@ -71,6 +71,22 @@ public sealed class RoomViewModelTests : IAsyncDisposable
     public void OnlyAPublicRouterAddressIsPassedOn(string address, bool usable) =>
         Assert.Equal(usable, RoomAddresses.IsPublic(IPAddress.Parse(address)));
 
+    [Fact]
+    public async Task ARouterThatCannotSayItsAddress_StillGetsThePortRemoved()
+    {
+        var removed = false;
+
+        var port = await RouterPort.ForwardedAsync(() => throw new FormatException("empty address"), 5000, () =>
+        {
+            removed = true;
+            return Task.CompletedTask;
+        });
+        await port.CloseAsync();
+
+        Assert.Null(port.Outside);
+        Assert.True(removed);
+    }
+
     private RoomViewModel Page(AppSettings settings, string name, List<ConfirmViewModel> asked)
     {
         var page = new RoomViewModel(new PlayerViewModel(new FakeAudioPlayer()), settings,

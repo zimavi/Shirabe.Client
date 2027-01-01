@@ -33,9 +33,7 @@ public sealed class RouterPort(IPEndPoint? outside, Func<Task> close)
                 var router = e.Device;
                 var mapping = await router.CreatePortMapAsync(
                     new Mapping(Protocol.Udp, port, port, 0, "Shirabe room"));
-                var address = await router.GetExternalIPAsync();
-                var opened = new RouterPort(
-                    RoomAddresses.IsPublic(address) ? new IPEndPoint(address, mapping.PublicPort) : null,
+                var opened = await ForwardedAsync(router.GetExternalIPAsync, mapping.PublicPort,
                     () => RemoveAsync(router, mapping));
                 // A second router, or an answer nobody waits for any more, keeps nothing open.
                 if (Volatile.Read(ref late) || !found.TrySetResult(opened)) await opened.CloseAsync();
@@ -63,6 +61,23 @@ public sealed class RouterPort(IPEndPoint? outside, Func<Task> close)
             NatUtility.DeviceFound -= OnFound;
             NatUtility.StopDiscovery();
         }
+    }
+
+    // The forwarding is there by now, so nothing here may fail: it would be left on the router, with no one to remove it.
+    internal static async Task<RouterPort> ForwardedAsync(Func<Task<IPAddress>> address, int port, Func<Task> remove)
+    {
+        IPEndPoint? outside = null;
+        try
+        {
+            var seen = await address().ConfigureAwait(false);
+            if (RoomAddresses.IsPublic(seen)) outside = new IPEndPoint(seen, port);
+        }
+        catch (Exception ex) // some routers answer with an empty address
+        {
+            Trace.WriteLine($"UPnP: {ex.Message}");
+        }
+
+        return new RouterPort(outside, remove);
     }
 
     private static async Task RemoveAsync(INatDevice router, Mapping mapping)
