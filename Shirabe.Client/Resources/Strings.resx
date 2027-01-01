@@ -120,6 +120,8 @@
         <comment>Shown in the song details when a video for the song cannot be played. {0} is the file's name, or the name a link gives the video; the names in brackets are video formats.</comment></data>
     <data name="Details_VideoNotDownloaded" xml:space="preserve"><value>The linked video could not be downloaded.</value>
         <comment>Shown in the song details when a music video the song's metadata links to could not be fetched.</comment></data>
+    <data name="Details_FileTags" xml:space="preserve"><value>FILE TAGS</value></data>
+    <data name="Details_Metadata" xml:space="preserve"><value>SHIRABE METADATA</value></data>
     <data name="Details_YourFields" xml:space="preserve"><value>YOUR FIELDS</value>
         <comment>Small heading in the song details above the fields the person added themselves. Keep it uppercase if the language has letter case.</comment></data>
     <data name="Details_Yes" xml:space="preserve"><value>Yes</value>

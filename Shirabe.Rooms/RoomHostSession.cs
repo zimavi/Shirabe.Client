@@ -166,7 +166,7 @@ public sealed class RoomHostSession : IAsyncDisposable
                 if (member.Upload is { Song.IsComplete: false }) DropUpload(member);
             }
 
-        foreach (var member in _members) member.Peer.Send(new Welcome(member.Id, everyone, Settings));
+        foreach (var member in _members) member.Peer.Send(new Welcome(member.Id, everyone, Settings, TakesDetails: true));
         Changed?.Invoke();
     }
 
@@ -218,7 +218,7 @@ public sealed class RoomHostSession : IAsyncDisposable
         var member = new Member { Peer = peer, Id = _nextId++, Own = _friends.Find(request.KeyId)!.Permission };
         _members.Add(member);
 
-        peer.Admit(new Welcome(member.Id, Members, Settings));
+        peer.Admit(new Welcome(member.Id, Members, Settings, TakesDetails: true));
         peer.Send(_queue);
         peer.Send(CurrentState());
         if (request.PictureHash is { } hash && _friends.Picture(hash) is null) peer.Send(new PictureRequest(hash));
@@ -266,8 +266,21 @@ public sealed class RoomHostSession : IAsyncDisposable
                                       _friends.SavePicture(picture.PictureHash, picture.Image):
                 AnnounceMembers();
                 break;
+            case Have { HasIt: false, WantsDetails: true } lacking when IsNear(lacking.EntryId):
+                // Before the song, so that it is there when the song is.
+                var details = await _player.DetailsAsync(lacking.EntryId);
+                _post(async () =>
+                {
+                    if (_closed || !_members.Contains(member)) return;
+                    if (details is not null) peer.Send(new Details(lacking.EntryId, details));
+                    await StreamAsync(member, lacking.EntryId, lacking.Compressed);
+                });
+                break;
             case Have { HasIt: false } lacking:
                 await StreamAsync(member, lacking.EntryId, lacking.Compressed);
+                break;
+            case Details given when member.Upload is { } about && about.Id == given.EntryId:
+                about.Song.Details = given.Song;
                 break;
             case Offer offer:
                 Receive(member, offer);
@@ -344,11 +357,12 @@ public sealed class RoomHostSession : IAsyncDisposable
     }
 
     // Only what plays now and next: a member cannot collect the queue, or the library, by asking.
+    private bool IsNear(Guid entry) =>
+        _player.CurrentIndex is >= 0 and var index && _player.Queue.Skip(index).Take(2).Any(e => e.Id == entry);
+
     private async Task StreamAsync(Member member, Guid entry, bool compressed)
     {
-        var index = _player.CurrentIndex;
-        var wanted = index >= 0 && _player.Queue.Skip(index).Take(2).Any(e => e.Id == entry);
-        if (!Settings.Streaming || !wanted || member.Sending.ContainsKey(entry)) return;
+        if (!Settings.Streaming || !IsNear(entry) || member.Sending.ContainsKey(entry)) return;
         if (_player.Open(entry) is not { Length: > 0 and <= RoomLimits.MaxSongBytes } song) return;
 
         var transfer = _nextTransfer++;

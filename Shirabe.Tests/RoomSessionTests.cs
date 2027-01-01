@@ -514,6 +514,8 @@ public sealed class RoomSessionTests : IAsyncDisposable
         public readonly Dictionary<Guid, byte[]> Files = [];
         public readonly List<Guid> Opened = [];
 
+        public Task<SongDetails?> DetailsAsync(Guid id) => Task.FromResult<SongDetails?>(null);
+
         public HostSong? Open(Guid id)
         {
             Opened.Add(id);

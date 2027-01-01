@@ -151,6 +151,23 @@ public class RoomProtocolTests
         Assert.Throws<RoomProtocolException>(() => RoomMessage.Parse(Encoding.UTF8.GetBytes(json)));
 
     [Fact]
+    public void Details_CrossWithinTheirLimits_AndOlderMessagesStillParse()
+    {
+        var tag = new RoomTag(new string('é', RoomLimits.MaxText), new string('é', RoomLimits.MaxTagValue));
+        var full = new SongDetails([.. Enumerable.Repeat(tag, RoomLimits.MaxTags)],
+            [new string('é', RoomLimits.MaxDocumentChars)]);
+        var read = Assert.IsType<Details>(RoomMessage.Parse(new Details(Guid.NewGuid(), full).ToBytes()));
+        Assert.Equal(full.Tags, read.Song.Tags);
+
+        var over = full with { Documents = [.. full.Documents, "x"] };
+        Assert.Throws<RoomProtocolException>(() => RoomMessage.Parse(new Details(Guid.NewGuid(), over).ToBytes()));
+
+        // As 0.9.0-beta.1 writes it.
+        var old = $$"""{"t":"have","EntryId":"{{Guid.NewGuid()}}","HasIt":false,"Compressed":false}""";
+        Assert.False(Assert.IsType<Have>(RoomMessage.Parse(Encoding.UTF8.GetBytes(old))).WantsDetails);
+    }
+
+    [Fact]
     public void Message_LongerThanItsLimits_IsRefused()
     {
         var longName = new MemberInfo(1, new string('x', RoomLimits.MaxNickname + 1), null, RoomPermission.Listen);
