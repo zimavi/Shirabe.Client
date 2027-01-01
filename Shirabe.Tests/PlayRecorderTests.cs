@@ -1,6 +1,7 @@
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
+using Shirabe.Core.Media;
 
 using Xunit;
 
@@ -43,7 +44,7 @@ public class PlayRecorderTests
 
         public Task<IReadOnlyList<Guid>> GetRecentlyPlayedAsync(int count,
             CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Guid>>(
-            [.. Plays.OrderByDescending(p => p.StartedAt).Select(p => p.RecordingId).Distinct().Take(count)]);
+            [.. Plays.OrderByDescending(p => p.StartedAt).Select(p => p.RecordingId).OfType<Guid>().Distinct().Take(count)]);
 
         public Exception? ClearFailure { get; set; }
 
@@ -85,6 +86,18 @@ public class PlayRecorderTests
 
     private static TrackSummary Track() =>
         new(Guid.NewGuid(), "Song", "Artist", "Album", TimeSpan.FromSeconds(120), "file:///Music/01.flac");
+
+    [Fact]
+    public async Task A_song_sent_into_a_room_is_counted_without_a_library_song()
+    {
+        var rig = new Rig();
+        rig.Player.MemorySources = _ => new LocalFileSource("sent.flac");
+        await rig.Player.PlayTracksAsync([Track() with { MediaUri = "room:1" }], 0);
+
+        await rig.PlayToAsync(70);
+
+        Assert.Null(Assert.Single(rig.History.Plays).RecordingId);
+    }
 
     [Fact]
     public async Task A_play_is_added_once_it_counts_and_its_times_kept_up_to_date()

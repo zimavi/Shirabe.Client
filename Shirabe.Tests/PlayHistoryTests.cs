@@ -1,6 +1,9 @@
 using System.Text;
 
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 using Shirabe.Core.Library;
 using Shirabe.Library;
@@ -36,7 +39,7 @@ public class PlayHistoryTests : IDisposable
         return (library, Assert.Single(await library.GetTracksAsync(Token)).RecordingId);
     }
 
-    private static Play PlayOf(Guid recordingId, DateTimeOffset startedAt, string title = "Song") =>
+    private static Play PlayOf(Guid? recordingId, DateTimeOffset startedAt, string title = "Song") =>
         new(Guid.CreateVersion7(), recordingId, startedAt, TimeSpan.FromSeconds(80), TimeSpan.FromSeconds(100),
             title, "Artist", "Album", TimeSpan.FromSeconds(200));
 
@@ -85,6 +88,43 @@ public class PlayHistoryTests : IDisposable
         await library.AddAsync(PlayOf(Guid.NewGuid(), Evening), Token);
 
         Assert.Empty(await library.GetPlaysAsync(DateTimeOffset.MinValue, Token));
+    }
+
+    [Fact]
+    public async Task A_song_from_a_room_is_stored_but_cannot_be_played_again()
+    {
+        var (library, id) = await OpenAsync();
+        await library.AddAsync(PlayOf(id, Evening.AddDays(-1)), Token);
+        var sent = PlayOf(null, Evening, "Sent");
+
+        await library.AddAsync(sent, Token);
+
+        Assert.Equal(sent, (await library.GetPlaysAsync(Evening, Token)).Single());
+        Assert.Equal([id], await library.GetRecentlyPlayedAsync(10, Token));
+        await library.PreviewAsync(null, Token); // the counts behind smart playlists
+    }
+
+    // The column became optional by rebuilding the table: what was in it must come through.
+    [Fact]
+    public async Task Upgrading_keeps_the_history()
+    {
+        var recording = Guid.CreateVersion7().ToString().ToUpperInvariant();
+        var play = Guid.CreateVersion7().ToString().ToUpperInvariant();
+        Directory.CreateDirectory(Path.GetDirectoryName(_dbPath)!);
+        var options = new DbContextOptionsBuilder<LibraryDbContext>().UseSqlite($"Data Source={_dbPath}").Options;
+        await using (var old = new LibraryDbContext(options))
+        {
+            old.GetService<IMigrator>().Migrate("AddSmartPlaylists");
+            await old.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO Recordings (Id, Title) VALUES ({recording}, 'Song')", Token);
+            await old.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO Plays (Id, RecordingId, StartedUtcTicks, UtcOffsetMinutes, ListenedMs, HeardMs, Title) VALUES ({play}, {recording}, {Evening.UtcTicks}, 0, 1000, 2000, 'Song')",
+                Token);
+        }
+
+        var kept = Assert.Single(await LocalLibrary.Open(_dbPath).GetPlaysAsync(DateTimeOffset.MinValue, Token));
+
+        Assert.Equal((Guid.Parse(recording), "Song", TimeSpan.FromSeconds(2)), (kept.RecordingId, kept.Title, kept.Heard));
     }
 
     [Fact]

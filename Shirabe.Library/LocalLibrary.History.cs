@@ -11,7 +11,8 @@ public sealed partial class LocalLibrary : IPlayHistory
     public async Task AddAsync(Play play, CancellationToken cancellationToken = default)
     {
         await using var db = new LibraryDbContext(_options);
-        if (!await db.Recordings.AnyAsync(r => r.Id == play.RecordingId, cancellationToken)) return;
+        if (play.RecordingId is { } id &&
+            !await db.Recordings.AnyAsync(r => r.Id == id, cancellationToken)) return;
 
         db.Plays.Add(new PlayEntry
         {
@@ -61,7 +62,8 @@ public sealed partial class LocalLibrary : IPlayHistory
     {
         await using var db = new LibraryDbContext(_options);
         return await db.Plays
-            .GroupBy(p => p.RecordingId)
+            .Where(p => p.RecordingId != null) // what is not in the library cannot be played again
+            .GroupBy(p => p.RecordingId!.Value)
             .OrderByDescending(plays => plays.Max(p => p.StartedUtcTicks))
             .Select(plays => plays.Key)
             .Take(count)

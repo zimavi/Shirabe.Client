@@ -20,7 +20,8 @@ public sealed partial class LocalLibrary
         await db.SmartPlaylistChoices.Where(c => ids.Contains(c.RecordingId)).ExecuteDeleteAsync(cancellationToken);
         await db.MetadataEntries.Where(m => ids.Contains(m.RecordingId)).ExecuteDeleteAsync(cancellationToken);
         await db.MetadataDocuments.Where(d => ids.Contains(d.RecordingId)).ExecuteDeleteAsync(cancellationToken);
-        await db.Plays.Where(p => ids.Contains(p.RecordingId)).ExecuteDeleteAsync(cancellationToken);
+        await db.Plays.Where(p => p.RecordingId != null && ids.Contains(p.RecordingId.Value))
+            .ExecuteDeleteAsync(cancellationToken);
         await db.RecordingSections.Where(r => ids.Contains(r.RecordingId)).ExecuteDeleteAsync(cancellationToken);
         await db.ArtistCredits.Where(c => c.RecordingId != null && ids.Contains(c.RecordingId.Value))
             .ExecuteDeleteAsync(cancellationToken);
