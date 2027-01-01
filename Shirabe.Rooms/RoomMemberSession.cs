@@ -105,6 +105,9 @@ public sealed class RoomMemberSession : IAsyncDisposable
         Correct();
     }
 
+    /// <summary>Brings the player to what the host plays, for a member who had stepped out of step on purpose.</summary>
+    public void Resync() => _ = ApplyAsync();
+
     /// <summary>Where the host is now, by the last state and the measured clocks.</summary>
     public TimeSpan HostPosition
     {

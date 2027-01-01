@@ -178,6 +178,25 @@ public sealed class RoomSessionTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task APermissionSetForAFriend_IsKeptForTheirNextRoom()
+    {
+        var first = Open(Friends("host"));
+        using var identity = Identity();
+        var member = await Join(first, identity);
+        await Until(() => first.Pending.Count == 1);
+        Do(() => first.Accept(first.Pending[0]));
+        await Until(() => member.Session.Me > 0);
+        Do(() => first.SetPermission(member.Session.Me, RoomPermission.Control));
+        await first.DisposeAsync();
+
+        var second = Open(Friends("host"));
+        var again = await Join(second, identity);
+
+        await Until(() => again.Session.Permission == RoomPermission.Control);
+        Assert.Empty(second.Pending);
+    }
+
+    [Fact]
     public async Task MemberPlaysWhatTheHostPlays_AndIsSilentForAMissingSong()
     {
         _host.Entries.AddRange([new(Guid.NewGuid(), One), new(Guid.NewGuid(), Rare)]);
@@ -320,6 +339,7 @@ public sealed class RoomSessionTests : IAsyncDisposable
         }
 
         public bool Move(Guid id, int index) => false;
+        public bool Jump(Guid id) => false;
 
         private void Set(Action change)
         {

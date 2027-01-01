@@ -48,6 +48,7 @@ public sealed class RoomHostSession : IAsyncDisposable
     private readonly List<PendingJoin> _pending = [];
     private readonly Dictionary<Guid, int> _addedBy = [];
     private Queue _queue = new(0, null, []);
+    private int _from; // where in the host's queue that one starts
     private long _sequence;
     private long _stateSent;
     private int _nextId = 1;
@@ -118,6 +119,7 @@ public sealed class RoomHostSession : IAsyncDisposable
         if (_members.Find(m => m.Id == memberId) is not { } member) return;
 
         member.Own = level;
+        _friends.SetPermission(member.Peer.Request!.KeyId, level);
         member.Peer.Send(new Permission(member.Id, level));
         AnnounceMembers();
     }
@@ -179,7 +181,7 @@ public sealed class RoomHostSession : IAsyncDisposable
     {
         var request = peer.Request!;
         _friends.Remember(request.KeyId, request.Nickname, request.PictureHash);
-        var member = new Member { Peer = peer, Id = _nextId++ };
+        var member = new Member { Peer = peer, Id = _nextId++, Own = _friends.Find(request.KeyId)!.Permission };
         _members.Add(member);
 
         peer.Admit(new Welcome(member.Id, Members, Settings));
@@ -252,6 +254,9 @@ public sealed class RoomHostSession : IAsyncDisposable
             case CommandKind.Seek: _player.Seek(TimeSpan.FromMilliseconds(command.PositionMs)); break;
             case CommandKind.Next: _player.Next(); break;
             case CommandKind.Previous: _player.Previous(); break;
+            case CommandKind.Jump:
+                if (!_player.Jump(command.EntryId!.Value)) return CommandError.NoSuchEntry;
+                break;
             case CommandKind.Add:
                 if (_player.Queue.Count >= 100_000) return CommandError.QueueFull; // a member in a loop
                 if (await _player.AddAsync(command.Track!, command.PlayNext) is not { } added)
@@ -269,7 +274,7 @@ public sealed class RoomHostSession : IAsyncDisposable
                 if (!_player.Remove(id)) return CommandError.NoSuchEntry;
                 break;
             case CommandKind.Move:
-                if (!_player.Move(command.EntryId!.Value, command.Index)) return CommandError.NoSuchEntry;
+                if (!_player.Move(command.EntryId!.Value, _from + command.Index)) return CommandError.NoSuchEntry;
                 break;
         }
 
@@ -285,8 +290,8 @@ public sealed class RoomHostSession : IAsyncDisposable
 
         var queue = _player.Queue;
         var index = _player.CurrentIndex;
-        var from = Math.Max(0, index - PlayedShown);
-        var entries = queue.Skip(from).Take(RoomLimits.MaxQueue)
+        _from = Math.Max(0, index - PlayedShown);
+        var entries = queue.Skip(_from).Take(RoomLimits.MaxQueue)
             .Select(e => new QueueEntry(e.Id, Short(e.Track), _addedBy.GetValueOrDefault(e.Id)))
             .ToList();
         Guid? current = index >= 0 && index < queue.Count ? queue[index].Id : null;

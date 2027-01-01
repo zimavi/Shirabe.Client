@@ -4,7 +4,8 @@ using System.Text.Json;
 namespace Shirabe.Rooms;
 
 /// <summary>Someone who was let into a room, or shut out of it, known by their identity key.</summary>
-public sealed record Friend(string Nickname, string? PictureHash, bool Blocked);
+/// <param name="Permission">What the host set for this friend; null: the room's default.</param>
+public sealed record Friend(string Nickname, string? PictureHash, bool Blocked, RoomPermission? Permission = null);
 
 /// <summary>
 /// The people this user has met in rooms and their pictures, kept in one folder. Not thread safe.
@@ -37,8 +38,9 @@ public sealed class FriendList
 
     public void Remember(string keyId, string nickname, string? pictureHash)
     {
-        var friend = new Friend(nickname, pictureHash, Find(keyId)?.Blocked ?? false);
-        if (Find(keyId) == friend) return;
+        var old = Find(keyId);
+        var friend = new Friend(nickname, pictureHash, old?.Blocked ?? false, old?.Permission);
+        if (old == friend) return;
         _friends[keyId] = friend;
         Save();
     }
@@ -47,6 +49,13 @@ public sealed class FriendList
     {
         if (Find(keyId) is not { } friend) return;
         _friends[keyId] = friend with { Blocked = blocked };
+        Save();
+    }
+
+    public void SetPermission(string keyId, RoomPermission level)
+    {
+        if (Find(keyId) is not { } friend) return;
+        _friends[keyId] = friend with { Permission = level };
         Save();
     }
 

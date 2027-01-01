@@ -1772,4 +1772,13 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Name of a slider in Settings.</comment></data>
     <data name="Lyrics_DesktopSizeDescription" xml:space="preserve"><value>The line being sung; the lines before and after it are smaller.</value>
         <comment>Explains the "Desktop lyrics text size" slider.</comment></data>
+  <data name="Room_NotAllowed" xml:space="preserve">
+    <value>The host has not allowed this.</value>
+  </data>
+  <data name="Room_HostLacks" xml:space="preserve">
+    <value>The host does not have “{0}”.</value>
+  </data>
+  <data name="Room_QueueFull" xml:space="preserve">
+    <value>The room's queue is full.</value>
+  </data>
 </root>

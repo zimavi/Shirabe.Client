@@ -24,6 +24,9 @@ public interface IHostPlayer
     void Next();
     void Previous();
 
+    /// <summary>Plays that entry.</summary>
+    bool Jump(Guid id);
+
     /// <summary>The new entry's id, or null when the host has no such song.</summary>
     Task<Guid?> AddAsync(RoomTrack track, bool playNext);
 

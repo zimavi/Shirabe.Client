@@ -75,7 +75,7 @@ public partial class PlayerViewModel : ViewModelBase
         if (_preloader is not null) _preloader.Advanced += (_, source) => OnUiThread(() => OnAdvanced(source));
         _queue.Changed += (_, _) =>
         {
-            QueueItems = [.. _queue.Items];
+            if (_room is null) QueueItems = [.. _queue.Items]; // in a room, its queue is shown
             _ = PreloadNextAsync();
         };
         RefreshOnLanguageChange(nameof(PlayPauseText), nameof(RepeatText));
@@ -249,13 +249,30 @@ public partial class PlayerViewModel : ViewModelBase
     {
         if (tracks.Count == 0) return Task.CompletedTask;
 
+        if (_room is not null)
+            return _room.AddAsync(shuffle ? Shuffled(tracks) : tracks,
+                asNext: false, playNow: true);
+
         if (IsShuffleOn != shuffle) ToggleShuffleCommand.Execute(null);
         return PlayTracksAsync(tracks, shuffle ? Random.Shared.Next(tracks.Count) : 0);
+    }
+
+    private static TrackSummary[] Shuffled(IReadOnlyList<TrackSummary> tracks)
+    {
+        var shuffled = tracks.ToArray();
+        Random.Shared.Shuffle(shuffled);
+        return shuffled;
     }
 
     /// <summary>Replaces the queue with <paramref name="tracks"/> and plays the one at <paramref name="startIndex"/>.</summary>
     public async Task PlayTracksAsync(IReadOnlyList<TrackSummary> tracks, int startIndex)
     {
+        if (_room is not null) // the song pressed, not the list it was pressed in
+        {
+            await _room.AddAsync([tracks[startIndex]], asNext: false, playNow: true);
+            return;
+        }
+
         _queue.SetQueue(tracks, startIndex);
         await PlayCurrentAsync(
             skipFailures: false); // the user picked this song: if it fails, say so instead of moving on
@@ -264,6 +281,12 @@ public partial class PlayerViewModel : ViewModelBase
     /// <summary>Puts a song at the end of the queue; starts it if nothing is playing.</summary>
     public async Task EnqueueAsync(TrackSummary track)
     {
+        if (_room is not null)
+        {
+            await _room.AddAsync([track], asNext: false, playNow: false);
+            return;
+        }
+
         if (_queue.Current is null)
         {
             await PlayTracksAsync([track], 0);
@@ -277,6 +300,12 @@ public partial class PlayerViewModel : ViewModelBase
     /// <summary>Puts a song right after the current one; starts it if nothing is playing.</summary>
     public async Task PlayNextAsync(TrackSummary track)
     {
+        if (_room is not null)
+        {
+            await _room.AddAsync([track], asNext: true, playNow: false);
+            return;
+        }
+
         if (_queue.Current is null)
         {
             await PlayTracksAsync([track], 0);
@@ -291,6 +320,12 @@ public partial class PlayerViewModel : ViewModelBase
     public async Task EnqueueAsync(IReadOnlyList<TrackSummary> tracks)
     {
         if (tracks.Count == 0) return;
+        if (_room is not null)
+        {
+            await _room.AddAsync(tracks, asNext: false, playNow: false);
+            return;
+        }
+
         if (_queue.Current is null)
         {
             await PlayTracksAsync(tracks, 0);
@@ -306,6 +341,12 @@ public partial class PlayerViewModel : ViewModelBase
     public async Task PlayNextAsync(IReadOnlyList<TrackSummary> tracks)
     {
         if (tracks.Count == 0) return;
+        if (_room is not null)
+        {
+            await _room.AddAsync(tracks, asNext: true, playNow: false);
+            return;
+        }
+
         if (_queue.Current is null)
         {
             await PlayTracksAsync(tracks, 0);
@@ -319,7 +360,8 @@ public partial class PlayerViewModel : ViewModelBase
 
     /// <summary>What <see cref="RestoreAsync"/> needs to bring the player back after a restart.</summary>
     public PlayerSession Capture() =>
-        new(Volume, _lastAudibleVolume, IsShuffleOn, Repeat,
+        // In a room, what comes back after a restart is what was playing before it.
+        _room is not null && _beforeRoom is not null ? _beforeRoom with { Volume = Volume } : new(Volume, _lastAudibleVolume, IsShuffleOn, Repeat,
             // A removed song does not come back with the next start.
             CurrentTrack is { } track && _removed.Contains(track.RecordingId) ? null : CurrentTrack, PositionSeconds);
 
@@ -410,17 +452,25 @@ public partial class PlayerViewModel : ViewModelBase
     /// <summary>Unlike <see cref="TogglePlayPauseCommand"/>, for callers that say which of the two they want.</summary>
     public void Play()
     {
-        if (HasMedia) _player.Play();
+        if (_room is not null) PlayInRoom();
+        else if (HasMedia) _player.Play();
     }
 
     public void Pause()
     {
-        if (HasMedia) _player.Pause();
+        if (_room is not null) PauseInRoom();
+        else if (HasMedia) _player.Pause();
     }
 
     /// <summary>Stops and goes back to the start of the song.</summary>
     public void Stop()
     {
+        if (_room is not null)
+        {
+            PauseInRoom();
+            return;
+        }
+
         if (!HasMedia) return;
         _player.Stop();
         RefreshPosition();
@@ -429,6 +479,12 @@ public partial class PlayerViewModel : ViewModelBase
     /// <summary>Moves to <paramref name="position"/> and says so with <see cref="Seeked"/>.</summary>
     public void SeekTo(TimeSpan position)
     {
+        if (_room is not null)
+        {
+            if (_room.CanControl) _room.Seek(position);
+            return;
+        }
+
         if (!HasMedia) return;
         _player.Seek(position);
         RefreshPosition();
@@ -437,6 +493,7 @@ public partial class PlayerViewModel : ViewModelBase
 
     public void SetRepeat(RepeatMode mode)
     {
+        if (_room is not null) return;
         Repeat = _queue.Repeat = mode;
         _ = PreloadNextAsync();
     }
@@ -504,7 +561,7 @@ public partial class PlayerViewModel : ViewModelBase
     public bool SupportsCrossfade => _preloader is not null;
 
     /// <summary>The speed songs actually play at: normal unless the speed control is switched on.</summary>
-    public double EffectiveSpeed => _settings.PlaybackSpeedControl ? _settings.PlaybackSpeed : 1;
+    public double EffectiveSpeed => _roomSpeed ?? (_settings.PlaybackSpeedControl ? _settings.PlaybackSpeed : 1);
 
     public string SpeedText => string.Create(CultureInfo.InvariantCulture, $"{_settings.PlaybackSpeed:0.##}×");
 
@@ -577,9 +634,16 @@ public partial class PlayerViewModel : ViewModelBase
         if (CurrentTrack == track) _player.Gain = gain;
     }
 
-    [RelayCommand(CanExecute = nameof(HasMedia))]
+    [RelayCommand(CanExecute = nameof(CanToggle))]
     private void TogglePlayPause()
     {
+        if (_room is not null)
+        {
+            if (_player.State == PlaybackState.Playing) PauseInRoom();
+            else PlayInRoom();
+            return;
+        }
+
         if (_failed)
         {
             // A failed engine refuses Play, so load the song again (from its start); a failure shows its own message.
@@ -591,16 +655,28 @@ public partial class PlayerViewModel : ViewModelBase
         else _player.Play();
     }
 
-    [RelayCommand(CanExecute = nameof(HasMedia))]
+    [RelayCommand(CanExecute = nameof(CanSkip))]
     private async Task NextAsync()
     {
+        if (_room is not null)
+        {
+            _room.Next();
+            return;
+        }
+
         if (_queue.MoveNext(autoAdvance: false) is not null)
             await PlayCurrentAsync(skipFailures: true);
     }
 
-    [RelayCommand(CanExecute = nameof(HasMedia))]
+    [RelayCommand(CanExecute = nameof(CanSkip))]
     private async Task PreviousAsync()
     {
+        if (_room is not null)
+        {
+            _room.Previous();
+            return;
+        }
+
         var before = _queue.Current;
         var previous = _player.Position - SectionOrigin > RestartThreshold ? before : _queue.MovePrevious();
 
@@ -614,7 +690,7 @@ public partial class PlayerViewModel : ViewModelBase
         await PlayCurrentAsync(skipFailures: true);
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanChangeQueueModes))]
     private void ToggleShuffle()
     {
         _queue.Shuffle = !_queue.Shuffle;
@@ -622,7 +698,7 @@ public partial class PlayerViewModel : ViewModelBase
     }
 
     /// <summary>Off, then repeat all, then repeat one.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanChangeQueueModes))]
     private void CycleRepeat() => SetRepeat(_queue.Repeat switch
     {
         RepeatMode.Off => RepeatMode.All,
@@ -645,28 +721,43 @@ public partial class PlayerViewModel : ViewModelBase
     [RelayCommand]
     private async Task PlayQueueItemAsync(QueueItem? item)
     {
-        if (item is not null && _queue.JumpTo(item))
+        if (_room is not null)
+        {
+            if (item is not null && _room.CanControl) _room.Jump(item);
+        }
+        else if (item is not null && _queue.JumpTo(item))
             await PlayCurrentAsync(skipFailures: false);
     }
 
     [RelayCommand]
     private void RemoveQueueItem(QueueItem? item)
     {
-        if (item is not null) _queue.Remove(item);
+        if (item is null) return;
+        if (_room is not null) _room.Remove(item); // the host says whether this member may
+        else _queue.Remove(item);
     }
 
     /// <summary>Like <see cref="RemoveQueueItemCommand"/>, for callers that need to know whether it worked.</summary>
-    public bool RemoveFromQueue(QueueItem item) => _queue.Remove(item);
+    public bool RemoveFromQueue(QueueItem item) => _room is null && _queue.Remove(item);
 
     /// <summary>Moves a queue entry to <paramref name="newIndex"/> (see <see cref="PlaybackQueue.MoveItem"/>); the song that plays keeps playing.</summary>
-    public bool MoveInQueue(QueueItem item, int newIndex) => _queue.MoveItem(item, newIndex);
+    public bool MoveInQueue(QueueItem item, int newIndex)
+    {
+        if (_room is null) return _queue.MoveItem(item, newIndex);
+        if (!_room.CanControl) return false;
 
-    [RelayCommand]
+        _room.Move(item, newIndex);
+        return true;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanChangeQueueModes))]
     private void ClearQueue() => _queue.ClearUpcoming();
 
     // Event handler of the player: runs on the UI thread, and an unexpected exception should be loud, hence async void.
     private async void OnEnded()
     {
+        if (_room is not null) return; // the host says what comes next
+
         try
         {
             // A section that runs to the song's end loops here, not by loading the song again from the start.
@@ -694,7 +785,7 @@ public partial class PlayerViewModel : ViewModelBase
     /// </summary>
     private async Task PreloadNextAsync()
     {
-        if (_preloader is null) return;
+        if (_preloader is null || _room is not null) return;
 
         var joined = _settings.Gapless || _settings.CrossfadeSeconds > 0;
         var next = joined && _queue.Current?.Track == CurrentTrack ? _queue.PeekNext() : null;
@@ -756,6 +847,15 @@ public partial class PlayerViewModel : ViewModelBase
         if (!_preloaded.TryGetValue(source, out var item)) return; // from before a load
         _preloaded.Remove(source);
         _planned = null;
+        if (_room is not null)
+        {
+            Show(item.Track);
+            LoadVideo(source, item.Track);
+            TrackLoaded?.Invoke(this, EventArgs.Empty);
+            RoomAdvanced?.Invoke();
+            return;
+        }
+
         if (!_queue.JumpTo(item))
         {
             OnEnded(); // taken out of the queue too late to stop it: go to what follows now
@@ -806,7 +906,7 @@ public partial class PlayerViewModel : ViewModelBase
 
         float gain;
         IMediaSource source;
-        var section = await SectionOfAsync(track);
+        var section = _room is null ? await SectionOfAsync(track) : null; // in a room, the host's count
         try
         {
             gain = await GainOfAsync(track);
@@ -859,6 +959,14 @@ public partial class PlayerViewModel : ViewModelBase
     partial void OnPositionSecondsChanged(double value)
     {
         if (_updatingPosition) return;
+        if (_room is not null)
+        {
+            // The slider goes back; the host's answer moves it, if this member may.
+            if (_room.CanControl) _room.Seek(TimeSpan.FromSeconds(value));
+            RefreshPosition();
+            return;
+        }
+
         _player.Seek(TimeSpan.FromSeconds(value));
         Seeked?.Invoke(this, EventArgs.Empty);
     }

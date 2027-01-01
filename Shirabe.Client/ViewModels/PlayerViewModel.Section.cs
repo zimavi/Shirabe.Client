@@ -73,7 +73,7 @@ public partial class PlayerViewModel
     // The section of a song that is now the loaded one.
     private void ApplySection(TrackSummary track, PlaybackSection? section)
     {
-        _sectionRecording = IsInLibrary(track) ? track.RecordingId : null;
+        _sectionRecording = _room is null && IsInLibrary(track) ? track.RecordingId : null;
         Section = section;
         OnPropertyChanged(nameof(CanEditSection));
     }

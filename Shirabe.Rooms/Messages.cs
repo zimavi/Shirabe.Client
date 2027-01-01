@@ -33,6 +33,7 @@ public enum CommandKind
     Add,
     Remove,
     Move,
+    Jump,
 }
 
 /// <summary>Why the host did not do what a member asked.</summary>
@@ -189,7 +190,8 @@ public sealed record State(long Sequence, Guid? EntryId, bool Playing, long Posi
 }
 
 /// <summary>
-/// A member's request. Seek uses the position; Add the track and next; Remove and Move the entry; Move the index.
+/// A member's request. Seek uses the position; Add the track and next; Remove, Move and Jump the entry; Move the index,
+/// counted in the queue as the member was sent it.
 /// </summary>
 public sealed record Command(
     int Id,
@@ -203,7 +205,7 @@ public sealed record Command(
     private protected override bool IsValid() => PositionMs >= 0 && Index >= 0 && Kind switch
     {
         CommandKind.Add => ValidTrack(Track),
-        CommandKind.Remove or CommandKind.Move => EntryId is not null,
+        CommandKind.Remove or CommandKind.Move or CommandKind.Jump => EntryId is not null,
         _ => Enum.IsDefined(Kind),
     };
 }
