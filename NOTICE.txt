@@ -86,3 +86,9 @@ Copyright (c) 2000-2024 The Legion of the Bouncy Castle Inc.
 https://github.com/bcgit/bc-csharp
 
 Licensed under the MIT License, whose text is given above for Tmds.DBus.
+
+10. Mono.Nat
+Copyright (c) Alan McGovern, Ben Motmans, Nicholas Terry
+https://github.com/mono/Mono.Nat
+
+Licensed under the MIT License, whose text is given above for Tmds.DBus.

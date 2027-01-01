@@ -1,3 +1,5 @@
+using System.Net;
+
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
@@ -35,11 +37,45 @@ public sealed class RoomViewModelTests : IAsyncDisposable
         public void Delete(string name) => _saved = null;
     }
 
+    // A router that only says what it was asked.
+    private readonly List<string> _router = [];
+
+    private Task<RouterPort?> OpenPort(int port)
+    {
+        _router.Add("open");
+        return Task.FromResult<RouterPort?>(new RouterPort(new IPEndPoint(IPAddress.Parse("203.0.113.9"), port), () =>
+        {
+            _router.Add("close");
+            return Task.CompletedTask;
+        }));
+    }
+
+    [Fact]
+    public async Task ARouterPortIsInTheLink_AndClosedWithTheRoom()
+    {
+        _hostSettings.RoomOpenPort = true;
+
+        await _host.OpenRoomCommand.ExecuteAsync(null);
+        Assert.StartsWith("203.0.113.9:", Parse(_host.Invite!).Addresses[0].ToString());
+
+        await _host.LeaveAsync();
+        Assert.Equal(["open", "close"], _router);
+    }
+
+    [Theory]
+    [InlineData("203.0.113.9", true)]
+    [InlineData("192.168.1.2", false)]
+    [InlineData("10.0.0.1", false)]
+    [InlineData("100.64.0.1", false)]
+    [InlineData("0.0.0.0", false)]
+    public void OnlyAPublicRouterAddressIsPassedOn(string address, bool usable) =>
+        Assert.Equal(usable, RoomAddresses.IsPublic(IPAddress.Parse(address)));
+
     private RoomViewModel Page(AppSettings settings, string name, List<ConfirmViewModel> asked)
     {
         var page = new RoomViewModel(new PlayerViewModel(new FakeAudioPlayer()), settings,
             new SongIndex(() => Task.FromResult<IReadOnlyList<TrackSummary>>([])), Path.Combine(_folder, name),
-            new Secrets(), null, Post);
+            new Secrets(), null, Post, OpenPort);
         page.Asked += asked.Add;
         return page;
     }

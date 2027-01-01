@@ -24,6 +24,8 @@
     <!-- MPRIS on Linux. The reflection-based package: Avalonia's own Tmds.DBus.Protocol only offers a low-level API -->
     <PackageVersion Include="Tmds.DBus" Version="0.95.2" />
     <PackageVersion Include="LiteNetLib" Version="2.1.7" />
+    <!-- Asks the home router to forward a room's port (UPnP) -->
+    <PackageVersion Include="Mono.Nat" Version="3.0.4" />
     <!-- Ed25519, which .NET does not have: the signatures the DHT asks for -->
     <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageVersion Include="Velopack" Version="1.2.161" />

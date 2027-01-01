@@ -1976,4 +1976,13 @@ May your year be filled with great music and even greater memories.</value>
   <data name="Room_Dht" xml:space="preserve">
     <value>DHT start points</value>
   </data>
+  <data name="Room_Upnp" xml:space="preserve">
+    <value>Open a router port (UPnP)</value>
+  </data>
+  <data name="Room_UpnpDescription" xml:space="preserve">
+    <value>While you host, asks your router to let friends in. Closed with the room; it can stay open if Shirabe crashes.</value>
+  </data>
+  <data name="Room_NoRouterPort" xml:space="preserve">
+    <value>Your router did not open a port. Check that UPnP is on in the router. Friends may still be able to join.</value>
+  </data>
 </root>

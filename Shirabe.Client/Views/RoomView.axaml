@@ -67,6 +67,10 @@
                              PlaceholderText="{Binding BuiltInDhtNodes}"
                              AutomationProperties.Name="{loc:T Room_Dht}" />
                 </views:SettingRow>
+                <views:SettingRow Title="{loc:T Room_Upnp}" Description="{loc:T Room_UpnpDescription}">
+                    <ToggleSwitch IsChecked="{Binding OpenRouterPort}"
+                                  AutomationProperties.Name="{loc:T Room_Upnp}" />
+                </views:SettingRow>
                 <Button Classes="accent" Content="{loc:T Room_Open}" Command="{Binding OpenRoomCommand}"
                         HorizontalAlignment="Left" Margin="0,4,0,0" />
 

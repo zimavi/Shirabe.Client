@@ -74,6 +74,12 @@ public static class RoomAddresses
     private static bool IsVpn(AdapterAddress a) =>
         Named(a.Adapter, Vpn) || a.Address.GetAddressBytes() is [25 or 26, _, _, _] or [100, >= 64 and <= 127, _, _];
 
+    /// <summary>
+    /// Whether the internet can reach it. A router behind another router, or behind the provider's, has none.
+    /// </summary>
+    public static bool IsPublic(IPAddress a) => a.AddressFamily == AddressFamily.InterNetwork && Usable(a) &&
+                                                !IsHome(a) && a.GetAddressBytes() is not [100, >= 64 and <= 127, _, _];
+
     private static bool IsHome(IPAddress a) => a.AddressFamily == AddressFamily.InterNetworkV6
         ? a.IsIPv6UniqueLocal
         : a.GetAddressBytes() is [10, ..] or [172, >= 16 and <= 31, ..] or [192, 168, ..];

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 
@@ -71,6 +72,7 @@ public sealed partial class RoomViewModel : ViewModelBase
     private readonly ISecretStore? _secrets;
     private readonly IFilePicker? _files;
     private readonly Action<Action> _post;
+    private readonly Func<int, Task<RouterPort?>> _openPort;
     private readonly string _pictureFile;
     private readonly Lazy<FriendList> _friends;
     private readonly Dictionary<string, Bitmap?> _bitmaps = [];
@@ -83,10 +85,13 @@ public sealed partial class RoomViewModel : ViewModelBase
     private RoomHostPlayer? _hostPlayer;
     private (PendingJoin Who, ConfirmViewModel Dialog)? _asking;
     private ConfirmViewModel? _quitting;
+    private RouterPort? _routerPort;
 
     public RoomViewModel(PlayerViewModel player, AppSettings settings, SongIndex songs, string folder,
-        ISecretStore? secrets, IFilePicker? files, Action<Action> post)
+        ISecretStore? secrets, IFilePicker? files, Action<Action> post,
+        Func<int, Task<RouterPort?>>? openPort = null)
     {
+        _openPort = openPort ?? RouterPort.OpenAsync;
         _player = player;
         _settings = settings;
         _songs = songs;
@@ -136,6 +141,12 @@ public sealed partial class RoomViewModel : ViewModelBase
     {
         get => _settings.RoomUseInternet;
         set => _settings.RoomUseInternet = value;
+    }
+
+    public bool OpenRouterPort
+    {
+        get => _settings.RoomOpenPort;
+        set => _settings.RoomOpenPort = value;
     }
 
     public string StunServers
@@ -222,8 +233,21 @@ public sealed partial class RoomViewModel : ViewModelBase
         Refresh();
 
         var lookup = Lookup();
-        var seen = lookup is null ? null : await host.FindPublicAddressAsync(lookup.Stun);
-        if (_host != host) return; // closed meanwhile
+        // Both at once: the link waits for the slower one only.
+        var asked = lookup is null ? Task.FromResult<IPEndPoint?>(null) : host.FindPublicAddressAsync(lookup.Stun);
+        var opening = OpenRouterPort ? _openPort(host.Port) : Task.FromResult<RouterPort?>(null);
+        var seen = await asked;
+        var opened = await opening;
+        if (_host != host) // closed meanwhile
+        {
+            if (opened is not null) await opened.CloseAsync();
+            return;
+        }
+
+        _routerPort = opened;
+        if (OpenRouterPort && opened is null) Problem = Loc.Get("Room_NoRouterPort");
+        // The router's word is better than a STUN server's: this one is open to anyone.
+        seen = opened?.Outside ?? seen;
         var local = RoomAddresses.Local();
         var picked = RoomAddresses.Pick(local, host.Port);
         Invite = host.Invite(RoomAddresses.WithPublic(seen, picked)).ToString();
@@ -344,6 +368,8 @@ public sealed partial class RoomViewModel : ViewModelBase
         _joining = null;
         var (session, member, host, hostPlayer) = (_session, _member, _host, _hostPlayer);
         (_session, _member, _host, _hostPlayer) = (null, null, null, null);
+        var routerPort = _routerPort;
+        _routerPort = null;
         _asking?.Dialog.Withdraw();
         _asking = null;
         Invite = null;
@@ -365,13 +391,17 @@ public sealed partial class RoomViewModel : ViewModelBase
             hostPlayer!.Dispose();
             await host.DisposeAsync();
         }
+
+        if (routerPort is not null) await routerPort.CloseAsync();
     }
 
     /// <summary>The app is ending: says goodbye to the others without bringing this user's queue back.</summary>
     public void Shutdown()
     {
         var goodbye = _host?.DisposeAsync() ?? _session?.DisposeAsync() ?? ValueTask.CompletedTask;
-        goodbye.AsTask().Wait(TimeSpan.FromSeconds(2));
+        // Off the UI thread: the router's answer must not need it.
+        var closing = Task.Run(() => _routerPort?.CloseAsync() ?? Task.CompletedTask);
+        Task.WaitAll([goodbye.AsTask(), closing], TimeSpan.FromSeconds(2));
     }
 
     /// <summary>Call about once a second.</summary>
@@ -480,6 +510,7 @@ public sealed partial class RoomViewModel : ViewModelBase
         {
             case nameof(AppSettings.RoomNickname): OnPropertyChanged(nameof(Nickname)); break;
             case nameof(AppSettings.RoomPort): OnPropertyChanged(nameof(Port)); break;
+            case nameof(AppSettings.RoomOpenPort): OnPropertyChanged(nameof(OpenRouterPort)); break;
             case nameof(AppSettings.RoomUseInternet): OnPropertyChanged(nameof(UseInternet)); break;
             case nameof(AppSettings.RoomSize) or nameof(AppSettings.RoomPermission)
                 or nameof(AppSettings.CrossfadeSeconds):

@@ -88,6 +88,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool RoomUseInternet { get; set; } = true;
 
+    /// <summary>While hosting, ask the home router to forward the room's port (UPnP).</summary>
+    [ObservableProperty]
+    public partial bool RoomOpenPort { get; set; }
+
     /// <summary>STUN servers to use instead of the built-in ones, as <c>name:port</c>; empty for the built-in.</summary>
     public string RoomStunServers
     {
