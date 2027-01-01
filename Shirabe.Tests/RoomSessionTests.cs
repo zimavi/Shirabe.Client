@@ -386,6 +386,72 @@ public sealed class RoomSessionTests : IAsyncDisposable
         Assert.Equal([ids[0]], offered);
     }
 
+    private static HostSong FileOf(byte[] song) => new(song.Length, (offset, buffer) =>
+    {
+        var count = (int)Math.Min(buffer.Length, song.Length - offset);
+        song.AsSpan((int)offset, count).CopyTo(buffer);
+        return count;
+    });
+
+    [Fact]
+    public async Task AMembersSong_IsSentToTheHost_AndAdded()
+    {
+        var room = Open(level: RoomPermission.Queue, streaming: true);
+        using var identity = Identity();
+        var member = await Enter(room, identity);
+        var song = Song(300_000);
+        var other = Song(1000);
+
+        Task<CommandError?> first = null!, second = null!;
+        Do(() =>
+        {
+            first = member.Session.UploadAsync(Rare, false, FileOf(song));
+            second = member.Session.UploadAsync(Rare, false, FileOf(other)); // waits its turn
+        });
+
+        Assert.Null(await first.WaitAsync(TimeSpan.FromSeconds(10), Cancel));
+        Assert.Null(await second.WaitAsync(TimeSpan.FromSeconds(10), Cancel));
+        lock (_gate) Assert.Equal([song, other], _host.Entries.Select(e => _host.Files[e.Id]));
+    }
+
+    [Theory]
+    [InlineData(RoomPermission.Listen, true, 0, CommandError.NotAllowed)]
+    [InlineData(RoomPermission.Queue, false, 0, CommandError.SongMissing)]
+    [InlineData(RoomPermission.Queue, true, RoomLimits.MaxHeldBytes - 100, CommandError.NoRoom)]
+    public async Task AMembersSong_IsRefused(RoomPermission level, bool streaming, long held, CommandError why)
+    {
+        var room = Open(level: level, streaming: streaming);
+        _host.HeldBytes = held;
+        using var identity = Identity();
+        var member = await Enter(room, identity);
+
+        Task<CommandError?> sent = null!;
+        Do(() => sent = member.Session.UploadAsync(Rare, false, FileOf(Song(1000))));
+
+        Assert.Equal(why, await sent.WaitAsync(TimeSpan.FromSeconds(10), Cancel));
+        lock (_gate) Assert.Empty(_host.Entries);
+    }
+
+    [Fact]
+    public async Task AHalfSentSong_IsDroppedWithTheMember()
+    {
+        var room = Open(level: RoomPermission.Queue, streaming: true);
+        using var identity = Identity();
+        var client = await RoomClient.ConnectAsync(room.Invite([new(IPAddress.Loopback, room.Port)]), identity,
+            "Gone", null, "1", TimeSpan.FromSeconds(5), Cancel);
+        await Until(() => room.Pending.Count == 1);
+        Do(() => room.Accept(room.Pending[0]));
+        var id = Guid.NewGuid();
+        client.Send(new Offer(-1, id, 1000));
+        client.Send(new Chunk(-1, 0, new byte[10]));
+        client.Send(new Command(1, CommandKind.Add, id, Rare));
+
+        await client.DisposeAsync();
+
+        await Until(() => room.Members.Count == 1);
+        lock (_gate) Assert.Empty(_host.Entries);
+    }
+
     [Fact]
     public void Friends_SurviveARestart_AndRefuseAForeignPicture()
     {
@@ -448,10 +514,13 @@ public sealed class RoomSessionTests : IAsyncDisposable
         public void Next() => Set(() => Index++);
         public void Previous() => Set(() => Index--);
 
-        public Task<Guid?> AddAsync(RoomTrack track, bool playNext)
+        public long HeldBytes { get; set; }
+
+        public Task<Guid?> AddAsync(RoomTrack track, bool playNext, ArrivingSong? sent = null)
         {
-            if (!Library.Any(mine => SongMatch.Same(mine, track))) return Task.FromResult<Guid?>(null);
+            if (sent is null && !Library.Any(mine => SongMatch.Same(mine, track))) return Task.FromResult<Guid?>(null);
             var id = Guid.NewGuid();
+            if (sent is not null) Files[id] = RoomSessionTests.Read(sent);
             Set(() => Entries.Add(new HostEntry(id, track)));
             return Task.FromResult<Guid?>(id);
         }

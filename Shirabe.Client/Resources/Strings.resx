@@ -1989,9 +1989,15 @@ May your year be filled with great music and even greater memories.</value>
     <value>Send songs to friends</value>
   </data>
   <data name="Room_StreamingDescription" xml:space="preserve">
-    <value>Friends without a song get your file, encrypted and kept in their memory only. Uses your upload speed.</value>
+    <value>Friends without a song get your file, and can send you songs you lack, without asking. Encrypted and kept in memory only.</value>
   </data>
   <data name="Room_SongArriving" xml:space="preserve">
     <value>The host is sending this song. It starts when enough of it has arrived.</value>
+  </data>
+  <data name="Room_Sending" xml:space="preserve">
+    <value>Sending “{0}” to the host</value>
+  </data>
+  <data name="Room_HostFull" xml:space="preserve">
+    <value>The host cannot hold more songs from friends. Remove some from the queue first.</value>
   </data>
 </root>

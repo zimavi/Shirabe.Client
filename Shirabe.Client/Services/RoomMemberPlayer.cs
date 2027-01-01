@@ -7,6 +7,13 @@ using Shirabe.Rooms;
 
 namespace Shirabe.Client.Services;
 
+/// <summary>A song a room holds in memory, as something the player can load.</summary>
+internal sealed class ArrivingSource(ArrivingSong song) : IMediaSource
+{
+    public Task<Stream> OpenReadAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(song.OpenRead());
+}
+
 /// <summary>
 /// The app's player as a member of a room: it plays what the session says with this library's files, and its controls
 /// ask the host. Make it, give it the session with <see cref="Join"/>, and <see cref="LeaveAsync"/> when the room is over.
@@ -77,17 +84,11 @@ public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Ac
     }
 
     // The host's song as its tags say; "room:" is no file, to whoever looks for one beside it.
-    private static TrackSummary Streamed(RoomTrack track)
+    internal static TrackSummary Streamed(RoomTrack track)
     {
         var id = Guid.CreateVersion7();
         return new TrackSummary(id, track.Title, track.Artist, track.Album,
-            TimeSpan.FromMilliseconds(track.DurationMs), $"room:{id}");
-    }
-
-    private sealed class ArrivingSource(ArrivingSong song) : IMediaSource
-    {
-        public Task<Stream> OpenReadAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(song.OpenRead());
+            TimeSpan.FromMilliseconds(track.DurationMs), $"{PlayerViewModel.RoomScheme}{id}");
     }
 
     public void Play() => player.RoomPlay();
@@ -133,10 +134,22 @@ public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Ac
         var wasPlaying = session.Queue.Current is not null;
         asNext |= now;
         var added = false;
-        // One at a time, to keep their order; each "next" goes in front of the one before, so from the last.
-        foreach (var track in asNext ? tracks.Reverse() : tracks)
+        // One at a time. Each "next" goes in front of the one before, so from the last; but what is to play now goes
+        // first, so that it does not wait for the others to be sent.
+        var order = !asNext ? tracks : now ? tracks.Take(1).Concat(tracks.Skip(1).Reverse()) : tracks.Reverse();
+        foreach (var track in order)
         {
-            var error = await session.SendAsync(CommandKind.Add, track: SongIndex.Tags(track), playNext: asNext);
+            var tags = SongIndex.Tags(track);
+            var error = await session.SendAsync(CommandKind.Add, track: tags, playNext: asNext);
+            if (error is CommandError.SongMissing && session.Settings is { Streaming: true } &&
+                RoomHostPlayer.FileOf(track.MediaUri) is { Length: > 0 and <= RoomLimits.MaxSongBytes } file)
+            {
+                tell(Loc.Get("Room_Sending", track.Title));
+                error = await session.UploadAsync(tags, asNext, file);
+            }
+
+            if (_session != session) return; // left meanwhile
+            if (error is null && !added && now && wasPlaying) Ask(CommandKind.Next);
             added |= error is null;
             if (error is CommandError.SongMissing) tell(Loc.Get("Room_HostLacks", track.Title));
             else if (error is not null)
@@ -145,8 +158,6 @@ public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Ac
                 break;
             }
         }
-
-        if (now && added && wasPlaying) Ask(CommandKind.Next);
     }
 
     private async void Ask(CommandKind kind, QueueItem? item = null, TimeSpan position = default, int index = 0)
@@ -165,6 +176,7 @@ public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Ac
         // An entry that went meanwhile needs no words.
         if (error == CommandError.NotAllowed) tell(Loc.Get("Room_NotAllowed"));
         else if (error == CommandError.QueueFull) tell(Loc.Get("Room_QueueFull"));
+        else if (error == CommandError.NoRoom) tell(Loc.Get("Room_HostFull"));
     }
 
     private void OnAdvanced() => Advanced?.Invoke();

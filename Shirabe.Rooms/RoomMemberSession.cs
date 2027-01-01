@@ -32,6 +32,8 @@ public sealed class RoomMemberSession : IAsyncDisposable
     private long _offset; // host's clock minus ours
     private long _pinged = long.MinValue / 2;
     private int _nextId;
+    private int _sent; // this side's transfers count down, so that they are never taken for the host's
+    private readonly SemaphoreSlim _sending = new(1);
     private State? _state;
     private Guid? _loaded; // the entry the player was last given, found or not
     private Guid? _prepared;
@@ -135,6 +137,30 @@ public sealed class RoomMemberSession : IAsyncDisposable
         return answer.Task;
     }
 
+    /// <summary>
+    /// Sends the host a song it lacks and has it added; null when it is in the queue. One song at a time.
+    /// </summary>
+    public async Task<CommandError?> UploadAsync(RoomTrack track, bool playNext, HostSong file)
+    {
+        await _sending.WaitAsync(); // not ConfigureAwait(false): what follows belongs where the rest happens
+        try
+        {
+            if (_over) return CommandError.NotAllowed;
+
+            var transfer = --_sent;
+            var id = Guid.NewGuid();
+            _client.Send(new Offer(transfer, id, file.Length));
+            _client.SendSong(transfer, file.Length, file.Read);
+            var error = await SendAsync(CommandKind.Add, id, track, playNext: playNext);
+            _client.StopSong(transfer);
+            return error;
+        }
+        finally
+        {
+            _sending.Release();
+        }
+    }
+
     /// <summary>Call about once a second: measures the clocks and corrects drift.</summary>
     public void Tick()
     {
@@ -229,6 +255,9 @@ public sealed class RoomMemberSession : IAsyncDisposable
                 if (_clocks.Count > 8) _clocks.Dequeue();
                 _offset = _clocks.MinBy(c => c.RoundTrip).Offset; // the quickest answer is the truest
                 Correct();
+                return;
+            case Cancel { Transfer: < 0 } unwanted: // the host does not take this one
+                _client.StopSong(unwanted.Transfer);
                 return;
             case Cancel cancel:
                 foreach (var (id, _) in _streams.Where(s => s.Value.Transfer == cancel.Transfer).ToList())

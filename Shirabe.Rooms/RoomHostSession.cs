@@ -36,6 +36,17 @@ public sealed class RoomHostSession : IAsyncDisposable
         public required int Id { get; init; }
         public RoomPermission? Own { get; set; } // set by the host for this one; else the room's default
         public Dictionary<Guid, int> Sending { get; } = []; // entry to transfer
+        public Upload? Upload { get; set; } // one at a time
+        public (Guid Id, CommandError Why) Refused { get; set; }
+    }
+
+    // A song a member sends, until it is in the queue.
+    private sealed class Upload(int transfer, Guid id, ArrivingSong song)
+    {
+        public int Transfer => transfer;
+        public Guid Id => id;
+        public ArrivingSong Song => song;
+        public Command? Waiting { get; set; } // to be done once all of it is here
     }
 
     private readonly RoomKeys _keys = new();
@@ -152,6 +163,7 @@ public sealed class RoomHostSession : IAsyncDisposable
                 }
 
                 member.Sending.Clear();
+                if (member.Upload is { Song.IsComplete: false }) DropUpload(member);
             }
 
         foreach (var member in _members) member.Peer.Send(new Welcome(member.Id, everyone, Settings));
@@ -257,16 +269,77 @@ public sealed class RoomHostSession : IAsyncDisposable
             case Have { HasIt: false } lacking:
                 Stream(member, lacking.EntryId);
                 break;
+            case Offer offer:
+                Receive(member, offer);
+                break;
+            case Chunk chunk when member.Upload is { } upload && upload.Transfer == chunk.Transfer:
+                try
+                {
+                    upload.Song.Add(chunk.Offset, chunk.Data);
+                }
+                catch (RoomProtocolException)
+                {
+                    DropUpload(member);
+                    break;
+                }
+
+                if (upload.Song.IsComplete && upload.Waiting is { } waiting)
+                {
+                    upload.Waiting = null;
+                    await AnswerAsync(member, waiting);
+                }
+
+                break;
+            // Below zero are the member's own transfers.
+            case Cancel { Transfer: < 0 } stopped:
+                if (member.Upload?.Transfer == stopped.Transfer) DropUpload(member);
+                break;
             case Cancel cancel:
                 peer.StopSong(cancel.Transfer);
                 foreach (var (entry, _) in member.Sending.Where(s => s.Value == cancel.Transfer).ToList())
                     member.Sending.Remove(entry);
                 break;
             case Command command:
-                var error = await DoAsync(member, command);
-                _post(() => peer.Send(new Result(command.Id, error)));
+                if (command is { Kind: CommandKind.Add, EntryId: { } id } && member.Upload is { } coming &&
+                    coming.Id == id && !coming.Song.IsComplete) coming.Waiting = command;
+                else await AnswerAsync(member, command);
                 break;
         }
+    }
+
+    private async Task AnswerAsync(Member member, Command command)
+    {
+        var error = await DoAsync(member, command);
+        _post(() =>
+        {
+            if (member.Upload?.Id == command.EntryId) member.Upload = null; // in the queue now, or never
+            member.Peer.Send(new Result(command.Id, error));
+        });
+    }
+
+    // Taken without asking the host, within what the room may hold.
+    private void Receive(Member member, Offer offer)
+    {
+        CommandError? why = null;
+        if (offer.Transfer >= 0 || !Settings.Streaming || member.Upload is not null) why = CommandError.SongMissing;
+        else if (Level(member) < RoomPermission.Queue) why = CommandError.NotAllowed;
+        else if (_player.HeldBytes + _members.Sum(m => m.Upload?.Song.Length ?? 0) + offer.Length >
+                 RoomLimits.MaxHeldBytes) why = CommandError.NoRoom;
+
+        if (why is { } refused)
+        {
+            member.Refused = (offer.EntryId, refused);
+            member.Peer.Send(new Cancel(offer.Transfer));
+        }
+        else member.Upload = new Upload(offer.Transfer, offer.EntryId, new ArrivingSong(offer.Length));
+    }
+
+    private void DropUpload(Member member)
+    {
+        if (member.Upload is not { } upload) return;
+        member.Upload = null;
+        member.Peer.Send(new Cancel(upload.Transfer));
+        if (upload.Waiting is { } command) member.Peer.Send(new Result(command.Id, CommandError.SongMissing));
     }
 
     // Only what plays now and next: a member cannot collect the queue, or the library, by asking.
@@ -303,7 +376,15 @@ public sealed class RoomHostSession : IAsyncDisposable
                 break;
             case CommandKind.Add:
                 if (_player.Queue.Count >= 100_000) return CommandError.QueueFull; // a member in a loop
-                if (await _player.AddAsync(command.Track!, command.PlayNext) is not { } added)
+                ArrivingSong? sent = null;
+                if (command.EntryId is { } offered)
+                {
+                    if (member.Upload is not { } upload || upload.Id != offered)
+                        return member.Refused.Id == offered ? member.Refused.Why : CommandError.SongMissing;
+                    sent = upload.Song;
+                }
+
+                if (await _player.AddAsync(command.Track!, command.PlayNext, sent) is not { } added)
                     return CommandError.SongMissing;
                 _post(() =>
                 {

@@ -32,7 +32,11 @@ public interface IHostPlayer
     bool Jump(Guid id);
 
     /// <summary>The new entry's id, or null when the host has no such song.</summary>
-    Task<Guid?> AddAsync(RoomTrack track, bool playNext);
+    /// <param name="sent">The song itself, all of it, from a member: the host has no file of it.</param>
+    Task<Guid?> AddAsync(RoomTrack track, bool playNext, ArrivingSong? sent = null);
+
+    /// <summary>The size of the sent songs still in the queue.</summary>
+    long HeldBytes { get; }
 
     /// <summary>That entry's file; null when it has none that may be streamed.</summary>
     HostSong? Open(Guid id);

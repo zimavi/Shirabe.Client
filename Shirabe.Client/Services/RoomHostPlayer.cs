@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 using Shirabe.Client.ViewModels;
+using Shirabe.Core.Library;
 using Shirabe.Core.Playback;
 using Shirabe.Rooms;
 
@@ -14,6 +15,9 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
     private readonly SongIndex _songs;
     private readonly ConditionalWeakTable<QueueItem, object> _ids = [];
 
+    // Songs members sent, by the address they have in the queue. Kept while they are in it.
+    private readonly Dictionary<string, ArrivingSong> _sent = [];
+
     // The entry whose song is loaded. While the next one loads, the queue has moved on but the position has not.
     private QueueItem? _loaded;
 
@@ -22,6 +26,7 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
         _player = player;
         _songs = songs;
         _loaded = Marked();
+        _player.MemorySources = uri => _sent.TryGetValue(uri, out var song) ? new ArrivingSource(song) : null;
         _player.PropertyChanged += OnPlayerChanged;
         _player.TrackLoaded += OnTrackLoaded;
         _player.Seeked += OnSeeked;
@@ -70,20 +75,55 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
         return true;
     }
 
-    public async Task<Guid?> AddAsync(RoomTrack track, bool playNext)
+    public long HeldBytes
     {
-        if (await _songs.FindAsync(track) is not { } mine) return null;
+        get
+        {
+            var queued = _player.QueueItems.Select(item => item.Track.MediaUri).ToHashSet();
+            foreach (var gone in _sent.Keys.Where(uri => !queued.Contains(uri)).ToList()) _sent.Remove(gone);
+            return _sent.Values.Sum(song => song.Length);
+        }
+    }
+
+    public async Task<Guid?> AddAsync(RoomTrack track, bool playNext, ArrivingSong? sent = null)
+    {
+        TrackSummary? mine;
+        if (sent is not null)
+        {
+            mine = RoomMemberPlayer.Streamed(track);
+            _sent[mine.MediaUri] = sent;
+        }
+        else
+        {
+            // A song already sent counts as one the host has.
+            mine = await _songs.FindAsync(track) ?? _player.QueueItems.Select(item => item.Track).FirstOrDefault(t =>
+                _sent.ContainsKey(t.MediaUri) && SongMatch.Same(SongIndex.Tags(t), track));
+            if (mine is null) return null;
+        }
 
         var before = _player.QueueItems.ToHashSet();
         await (playNext ? _player.PlayNextAsync(mine) : _player.EnqueueAsync(mine));
         return _player.QueueItems.FirstOrDefault(item => !before.Contains(item)) is { } added ? Id(added) : null;
     }
 
-    // Opened for each part, so that the file is never held: its tags can still be written while it is sent.
     public HostSong? Open(Guid id)
     {
-        if (Find(id) is not { } item || !Uri.TryCreate(item.Track.MediaUri, UriKind.Absolute, out var uri) ||
-            !uri.IsFile) return null;
+        if (Find(id) is not { } item) return null;
+        if (!_sent.TryGetValue(item.Track.MediaUri, out var song)) return FileOf(item.Track.MediaUri);
+
+        return new HostSong(song.Length, (offset, buffer) =>
+        {
+            using var stream = song.OpenRead();
+            stream.Position = offset;
+            return stream.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
+        });
+    }
+
+    /// <summary>A song's file, to send; null when it is no file.</summary>
+    // Opened for each part, so that it is never held: its tags can still be written while it is sent.
+    public static HostSong? FileOf(string mediaUri)
+    {
+        if (!Uri.TryCreate(mediaUri, UriKind.Absolute, out var uri) || !uri.IsFile) return null;
 
         var file = new FileInfo(uri.LocalPath);
         if (!file.Exists) return null;
@@ -134,6 +174,10 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
 
     public void Dispose()
     {
+        // Sent songs end with the room. The one playing may finish.
+        foreach (var item in _player.QueueItems.Where(item => _sent.ContainsKey(item.Track.MediaUri)).ToList())
+            _player.RemoveFromQueue(item);
+        _ = HeldBytes; // lets go of the bytes of what left the queue
         _player.PropertyChanged -= OnPlayerChanged;
         _player.TrackLoaded -= OnTrackLoaded;
         _player.Seeked -= OnSeeked;

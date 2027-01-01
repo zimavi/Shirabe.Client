@@ -54,7 +54,8 @@ public partial class PlayerViewModel
 
     // Songs of the library only; a dropped or removed file is not one.
     private bool IsInLibrary(TrackSummary track) =>
-        track.Artist != DroppedFileArtist && !_removed.Contains(track.RecordingId);
+        track.Artist != DroppedFileArtist && !_removed.Contains(track.RecordingId) &&
+        !track.MediaUri.StartsWith(RoomScheme, StringComparison.Ordinal);
 
     private async Task<PlaybackSection?> SectionOfAsync(TrackSummary track)
     {

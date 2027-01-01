@@ -26,6 +26,15 @@ public partial class PlayerViewModel : ViewModelBase
     /// <summary>What stands in for the artist of a dropped file, whose tags are not read.</summary>
     public const string DroppedFileArtist = "Local file";
 
+    /// <summary>The address of a song a room holds in memory: no file, and not in the library.</summary>
+    internal const string RoomScheme = "room:";
+
+    /// <summary>Finds the audio behind such an address.</summary>
+    internal Func<string, IMediaSource?>? MemorySources { get; set; }
+
+    private IMediaSource SourceOf(TrackSummary track) =>
+        MemorySources?.Invoke(track.MediaUri) ?? MediaSources.FromUri(track.MediaUri);
+
     private readonly IAudioPlayer _player;
 
     /// <summary>How loud what plays is, or null from a player that cannot say.</summary>
@@ -428,7 +437,7 @@ public partial class PlayerViewModel : ViewModelBase
         {
             try
             {
-                var source = MediaSources.FromUri(track.MediaUri);
+                var source = SourceOf(track);
                 await _player.LoadAsync(source);
                 _planned = null; // releasing dropped it
                 _player.Seek(position);
@@ -619,7 +628,8 @@ public partial class PlayerViewModel : ViewModelBase
 
     private async Task<float> GainOfAsync(TrackSummary track)
     {
-        if (_settings.Normalization == NormalizationMode.Off || _replayGain is null) return 1;
+        if (_settings.Normalization == NormalizationMode.Off || _replayGain is null ||
+            track.MediaUri.StartsWith(RoomScheme, StringComparison.Ordinal)) return 1;
 
         var values = await _replayGain.ReadAsync(track.MediaUri);
         return values?.Factor(_settings.Normalization) ?? 1;
@@ -813,7 +823,7 @@ public partial class PlayerViewModel : ViewModelBase
             var gain = await GainOfAsync(next.Track);
             if (_planned != plan || CurrentTrack is not { } current) return; // overtaken
 
-            var source = MediaSources.FromUri(next.Track.MediaUri);
+            var source = SourceOf(next.Track);
             _preloaded.Add(source, next);
             var seconds = FollowsOnAlbum(current, next.Track) ? 0 : _settings.CrossfadeSeconds;
             await _preloader.SetNextAsync(source, TimeSpan.FromSeconds(seconds), gain);
@@ -914,7 +924,7 @@ public partial class PlayerViewModel : ViewModelBase
             // Before loading: a player that changes the gain after it has started decoding ramps to it from the
             // previous song's, so the start of the song would be at the wrong level for a moment.
             _player.Gain = gain;
-            source = from ?? MediaSources.FromUri(track.MediaUri);
+            source = from ?? SourceOf(track);
             await _player.LoadAsync(source);
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)

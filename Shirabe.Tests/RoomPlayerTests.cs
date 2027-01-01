@@ -22,6 +22,7 @@ public sealed class RoomPlayerTests : IAsyncDisposable
     private readonly PlayerViewModel _member;
     private readonly List<string> _told = [];
     private RoomHostSession? _room;
+    private RoomHostPlayer? _hostPlayer;
     private RoomMemberSession? _session;
 
     // The host has One, Two and Three; the member One, Two and a song of their own, under another folder.
@@ -63,7 +64,8 @@ public sealed class RoomPlayerTests : IAsyncDisposable
 
     private async Task OpenAndJoin(RoomPermission level, bool streaming = false)
     {
-        _room = new RoomHostSession(new RoomHostPlayer(_host, Index(_hostSongs)),
+        _hostPlayer = new RoomHostPlayer(_host, Index(_hostSongs));
+        _room = new RoomHostSession(_hostPlayer,
             new FriendList(Path.Combine(_folder, "host")), new RoomProfile("Host", null),
             new RoomSettings(5, streaming, level, 0), Post);
         _room.Start();
@@ -169,6 +171,36 @@ public sealed class RoomPlayerTests : IAsyncDisposable
         await played.CopyToAsync(heard, Cancel);
         Assert.Equal(file, heard.ToArray());
         File.Delete(path); // not held open by the room
+    }
+
+    [Fact]
+    public async Task ASongTheHostLacks_IsSentToIt_PlaysThere_AndLeavesWithTheRoom()
+    {
+        var path = Path.Combine(_folder, "Mine.flac");
+        var file = RandomNumberGenerator.GetBytes(300_000);
+        await File.WriteAllBytesAsync(path, file, Cancel);
+        _memberSongs[2] = _memberSongs[2] with { MediaUri = new Uri(path).AbsoluteUri };
+        await _host.PlayTracksAsync([_hostSongs[0]], 0);
+        await OpenAndJoin(RoomPermission.Control, streaming: true);
+        await Until(() => _member.Title == "One" && _member.CanControlPlayback);
+
+        Task play = null!;
+        Post(() => play = _member.PlayAsync(_memberSongs[2])); // Play, with control: at once
+        await play.WaitAsync(TimeSpan.FromSeconds(10), Cancel);
+
+        await Until(() => _host is { Title: "Mine", IsPlaying: true });
+        await using var played = await _hostEngine.Loaded!.OpenReadAsync(Cancel);
+        var heard = new MemoryStream();
+        await played.CopyToAsync(heard, Cancel);
+        Assert.Equal(file, heard.ToArray());
+        Assert.False(_host.CanAddToPlaylist); // it is in no library
+        Assert.Contains(_told, text => text.Contains("Mine"));
+
+        Post(() => _host.PreviousCommand.Execute(null));
+        await Until(() => _host.Title == "One");
+        Assert.Equal(2, _host.QueueItems.Count);
+        Post(() => _hostPlayer!.Dispose());
+        Assert.Single(_host.QueueItems);
     }
 
     [Fact]

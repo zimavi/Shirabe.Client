@@ -44,6 +44,9 @@ public enum CommandError
     NoSuchEntry,
     QueueFull,
     SongMissing,
+
+    /// <summary>The host holds as much sent music as it will.</summary>
+    NoRoom,
 }
 
 public static class RoomLimits
@@ -58,6 +61,9 @@ public static class RoomLimits
 
     /// <summary>The largest file that is streamed.</summary>
     public const long MaxSongBytes = 500 * 1024 * 1024;
+
+    /// <summary>All the songs members have sent that the host holds at once.</summary>
+    public const long MaxHeldBytes = 1024 * 1024 * 1024;
 }
 
 /// <summary>The host is member 0.</summary>
