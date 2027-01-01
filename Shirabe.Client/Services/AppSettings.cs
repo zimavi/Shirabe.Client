@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Shirabe.Client.Christmas;
 using Shirabe.Client.Immersive;
 using Shirabe.Core.Playback;
+using Shirabe.Rooms;
 
 namespace Shirabe.Client.Services;
 
@@ -59,6 +60,31 @@ public partial class AppSettings : ObservableObject
     /// <summary>Keep the screen from dimming or sleeping while immersive mode is open and a song plays.</summary>
     [ObservableProperty]
     public partial bool KeepScreenAwake { get; set; } = true;
+
+    /// <summary>What friends in a room see as this user's name; empty until they choose one.</summary>
+    public string RoomNickname
+    {
+        get;
+        set => SetProperty(ref field, value ?? "");
+    } = "";
+
+    /// <summary>The UDP port a room is hosted on; 0 picks a free one each time.</summary>
+    public int RoomPort
+    {
+        get;
+        set => SetProperty(ref field, Math.Clamp(value, 0, ushort.MaxValue));
+    }
+
+    /// <summary>How many may be in a room this user hosts, themselves counted.</summary>
+    public int RoomSize
+    {
+        get;
+        set => SetProperty(ref field, Math.Clamp(value, 2, RoomLimits.MaxMembers));
+    } = RoomLimits.DefaultMembers;
+
+    /// <summary>What members of this user's rooms may do, unless set apart.</summary>
+    [ObservableProperty]
+    public partial RoomPermission RoomPermission { get; set; } = RoomPermission.Listen;
 
     /// <summary>Show the song that is playing on the user's Discord profile.</summary>
     [ObservableProperty]

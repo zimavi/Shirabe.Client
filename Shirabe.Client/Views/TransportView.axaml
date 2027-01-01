@@ -9,7 +9,8 @@
              x:Class="Shirabe.Client.Views.TransportView"
              x:DataType="vm:PlayerViewModel">
     <!-- Shuffle, previous, play, next, repeat. Used by the player bar and immersive mode. -->
-    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Background="Transparent"
+                ToolTip.Tip="{Binding RoomLockTip}">
         <Button Classes="icon" Classes.active="{Binding IsShuffleOn}"
                 Command="{Binding ToggleShuffleCommand}"
                 ToolTip.Tip="{loc:Hint Shuffle}" AutomationProperties.Name="{loc:T Player_Shuffle}">

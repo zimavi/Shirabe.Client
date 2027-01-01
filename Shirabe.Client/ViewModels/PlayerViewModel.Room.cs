@@ -41,6 +41,11 @@ public partial class PlayerViewModel
     /// <summary>Play, pause, seek and skip reach what plays, not only this user's own sound.</summary>
     public bool CanControlPlayback => _room?.CanControl ?? true;
 
+    /// <summary>Why some controls are greyed out in someone else's room; null outside one.</summary>
+    public string? RoomLockTip => _room is null
+        ? null
+        : Loc.Get(_room.CanControl ? "Room_HostSets" : "Room_NoControl");
+
     /// <summary>The loaded song went on by itself to what the room said follows.</summary>
     public event Action? RoomAdvanced;
 
@@ -90,6 +95,7 @@ public partial class PlayerViewModel
     {
         OnPropertyChanged(nameof(IsRoomMember));
         OnPropertyChanged(nameof(CanControlPlayback));
+        OnPropertyChanged(nameof(RoomLockTip));
         TogglePlayPauseCommand.NotifyCanExecuteChanged();
         NextCommand.NotifyCanExecuteChanged();
         PreviousCommand.NotifyCanExecuteChanged();

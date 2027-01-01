@@ -23,7 +23,6 @@ using Shirabe.Core.Metadata;
 using Shirabe.Core.Playback;
 using Shirabe.Library;
 using Shirabe.PluginHost;
-using Shirabe.Rooms;
 
 namespace Shirabe.Client;
 
@@ -130,7 +129,33 @@ public partial class App : Application
                 });
             }
 
-            SetUpTray(desktop, window, mainViewModel.Player, settings, mainViewModel.ShowFromMenu, compact);
+            var room = mainViewModel.Room;
+            SetUpTray(desktop, window, mainViewModel.Player, settings, mainViewModel.ShowFromMenu, compact,
+                () => Quit(desktop, room));
+            if (room is not null)
+            {
+                // A question needs its window, also out of the tray.
+                room.Asked += _ => ShowWindow(window);
+                DispatcherTimer.Run(() =>
+                {
+                    room.Tick();
+                    return true;
+                }, TimeSpan.FromSeconds(1));
+                // After the tray's own handler: a close that only hides the window ends no room.
+                window.Closing += (_, e) =>
+                {
+                    if (e.Cancel || e.CloseReason != WindowCloseReason.WindowClosing || !room.HasFriends) return;
+                    e.Cancel = true;
+                    Quit(desktop, room);
+                };
+                desktop.ShutdownRequested += (_, e) =>
+                {
+                    if (!room.HasFriends) return;
+                    e.Cancel = true;
+                    Quit(desktop, room);
+                };
+            }
+
             var releases = Changelog.Embedded();
             if (releases.Count > 0
                 && mainViewModel.Settings.Pages.OfType<AboutViewModel>().FirstOrDefault() is { } about)
@@ -150,7 +175,7 @@ public partial class App : Application
                     Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "shirabe",
                     () => ShowWindow(window),
                     // Posted, so that the reply leaves before the app does.
-                    () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
+                    () => Dispatcher.UIThread.Post(() => Quit(desktop, mainViewModel.Room)),
                     action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background)).StartAsync();
 
             if (mainViewModel.Player is { } controlled)
@@ -242,6 +267,7 @@ public partial class App : Application
             desktop.Exit += (_, _) =>
             {
                 session.Flush(); // before the player goes away: it reads the position
+                room?.Shutdown();
                 gcLog?.Dispose();
                 gcMode?.Dispose();
                 presence?.Dispose();
@@ -257,8 +283,9 @@ public partial class App : Application
                 // A link comes from outside: nothing else that arrives with one is acted on.
                 if (args.FirstOrDefault(arg => arg.StartsWith("shirabe:", StringComparison.OrdinalIgnoreCase)) is { } text)
                 {
-                    // shortcut: nothing joins yet; the room page (step 3) takes the link from here
-                    Trace.WriteLine(InviteLink.TryParse(text, out _) ? "An invite link arrived." : "Not an invite link.");
+                    if (room is null) return;
+                    mainViewModel.ShowRoomCommand.Execute(null);
+                    room.OpenInvite(text);
                     return;
                 }
 
@@ -308,7 +335,7 @@ public partial class App : Application
     /// window back the same way.
     /// </summary>
     private void SetUpTray(IClassicDesktopStyleApplicationLifetime desktop, Window window, PlayerViewModel? player,
-        AppSettings settings, Action<bool> showSettings, CompactWindows? compact)
+        AppSettings settings, Action<bool> showSettings, CompactWindows? compact, Action quit)
     {
         if (TrayIcon.GetIcons(this)?.FirstOrDefault() is not { } tray) return;
 
@@ -372,7 +399,7 @@ public partial class App : Application
             menu.Add(new NativeMenuItemSeparator());
         }
 
-        AddItem("Tray_Quit", () => desktop.Shutdown());
+        AddItem("Tray_Quit", quit);
         tray.Clicked += (_, _) => Open();
 
         if (OperatingSystem.IsMacOS() && NativeMenu.GetMenu(this) is { } appMenu)
@@ -405,6 +432,13 @@ public partial class App : Application
             e.Cancel = true;
             HideWindow(window);
         };
+    }
+
+    // Ends the app, after asking when friends are in a room this user hosts.
+    private static void Quit(IClassicDesktopStyleApplicationLifetime desktop, RoomViewModel? room)
+    {
+        if (room is null) desktop.Shutdown();
+        else room.AskToQuit(() => desktop.Shutdown());
     }
 
     // A hide that waits for macOS to leave full screen; showing the window again calls it off.
@@ -500,6 +534,10 @@ public partial class App : Application
             StartRecording(new PlayRecorder(playerViewModel, appSettings, library));
             settings.General.History = library;
             settings.General.Scanner = library;
+            shell.Room = new RoomViewModel(playerViewModel, appSettings, new SongIndex(() => library.GetTracksAsync()),
+                Path.Combine(Path.GetDirectoryName(Path.GetFullPath(libraryPath))!, "rooms"),
+                ISecretStore.ForThisPlatform(), new FilePicker(GetMainWindow),
+                action => Dispatcher.UIThread.Post(action));
             return shell;
         }
         catch (Exception ex)
