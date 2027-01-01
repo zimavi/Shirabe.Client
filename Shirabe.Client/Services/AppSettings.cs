@@ -82,6 +82,19 @@ public partial class AppSettings : ObservableObject
         set => SetProperty(ref field, Math.Clamp(value, 2, RoomLimits.MaxMembers));
     } = RoomLimits.DefaultMembers;
 
+    /// <summary>
+    /// Rooms may ask outside services how to be reached: they learn this computer's address.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool RoomUseInternet { get; set; } = true;
+
+    /// <summary>STUN servers to use instead of the built-in ones, as <c>name:port</c>; empty for the built-in.</summary>
+    public string RoomStunServers
+    {
+        get;
+        set => SetProperty(ref field, value ?? "");
+    } = "";
+
     /// <summary>What members of this user's rooms may do, unless set apart.</summary>
     [ObservableProperty]
     public partial RoomPermission RoomPermission { get; set; } = RoomPermission.Listen;

@@ -95,6 +95,10 @@ public sealed class RoomHostSession : IAsyncDisposable
         Publish();
     }
 
+    /// <inheritdoc cref="RoomServer.FindPublicAddressAsync"/>
+    public Task<IPEndPoint?> FindPublicAddressAsync(IReadOnlyList<string> stunServers) =>
+        _server.FindPublicAddressAsync(stunServers);
+
     public InviteLink Invite(IReadOnlyList<IPEndPoint> addresses) => new(_keys.Secret, _keys.Hash, addresses);
 
     public void Accept(PendingJoin pending)

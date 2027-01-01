@@ -54,6 +54,14 @@ public static class RoomAddresses
             .ToList();
     }
 
+    /// <summary>
+    /// The same list with the address the internet sees in front: it is the one a friend elsewhere needs.
+    /// </summary>
+    public static IReadOnlyList<IPEndPoint> WithPublic(IPEndPoint? seen, IReadOnlyList<IPEndPoint> picked) =>
+        seen is null
+            ? picked
+            : picked.Where(p => !p.Address.Equals(seen.Address)).Prepend(seen).Take(InviteLink.MaxAddresses).ToList();
+
     private static bool Usable(IPAddress a) =>
         !IPAddress.IsLoopback(a) && (a.AddressFamily == AddressFamily.InterNetwork
             ? a.GetAddressBytes() is not [169, 254, ..] and not [0, ..] and not [>= 224, ..]

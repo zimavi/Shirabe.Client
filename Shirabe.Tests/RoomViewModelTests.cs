@@ -14,7 +14,7 @@ public sealed class RoomViewModelTests : IAsyncDisposable
     private readonly string _folder = Directory.CreateTempSubdirectory("shirabe-roompage-").FullName;
     private readonly List<ConfirmViewModel> _hostAsked = [];
     private readonly List<ConfirmViewModel> _friendAsked = [];
-    private readonly AppSettings _hostSettings = new() { RoomNickname = "Host" };
+    private readonly AppSettings _hostSettings = new() { RoomNickname = "Host", RoomUseInternet = false };
     private readonly AppSettings _friendSettings = new() { RoomNickname = "Yuki" };
     private readonly RoomViewModel _host;
     private readonly RoomViewModel _friend;

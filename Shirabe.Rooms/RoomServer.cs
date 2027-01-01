@@ -1,3 +1,5 @@
+using System.Net;
+
 using LiteNetLib;
 
 namespace Shirabe.Rooms;
@@ -74,7 +76,27 @@ public sealed class RoomServer(RoomKeys room) : IAsyncDisposable
     /// <summary>A connection that had reached <see cref="Joining"/> is gone.</summary>
     public event Action<RoomPeer>? Left;
 
-    public int Port => _link.Manager.LocalPort;
+    public int Port => _link.Port;
+
+    // A router forgets an opening that stays silent.
+    private static readonly TimeSpan KeepOpenEvery = TimeSpan.FromSeconds(20);
+
+    /// <summary>
+    /// This room's address as the internet sees it, by the first STUN server to answer; null when none does. The
+    /// router is then kept open for it until the room closes. Call after <see cref="Start"/>.
+    /// </summary>
+    public async Task<IPEndPoint?> FindPublicAddressAsync(IReadOnlyList<string> stunServers)
+    {
+        var (server, seen) = await Stun.FindAsync(_link.Mux, stunServers).ConfigureAwait(false);
+        if (server is not null) KeepOpen(server);
+        return seen;
+    }
+
+    private void KeepOpen(IPEndPoint server) => _link.After(KeepOpenEvery, () =>
+    {
+        _ = _link.Mux.StunAsync(server, TimeSpan.FromSeconds(2));
+        KeepOpen(server);
+    });
 
     /// <param name="port">0 for a random one.</param>
     /// <exception cref="IOException">The port is taken.</exception>
@@ -102,7 +124,7 @@ public sealed class RoomServer(RoomKeys room) : IAsyncDisposable
         {
             if (peer.Tag is RoomPeer { Request: not null } member) Left?.Invoke(member);
         };
-        _link.Start(port);
+        _link.Start(port, takeStrangers: true);
     }
 
     private void Handle(RoomPeer member, byte[] frame)

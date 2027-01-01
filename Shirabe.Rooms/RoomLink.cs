@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 
 using LiteNetLib;
 
@@ -17,12 +18,13 @@ internal sealed class RoomLink : IDisposable
     private readonly CancellationTokenSource _stop = new();
     private readonly List<(long At, Action Run)> _later = [];
     private Task _loop = Task.CompletedTask;
+    private UdpMux? _mux;
 
     public RoomLink()
     {
         Manager = new NetManager(Events)
         {
-            IPv6Enabled = true,
+            IPv6Enabled = false, // it only ever talks to the mux, on loopback
             DisconnectTimeout = 10_000,
             // A frame is at most MaxFrameBytes; this allows it at the smallest packet size, and no more.
             MaxFragmentsCount = 6000,
@@ -33,9 +35,23 @@ internal sealed class RoomLink : IDisposable
 
     public NetManager Manager { get; }
 
-    public void Start(int port)
+    /// <summary>The socket others reach; only after <see cref="Start"/>.</summary>
+    public UdpMux Mux => _mux!;
+
+    public int Port => _mux?.Port ?? 0;
+
+    /// <exception cref="IOException">The port is taken.</exception>
+    public void Start(int port, bool takeStrangers)
     {
-        if (!Manager.Start(port)) throw new IOException($"UDP port {port} could not be opened.");
+        var mux = new UdpMux(port, takeStrangers);
+        if (!Manager.Start(IPAddress.Loopback, IPAddress.IPv6Loopback, 0))
+        {
+            mux.Dispose();
+            throw new IOException("The room's transport could not be started.");
+        }
+
+        mux.Start(Manager.LocalPort);
+        _mux = mux;
         _loop = Task.Run(RunAsync);
     }
 
@@ -77,6 +93,7 @@ internal sealed class RoomLink : IDisposable
         _stop.Cancel();
         _loop.Wait(TimeSpan.FromSeconds(1));
         Manager.Stop();
+        _mux?.Dispose();
     }
 
     /// <summary>Lets goodbyes out, then stops.</summary>

@@ -89,8 +89,10 @@ public sealed class RoomClient : IAsyncDisposable
             if (tries.Remove(peer, out var attempt)) attempt.Dispose();
         };
 
-        _link.Start(0);
-        foreach (var address in invite.Addresses) _link.Manager.Connect(address, RoomLink.Key);
+        _link.Start(0, takeStrangers: false);
+        foreach (var address in invite.Addresses)
+            if (_link.Mux.LocalFor(address) is { } local)
+                _link.Manager.Connect(local, RoomLink.Key);
     }
 
     public void Send(RoomMessage message)

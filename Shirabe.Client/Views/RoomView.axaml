@@ -49,6 +49,17 @@
                                    ShowButtonSpinner="False" Width="120"
                                    AutomationProperties.Name="{loc:T Room_Port}" />
                 </views:SettingRow>
+                <views:SettingRow Title="{loc:T Room_Internet}" Description="{loc:T Room_InternetDescription}">
+                    <ToggleSwitch IsChecked="{Binding UseInternet}"
+                                  AutomationProperties.Name="{loc:T Room_Internet}" />
+                </views:SettingRow>
+                <views:SettingRow Title="{loc:T Room_Stun}" Description="{loc:T Room_StunDescription}"
+                                  IsVisible="{Binding UseInternet}">
+                    <TextBox Text="{Binding StunServers, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True"
+                             MaxLength="1000" Width="260" MinHeight="58"
+                             PlaceholderText="{Binding BuiltInStunServers}"
+                             AutomationProperties.Name="{loc:T Room_Stun}" />
+                </views:SettingRow>
                 <Button Classes="accent" Content="{loc:T Room_Open}" Command="{Binding OpenRoomCommand}"
                         HorizontalAlignment="Left" Margin="0,4,0,0" />
 

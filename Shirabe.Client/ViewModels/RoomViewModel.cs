@@ -132,6 +132,20 @@ public sealed partial class RoomViewModel : ViewModelBase
         set => _settings.RoomPort = (int)Math.Clamp(value ?? 0, 0, ushort.MaxValue);
     }
 
+    public bool UseInternet
+    {
+        get => _settings.RoomUseInternet;
+        set => _settings.RoomUseInternet = value;
+    }
+
+    public string StunServers
+    {
+        get => _settings.RoomStunServers;
+        set => _settings.RoomStunServers = value.Trim();
+    }
+
+    public string BuiltInStunServers { get; } = string.Join('\n', Stun.BuiltIn);
+
     public IReadOnlyList<int> Sizes { get; } = Enumerable.Range(2, RoomLimits.MaxMembers - 1).ToList();
 
     public int Size
@@ -193,9 +207,13 @@ public sealed partial class RoomViewModel : ViewModelBase
 
         (_host, _hostPlayer) = (host, hostPlayer);
         host.Changed += OnHostChanged;
-        Invite = host.Invite(RoomAddresses.Pick(RoomAddresses.Local(), host.Port)).ToString();
         Stage = RoomStage.Host;
         Refresh();
+
+        var seen = UseInternet ? await host.FindPublicAddressAsync(Stun.Servers(StunServers)) : null;
+        if (_host != host) return; // closed meanwhile
+        var picked = RoomAddresses.Pick(RoomAddresses.Local(), host.Port);
+        Invite = host.Invite(RoomAddresses.WithPublic(seen, picked)).ToString();
     }
 
     [RelayCommand]
@@ -444,6 +462,7 @@ public sealed partial class RoomViewModel : ViewModelBase
         {
             case nameof(AppSettings.RoomNickname): OnPropertyChanged(nameof(Nickname)); break;
             case nameof(AppSettings.RoomPort): OnPropertyChanged(nameof(Port)); break;
+            case nameof(AppSettings.RoomUseInternet): OnPropertyChanged(nameof(UseInternet)); break;
             case nameof(AppSettings.RoomSize) or nameof(AppSettings.RoomPermission)
                 or nameof(AppSettings.CrossfadeSeconds):
                 OnPropertyChanged(nameof(Size));

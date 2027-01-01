@@ -1961,4 +1961,16 @@ May your year be filled with great music and even greater memories.</value>
   <data name="Room_SpeedFollows" xml:space="preserve">
     <value>Speed follows the host</value>
   </data>
+  <data name="Room_Internet" xml:space="preserve">
+    <value>Find friends over the internet</value>
+  </data>
+  <data name="Room_InternetDescription" xml:space="preserve">
+    <value>Asks outside servers how you can be reached, so they learn your network address. Off: only your home network, VPNs and public addresses.</value>
+  </data>
+  <data name="Room_Stun" xml:space="preserve">
+    <value>STUN servers</value>
+  </data>
+  <data name="Room_StunDescription" xml:space="preserve">
+    <value>One name:port on each line. Empty uses the ones shown.</value>
+  </data>
 </root>
