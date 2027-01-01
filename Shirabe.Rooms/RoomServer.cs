@@ -10,6 +10,7 @@ public sealed class RoomPeer
     private readonly RoomLink _link;
     private readonly NetPeer _peer;
     private readonly Lock _sending = new(); // frames must leave in the order they were sealed
+    private readonly SongSender _songs = new();
 
     internal RoomPeer(RoomLink link, NetPeer peer)
     {
@@ -36,6 +37,17 @@ public sealed class RoomPeer
     {
         if (Handshake is not { } handshake || Closing) return;
         lock (_sending) _peer.Send(handshake.Channel.Seal(message), DeliveryMethod.ReliableOrdered);
+    }
+
+    /// <summary>Sends a song's parts after an <see cref="Offer"/> of it, as fast as the connection takes them.</summary>
+    /// <param name="read">Fills the buffer from that place in the song; how much it filled. Called on a network thread.</param>
+    public void SendSong(int transfer, long length, Func<long, byte[], int> read) => _songs.Add(transfer, length, read);
+
+    public void StopSong(int transfer) => _songs.Cancel(transfer);
+
+    internal void Feed()
+    {
+        if (!Closing) RoomLink.Feed(_peer, _songs, Send);
     }
 
     /// <summary>Says why (<see cref="Refused"/>, <see cref="Kick"/>, <see cref="Closed"/>) and disconnects.</summary>
@@ -132,6 +144,14 @@ public sealed class RoomServer(RoomKeys room) : IAsyncDisposable
         _link.Events.PeerDisconnectedEvent += (peer, _) =>
         {
             if (peer.Tag is RoomPeer { Request: not null } member) Left?.Invoke(member);
+        };
+        var connected = new List<LiteNetPeer>();
+        _link.Turned += () =>
+        {
+            _link.Manager.GetConnectedPeers(connected);
+            foreach (var peer in connected)
+                if (peer.Tag is RoomPeer { Admitted: true } member)
+                    member.Feed();
         };
         _link.Start(port, takeStrangers: true);
     }

@@ -17,6 +17,7 @@ public sealed class RoomClient : IAsyncDisposable
     private readonly Channel<RoomMessage> _messages = Channel.CreateUnbounded<RoomMessage>();
     private readonly TaskCompletionSource _connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Lock _sending = new(); // frames must leave in the order they were sealed
+    private readonly SongSender _songs = new();
     private NetPeer? _host;
     private SecureChannel? _channel;
 
@@ -121,6 +122,10 @@ public sealed class RoomClient : IAsyncDisposable
 
         // Dialling must go on while the host learns of this member and opens its router: half a minute, not 5 seconds.
         _link.Manager.MaxConnectAttempts = 60;
+        _link.Turned += () =>
+        {
+            if (_host is { } host) RoomLink.Feed(host, _songs, Send);
+        };
         _link.Start(0, takeStrangers: false);
         foreach (var address in invite.Addresses) Dial(address);
     }
@@ -130,6 +135,11 @@ public sealed class RoomClient : IAsyncDisposable
         if (_host is null || _channel is null) return;
         lock (_sending) _host.Send(_channel.Seal(message), DeliveryMethod.ReliableOrdered);
     }
+
+    /// <inheritdoc cref="RoomPeer.SendSong"/>
+    public void SendSong(int transfer, long length, Func<long, byte[], int> read) => _songs.Add(transfer, length, read);
+
+    public void StopSong(int transfer) => _songs.Cancel(transfer);
 
     public async ValueTask DisposeAsync()
     {

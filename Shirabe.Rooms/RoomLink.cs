@@ -18,6 +18,8 @@ internal sealed class RoomLink : IDisposable
     private readonly CancellationTokenSource _stop = new();
     private readonly List<(long At, Action Run)> _later = [];
     private Task _loop = Task.CompletedTask;
+    // Parts of a song waiting in a connection's queue; few, so that what else is said does not wait behind them.
+    private const int QueuedParts = 48;
     private UdpMux? _mux;
 
     public RoomLink()
@@ -60,6 +62,16 @@ internal sealed class RoomLink : IDisposable
         lock (_later) _later.Add((Environment.TickCount64 + (long)delay.TotalMilliseconds, run));
     }
 
+    /// <summary>Run on every turn of the loop: feeds the songs being sent.</summary>
+    public event Action? Turned;
+
+    public static void Feed(NetPeer peer, SongSender songs, Action<RoomMessage> send)
+    {
+        while (peer.ConnectionState == ConnectionState.Connected &&
+               peer.GetPacketsCountInReliableQueue(0, true) < QueuedParts && songs.Next() is { } part)
+            send(part);
+    }
+
     public void CloseSoon(NetPeer peer) => After(Linger, () => peer.Disconnect());
 
     private async Task RunAsync()
@@ -77,6 +89,7 @@ internal sealed class RoomLink : IDisposable
                 }
 
                 foreach (var (_, run) in due) run();
+                Turned?.Invoke();
             }
             catch (Exception e) // one bad handler must not silence the room
             {

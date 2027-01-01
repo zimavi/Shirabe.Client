@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -54,6 +55,9 @@ public static class RoomLimits
     public const int MaxPictureBytes = 256 * 1024;
     public const int MaxQueue = 500;
     public const int MaxFrameBytes = 2 * 1024 * 1024;
+
+    /// <summary>The largest file that is streamed.</summary>
+    public const long MaxSongBytes = 500 * 1024 * 1024;
 }
 
 /// <summary>The host is member 0.</summary>
@@ -84,6 +88,8 @@ public sealed record QueueEntry(Guid Id, RoomTrack Track, int AddedBy);
 [JsonDerivedType(typeof(Leave), "leave")]
 [JsonDerivedType(typeof(Kick), "kick")]
 [JsonDerivedType(typeof(Closed), "closed")]
+[JsonDerivedType(typeof(Offer), "offer")]
+[JsonDerivedType(typeof(Cancel), "cancel")]
 public abstract record RoomMessage
 {
     private static readonly JsonSerializerOptions Options = new()
@@ -92,22 +98,44 @@ public abstract record RoomMessage
         RespectRequiredConstructorParameters = true,
     };
 
-    public byte[] ToBytes() => JsonSerializer.SerializeToUtf8Bytes(this, Options);
+    // A part of a song travels as it is: written as text it would take a third more of the sender's line.
+    private const byte BinaryChunk = 1; // JSON starts with '{'
+    private const int ChunkHead = 1 + 4 + 8;
+
+    public byte[] ToBytes()
+    {
+        if (this is not Chunk chunk) return JsonSerializer.SerializeToUtf8Bytes(this, Options);
+
+        var bytes = new byte[ChunkHead + chunk.Data.Length];
+        bytes[0] = BinaryChunk;
+        BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(1), chunk.Transfer);
+        BinaryPrimitives.WriteInt64BigEndian(bytes.AsSpan(5), chunk.Offset);
+        chunk.Data.CopyTo(bytes.AsSpan(ChunkHead));
+        return bytes;
+    }
 
     /// <exception cref="RoomProtocolException">Not a message, or one outside the limits.</exception>
     public static RoomMessage Parse(ReadOnlySpan<byte> bytes)
     {
         RoomMessage? message;
-        try
+        if (bytes is [BinaryChunk, ..])
         {
-            message = bytes.Length > RoomLimits.MaxFrameBytes
+            message = bytes.Length < ChunkHead || bytes.Length > ChunkHead + SongOrder.Chunk
                 ? null
-                : JsonSerializer.Deserialize<RoomMessage>(bytes, Options);
+                : new Chunk(BinaryPrimitives.ReadInt32BigEndian(bytes[1..]),
+                    BinaryPrimitives.ReadInt64BigEndian(bytes[5..]), bytes[ChunkHead..].ToArray());
         }
-        catch (Exception e) when (e is JsonException or NotSupportedException) // the latter: no "t" in it
-        {
-            throw new RoomProtocolException("Not a room message.", e);
-        }
+        else
+            try
+            {
+                message = bytes.Length > RoomLimits.MaxFrameBytes
+                    ? null
+                    : JsonSerializer.Deserialize<RoomMessage>(bytes, Options);
+            }
+            catch (Exception e) when (e is JsonException or NotSupportedException) // the latter: no "t" in it
+            {
+                throw new RoomProtocolException("Not a room message.", e);
+            }
 
         return message is not null && message.IsValid()
             ? message
@@ -227,3 +255,18 @@ public sealed record Leave : RoomMessage;
 public sealed record Kick : RoomMessage;
 
 public sealed record Closed : RoomMessage;
+
+/// <summary>A song follows in <see cref="Chunk"/>s: the queue entry's, or with a command's song, the command's.</summary>
+public sealed record Offer(int Transfer, Guid EntryId, long Length) : RoomMessage
+{
+    private protected override bool IsValid() => Length is > 0 and <= RoomLimits.MaxSongBytes;
+}
+
+/// <summary>A part of an offered song. Never JSON: see <see cref="RoomMessage.ToBytes"/>.</summary>
+public sealed record Chunk(int Transfer, long Offset, byte[] Data) : RoomMessage
+{
+    private protected override bool IsValid() => Offset >= 0 && Data.Length > 0;
+}
+
+/// <summary>The sender stops, or asks the sender to stop.</summary>
+public sealed record Cancel(int Transfer) : RoomMessage;
