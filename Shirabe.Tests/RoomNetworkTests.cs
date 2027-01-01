@@ -153,6 +153,11 @@ public class RoomNetworkTests
             .Append(new("Hamachi", IPAddress.Parse("25.6.1.1"), false));
         Assert.Equal(["[2001:db8::2]:7", "26.60.1.1:7", "25.6.1.1:7"],
             RoomAddresses.Pick(withPublic, 7).Select(e => e.ToString()));
+
+        // A virtual-sounding adapter with a way out is the real network, as inside an Azure machine.
+        Assert.Equal(["10.1.0.4:7"], RoomAddresses.Pick(
+            [new("Ethernet Microsoft Hyper-V Network Adapter", IPAddress.Parse("10.1.0.4"), true)], 7)
+            .Select(e => e.ToString()));
     }
 
     [Fact]

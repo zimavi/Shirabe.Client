@@ -10,7 +10,8 @@ public sealed record AdapterAddress(string Adapter, IPAddress Address, bool HasG
 /// <summary>Which of this computer's addresses go into an invite link, which holds only a few.</summary>
 public static class RoomAddresses
 {
-    // Adapters that only reach this computer's own virtual machines and containers.
+    // Adapters that only reach this computer's own virtual machines and containers, unless they have a gateway:
+    // inside a Hyper-V or Azure machine, or behind a Hyper-V external switch, that one is the real network.
     private static readonly string[] Virtual =
         ["vethernet", "virtualbox", "vmware", "hyper-v", "wsl", "docker", "veth", "virbr", "br-"];
 
@@ -43,7 +44,7 @@ public static class RoomAddresses
         int max = InviteLink.MaxAddresses)
     {
         var ranked = addresses
-            .Where(a => Usable(a.Address) && !Named(a.Adapter, Virtual))
+            .Where(a => Usable(a.Address) && (a.HasGateway || !Named(a.Adapter, Virtual)))
             .Select(a => (a.Address, a.HasGateway, Kind: IsVpn(a) ? 1 : IsHome(a.Address) ? 2 : 0))
             .OrderBy(a => a.Kind)
             .ThenBy(a => a.Kind == 2 && !a.HasGateway)
