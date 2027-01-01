@@ -33,6 +33,8 @@ public sealed class RoomMemberSession : IAsyncDisposable
     // would otherwise hold up the part it waits for.
     private readonly ConcurrentDictionary<int, ArrivingSong> _arriving = new();
     private readonly Queue<(long RoundTrip, long Offset)> _clocks = new();
+    private readonly Dictionary<Guid, SongDetails> _details = []; // of songs asked about
+    private bool _hostTakesDetails;
     private long _offset; // host's clock minus ours
     private long _pinged = long.MinValue / 2;
     private int _nextId;
@@ -100,6 +102,9 @@ public sealed class RoomMemberSession : IAsyncDisposable
     public bool IsArriving =>
         IsMissing && _loaded is { } id && _streams.GetValueOrDefault(id) is { Failed: false } stream &&
         (stream.Song is not null || stream.AskedCompressed); // the host takes a moment to make that copy
+
+    /// <summary>The host's tags and metadata of the current song; null for one this member has.</summary>
+    public SongDetails? Details => _loaded is { } id ? _details.GetValueOrDefault(id) : null;
 
     /// <summary>What this member asks for and sends; a change is heard from the next song.</summary>
     public RoomQuality Quality { get; set; }
@@ -171,7 +176,7 @@ public sealed class RoomMemberSession : IAsyncDisposable
     /// </summary>
     /// <param name="compress">Makes the smaller copy; null from it when there is none.</param>
     public async Task<CommandError?> UploadAsync(RoomTrack track, bool playNext, HostSong file,
-        Func<Task<HostSong?>>? compress = null)
+        Func<Task<HostSong?>>? compress = null, SongDetails? details = null)
     {
         await _sending.WaitAsync(); // not ConfigureAwait(false): what follows belongs where the rest happens
         try
@@ -199,6 +204,7 @@ public sealed class RoomMemberSession : IAsyncDisposable
                 _uploading = upload;
                 var id = Guid.NewGuid();
                 _client.Send(new Offer(upload.Transfer, id, song.Length, song.Compressed));
+                if (details is not null && _hostTakesDetails) _client.Send(new Details(id, details));
                 _client.SendSong(upload.Transfer, song.Length, (offset, buffer) =>
                 {
                     var read = song.Read(offset, buffer);
@@ -315,6 +321,7 @@ public sealed class RoomMemberSession : IAsyncDisposable
                 var first = Me == 0;
                 var streamed = Settings?.Streaming ?? false;
                 (Me, Members, Settings) = (welcome.You, welcome.Everyone, welcome.Settings);
+                _hostTakesDetails = welcome.TakesDetails;
                 if (!Settings.Streaming)
                     foreach (var id in _streams.Keys.ToList()) Lose(id);
                 else if (!first && !streamed) _ = ApplyAsync(); // asks for what is missing
@@ -337,6 +344,11 @@ public sealed class RoomMemberSession : IAsyncDisposable
                 // Only one that someone here shows.
                 if (Members.All(m => m.PictureHash != picture.PictureHash) ||
                     !_friends.SavePicture(picture.PictureHash, picture.Image)) return;
+                break;
+            case Details details:
+                if (_details.Count >= 8) // only the current and next are ever needed again
+                    foreach (var id in _details.Keys.Where(id => id != _loaded).ToList()) _details.Remove(id);
+                _details[details.EntryId] = details.Song;
                 break;
             case Queue queue when queue.Revision > Queue.Revision:
                 Queue = queue;
@@ -440,7 +452,7 @@ public sealed class RoomMemberSession : IAsyncDisposable
         var compressed = Quality == RoomQuality.Compressed || Quality == RoomQuality.Automatic && _slowDown;
         if (Settings is { Streaming: true } && !_streams.TryAdd(entry, new Incoming { AskedCompressed = compressed }))
             return;
-        _client.Send(new Have(entry, false, compressed));
+        _client.Send(new Have(entry, false, compressed, WantsDetails: true));
     }
 
     // Enough has come to start where the host is, and the rest should come before it is needed.
@@ -541,9 +553,8 @@ public sealed class RoomMemberSession : IAsyncDisposable
             if (missing) Ask(entry.Id);
             else _client.Send(new Have(entry.Id, true));
         }
-        if (IsMissing == missing) return;
         IsMissing = missing;
-        Changed?.Invoke();
+        Changed?.Invoke(); // another song has other details
     }
 
     private async Task<bool> LoadFromHostAsync(QueueEntry entry)
@@ -576,11 +587,8 @@ public sealed class RoomMemberSession : IAsyncDisposable
         _left = (_loaded, _clock());
         _loaded = _prepared;
         _prepared = null;
-        if (IsMissing)
-        {
-            IsMissing = false;
-            Changed?.Invoke();
-        }
+        IsMissing = false;
+        Changed?.Invoke();
     });
 
     private void Correct()

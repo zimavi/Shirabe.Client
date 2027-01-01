@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
+using Shirabe.Core.Library;
 using Shirabe.Rooms;
 
 namespace Shirabe.Client.ViewModels;
@@ -71,6 +72,7 @@ public sealed partial class RoomViewModel : ViewModelBase
     private readonly PlayerViewModel _player;
     private readonly AppSettings _settings;
     private readonly SongIndex _songs;
+    private readonly Func<TrackSummary, Task<SongDetails?>>? _details;
     private readonly ISecretStore? _secrets;
     private readonly IFilePicker? _files;
     private readonly Action<Action> _post;
@@ -91,8 +93,10 @@ public sealed partial class RoomViewModel : ViewModelBase
 
     public RoomViewModel(PlayerViewModel player, AppSettings settings, SongIndex songs, string folder,
         ISecretStore? secrets, IFilePicker? files, Action<Action> post,
-        Func<int, Task<RouterPort?>>? openPort = null)
+        Func<int, Task<RouterPort?>>? openPort = null,
+        Func<TrackSummary, Task<SongDetails?>>? details = null)
     {
+        _details = details;
         _openPort = openPort ?? RouterPort.OpenAsync;
         _player = player;
         _settings = settings;
@@ -254,7 +258,7 @@ public sealed partial class RoomViewModel : ViewModelBase
         if (!NicknameIsSet()) return;
         await LeaveAsync();
 
-        var hostPlayer = new RoomHostPlayer(_player, _songs);
+        var hostPlayer = new RoomHostPlayer(_player, _songs, details: _details);
         var host = new RoomHostSession(hostPlayer, _friends.Value, new RoomProfile(Nickname, _picture), RoomNow(),
             _post);
         try
@@ -351,7 +355,7 @@ public sealed partial class RoomViewModel : ViewModelBase
                 return;
             }
 
-            var member = new RoomMemberPlayer(_player, _songs, text => Told?.Invoke(text));
+            var member = new RoomMemberPlayer(_player, _songs, text => Told?.Invoke(text), details: _details);
             var session = new RoomMemberSession(client, member, _friends.Value, profile, _post)
             {
                 Quality = _settings.RoomQuality,

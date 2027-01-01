@@ -1,7 +1,10 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 using Shirabe.Client.Localization;
 using Shirabe.Core.Library;
 using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
+using Shirabe.Rooms;
 
 namespace Shirabe.Client.ViewModels;
 
@@ -55,6 +58,10 @@ public partial class PlayerViewModel
 
     private bool CanChangeQueueModes => _room is null;
 
+    /// <summary>What a room told of the current song, for one this user has no copy of.</summary>
+    [ObservableProperty]
+    public partial SongDetails? RoomDetails { get; set; }
+
     public void EnterRoom(IRoomControls room)
     {
         _beforeRoom = Capture();
@@ -72,6 +79,7 @@ public partial class PlayerViewModel
         if (_room is null) return;
 
         RoomUnload(null);
+        RoomDetails = null;
         _room = null;
         _roomSpeed = null;
         ApplySpeed();

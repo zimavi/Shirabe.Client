@@ -554,7 +554,8 @@ public partial class App : Application
             shell.Room = new RoomViewModel(playerViewModel, appSettings, new SongIndex(() => library.GetTracksAsync()),
                 Path.Combine(Path.GetDirectoryName(Path.GetFullPath(libraryPath))!, "rooms"),
                 ISecretStore.ForThisPlatform(), new FilePicker(GetMainWindow),
-                action => Dispatcher.UIThread.Post(action));
+                action => Dispatcher.UIThread.Post(action),
+                details: track => RoomDetails.ReadAsync(library, library, track));
             return shell;
         }
         catch (Exception ex)

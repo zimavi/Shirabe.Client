@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 
+using Shirabe.Client.Immersive;
 using Shirabe.Client.Services;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
@@ -62,9 +63,18 @@ public sealed class RoomPlayerTests : IAsyncDisposable
     private static SongIndex Index(TrackSummary[] songs) =>
         new(() => Task.FromResult<IReadOnlyList<TrackSummary>>(songs));
 
+    private const string Document = """
+        { "shirabe": "1.0", "type": "recording", "id": "0192f3a4-5b6c-7d8e-9f01-23456789abcd", "layer": "canonical",
+          "source": { "kind": "artist", "created": "2026-03-02T09:00:00Z" }, "revision": 1,
+          "fields": { "title": "From the document" } }
+        """;
+
+    private static Task<SongDetails?> Details(TrackSummary track) =>
+        Task.FromResult<SongDetails?>(new([new RoomTag("Genre", track.Title)], [Document]));
+
     private async Task OpenAndJoin(RoomPermission level, bool streaming = false)
     {
-        _hostPlayer = new RoomHostPlayer(_host, Index(_hostSongs));
+        _hostPlayer = new RoomHostPlayer(_host, Index(_hostSongs), details: Details);
         _room = new RoomHostSession(_hostPlayer,
             new FriendList(Path.Combine(_folder, "host")), new RoomProfile("Host", null),
             new RoomSettings(5, streaming, level, 0), Post);
@@ -73,7 +83,7 @@ public sealed class RoomPlayerTests : IAsyncDisposable
         var identity = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var client = await RoomClient.ConnectAsync(_room.Invite([new(IPAddress.Loopback, _room.Port)]), identity,
             "Yuki", null, "1", TimeSpan.FromSeconds(5), Cancel);
-        var player = new RoomMemberPlayer(_member, Index(_memberSongs), _told.Add);
+        var player = new RoomMemberPlayer(_member, Index(_memberSongs), _told.Add, details: Details);
         _session = new RoomMemberSession(client, player, new FriendList(Path.Combine(_folder, "member")),
             new RoomProfile("Yuki", null), Post);
         Post(() => player.Join(_session));
@@ -171,6 +181,14 @@ public sealed class RoomPlayerTests : IAsyncDisposable
         await played.CopyToAsync(heard, Cancel);
         Assert.Equal(file, heard.ToArray());
         File.Delete(path); // not held open by the room
+
+        var panel = new SongDetailsViewModel(_member, null) { IsActive = true };
+        await Until(() => panel is { HasTags: true, HasMetadata: true });
+        Assert.Equal("Three", panel.Tags[0].Values[0].Text);
+        Assert.Equal("From the document", panel.Metadata[0].Values[0].Text);
+
+        Post(() => _host.PlayQueueItemCommand.Execute(_host.QueueItems[0])); // one the member has
+        await Until(() => _member.Title == "One" && !panel.HasTags && !panel.HasMetadata);
     }
 
     [Fact]
@@ -194,6 +212,7 @@ public sealed class RoomPlayerTests : IAsyncDisposable
         await played.CopyToAsync(heard, Cancel);
         Assert.Equal(file, heard.ToArray());
         Assert.False(_host.CanAddToPlaylist); // it is in no library
+        await Until(() => _host.RoomDetails?.Tags[0].Value == _memberSongs[2].Title); // what the sender told
         Assert.Contains(_told, text => text.Contains("Mine"));
 
         Post(() => _host.PreviousCommand.Execute(null));

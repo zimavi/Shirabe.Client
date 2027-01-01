@@ -23,12 +23,16 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
     private readonly Dictionary<Guid, Task<HostSong?>> _smaller = [];
     private readonly Func<Stream, CancellationToken, byte[]> _compress;
 
+    private readonly Func<TrackSummary, Task<SongDetails?>> _details;
+
     // The entry whose song is loaded. While the next one loads, the queue has moved on but the position has not.
     private QueueItem? _loaded;
 
     public RoomHostPlayer(PlayerViewModel player, SongIndex songs,
-        Func<Stream, CancellationToken, byte[]>? compress = null)
+        Func<Stream, CancellationToken, byte[]>? compress = null,
+        Func<TrackSummary, Task<SongDetails?>>? details = null)
     {
+        _details = details ?? (_ => Task.FromResult<SongDetails?>(null));
         _compress = compress ?? OpusCompressor.Compress;
         _player = player;
         _songs = songs;
@@ -131,6 +135,14 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
         }, song.Compressed);
     }
 
+    public Task<SongDetails?> DetailsAsync(Guid id)
+    {
+        if (Find(id) is not { } item) return Task.FromResult<SongDetails?>(null);
+        return _sent.TryGetValue(item.Track.MediaUri, out var sent)
+            ? Task.FromResult(sent.Details)
+            : _details(item.Track);
+    }
+
     public Task<HostSong?> CompressAsync(Guid id)
     {
         var near = Queue.Skip(Math.Max(0, CurrentIndex)).Take(2).Select(entry => entry.Id).ToList();
@@ -191,6 +203,8 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
     private void OnTrackLoaded(object? sender, EventArgs e)
     {
         _loaded = Marked();
+        // The host has every song but those members sent.
+        _player.RoomDetails = _loaded is { } item ? _sent.GetValueOrDefault(item.Track.MediaUri)?.Details : null;
         Changed?.Invoke();
     }
 
@@ -202,6 +216,7 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
         foreach (var item in _player.QueueItems.Where(item => _sent.ContainsKey(item.Track.MediaUri)).ToList())
             _player.RemoveFromQueue(item);
         _ = HeldBytes; // lets go of the bytes of what left the queue
+        _player.RoomDetails = null;
         _player.PropertyChanged -= OnPlayerChanged;
         _player.TrackLoaded -= OnTrackLoaded;
         _player.Seeked -= OnSeeked;

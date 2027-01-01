@@ -39,6 +39,10 @@ public partial class SongDetailsViewModel : ViewModelBase
         _player = player;
         _store = store;
         player.TrackLoaded += (_, _) => _ = RefreshAsync();
+        player.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PlayerViewModel.RoomDetails)) OnUiThread(Show);
+        };
         if (player.Video is not null)
             player.Video.VideoChanged += (_, _) => OnUiThread(() =>
             {
@@ -63,6 +67,20 @@ public partial class SongDetailsViewModel : ViewModelBase
     public partial IReadOnlyList<DetailRow> Fields { get; private set; } = [];
 
     public bool HasFields => Fields.Count > 0;
+
+    /// <summary>The tags of a room's song this user has no copy of, as its sender's file has them.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTags))]
+    public partial IReadOnlyList<DetailRow> Tags { get; private set; } = [];
+
+    public bool HasTags => Tags.Count > 0;
+
+    /// <summary>What that song's metadata documents say.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMetadata))]
+    public partial IReadOnlyList<DetailRow> Metadata { get; private set; } = [];
+
+    public bool HasMetadata => Metadata.Count > 0;
 
     /// <summary>Why the fields could not be loaded.</summary>
     [ObservableProperty]
@@ -107,6 +125,10 @@ public partial class SongDetailsViewModel : ViewModelBase
             Rows = [.. Rows, Row("Details_Video", Loc.Get("Details_VideoUnplayable", file))];
         if (track is not null && _player.Video?.DownloadFailed == true)
             Rows = [.. Rows, Row("Details_Video", Loc.Get("Details_VideoNotDownloaded"))];
+        // Another user's text: shown, never made into links.
+        var room = track is null ? null : _player.RoomDetails;
+        Tags = [.. (room?.Tags ?? []).Select(t => new DetailRow(t.Name, [new DetailValue(t.Value)]))];
+        Metadata = [.. (room?.Documents ?? []).SelectMany(Read)];
         Fields =
         [
             .. _fields.OrderBy(f => f.Definition.DisplayName, StringComparer.CurrentCultureIgnoreCase)
@@ -131,6 +153,14 @@ public partial class SongDetailsViewModel : ViewModelBase
         if (track.LinkUrl is { } url)
             yield return new DetailRow(Loc.Get("Details_Link"), [Link(url, track.LinkLabel ?? url)]);
     }
+
+    private static IEnumerable<DetailRow> Read(string json) =>
+        MetadataDocument.TryParseFile(json, out var documents, out _)
+            ? documents.SelectMany(d => d.Fields).Select(f => new DetailRow(f.Key,
+            [
+                new DetailValue(f.Value.ValueKind == JsonValueKind.String ? f.Value.GetString()! : f.Value.GetRawText())
+            ]))
+            : [];
 
     private static DetailRow Row(string key, string value) => new(Loc.Get(key), [new DetailValue(value)]);
 

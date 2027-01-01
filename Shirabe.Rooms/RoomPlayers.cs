@@ -45,6 +45,9 @@ public interface IHostPlayer
     /// <summary>That entry's file; null when it has none that may be streamed.</summary>
     HostSong? Open(Guid id);
 
+    /// <summary>That entry's tags and metadata; null when there are none.</summary>
+    Task<SongDetails?> DetailsAsync(Guid id);
+
     /// <summary>A smaller copy of it; null when there is none to be had, or none that would be smaller.</summary>
     Task<HostSong?> CompressAsync(Guid id);
 

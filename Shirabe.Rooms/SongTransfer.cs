@@ -25,6 +25,9 @@ internal static class SongOrder
 /// <summary>A song on its way in, held in memory only.</summary>
 public sealed class ArrivingSong
 {
+    /// <summary>Its tags and metadata, when its sender gave them.</summary>
+    public SongDetails? Details { get; set; }
+
     private readonly object _gate = new(); // not a Lock: readers wait on it
     private readonly byte[] _bytes;
     // A decoder waiting here holds up seeking and closing, so it does not wait long.

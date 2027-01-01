@@ -73,6 +73,12 @@ public static class RoomLimits
 
     /// <summary>All the songs members have sent that the host holds at once.</summary>
     public const long MaxHeldBytes = 1024 * 1024 * 1024;
+
+    // A song's tags and metadata documents. All of it, escaped, still fits in one frame.
+    public const int MaxTags = 100;
+    public const int MaxTagValue = 1000;
+    public const int MaxDocuments = 6;
+    public const int MaxDocumentChars = 200_000;
 }
 
 /// <summary>The host is member 0.</summary>
@@ -82,6 +88,12 @@ public sealed record RoomSettings(int Size, bool Streaming, RoomPermission Defau
 
 /// <summary>A song as the room knows it. Never a path: each side looks for its own file.</summary>
 public sealed record RoomTrack(string Title, string? Artist, string? Album, long DurationMs);
+
+public sealed record RoomTag(string Name, string Value);
+
+/// <summary>What a song's file and metadata say, for those with no copy of it. Never the personal layer.</summary>
+/// <param name="Documents">Shirabe Metadata documents, as their JSON.</param>
+public sealed record SongDetails(IReadOnlyList<RoomTag> Tags, IReadOnlyList<string> Documents);
 
 public sealed record QueueEntry(Guid Id, RoomTrack Track, int AddedBy);
 
@@ -105,6 +117,7 @@ public sealed record QueueEntry(Guid Id, RoomTrack Track, int AddedBy);
 [JsonDerivedType(typeof(Closed), "closed")]
 [JsonDerivedType(typeof(Offer), "offer")]
 [JsonDerivedType(typeof(Cancel), "cancel")]
+[JsonDerivedType(typeof(Details), "details")]
 public abstract record RoomMessage
 {
     private static readonly JsonSerializerOptions Options = new()
@@ -187,7 +200,12 @@ public sealed record Join(byte[] Key, byte[] Signature, string Nickname, string?
         Key.Length == 91 && Signature.Length == 64 && Name(Nickname) && Hash(PictureHash) && Text(AppVersion, 64);
 }
 
-public sealed record Welcome(int You, IReadOnlyList<MemberInfo> Everyone, RoomSettings Settings) : RoomMessage
+/// <param name="TakesDetails">The host understands <see cref="Details"/>; 0.9.0-beta.1 drops who sends it one.</param>
+public sealed record Welcome(
+    int You,
+    IReadOnlyList<MemberInfo> Everyone,
+    RoomSettings Settings,
+    bool TakesDetails = false) : RoomMessage
 {
     private protected override bool IsValid() =>
         You > 0 && List(Everyone) && Settings.Size is >= 2 and <= RoomLimits.MaxMembers &&
@@ -260,7 +278,18 @@ public sealed record Result(int Id, CommandError? Error = null) : RoomMessage
 }
 
 /// <param name="Compressed">Without it: send the smaller copy.</param>
-public sealed record Have(Guid EntryId, bool HasIt, bool Compressed = false) : RoomMessage;
+/// <param name="WantsDetails">Send <see cref="Details"/> too.</param>
+public sealed record Have(Guid EntryId, bool HasIt, bool Compressed = false, bool WantsDetails = false) : RoomMessage;
+
+/// <summary>A queue entry's tags and metadata, or with a command's song, the command's. Only sent when asked for.</summary>
+public sealed record Details(Guid EntryId, SongDetails Song) : RoomMessage
+{
+    private protected override bool IsValid() =>
+        Song is { Tags.Count: <= RoomLimits.MaxTags, Documents.Count: <= RoomLimits.MaxDocuments } &&
+        Song.Tags.All(t => t is not null && Text(t.Name) && Text(t.Value, RoomLimits.MaxTagValue)) &&
+        Song.Documents.All(d => d is not null) &&
+        Song.Documents.Sum(d => (long)d.Length) <= RoomLimits.MaxDocumentChars;
+}
 
 public sealed record Ping(int Id, long SentMs) : RoomMessage;
 

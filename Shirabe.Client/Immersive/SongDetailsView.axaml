@@ -37,6 +37,12 @@
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="20,0,20,16">
                 <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource Row}" />
+                <TextBlock Classes="section" Text="{loc:T Details_FileTags}" Margin="0,20,0,4"
+                           IsVisible="{Binding HasTags}" />
+                <ItemsControl ItemsSource="{Binding Tags}" ItemTemplate="{StaticResource Row}" />
+                <TextBlock Classes="section" Text="{loc:T Details_Metadata}" Margin="0,20,0,4"
+                           IsVisible="{Binding HasMetadata}" />
+                <ItemsControl ItemsSource="{Binding Metadata}" ItemTemplate="{StaticResource Row}" />
                 <TextBlock Classes="section" Text="{loc:T Details_YourFields}" Margin="0,20,0,4"
                            IsVisible="{Binding HasFields}" />
                 <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource Row}" />

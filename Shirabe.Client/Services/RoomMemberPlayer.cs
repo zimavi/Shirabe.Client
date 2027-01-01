@@ -21,7 +21,8 @@ internal sealed class ArrivingSource(ArrivingSong song) : IMediaSource
 /// </summary>
 /// <param name="tell">Shows the user a short message, such as why something was not done.</param>
 public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Action<string> tell,
-    Func<Stream, CancellationToken, byte[]>? compress = null)
+    Func<Stream, CancellationToken, byte[]>? compress = null,
+    Func<TrackSummary, Task<SongDetails?>>? details = null)
     : IMemberPlayer, IRoomControls
 {
     private RoomMemberSession? _session;
@@ -149,7 +150,7 @@ public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Ac
                 tell(Loc.Get("Room_Sending", track.Title));
                 error = await session.UploadAsync(tags, asNext, file, RoomSongs.CanShrink(file, tags.DurationMs)
                     ? () => RoomSongs.SmallerAsync(file, tags.DurationMs, compress ?? OpusCompressor.Compress)
-                    : null);
+                    : null, details is null ? null : await details(track));
             }
 
             if (_session != session) return; // left meanwhile
@@ -194,6 +195,8 @@ public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Ac
             _permission = session.Permission;
             player.RefreshRoomState();
         }
+
+        player.RoomDetails = session.Details;
 
         var queue = session.Queue;
         if (_showing == (queue.Revision, queue.Current)) return;
