@@ -148,6 +148,8 @@ You can tune the text size, background vocals, break markers and timing in **Set
 
 ## Your data
 
+[PRIVACY.md](PRIVACY.md) says what Shirabe keeps and what it sends to other services.
+
 - Your library and settings live in one folder (the library is `library.db`, a normal SQLite file):
   `%LOCALAPPDATA%\ShirabeData` on Windows, `~/.local/share/Shirabe` on Linux, `~/Library/Application Support/Shirabe`
   on macOS. Uninstalling on Windows leaves it there; delete it yourself if you want it gone. (Up to the 0.2.0 betas,
