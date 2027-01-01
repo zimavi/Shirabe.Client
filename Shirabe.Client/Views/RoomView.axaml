@@ -49,6 +49,9 @@
                                    ShowButtonSpinner="False" Width="120"
                                    AutomationProperties.Name="{loc:T Room_Port}" />
                 </views:SettingRow>
+                <views:SettingRow Title="{loc:T Room_Streaming}" Description="{loc:T Room_StreamingDescription}">
+                    <ToggleSwitch IsChecked="{Binding Streaming}" AutomationProperties.Name="{loc:T Room_Streaming}" />
+                </views:SettingRow>
                 <views:SettingRow Title="{loc:T Room_Internet}" Description="{loc:T Room_InternetDescription}">
                     <ToggleSwitch IsChecked="{Binding UseInternet}"
                                   AutomationProperties.Name="{loc:T Room_Internet}" />
@@ -110,8 +113,12 @@
                                   DisplayMemberBinding="{Binding Name, DataType=vm:PermissionOption}" MinWidth="200"
                                   AutomationProperties.Name="{loc:T Room_Members}" />
                     </views:SettingRow>
+                    <views:SettingRow Title="{loc:T Room_Streaming}" Description="{loc:T Room_StreamingDescription}">
+                        <ToggleSwitch IsChecked="{Binding Streaming}" AutomationProperties.Name="{loc:T Room_Streaming}" />
+                    </views:SettingRow>
                 </StackPanel>
 
+                <TextBlock Text="{loc:T Room_SongArriving}" TextWrapping="Wrap" IsVisible="{Binding IsSongArriving}" />
                 <TextBlock Text="{loc:T Room_SongMissing}" TextWrapping="Wrap" IsVisible="{Binding IsSongMissing}" />
 
                 <TextBlock Classes="section" Text="{loc:T Room_SectionPeople}" Margin="0,12,0,0" />

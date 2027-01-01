@@ -896,7 +896,7 @@ public partial class PlayerViewModel : ViewModelBase
         return false;
     }
 
-    private async Task<bool> TryLoadAsync(TrackSummary track, bool play)
+    private async Task<bool> TryLoadAsync(TrackSummary track, bool play, IMediaSource? from = null)
     {
         // Take back what was to follow the old song, so that it cannot start while this one loads.
         _preloaded.Clear();
@@ -909,11 +909,12 @@ public partial class PlayerViewModel : ViewModelBase
         var section = _room is null ? await SectionOfAsync(track) : null; // in a room, the host's count
         try
         {
-            gain = await GainOfAsync(track);
+            // A song sent into a room has no file to read a level from.
+            gain = from is null ? await GainOfAsync(track) : 1;
             // Before loading: a player that changes the gain after it has started decoding ramps to it from the
             // previous song's, so the start of the song would be at the wrong level for a moment.
             _player.Gain = gain;
-            source = MediaSources.FromUri(track.MediaUri);
+            source = from ?? MediaSources.FromUri(track.MediaUri);
             await _player.LoadAsync(source);
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
@@ -936,7 +937,7 @@ public partial class PlayerViewModel : ViewModelBase
             RefreshPosition();
         }
 
-        LoadVideo(source, track);
+        if (from is null) LoadVideo(source, track);
         if (play) _player.Play();
         TrackLoaded?.Invoke(this, EventArgs.Empty);
         _ = PreloadNextAsync();

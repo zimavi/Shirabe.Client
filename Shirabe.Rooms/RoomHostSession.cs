@@ -35,6 +35,7 @@ public sealed class RoomHostSession : IAsyncDisposable
         public required RoomPeer Peer { get; init; }
         public required int Id { get; init; }
         public RoomPermission? Own { get; set; } // set by the host for this one; else the room's default
+        public Dictionary<Guid, int> Sending { get; } = []; // entry to transfer
     }
 
     private readonly RoomKeys _keys = new();
@@ -52,6 +53,7 @@ public sealed class RoomHostSession : IAsyncDisposable
     private long _sequence;
     private long _stateSent;
     private int _nextId = 1;
+    private int _nextTransfer = 1;
     private bool _closed;
 
     public RoomHostSession(IHostPlayer player, FriendList friends, RoomProfile profile, RoomSettings settings,
@@ -140,6 +142,18 @@ public sealed class RoomHostSession : IAsyncDisposable
     {
         Settings = settings with { Size = Math.Clamp(settings.Size, 2, RoomLimits.MaxMembers) };
         var everyone = Members;
+        if (!Settings.Streaming)
+            foreach (var member in _members)
+            {
+                foreach (var transfer in member.Sending.Values)
+                {
+                    member.Peer.StopSong(transfer);
+                    member.Peer.Send(new Cancel(transfer));
+                }
+
+                member.Sending.Clear();
+            }
+
         foreach (var member in _members) member.Peer.Send(new Welcome(member.Id, everyone, Settings));
         Changed?.Invoke();
     }
@@ -240,11 +254,33 @@ public sealed class RoomHostSession : IAsyncDisposable
                                       _friends.SavePicture(picture.PictureHash, picture.Image):
                 AnnounceMembers();
                 break;
+            case Have { HasIt: false } lacking:
+                Stream(member, lacking.EntryId);
+                break;
+            case Cancel cancel:
+                peer.StopSong(cancel.Transfer);
+                foreach (var (entry, _) in member.Sending.Where(s => s.Value == cancel.Transfer).ToList())
+                    member.Sending.Remove(entry);
+                break;
             case Command command:
                 var error = await DoAsync(member, command);
                 _post(() => peer.Send(new Result(command.Id, error)));
                 break;
         }
+    }
+
+    // Only what plays now and next: a member cannot collect the queue, or the library, by asking.
+    private void Stream(Member member, Guid entry)
+    {
+        var index = _player.CurrentIndex;
+        var wanted = index >= 0 && _player.Queue.Skip(index).Take(2).Any(e => e.Id == entry);
+        if (!Settings.Streaming || !wanted || member.Sending.ContainsKey(entry)) return;
+        if (_player.Open(entry) is not { Length: > 0 and <= RoomLimits.MaxSongBytes } song) return;
+
+        var transfer = _nextTransfer++;
+        member.Sending[entry] = transfer;
+        member.Peer.Send(new Offer(transfer, entry, song.Length));
+        member.Peer.SendSong(transfer, song.Length, song.Read);
     }
 
     private async Task<CommandError?> DoAsync(Member member, Command command)

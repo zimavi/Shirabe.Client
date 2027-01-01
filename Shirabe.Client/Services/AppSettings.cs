@@ -88,6 +88,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool RoomUseInternet { get; set; } = true;
 
+    /// <summary>Send members of this user's rooms the songs they lack.</summary>
+    [ObservableProperty]
+    public partial bool RoomStreaming { get; set; }
+
     /// <summary>While hosting, ask the home router to forward the room's port (UPnP).</summary>
     [ObservableProperty]
     public partial bool RoomOpenPort { get; set; }

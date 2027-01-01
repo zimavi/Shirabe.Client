@@ -87,6 +87,23 @@ public sealed class RoomTransferTests
     }
 
     [Fact]
+    public void AReaderGivesUpOnASlowLine_AndKeepsWhatCame()
+    {
+        var song = RandomNumberGenerator.GetBytes(200_000);
+        var arriving = new ArrivingSong(song.Length, TimeSpan.FromMilliseconds(50));
+        foreach (var part in Parts(song).Take(3)) arriving.Add(part.Offset, part.Data); // the end, and 32 KiB
+        var stream = arriving.OpenRead();
+
+        stream.Position = 100_000;
+        Assert.Throws<IOException>(() => stream.ReadByte());
+        Assert.True(arriving.Starved);
+
+        arriving.Cancel();
+        stream.Position = 0;
+        Assert.Equal(song[0], stream.ReadByte());
+    }
+
+    [Fact]
     public void PartsOutOfPlaceOrTooLargeAreRefused()
     {
         var arriving = new ArrivingSong(100);

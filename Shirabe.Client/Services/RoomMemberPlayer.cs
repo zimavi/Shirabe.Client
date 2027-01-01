@@ -1,6 +1,7 @@
 using Shirabe.Client.Localization;
 using Shirabe.Client.ViewModels;
 using Shirabe.Core.Library;
+using Shirabe.Core.Media;
 using Shirabe.Core.Playback;
 using Shirabe.Rooms;
 
@@ -51,8 +52,15 @@ public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Ac
         await player.LeaveRoomAsync();
     }
 
-    public async Task<bool> LoadAsync(RoomTrack track) =>
-        await songs.FindAsync(track) is { } mine && _session is not null && await player.RoomLoadAsync(mine);
+    public async Task<bool> LoadAsync(RoomTrack track, ArrivingSong? streamed = null)
+    {
+        if (streamed is not null)
+            return _session is not null && await player.RoomLoadAsync(Streamed(track), new ArrivingSource(streamed));
+
+        return await songs.FindAsync(track) is { } mine && _session is not null && await player.RoomLoadAsync(mine);
+    }
+
+    public async Task<bool> HasAsync(RoomTrack track) => await songs.FindAsync(track) is not null;
 
     public void Unload()
     {
@@ -60,10 +68,26 @@ public sealed class RoomMemberPlayer(PlayerViewModel player, SongIndex songs, Ac
         player.RoomUnload(current is null ? null : Placeholder(current));
     }
 
-    public async Task PrepareNextAsync(RoomTrack? next, TimeSpan crossfade)
+    public async Task PrepareNextAsync(RoomTrack? next, TimeSpan crossfade, ArrivingSong? streamed = null)
     {
         var mine = next is null ? null : await songs.FindAsync(next);
-        await player.RoomPrepareAsync(mine, crossfade);
+        if (mine is null && next is not null && streamed is not null)
+            await player.RoomPrepareAsync(Streamed(next), crossfade, new ArrivingSource(streamed));
+        else await player.RoomPrepareAsync(mine, crossfade);
+    }
+
+    // The host's song as its tags say; "room:" is no file, to whoever looks for one beside it.
+    private static TrackSummary Streamed(RoomTrack track)
+    {
+        var id = Guid.CreateVersion7();
+        return new TrackSummary(id, track.Title, track.Artist, track.Album,
+            TimeSpan.FromMilliseconds(track.DurationMs), $"room:{id}");
+    }
+
+    private sealed class ArrivingSource(ArrivingSong song) : IMediaSource
+    {
+        public Task<Stream> OpenReadAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(song.OpenRead());
     }
 
     public void Play() => player.RoomPlay();

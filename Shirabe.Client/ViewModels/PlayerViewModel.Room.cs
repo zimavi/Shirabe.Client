@@ -112,7 +112,9 @@ public partial class PlayerViewModel
         QueueItems = tracks.Count > 0 ? [.. _roomQueue.Items] : [];
     }
 
-    public Task<bool> RoomLoadAsync(TrackSummary track) => TryLoadAsync(track, play: false);
+    /// <param name="from">Where the audio comes from, for a song that is not a file of this user's.</param>
+    public Task<bool> RoomLoadAsync(TrackSummary track, IMediaSource? from = null) =>
+        TryLoadAsync(track, play: false, from);
 
     /// <summary>Nothing sounds; <paramref name="shown"/> names what the room plays all the same.</summary>
     public void RoomUnload(TrackSummary? shown)
@@ -155,7 +157,7 @@ public partial class PlayerViewModel
         ApplySpeed();
     }
 
-    public async Task RoomPrepareAsync(TrackSummary? next, TimeSpan crossfade)
+    public async Task RoomPrepareAsync(TrackSummary? next, TimeSpan crossfade, IMediaSource? from = null)
     {
         if (_preloader is null || _room is null) return;
 
@@ -167,8 +169,8 @@ public partial class PlayerViewModel
                 return;
             }
 
-            var gain = await GainOfAsync(next);
-            var source = MediaSources.FromUri(next.MediaUri);
+            var gain = from is null ? await GainOfAsync(next) : 1;
+            var source = from ?? MediaSources.FromUri(next.MediaUri);
             _preloaded.Add(source, new QueueItem(next));
             await _preloader.SetNextAsync(source, FollowsOnAlbum(current, next) ? TimeSpan.Zero : crossfade, gain);
         }

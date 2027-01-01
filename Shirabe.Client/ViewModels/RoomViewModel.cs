@@ -137,6 +137,12 @@ public sealed partial class RoomViewModel : ViewModelBase
         set => _settings.RoomPort = (int)Math.Clamp(value ?? 0, 0, ushort.MaxValue);
     }
 
+    public bool Streaming
+    {
+        get => _settings.RoomStreaming;
+        set => _settings.RoomStreaming = value;
+    }
+
     public bool UseInternet
     {
         get => _settings.RoomUseInternet;
@@ -200,8 +206,11 @@ public sealed partial class RoomViewModel : ViewModelBase
 
     [ObservableProperty] public partial IReadOnlyList<RoomMemberRow> Members { get; private set; } = [];
 
-    /// <summary>The current song is not in this member's library.</summary>
+    /// <summary>The current song is not in this member's library, and the host is not sending it.</summary>
     [ObservableProperty] public partial bool IsSongMissing { get; private set; }
+
+    /// <summary>The current song is on its way from the host.</summary>
+    [ObservableProperty] public partial bool IsSongArriving { get; private set; }
 
     /// <summary>Someone other than this user is in the room they host.</summary>
     public bool HasFriends => _host?.Members.Count > 1;
@@ -373,7 +382,7 @@ public sealed partial class RoomViewModel : ViewModelBase
         _asking?.Dialog.Withdraw();
         _asking = null;
         Invite = null;
-        IsSongMissing = false;
+        IsSongMissing = IsSongArriving = false;
         Stage = RoomStage.Out;
         Refresh();
 
@@ -381,6 +390,7 @@ public sealed partial class RoomViewModel : ViewModelBase
         {
             session.Changed -= OnMemberChanged;
             session.Ended -= OnEnded;
+            session.DropStreams(); // first: the player must not wait for a song while letting go of it
             await member!.LeaveAsync();
             await session.DisposeAsync();
         }
@@ -500,9 +510,8 @@ public sealed partial class RoomViewModel : ViewModelBase
         return good;
     }
 
-    // Streaming is not there yet.
-    private RoomSettings RoomNow() =>
-        new(_settings.RoomSize, false, _settings.RoomPermission, _settings.CrossfadeSeconds * 1000);
+    private RoomSettings RoomNow() => new(_settings.RoomSize, _settings.RoomStreaming, _settings.RoomPermission,
+        _settings.CrossfadeSeconds * 1000);
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -513,7 +522,8 @@ public sealed partial class RoomViewModel : ViewModelBase
             case nameof(AppSettings.RoomOpenPort): OnPropertyChanged(nameof(OpenRouterPort)); break;
             case nameof(AppSettings.RoomUseInternet): OnPropertyChanged(nameof(UseInternet)); break;
             case nameof(AppSettings.RoomSize) or nameof(AppSettings.RoomPermission)
-                or nameof(AppSettings.CrossfadeSeconds):
+                or nameof(AppSettings.CrossfadeSeconds) or nameof(AppSettings.RoomStreaming):
+                OnPropertyChanged(nameof(Streaming));
                 OnPropertyChanged(nameof(Size));
                 OnPropertyChanged(nameof(DefaultPermission));
                 _host?.ChangeSettings(RoomNow());
@@ -562,7 +572,8 @@ public sealed partial class RoomViewModel : ViewModelBase
             Stage = RoomStage.Member;
         }
 
-        IsSongMissing = session.IsMissing;
+        IsSongArriving = session.IsArriving;
+        IsSongMissing = session.IsMissing && !IsSongArriving;
         Refresh();
     }
 

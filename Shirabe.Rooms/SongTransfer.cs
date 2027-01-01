@@ -27,17 +27,24 @@ public sealed class ArrivingSong
 {
     private readonly object _gate = new(); // not a Lock: readers wait on it
     private readonly byte[] _bytes;
+    // A decoder waiting here holds up seeking and closing, so it does not wait long.
+    private readonly TimeSpan _patience;
     private long _received;
     private bool _cancelled;
+    private volatile bool _starved;
 
-    public ArrivingSong(long length)
+    public ArrivingSong(long length, TimeSpan? patience = null)
     {
+        _patience = patience ?? TimeSpan.FromSeconds(3);
         ArgumentOutOfRangeException.ThrowIfLessThan(length, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(length, RoomLimits.MaxSongBytes);
         _bytes = new byte[length];
     }
 
     public long Length => _bytes.Length;
+
+    /// <summary>A reader waited for a part and gave up: the line is slower than the playing.</summary>
+    public bool Starved => _starved;
 
     public long Received
     {
@@ -101,14 +108,18 @@ public sealed class ArrivingSong
         {
             while (true)
             {
-                if (_cancelled) throw new IOException("The rest of the song is not coming.");
-
                 var inTail = Math.Min(_received, Length - tail);
                 var end = position >= tail ? tail + inTail : _received - inTail;
                 if (_received == Length) end = Length;
+                // What has come can be read, also after the rest was called off.
                 if (end > position) return (int)Math.Min(wanted, end - position);
 
-                Monitor.Wait(_gate);
+                if (_cancelled) throw new IOException("The rest of the song is not coming.");
+                if (!Monitor.Wait(_gate, _patience))
+                {
+                    _starved = true;
+                    throw new IOException("The song is not arriving fast enough.");
+                }
             }
         }
     }

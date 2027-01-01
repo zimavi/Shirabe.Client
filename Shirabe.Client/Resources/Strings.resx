@@ -1985,4 +1985,13 @@ May your year be filled with great music and even greater memories.</value>
   <data name="Room_NoRouterPort" xml:space="preserve">
     <value>Your router did not open a port. Check that UPnP is on in the router. Friends may still be able to join.</value>
   </data>
+  <data name="Room_Streaming" xml:space="preserve">
+    <value>Send songs to friends</value>
+  </data>
+  <data name="Room_StreamingDescription" xml:space="preserve">
+    <value>Friends without a song get your file, encrypted and kept in their memory only. Uses your upload speed.</value>
+  </data>
+  <data name="Room_SongArriving" xml:space="preserve">
+    <value>The host is sending this song. It starts when enough of it has arrived.</value>
+  </data>
 </root>

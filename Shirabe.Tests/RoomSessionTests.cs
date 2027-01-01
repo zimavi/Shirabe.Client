@@ -44,10 +44,10 @@ public sealed class RoomSessionTests : IAsyncDisposable
     private FriendList Friends(string name) => new(Path.Combine(_folder, name));
 
     private RoomHostSession Open(FriendList? friends = null, int size = 5,
-        RoomPermission level = RoomPermission.Listen)
+        RoomPermission level = RoomPermission.Listen, bool streaming = false)
     {
         var room = new RoomHostSession(_host, friends ?? Friends("host"), new RoomProfile("Host", [1, 2, 3]),
-            new RoomSettings(size, false, level, 0), Post);
+            new RoomSettings(size, streaming, level, 0), Post);
         room.Start();
         _open.Add(room);
         return room;
@@ -289,6 +289,103 @@ public sealed class RoomSessionTests : IAsyncDisposable
         Assert.False(SongMatch.Same(One, One with { Album = null }));
     }
 
+    private static byte[] Song(int length)
+    {
+        var song = new byte[length];
+        new Random(length).NextBytes(song);
+        return song;
+    }
+
+    private static byte[] Read(ArrivingSong song)
+    {
+        using var stream = song.OpenRead();
+        var all = new MemoryStream();
+        stream.CopyTo(all);
+        return all.ToArray();
+    }
+
+    private async Task<(RoomMemberSession Session, FakeMember Player, List<RoomMessage?> Ended)> Enter(
+        RoomHostSession room, ECDsa identity)
+    {
+        var member = await Join(room, identity);
+        await Until(() => room.Pending.Count == 1);
+        Do(() => room.Accept(room.Pending[0]));
+        await Until(() => member.Session.Me > 0);
+        return member;
+    }
+
+    [Fact]
+    public async Task MissingSongs_AreSentByTheHost_TheCurrentAndTheNext()
+    {
+        var room = Open(streaming: true);
+        using var identity = Identity();
+        var member = await Enter(room, identity);
+        var first = Song(300_000);
+        var second = Song(200_000);
+        var third = Song(100_000);
+
+        Do(() =>
+        {
+            _host.Enqueue(Rare, first);
+            _host.Enqueue(Rare, second);
+            _host.Enqueue(Rare, third);
+        });
+
+        await Until(() => member.Player.Streamed is { IsComplete: true } &&
+                          member.Player.NextStreamed is { IsComplete: true });
+        Assert.False(member.Session.IsMissing);
+        Assert.Equal(first, Read(member.Player.Streamed!));
+        Assert.Equal(second, Read(member.Player.NextStreamed!));
+        lock (_gate) Assert.Equal(2, _host.Opened.Count); // not the third: only now and next
+    }
+
+    [Fact]
+    public async Task StreamingOff_SendsNothing_UntilTheHostTurnsItOn()
+    {
+        var room = Open();
+        using var identity = Identity();
+        var member = await Enter(room, identity);
+        var song = Song(100_000);
+
+        Do(() => _host.Enqueue(Rare, song));
+        await Until(() => member.Session.IsMissing);
+        await Task.Delay(200, Cancel);
+        lock (_gate) Assert.Empty(_host.Opened);
+
+        Do(() => room.ChangeSettings(room.Settings with { Streaming = true }));
+
+        await Until(() => !member.Session.IsMissing);
+        Assert.Equal(song, Read(member.Player.Streamed!));
+    }
+
+    [Fact]
+    public async Task AMember_CannotAskForTheRestOfTheQueue()
+    {
+        var room = Open(streaming: true);
+        using var identity = Identity();
+        var ids = new List<Guid>();
+        Do(() =>
+        {
+            for (var i = 0; i < 3; i++) ids.Add(_host.Enqueue(Rare, Song(1000)));
+        });
+
+        await using var client = await RoomClient.ConnectAsync(room.Invite([new(IPAddress.Loopback, room.Port)]),
+            identity, "Greedy", null, "1", TimeSpan.FromSeconds(5), Cancel);
+        await Until(() => room.Pending.Count == 1);
+        Do(() => room.Accept(room.Pending[0]));
+        client.Send(new Have(ids[2], false));
+        client.Send(new Have(ids[0], false));
+
+        var offered = new List<Guid>();
+        await foreach (var message in client.Messages.ReadAllAsync(Cancel))
+        {
+            if (message is Offer offer) offered.Add(offer.EntryId);
+            if (message is Chunk) break;
+        }
+
+        Assert.Equal([ids[0]], offered);
+    }
+
     [Fact]
     public void Friends_SurviveARestart_AndRefuseAForeignPicture()
     {
@@ -303,6 +400,34 @@ public sealed class RoomSessionTests : IAsyncDisposable
 
     private sealed class FakeHost : IHostPlayer
     {
+        public readonly Dictionary<Guid, byte[]> Files = [];
+        public readonly List<Guid> Opened = [];
+
+        public HostSong? Open(Guid id)
+        {
+            Opened.Add(id);
+            if (!Files.TryGetValue(id, out var file)) return null;
+            return new HostSong(file.Length, (offset, buffer) =>
+            {
+                var count = (int)Math.Min(buffer.Length, file.Length - offset);
+                file.AsSpan((int)offset, count).CopyTo(buffer);
+                return count;
+            });
+        }
+
+        public Guid Enqueue(RoomTrack track, byte[] file)
+        {
+            var id = Guid.NewGuid();
+            Files[id] = file;
+            Set(() =>
+            {
+                Entries.Add(new HostEntry(id, track));
+                Index = Math.Max(Index, 0);
+            });
+            return id;
+        }
+
+
         private static readonly RoomTrack[] Library = [One, Two];
 
         public readonly List<HostEntry> Entries = [];
@@ -365,18 +490,25 @@ public sealed class RoomSessionTests : IAsyncDisposable
             Advanced?.Invoke();
         }
 
-        public Task<bool> LoadAsync(RoomTrack track)
+        public Task<bool> HasAsync(RoomTrack track) => Task.FromResult(track.Title != Rare.Title);
+
+        public ArrivingSong? Streamed;
+        public ArrivingSong? NextStreamed;
+
+        public Task<bool> LoadAsync(RoomTrack track, ArrivingSong? streamed = null)
         {
-            if (track.Title == Rare.Title) return Task.FromResult(false);
+            if (track.Title == Rare.Title && streamed is null) return Task.FromResult(false);
+            Streamed = streamed;
             Loads++;
             (Loaded, IsPlaying, Position) = (track.Title, false, TimeSpan.Zero);
             return Task.FromResult(true);
         }
 
         public void Unload() => (Loaded, IsPlaying) = (null, false);
-        public Task PrepareNextAsync(RoomTrack? next, TimeSpan crossfade)
+        public Task PrepareNextAsync(RoomTrack? next, TimeSpan crossfade, ArrivingSong? streamed = null)
         {
             Next = next?.Title;
+            NextStreamed = streamed;
             return Task.CompletedTask;
         }
         public void Play() => IsPlaying = true;

@@ -79,6 +79,27 @@ public sealed class RoomHostPlayer : IHostPlayer, IDisposable
         return _player.QueueItems.FirstOrDefault(item => !before.Contains(item)) is { } added ? Id(added) : null;
     }
 
+    // Opened for each part, so that the file is never held: its tags can still be written while it is sent.
+    public HostSong? Open(Guid id)
+    {
+        if (Find(id) is not { } item || !Uri.TryCreate(item.Track.MediaUri, UriKind.Absolute, out var uri) ||
+            !uri.IsFile) return null;
+
+        var file = new FileInfo(uri.LocalPath);
+        if (!file.Exists) return null;
+
+        var path = file.FullName;
+        return new HostSong(file.Length, (offset, buffer) =>
+        {
+            using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var filled = 0;
+            while (filled < buffer.Length &&
+                   RandomAccess.Read(handle, buffer.AsSpan(filled), offset + filled) is var read and > 0)
+                filled += read;
+            return filled;
+        });
+    }
+
     public bool Remove(Guid id) => Find(id) is { } item && _player.RemoveFromQueue(item);
 
     public bool Move(Guid id, int index) => Find(id) is { } item && _player.MoveInQueue(item, index);

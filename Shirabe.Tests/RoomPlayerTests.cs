@@ -61,11 +61,11 @@ public sealed class RoomPlayerTests : IAsyncDisposable
     private static SongIndex Index(TrackSummary[] songs) =>
         new(() => Task.FromResult<IReadOnlyList<TrackSummary>>(songs));
 
-    private async Task OpenAndJoin(RoomPermission level)
+    private async Task OpenAndJoin(RoomPermission level, bool streaming = false)
     {
         _room = new RoomHostSession(new RoomHostPlayer(_host, Index(_hostSongs)),
             new FriendList(Path.Combine(_folder, "host")), new RoomProfile("Host", null),
-            new RoomSettings(5, false, level, 0), Post);
+            new RoomSettings(5, streaming, level, 0), Post);
         _room.Start();
 
         var identity = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -151,6 +151,24 @@ public sealed class RoomPlayerTests : IAsyncDisposable
 
         Post(() => _member.PreviousCommand.Execute(null));
         await Until(() => _host.Title == "One" && _member.Title == "One");
+    }
+
+    [Fact]
+    public async Task ASongTheMemberLacks_IsPlayedFromTheHostsFile()
+    {
+        var path = Path.Combine(_folder, "Three.flac");
+        var file = RandomNumberGenerator.GetBytes(300_000);
+        await File.WriteAllBytesAsync(path, file, Cancel);
+        _hostSongs[2] = _hostSongs[2] with { MediaUri = new Uri(path).AbsoluteUri };
+        await _host.PlayTracksAsync(_hostSongs, 2);
+        await OpenAndJoin(RoomPermission.Listen, streaming: true);
+
+        await Until(() => _member is { IsPlaying: true, Title: "Three" });
+        await using var played = await _memberEngine.Loaded!.OpenReadAsync(Cancel);
+        var heard = new MemoryStream();
+        await played.CopyToAsync(heard, Cancel);
+        Assert.Equal(file, heard.ToArray());
+        File.Delete(path); // not held open by the room
     }
 
     [Fact]

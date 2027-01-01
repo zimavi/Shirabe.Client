@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace Shirabe.Rooms;
 
 /// <summary>
@@ -21,6 +23,11 @@ public sealed class RoomMemberSession : IAsyncDisposable
     private readonly Action<Action> _post;
     private readonly Func<long> _clock;
     private readonly Dictionary<int, TaskCompletionSource<CommandError?>> _asked = [];
+    // The songs asked of the host: the current and the next one at most. Held in memory only.
+    private readonly Dictionary<Guid, Incoming> _streams = [];
+    // The songs' bytes by transfer. Filled as they are read, not through post: a player waiting for a part there
+    // would otherwise hold up the part it waits for.
+    private readonly ConcurrentDictionary<int, ArrivingSong> _arriving = new();
     private readonly Queue<(long RoundTrip, long Offset)> _clocks = new();
     private long _offset; // host's clock minus ours
     private long _pinged = long.MinValue / 2;
@@ -32,6 +39,15 @@ public sealed class RoomMemberSession : IAsyncDisposable
     private bool _applying;
     private bool _again;
     private bool _over;
+
+    private sealed class Incoming
+    {
+        public int Transfer;
+        public ArrivingSong? Song;
+        public long Since;
+        public bool WaitForAll; // it ran dry once
+        public bool Failed; // all of it came, and it still cannot be played
+    }
 
     public RoomMemberSession(RoomClient client, IMemberPlayer player, FriendList friends, RoomProfile profile,
         Action<Action> post, Func<long>? clock = null)
@@ -59,6 +75,10 @@ public sealed class RoomMemberSession : IAsyncDisposable
     /// <summary>The current song is not in this member's library, so they hear nothing.</summary>
     public bool IsMissing { get; private set; }
 
+    /// <summary>The current song is missing and on its way from the host.</summary>
+    public bool IsArriving =>
+        IsMissing && _loaded is { } id && _streams.GetValueOrDefault(id) is { Song: not null, Failed: false };
+
     public event Action? Changed;
 
     /// <summary>The room is over for this member; the message says why, null for a lost connection.</summary>
@@ -70,8 +90,33 @@ public sealed class RoomMemberSession : IAsyncDisposable
         RoomMessage? farewell = null;
         await foreach (var message in _client.Messages.ReadAllAsync().ConfigureAwait(false))
         {
-            if (message is Refused or Kick or Closed) farewell = message;
-            else _post(() => Handle(message));
+            switch (message)
+            {
+                case Refused or Kick or Closed:
+                    farewell = message;
+                    break;
+                case Offer offer:
+                    // The current and the next, and a little room for ones just called off.
+                    var song = _arriving.Count < 4 ? new ArrivingSong(offer.Length) : null;
+                    if (song is not null) _arriving[offer.Transfer] = song;
+                    _post(() => Take(offer, song));
+                    break;
+                case Chunk chunk when _arriving.TryGetValue(chunk.Transfer, out var arriving):
+                    try
+                    {
+                        arriving.Add(chunk.Offset, chunk.Data);
+                        _post(() => Receive(chunk.Transfer));
+                    }
+                    catch (RoomProtocolException)
+                    {
+                        _post(() => Spoiled(chunk.Transfer));
+                    }
+
+                    break;
+                default:
+                    _post(() => Handle(message));
+                    break;
+            }
         }
 
         _post(() => End(farewell));
@@ -102,7 +147,24 @@ public sealed class RoomMemberSession : IAsyncDisposable
             _client.Send(new Ping(++_nextId, _pinged));
         }
 
+        // The line could not keep up: silence until all of it is here.
+        if (!IsMissing && _loaded is { } id &&
+            _streams.GetValueOrDefault(id) is { WaitForAll: false, Song.Starved: true } playing)
+        {
+            playing.WaitForAll = true;
+            Silence();
+            if (Ready(id)) _ = ApplyAsync(); // the rest came in the meantime
+        }
+
         Correct();
+    }
+
+    /// <summary>
+    /// Forgets the songs sent by the host. Before the player lets go of one of them: a decoder may be waiting for more.
+    /// </summary>
+    public void DropStreams()
+    {
+        foreach (var id in _streams.Keys.ToList()) Drop(id);
     }
 
     /// <summary>Brings the player to what the host plays, for a member who had stepped out of step on purpose.</summary>
@@ -127,7 +189,11 @@ public sealed class RoomMemberSession : IAsyncDisposable
         {
             case Welcome welcome:
                 var first = Me == 0;
+                var streamed = Settings?.Streaming ?? false;
                 (Me, Members, Settings) = (welcome.You, welcome.Everyone, welcome.Settings);
+                if (!Settings.Streaming)
+                    foreach (var id in _streams.Keys.ToList()) Lose(id);
+                else if (!first && !streamed) _ = ApplyAsync(); // asks for what is missing
                 if (first)
                 {
                     _pinged = _clock();
@@ -164,6 +230,11 @@ public sealed class RoomMemberSession : IAsyncDisposable
                 _offset = _clocks.MinBy(c => c.RoundTrip).Offset; // the quickest answer is the truest
                 Correct();
                 return;
+            case Cancel cancel:
+                foreach (var (id, _) in _streams.Where(s => s.Value.Transfer == cancel.Transfer).ToList())
+                    if (_streams[id].Song is { IsComplete: false })
+                        Lose(id);
+                return;
             case Result result:
                 if (_asked.Remove(result.Id, out var answer)) answer.SetResult(result.Error);
                 return;
@@ -179,6 +250,96 @@ public sealed class RoomMemberSession : IAsyncDisposable
         foreach (var hash in Members.Where(m => m.Id != Me).Select(m => m.PictureHash).OfType<string>().Distinct())
             if (_friends.Picture(hash) is null)
                 _client.Send(new PictureRequest(hash));
+    }
+
+    // The host begins to send a song; taken only if it was asked for.
+    private void Take(Offer offer, ArrivingSong? song)
+    {
+        if (_over) return;
+        if (song is not null && _streams.GetValueOrDefault(offer.EntryId) is { Song: null } asked)
+        {
+            (asked.Transfer, asked.Song, asked.Since) = (offer.Transfer, song, _clock());
+            Changed?.Invoke();
+            return;
+        }
+
+        _arriving.TryRemove(offer.Transfer, out _);
+        _client.Send(new Cancel(offer.Transfer));
+    }
+
+    private void Receive(int transfer)
+    {
+        var (id, stream) = _streams.FirstOrDefault(s => s.Value.Song is not null && s.Value.Transfer == transfer);
+        if (_over || stream?.Song is not { } song) return; // called off
+
+        var waiting = IsMissing && id == _loaded && Ready(id);
+        var nextIsIn = song.IsComplete && id != _loaded && _prepared == id;
+        if (nextIsIn) _prepared = null; // it can be lined up now
+        if (waiting || nextIsIn) _ = ApplyAsync();
+    }
+
+    private void Spoiled(int transfer)
+    {
+        foreach (var (id, _) in _streams.Where(s => s.Value.Song is not null && s.Value.Transfer == transfer).ToList())
+            Lose(id);
+    }
+
+    private void Drop(Guid id)
+    {
+        if (!_streams.Remove(id, out var stream) || stream.Song is not { } song) return;
+        _arriving.TryRemove(stream.Transfer, out _);
+        _client.Send(new Cancel(stream.Transfer)); // also when done, so that the host will send it again if asked
+        song.Cancel();
+    }
+
+    // No more of this one is coming: a player that was in the middle of it must let go.
+    private void Lose(Guid id)
+    {
+        var cut = id == _loaded && !IsMissing && _streams.GetValueOrDefault(id)?.Song is { IsComplete: false };
+        Drop(id);
+        if (cut) Silence();
+    }
+
+    private void Silence()
+    {
+        _player.Unload();
+        IsMissing = true;
+        Changed?.Invoke();
+    }
+
+    private void Ask(Guid entry)
+    {
+        if (Settings is { Streaming: true } && !_streams.TryAdd(entry, new Incoming())) return;
+        _client.Send(new Have(entry, false));
+    }
+
+    // Enough has come to start where the host is, and the rest should come before it is needed.
+    private bool Ready(Guid id)
+    {
+        if (_streams.GetValueOrDefault(id) is not { Song: { } song, Failed: false } stream) return false;
+        if (song.IsComplete) return true;
+        if (stream.WaitForAll || Queue.Entries.FirstOrDefault(e => e.Id == id) is not { Track.DurationMs: > 0 } entry)
+            return false;
+
+        var at = HostPosition.TotalMilliseconds / entry.Track.DurationMs;
+        var passed = _clock() - stream.Since;
+        if (passed < 1000 || !song.CanStartAt(at)) return false;
+
+        var arrivesIn = (song.Length - song.Received) / (song.Received / (double)passed);
+        var playsFor = (1 - at) * entry.Track.DurationMs / (_state?.Speed ?? 1);
+        return arrivesIn < playsFor * 0.7; // the line will not be that even
+    }
+
+    // The current song when it is missing, and the next one too, so that it is here when its turn comes.
+    private async Task AskAheadAsync(QueueEntry current)
+    {
+        var next = Queue.Entries.SkipWhile(e => e.Id != current.Id).Skip(1).FirstOrDefault();
+        foreach (var id in _streams.Keys.Where(id => id != current.Id && id != next?.Id).ToList()) Drop(id);
+
+        if (Settings is not { Streaming: true }) return;
+        if (IsMissing && !_streams.ContainsKey(current.Id)) Ask(current.Id); // streaming has just been turned on
+        if (next is null || _streams.ContainsKey(next.Id)) return;
+        if (!await _player.HasAsync(next.Track) && !_over) Ask(next.Id);
     }
 
     // Makes the player play what the host plays. One at a time: a change that comes while a song loads runs it again.
@@ -203,10 +364,16 @@ public sealed class RoomMemberSession : IAsyncDisposable
                 if (_left.Entry is not null && state.EntryId == _left.Entry && _clock() - _left.At < BehindMs) break;
                 // The queue with this entry may still be on its way.
                 if (state.EntryId is not null && entry is null) break;
-                if (_loaded != state.EntryId) await LoadAsync(entry);
+                // Before the player lets go of the old one.
+                if (_loaded != state.EntryId && _loaded is { } old && _streams.GetValueOrDefault(old) is
+                    { Song.IsComplete: false })
+                    Drop(old);
+                if (_loaded != state.EntryId || IsMissing && entry is not null && Ready(entry.Id))
+                    await LoadAsync(entry);
                 if (_over || _again) continue;
 
-                if (entry is null || IsMissing) continue;
+                if (entry is not null) await AskAheadAsync(entry);
+                if (_over || _again || entry is null || IsMissing) continue;
                 if (_state.Playing && !_player.IsPlaying)
                 {
                     _player.Seek(HostPosition);
@@ -226,21 +393,38 @@ public sealed class RoomMemberSession : IAsyncDisposable
 
     private async Task LoadAsync(QueueEntry? entry)
     {
+        var wasHere = _loaded == entry?.Id; // trying again, with what has come since
         _loaded = entry?.Id;
         _prepared = null;
         var missing = false;
         if (entry is null) _player.Unload();
-        else if (await _player.LoadAsync(entry.Track)) _player.Seek(HostPosition);
+        else if (await _player.LoadAsync(entry.Track) || await LoadFromHostAsync(entry))
+            _player.Seek(HostPosition);
         else
         {
-            _player.Unload();
+            if (!wasHere) _player.Unload();
             missing = true;
         }
 
-        if (entry is not null) _client.Send(new Have(entry.Id, !missing));
+        if (entry is not null)
+        {
+            if (missing) Ask(entry.Id);
+            else _client.Send(new Have(entry.Id, true));
+        }
         if (IsMissing == missing) return;
         IsMissing = missing;
         Changed?.Invoke();
+    }
+
+    private async Task<bool> LoadFromHostAsync(QueueEntry entry)
+    {
+        if (!Ready(entry.Id) || _streams.GetValueOrDefault(entry.Id) is not { Song: { } song } stream) return false;
+        if (await _player.LoadAsync(entry.Track, song)) return true;
+
+        // Not to be tried again with every part that comes.
+        if (song.IsComplete) stream.Failed = true;
+        else stream.WaitForAll = true;
+        return false;
     }
 
     private async Task PrepareAsync(QueueEntry current)
@@ -249,7 +433,11 @@ public sealed class RoomMemberSession : IAsyncDisposable
         if (next?.Id == _prepared) return;
 
         _prepared = next?.Id;
-        await _player.PrepareNextAsync(next?.Track, TimeSpan.FromMilliseconds(Settings?.CrossfadeMs ?? 0));
+        // Only a whole one: the engine reads ahead into what it lines up.
+        var streamed = next is not null && _streams.GetValueOrDefault(next.Id)?.Song is { IsComplete: true } song
+            ? song
+            : null;
+        await _player.PrepareNextAsync(next?.Track, TimeSpan.FromMilliseconds(Settings?.CrossfadeMs ?? 0), streamed);
     }
 
     private void OnAdvanced() => _post(() =>
@@ -272,6 +460,10 @@ public sealed class RoomMemberSession : IAsyncDisposable
         if (_state is not { } state || IsMissing || _loaded != state.EntryId || state.Playing != _player.IsPlaying) return;
 
         var target = HostPosition;
+        // Not past what has come of a song still arriving.
+        if (_streams.GetValueOrDefault(state.EntryId ?? Guid.Empty)?.Song is { IsComplete: false } part &&
+            Queue.Entries.FirstOrDefault(e => e.Id == state.EntryId) is { Track.DurationMs: > 0 } playing &&
+            !part.CanStartAt(target.TotalMilliseconds / playing.Track.DurationMs)) return;
         if (Math.Abs((_player.Position - target).TotalMilliseconds) > DriftMs) _player.Seek(target);
     }
 
@@ -280,6 +472,8 @@ public sealed class RoomMemberSession : IAsyncDisposable
         if (_over) return;
         _over = true;
         _player.Advanced -= OnAdvanced;
+        DropStreams();
+        _arriving.Clear();
         foreach (var answer in _asked.Values) answer.TrySetResult(CommandError.NotAllowed);
         _asked.Clear();
         Ended?.Invoke(farewell);
@@ -290,6 +484,7 @@ public sealed class RoomMemberSession : IAsyncDisposable
     {
         _over = true;
         _player.Advanced -= OnAdvanced;
+        DropStreams();
         foreach (var answer in _asked.Values) answer.TrySetResult(CommandError.NotAllowed);
         _asked.Clear();
         await _client.DisposeAsync().ConfigureAwait(false);

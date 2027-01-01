@@ -3,6 +3,10 @@ namespace Shirabe.Rooms;
 /// <summary>A song of the host's queue. The id stays with that entry while it is in the queue.</summary>
 public sealed record HostEntry(Guid Id, RoomTrack Track);
 
+/// <summary>The host's file of a song, to send on.</summary>
+/// <param name="Read">Fills the buffer from that place in the file; how much it filled. Called on a network thread.</param>
+public sealed record HostSong(long Length, Func<long, byte[], int> Read);
+
 /// <summary>The host's own player, whose queue is the room's.</summary>
 public interface IHostPlayer
 {
@@ -30,6 +34,9 @@ public interface IHostPlayer
     /// <summary>The new entry's id, or null when the host has no such song.</summary>
     Task<Guid?> AddAsync(RoomTrack track, bool playNext);
 
+    /// <summary>That entry's file; null when it has none that may be streamed.</summary>
+    HostSong? Open(Guid id);
+
     bool Remove(Guid id);
     bool Move(Guid id, int index);
 }
@@ -37,14 +44,20 @@ public interface IHostPlayer
 /// <summary>A member's player, which does what the host's does with the member's own files.</summary>
 public interface IMemberPlayer
 {
-    /// <summary>Loads the member's own copy, paused; false, and silent, when there is none.</summary>
-    Task<bool> LoadAsync(RoomTrack track);
+    /// <summary>
+    /// Loads the member's own copy, paused, or what has come of the host's; false, and silent, when there is neither.
+    /// </summary>
+    Task<bool> LoadAsync(RoomTrack track, ArrivingSong? streamed = null);
+
+    /// <summary>Whether the member has a copy of their own.</summary>
+    Task<bool> HasAsync(RoomTrack track);
 
     /// <summary>Falls silent.</summary>
     void Unload();
 
     /// <summary>What follows without a gap or with a fade, or nothing.</summary>
-    Task PrepareNextAsync(RoomTrack? next, TimeSpan crossfade);
+    /// <param name="streamed">The host's copy, all of it here, for a member with none of their own.</param>
+    Task PrepareNextAsync(RoomTrack? next, TimeSpan crossfade, ArrivingSong? streamed = null);
 
     /// <summary>The player went on by itself to what it was told follows.</summary>
     event Action Advanced;
