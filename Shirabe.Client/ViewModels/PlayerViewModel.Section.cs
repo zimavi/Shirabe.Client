@@ -54,7 +54,8 @@ public partial class PlayerViewModel
 
     // Songs of the library only; a dropped or removed file is not one.
     private bool IsInLibrary(TrackSummary track) =>
-        track.Artist != DroppedFileArtist && !_removed.Contains(track.RecordingId);
+        track.Artist != DroppedFileArtist && !_removed.Contains(track.RecordingId) &&
+        !track.MediaUri.StartsWith(RoomScheme, StringComparison.Ordinal);
 
     private async Task<PlaybackSection?> SectionOfAsync(TrackSummary track)
     {
@@ -73,7 +74,7 @@ public partial class PlayerViewModel
     // The section of a song that is now the loaded one.
     private void ApplySection(TrackSummary track, PlaybackSection? section)
     {
-        _sectionRecording = IsInLibrary(track) ? track.RecordingId : null;
+        _sectionRecording = _room is null && IsInLibrary(track) ? track.RecordingId : null;
         Section = section;
         OnPropertyChanged(nameof(CanEditSection));
     }

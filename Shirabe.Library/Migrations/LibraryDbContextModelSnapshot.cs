@@ -203,7 +203,7 @@ namespace Shirabe.Library.Migrations
                     b.Property<long>("ListenedMs")
                         .HasColumnType("INTEGER");
 
-                    b.Property<Guid>("RecordingId")
+                    b.Property<Guid?>("RecordingId")
                         .HasColumnType("TEXT");
 
                     b.Property<long>("StartedUtcTicks")
@@ -507,8 +507,7 @@ namespace Shirabe.Library.Migrations
                     b.HasOne("Shirabe.Library.Model.Recording", "Recording")
                         .WithMany()
                         .HasForeignKey("RecordingId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Recording");
                 });

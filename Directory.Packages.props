@@ -18,11 +18,18 @@
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <!-- The second audio engine, from https://github.com/zimavi/Hibiki.Audio. Brings its own native libraries. -->
+    <PackageVersion Include="Concentus" Version="2.2.3" />
+    <PackageVersion Include="Concentus.Oggfile" Version="1.0.7" />
     <PackageVersion Include="Hibiki.Audio.Full" Version="0.1.0-alpha.13" />
     <PackageVersion Include="Hibiki.Audio.Video" Version="0.1.0-alpha.13" />
     <PackageVersion Include="DiscordRichPresence" Version="1.6.1.70" />
     <!-- MPRIS on Linux. The reflection-based package: Avalonia's own Tmds.DBus.Protocol only offers a low-level API -->
     <PackageVersion Include="Tmds.DBus" Version="0.95.2" />
+    <PackageVersion Include="LiteNetLib" Version="2.1.7" />
+    <!-- Asks the home router to forward a room's port (UPnP) -->
+    <PackageVersion Include="Mono.Nat" Version="3.0.4" />
+    <!-- Ed25519, which .NET does not have: the signatures the DHT asks for -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageVersion Include="Velopack" Version="1.2.161" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
     <!-- Local library. EF Core 10.x on purpose: the project targets net10.0 and the installed dotnet-ef tool is 10.x -->

@@ -50,7 +50,7 @@ public sealed partial class LocalLibrary
         var years = (await db.ReleaseTracks.Where(t => t.Release.Year != null)
                 .Select(t => new { t.RecordingId, t.Release.Year }).ToListAsync(cancellationToken))
             .DistinctBy(t => t.RecordingId).ToDictionary(t => t.RecordingId, t => t.Year);
-        var plays = await db.Plays.GroupBy(p => p.RecordingId)
+        var plays = await db.Plays.Where(p => p.RecordingId != null).GroupBy(p => p.RecordingId!.Value)
             .Select(g => new { g.Key, Count = g.Count(), Last = g.Max(p => p.StartedUtcTicks) })
             .ToDictionaryAsync(p => p.Key, cancellationToken);
         var fields = (await db.MetadataEntries.AsNoTracking().Where(e => e.Layer == MetadataLayers.Personal)

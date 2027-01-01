@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using Shirabe.Client.Christmas;
 using Shirabe.Client.Immersive;
+using Shirabe.Client.Localization;
 using Shirabe.Client.Services;
 using Shirabe.Client.Studio;
 using Shirabe.Core.Library;
@@ -218,6 +219,29 @@ public partial class MainViewModel : ViewModelBase
         MarkSidebar();
     }
 
+    // Questions that come by themselves wait their turn: they must not replace a dialog the user is working in.
+    private readonly List<DialogViewModel> _waiting = [];
+
+    private void OpenWhenFree(DialogViewModel dialog)
+    {
+        dialog.Closed += (_, _) => _waiting.Remove(dialog);
+        _waiting.Add(dialog);
+        OpenWaiting();
+    }
+
+    private void OpenWaiting()
+    {
+        if (Dialog is not null || _waiting is not [var next, ..]) return;
+
+        _waiting.RemoveAt(0);
+        OpenDialog(next);
+    }
+
+    partial void OnDialogChanged(DialogViewModel? value)
+    {
+        if (value is null) OpenWaiting();
+    }
+
     private void OpenDialog(DialogViewModel dialog)
     {
         dialog.Closed += (_, _) => Dialog = null;
@@ -270,6 +294,23 @@ public partial class MainViewModel : ViewModelBase
 
     public PlayerViewModel? Player { get; }
 
+    /// <summary>Listening together; null when there is no player or library. Set once, before the window is made.</summary>
+    public RoomViewModel? Room
+    {
+        get;
+        set
+        {
+            field = value;
+            if (value is null) return;
+            value.Asked += OpenWhenFree;
+            value.Told += text => Notifications.Show(Loc.Get("Nav_Room"), text);
+        }
+    }
+
+    public bool HasRoom => Room is not null;
+
+    public bool IsRoomSelected => CurrentPage is RoomViewModel;
+
     public SongsViewModel? Songs { get; }
 
     public AlbumsViewModel? Albums { get; }
@@ -316,7 +357,8 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHomeSelected), nameof(IsSongsSelected), nameof(IsSettingsSelected),
-        nameof(IsStudioSelected), nameof(IsAlbumsSelected), nameof(IsArtistsSelected), nameof(IsPlaylistsSelected))]
+        nameof(IsStudioSelected), nameof(IsAlbumsSelected), nameof(IsArtistsSelected), nameof(IsPlaylistsSelected),
+        nameof(IsRoomSelected))]
     public partial ViewModelBase CurrentPage { get; set; }
 
     public bool IsHomeSelected => CurrentPage is HomeViewModel or RewindViewModel;
@@ -506,6 +548,13 @@ public partial class MainViewModel : ViewModelBase
         ForgetHistory();
         CurrentPage = Settings;
         _ = Settings.General.LoadFoldersAsync(); // says so itself when it fails
+    }
+
+    [RelayCommand(CanExecute = nameof(HasRoom))]
+    private void ShowRoom()
+    {
+        ForgetHistory();
+        CurrentPage = Room!;
     }
 
     [RelayCommand(CanExecute = nameof(HasStudio))]

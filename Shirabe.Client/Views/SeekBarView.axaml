@@ -26,13 +26,21 @@
             <Setter Property="Grid.Row" Value="1" />
         </Style>
     </UserControl.Styles>
-    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Background="Transparent"
+          ToolTip.Tip="{Binding RoomLockTip}">
         <TextBlock Text="{Binding PositionText}" FontSize="12" MinWidth="36"
                    VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
         <Slider Classes="shirabe" Theme="{StaticResource ShirabeSlider}" Minimum="0"
                 Maximum="{Binding SeekMaximum}"
                 Value="{Binding PositionSeconds, Mode=TwoWay}"
-                IsEnabled="{Binding HasMedia}" VerticalAlignment="Center" />
+                VerticalAlignment="Center">
+            <Slider.IsEnabled>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="HasMedia" />
+                    <Binding Path="CanControlPlayback" />
+                </MultiBinding>
+            </Slider.IsEnabled>
+        </Slider>
         <!-- The section, over the slider: grips to drag, and Shift + drag makes a new one. -->
         <views:SectionRange x:Name="SectionBar" Section="{Binding Section}"
                             Length="{Binding DurationSeconds}" />

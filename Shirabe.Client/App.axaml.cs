@@ -23,6 +23,7 @@ using Shirabe.Core.Metadata;
 using Shirabe.Core.Playback;
 using Shirabe.Library;
 using Shirabe.PluginHost;
+using Shirabe.Rooms;
 
 namespace Shirabe.Client;
 
@@ -42,6 +43,9 @@ public partial class App : Application
     /// not there for this project). macOS is handled here, Linux by <see cref="Mpris"/>.
     /// </summary>
     public Func<Window, IMediaCentre?>? MediaCentre { get; init; }
+
+    /// <summary>Hears of later starts, which hand over what they were asked to open. Set by the desktop head.</summary>
+    public SingleInstance? Instance { get; init; }
 
     public override void Initialize()
     {
@@ -126,7 +130,33 @@ public partial class App : Application
                 });
             }
 
-            SetUpTray(desktop, window, mainViewModel.Player, settings, mainViewModel.ShowFromMenu, compact);
+            var room = mainViewModel.Room;
+            SetUpTray(desktop, window, mainViewModel.Player, settings, mainViewModel.ShowFromMenu, compact,
+                () => Quit(desktop, room));
+            if (room is not null)
+            {
+                // A question needs its window, also out of the tray.
+                room.Asked += _ => ShowWindow(window);
+                DispatcherTimer.Run(() =>
+                {
+                    room.Tick();
+                    return true;
+                }, TimeSpan.FromSeconds(1));
+                // After the tray's own handler: a close that only hides the window ends no room.
+                window.Closing += (_, e) =>
+                {
+                    if (e.Cancel || e.CloseReason != WindowCloseReason.WindowClosing || !room.HasFriends) return;
+                    e.Cancel = true;
+                    Quit(desktop, room);
+                };
+                desktop.ShutdownRequested += (_, e) =>
+                {
+                    if (!room.HasFriends) return;
+                    e.Cancel = true;
+                    Quit(desktop, room);
+                };
+            }
+
             var releases = Changelog.Embedded();
             if (releases.Count > 0
                 && mainViewModel.Settings.Pages.OfType<AboutViewModel>().FirstOrDefault() is { } about)
@@ -146,7 +176,7 @@ public partial class App : Application
                     Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "shirabe",
                     () => ShowWindow(window),
                     // Posted, so that the reply leaves before the app does.
-                    () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
+                    () => Dispatcher.UIThread.Post(() => Quit(desktop, mainViewModel.Room)),
                     action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background)).StartAsync();
 
             if (mainViewModel.Player is { } controlled)
@@ -219,7 +249,17 @@ public partial class App : Application
             {
                 var wanted = settings.DiscordPresenceEnabled && DiscordPresence.ApplicationId.Length > 0 &&
                              mainViewModel.Player is not null;
-                if (wanted && presence is null) presence = new DiscordPresence(mainViewModel.Player!, settings, new PluginCoverSource(plugins));
+                if (wanted && presence is null)
+                {
+                    presence = new DiscordPresence(mainViewModel.Player!, settings, new PluginCoverSource(plugins));
+                    // An invite is a link like any other: the user is asked before anything is connected to.
+                    presence.JoinAsked += secret => Dispatcher.UIThread.Post(async () =>
+                    {
+                        ShowWindow(window);
+                        await OpenArgumentsAsync([InviteLink.Prefix + secret]);
+                    });
+                    presence.Room = room?.DiscordOffer;
+                }
                 else if (!wanted && presence is not null)
                 {
                     presence.Dispose();
@@ -232,12 +272,19 @@ public partial class App : Application
                 if (e.PropertyName == nameof(AppSettings.DiscordPresenceEnabled)) SyncPresence();
             };
             SyncPresence();
+            if (room is not null)
+                room.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(RoomViewModel.DiscordOffer) && presence is not null)
+                        presence.Room = room.DiscordOffer;
+                };
             var session = new SessionStore(Path.Combine(dataFolder, "session.json"), settings);
             var gcLog = player is null ? null : GcLog.FromEnvironment(player); // only with SHIRABE_GC_LOG set
             var gcMode = player is null ? null : new PlaybackGcMode(player);
             desktop.Exit += (_, _) =>
             {
                 session.Flush(); // before the player goes away: it reads the position
+                room?.Shutdown();
                 gcLog?.Dispose();
                 gcMode?.Dispose();
                 presence?.Dispose();
@@ -246,25 +293,45 @@ public partial class App : Application
                 player?.Dispose();
             };
 
-            if (mainViewModel.Player is { } playerViewModel)
+            // "Open with Shirabe" / `Shirabe.Client.Desktop.exe song.mp3`, and the same from a later start while this one runs.
+            // A metadata document opens in Studio; anything else is audio to play.
+            async Task OpenArgumentsAsync(IReadOnlyList<string> args)
             {
-                Dispatcher.UIThread.Post(async () =>
+                // A link comes from outside: nothing else that arrives with one is acted on.
+                if (args.FirstOrDefault(arg => arg.StartsWith("shirabe:", StringComparison.OrdinalIgnoreCase)) is { } text)
+                {
+                    if (room is null) return;
+                    mainViewModel.ShowRoomCommand.Execute(null);
+                    room.OpenInvite(text);
+                    return;
+                }
+
+                if (args.FirstOrDefault(arg => arg != SafeModeOption) is not { } path) return;
+
+                if (path.EndsWith(".shirabe.json", StringComparison.OrdinalIgnoreCase))
+                    await mainViewModel.OpenInStudioAsync(path);
+                else if (mainViewModel.Player is { } opener) await opener.OpenAsync(path);
+            }
+
+            Dispatcher.UIThread.Post(async () =>
+            {
+                if (mainViewModel.Player is { } playerViewModel)
                 {
                     // Bring back the last session (paused), then save changes from here on.
                     if (settings.ResumeLastSession && session.Load() is { } saved)
                         await playerViewModel.RestoreAsync(saved);
                     session.Attach(playerViewModel);
+                }
 
-                    // "Open with Shirabe" / `Shirabe.Client.Desktop.exe song.mp3`: play the first argument instead of the restored song.
-                    // A metadata document opens in Studio; anything else is audio to play.
-                    if (desktop.Args?.Where(arg => arg != SafeModeOption).ToArray() is [var path, ..])
-                    {
-                        if (path.EndsWith(".shirabe.json", StringComparison.OrdinalIgnoreCase))
-                            await mainViewModel.OpenInStudioAsync(path);
-                        else await playerViewModel.OpenAsync(path);
-                    }
-                });
-            }
+                // The first argument plays instead of the restored song.
+                await OpenArgumentsAsync(desktop.Args ?? []);
+
+                Instance?.Listen(args => Dispatcher.UIThread.Post(async () =>
+                {
+                    ShowWindow(window);
+                    await OpenArgumentsAsync(args);
+                }));
+            });
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime singleViewFactoryApplicationLifetime)
         {
@@ -285,7 +352,7 @@ public partial class App : Application
     /// window back the same way.
     /// </summary>
     private void SetUpTray(IClassicDesktopStyleApplicationLifetime desktop, Window window, PlayerViewModel? player,
-        AppSettings settings, Action<bool> showSettings, CompactWindows? compact)
+        AppSettings settings, Action<bool> showSettings, CompactWindows? compact, Action quit)
     {
         if (TrayIcon.GetIcons(this)?.FirstOrDefault() is not { } tray) return;
 
@@ -349,7 +416,7 @@ public partial class App : Application
             menu.Add(new NativeMenuItemSeparator());
         }
 
-        AddItem("Tray_Quit", () => desktop.Shutdown());
+        AddItem("Tray_Quit", quit);
         tray.Clicked += (_, _) => Open();
 
         if (OperatingSystem.IsMacOS() && NativeMenu.GetMenu(this) is { } appMenu)
@@ -382,6 +449,13 @@ public partial class App : Application
             e.Cancel = true;
             HideWindow(window);
         };
+    }
+
+    // Ends the app, after asking when friends are in a room this user hosts.
+    private static void Quit(IClassicDesktopStyleApplicationLifetime desktop, RoomViewModel? room)
+    {
+        if (room is null) desktop.Shutdown();
+        else room.AskToQuit(() => desktop.Shutdown());
     }
 
     // A hide that waits for macOS to leave full screen; showing the window again calls it off.
@@ -477,6 +551,10 @@ public partial class App : Application
             StartRecording(new PlayRecorder(playerViewModel, appSettings, library));
             settings.General.History = library;
             settings.General.Scanner = library;
+            shell.Room = new RoomViewModel(playerViewModel, appSettings, new SongIndex(() => library.GetTracksAsync()),
+                Path.Combine(Path.GetDirectoryName(Path.GetFullPath(libraryPath))!, "rooms"),
+                ISecretStore.ForThisPlatform(), new FilePicker(GetMainWindow),
+                action => Dispatcher.UIThread.Post(action));
             return shell;
         }
         catch (Exception ex)

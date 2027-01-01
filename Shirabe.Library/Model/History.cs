@@ -5,9 +5,10 @@ public class PlayEntry
 {
     public Guid Id { get; init; }
 
-    public Guid RecordingId { get; set; }
+    /// <summary>Null for a song that was never in this library: one sent into a room.</summary>
+    public Guid? RecordingId { get; set; }
 
-    public Recording Recording { get; set; } = null!;
+    public Recording? Recording { get; set; }
 
     /// <summary>UTC ticks: SQLite cannot compare or sort a DateTimeOffset.</summary>
     public long StartedUtcTicks { get; set; }

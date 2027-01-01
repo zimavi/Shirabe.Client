@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Shirabe.Client.Christmas;
 using Shirabe.Client.Immersive;
 using Shirabe.Core.Playback;
+using Shirabe.Rooms;
 
 namespace Shirabe.Client.Services;
 
@@ -59,6 +60,67 @@ public partial class AppSettings : ObservableObject
     /// <summary>Keep the screen from dimming or sleeping while immersive mode is open and a song plays.</summary>
     [ObservableProperty]
     public partial bool KeepScreenAwake { get; set; } = true;
+
+    /// <summary>What friends in a room see as this user's name; empty until they choose one.</summary>
+    public string RoomNickname
+    {
+        get;
+        set => SetProperty(ref field, value ?? "");
+    } = "";
+
+    /// <summary>The UDP port a room is hosted on; 0 picks a free one each time.</summary>
+    public int RoomPort
+    {
+        get;
+        set => SetProperty(ref field, Math.Clamp(value, 0, ushort.MaxValue));
+    }
+
+    /// <summary>How many may be in a room this user hosts, themselves counted.</summary>
+    public int RoomSize
+    {
+        get;
+        set => SetProperty(ref field, Math.Clamp(value, 2, RoomLimits.MaxMembers));
+    } = RoomLimits.DefaultMembers;
+
+    /// <summary>
+    /// Rooms may ask outside services how to be reached: they learn this computer's address.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool RoomUseInternet { get; set; } = true;
+
+    /// <summary>Send members of this user's rooms the songs they lack.</summary>
+    [ObservableProperty]
+    public partial bool RoomStreaming { get; set; }
+
+    /// <summary>In someone's room, whether songs come and go as files or as smaller copies.</summary>
+    [ObservableProperty]
+    public partial RoomQuality RoomQuality { get; set; }
+
+    /// <summary>While hosting, offer the room on the Discord card.</summary>
+    [ObservableProperty]
+    public partial bool RoomDiscordInvite { get; set; } = true;
+
+    /// <summary>While hosting, ask the home router to forward the room's port (UPnP).</summary>
+    [ObservableProperty]
+    public partial bool RoomOpenPort { get; set; }
+
+    /// <summary>STUN servers to use instead of the built-in ones, as <c>name:port</c>; empty for the built-in.</summary>
+    public string RoomStunServers
+    {
+        get;
+        set => SetProperty(ref field, value ?? "");
+    } = "";
+
+    /// <summary>DHT nodes to start from instead of the built-in ones; empty for the built-in.</summary>
+    public string RoomDhtNodes
+    {
+        get;
+        set => SetProperty(ref field, value ?? "");
+    } = "";
+
+    /// <summary>What members of this user's rooms may do, unless set apart.</summary>
+    [ObservableProperty]
+    public partial RoomPermission RoomPermission { get; set; } = RoomPermission.Listen;
 
     /// <summary>Show the song that is playing on the user's Discord profile.</summary>
     [ObservableProperty]

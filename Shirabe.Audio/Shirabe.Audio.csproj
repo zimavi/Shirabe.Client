@@ -7,6 +7,8 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Concentus"/>
+        <PackageReference Include="Concentus.Oggfile"/>
         <PackageReference Include="Hibiki.Audio.Full"/>
         <PackageReference Include="Hibiki.Audio.Video"/>
         <PackageReference Include="Shirabe.Plugins.Abstractions"/>

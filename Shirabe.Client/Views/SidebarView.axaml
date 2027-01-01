@@ -39,6 +39,14 @@
                         </StackPanel>
                     </Button>
 
+                    <Button Classes="nav" Classes.selected="{Binding IsRoomSelected}" Command="{Binding ShowRoomCommand}"
+                            IsVisible="{Binding HasRoom}" AutomationProperties.Name="{loc:T Nav_Room}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <PathIcon Data="{DynamicResource Icon.Artist}" Width="18" Height="18" />
+                            <TextBlock Text="{loc:T Nav_Room}" />
+                        </StackPanel>
+                    </Button>
+
                     <TextBlock Classes="section" Text="{loc:T Nav_SectionLibrary}" Margin="12,22,0,6" />
 
                     <Button Classes="nav" Classes.selected="{Binding IsSongsSelected}" Command="{Binding ShowSongsCommand}"

@@ -1772,4 +1772,256 @@ May your year be filled with great music and even greater memories.</value>
         <comment>Name of a slider in Settings.</comment></data>
     <data name="Lyrics_DesktopSizeDescription" xml:space="preserve"><value>The line being sung; the lines before and after it are smaller.</value>
         <comment>Explains the "Desktop lyrics text size" slider.</comment></data>
+  <data name="Room_NotAllowed" xml:space="preserve">
+    <value>The host has not allowed this.</value>
+  </data>
+  <data name="Room_HostLacks" xml:space="preserve">
+    <value>The host does not have “{0}”.</value>
+  </data>
+  <data name="Room_QueueFull" xml:space="preserve">
+    <value>The room's queue is full.</value>
+  </data>
+  <data name="Nav_Room" xml:space="preserve">
+    <value>Room</value>
+  </data>
+  <data name="Room_SectionProfile" xml:space="preserve">
+    <value>YOU</value>
+  </data>
+  <data name="Room_Nickname" xml:space="preserve">
+    <value>Nickname</value>
+  </data>
+  <data name="Room_NicknameDescription" xml:space="preserve">
+    <value>What your friends see in a room.</value>
+  </data>
+  <data name="Room_Picture" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="Room_PictureDescription" xml:space="preserve">
+    <value>Shown next to your nickname. The middle of the image is used.</value>
+  </data>
+  <data name="Room_ChoosePicture" xml:space="preserve">
+    <value>Choose picture</value>
+  </data>
+  <data name="Room_Pictures" xml:space="preserve">
+    <value>Pictures</value>
+  </data>
+  <data name="Room_BadPicture" xml:space="preserve">
+    <value>That picture could not be used. Try another one.</value>
+  </data>
+  <data name="Room_SectionOpen" xml:space="preserve">
+    <value>OPEN A ROOM</value>
+  </data>
+  <data name="Room_Size" xml:space="preserve">
+    <value>Room size</value>
+  </data>
+  <data name="Room_SizeDescription" xml:space="preserve">
+    <value>How many can be in the room, you included.</value>
+  </data>
+  <data name="Room_Members" xml:space="preserve">
+    <value>Members can</value>
+  </data>
+  <data name="Room_DefaultDescription" xml:space="preserve">
+    <value>For everyone you have not set apart.</value>
+  </data>
+  <data name="Room_Listen" xml:space="preserve">
+    <value>Only listen</value>
+  </data>
+  <data name="Room_Queue" xml:space="preserve">
+    <value>Add to the queue</value>
+  </data>
+  <data name="Room_Control" xml:space="preserve">
+    <value>Control playback</value>
+  </data>
+  <data name="Room_Port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="Room_PortDescription" xml:space="preserve">
+    <value>0 picks a free one. Set one if your router forwards a port.</value>
+  </data>
+  <data name="Room_Open" xml:space="preserve">
+    <value>Open room</value>
+  </data>
+  <data name="Room_PortTaken" xml:space="preserve">
+    <value>Port {0} is in use. Choose another one, or 0.</value>
+  </data>
+  <data name="Room_NeedNickname" xml:space="preserve">
+    <value>Type a nickname on the Room page first.</value>
+  </data>
+  <data name="Room_SectionJoin" xml:space="preserve">
+    <value>JOIN A ROOM</value>
+  </data>
+  <data name="Room_Join" xml:space="preserve">
+    <value>Join</value>
+  </data>
+  <data name="Room_JoinTitle" xml:space="preserve">
+    <value>Join this room?</value>
+  </data>
+  <data name="Room_JoinQuestion" xml:space="preserve">
+    <value>The host will see your nickname, picture and network address.</value>
+  </data>
+  <data name="Room_JoinClosesYours" xml:space="preserve">
+    <value>This closes your room first. The host will see your nickname, picture and network address.</value>
+  </data>
+  <data name="Room_JoinLeaves" xml:space="preserve">
+    <value>This leaves your current room first. The host will see your nickname, picture and network address.</value>
+  </data>
+  <data name="Room_BadLink" xml:space="preserve">
+    <value>That is not a Shirabe invite link.</value>
+  </data>
+  <data name="Room_Waiting" xml:space="preserve">
+    <value>Connecting. If you are new to this host, they must let you in.</value>
+  </data>
+  <data name="Room_Unreachable" xml:space="preserve">
+    <value>Could not reach the room. The host may have closed it. A VPN such as Radmin VPN or Hamachi can help.</value>
+  </data>
+  <data name="Room_NoKey" xml:space="preserve">
+    <value>Could not read or save your room key: {0}</value>
+  </data>
+  <data name="Room_NoStorage" xml:space="preserve">
+    <value>this system has no secure storage that Shirabe can use.</value>
+  </data>
+  <data name="Room_SectionInvite" xml:space="preserve">
+    <value>INVITE LINK</value>
+  </data>
+  <data name="Room_InviteWarning" xml:space="preserve">
+    <value>Send it only to friends. It works until you close the room, and it holds your network address.</value>
+  </data>
+  <data name="Room_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Room_SectionPeople" xml:space="preserve">
+    <value>IN THE ROOM</value>
+  </data>
+  <data name="Room_Kick" xml:space="preserve">
+    <value>Kick</value>
+  </data>
+  <data name="Room_Block" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="Room_BlockTip" xml:space="preserve">
+    <value>Kick, and refuse this person from now on</value>
+  </data>
+  <data name="Room_CloseRoom" xml:space="preserve">
+    <value>Close room</value>
+  </data>
+  <data name="Room_Leave" xml:space="preserve">
+    <value>Leave room</value>
+  </data>
+  <data name="Room_SongMissing" xml:space="preserve">
+    <value>You do not have this song, so you hear nothing until the next one.</value>
+  </data>
+  <data name="Room_AskTitle" xml:space="preserve">
+    <value>Let them in?</value>
+  </data>
+  <data name="Room_AskQuestion" xml:space="preserve">
+    <value>{0} wants to join your room. You are asked only once for each person.</value>
+  </data>
+  <data name="Room_Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="Room_Decline" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="Room_QuitTitle" xml:space="preserve">
+    <value>Quit Shirabe?</value>
+  </data>
+  <data name="Room_QuitQuestion" xml:space="preserve">
+    <value>Friends are in your room. Quitting closes it.</value>
+  </data>
+  <data name="Room_Quit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="Room_Full" xml:space="preserve">
+    <value>The room is full.</value>
+  </data>
+  <data name="Room_Declined" xml:space="preserve">
+    <value>The host did not let you in.</value>
+  </data>
+  <data name="Room_Blocked" xml:space="preserve">
+    <value>The host has blocked you.</value>
+  </data>
+  <data name="Room_WrongVersion" xml:space="preserve">
+    <value>You and the host have different versions of Shirabe.</value>
+  </data>
+  <data name="Room_Kicked" xml:space="preserve">
+    <value>The host removed you from the room.</value>
+  </data>
+  <data name="Room_Closed" xml:space="preserve">
+    <value>The host closed the room.</value>
+  </data>
+  <data name="Room_Lost" xml:space="preserve">
+    <value>The connection to the room was lost.</value>
+  </data>
+  <data name="Room_HostSets" xml:space="preserve">
+    <value>The room's host sets this</value>
+  </data>
+  <data name="Room_NoControl" xml:space="preserve">
+    <value>The host has not allowed you to control playback</value>
+  </data>
+  <data name="Room_SpeedFollows" xml:space="preserve">
+    <value>Speed follows the host</value>
+  </data>
+  <data name="Room_Internet" xml:space="preserve">
+    <value>Find friends over the internet</value>
+  </data>
+  <data name="Room_InternetDescription" xml:space="preserve">
+    <value>Asks outside servers how you can be reached and lists your addresses, encrypted, in the BitTorrent network. Others there can see your network address. Off: only your home network, VPNs and public addresses.</value>
+  </data>
+  <data name="Room_Stun" xml:space="preserve">
+    <value>STUN servers</value>
+  </data>
+  <data name="Room_StunDescription" xml:space="preserve">
+    <value>One name:port on each line. Empty uses the ones shown.</value>
+  </data>
+  <data name="Room_Dht" xml:space="preserve">
+    <value>DHT start points</value>
+  </data>
+  <data name="Room_Upnp" xml:space="preserve">
+    <value>Open a router port (UPnP)</value>
+  </data>
+  <data name="Room_UpnpDescription" xml:space="preserve">
+    <value>While you host, asks your router to let friends in. Closed with the room; it can stay open if Shirabe crashes.</value>
+  </data>
+  <data name="Room_NoRouterPort" xml:space="preserve">
+    <value>Your router did not open a port. Check that UPnP is on in the router. Friends may still be able to join.</value>
+  </data>
+  <data name="Room_Streaming" xml:space="preserve">
+    <value>Send songs to friends</value>
+  </data>
+  <data name="Room_StreamingDescription" xml:space="preserve">
+    <value>Friends without a song get your file, and can send you songs you lack, without asking. Encrypted and kept in memory only.</value>
+  </data>
+  <data name="Room_SongArriving" xml:space="preserve">
+    <value>The host is sending this song. It starts when enough of it has arrived.</value>
+  </data>
+  <data name="Room_Sending" xml:space="preserve">
+    <value>Sending “{0}” to the host</value>
+  </data>
+  <data name="Room_HostFull" xml:space="preserve">
+    <value>The host cannot hold more songs from friends. Remove some from the queue first.</value>
+  </data>
+  <data name="Room_Quality" xml:space="preserve">
+    <value>Song quality</value>
+  </data>
+  <data name="Room_QualityDescription" xml:space="preserve">
+    <value>For rooms you join: songs you receive or send. Automatic switches to a smaller copy when your connection is too slow.</value>
+  </data>
+  <data name="Room_QualityAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Room_QualityOriginal" xml:space="preserve">
+    <value>Always original</value>
+  </data>
+  <data name="Room_QualityCompressed" xml:space="preserve">
+    <value>Always compressed</value>
+  </data>
+  <data name="Room_SongCompressed" xml:space="preserve">
+    <value>You hear a compressed copy (Opus 160 kbit/s).</value>
+  </data>
+  <data name="Room_Discord" xml:space="preserve">
+    <value>Invite through Discord</value>
+  </data>
+  <data name="Room_DiscordDescription" xml:space="preserve">
+    <value>Your Discord card offers Invite and Ask to Join while you host. You still approve each new friend here. Needs Discord presence to be on.</value>
+  </data>
 </root>

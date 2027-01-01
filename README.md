@@ -73,6 +73,11 @@ It works fully offline on your own files. No account, no server.
   Hyprland, Sway (untested) and KDE Plasma; other Wayland desktops cannot tell an app where its window is.
 - **Rewind.** A recap of a month or a year from the listening history kept on your computer: totals, your top songs,
   artists and albums, when you listen, and full-window slides you can save as pictures.
+- **Rooms.** Listen together with friends: one hosts, the others join with a link or a Discord invite, and everyone
+  hears the same song at the same time. There is no server; you connect to each other. Friends play their own files,
+  and the host can choose to send the songs they lack. Rooms are new and little tested between real home networks, and
+  some networks block them. [Rooms](https://github.com/zimavi/Shirabe.Client/wiki/Rooms) says how they work and what others can
+  see about you.
 - **Connections, all optional.** Discord status, Last.fm scrobbling, covers looked up online, covers and videos linked
   from a song's metadata, and a check for new versions.
 - **What's new.** The first start after an update lists what changed, in English, including the releases you skipped.
@@ -164,6 +169,8 @@ You can tune the text size, background vocals, break markers and timing in **Set
 - Shirabe does not change your audio files, with one exception: if you choose **Write into the audio file** in Studio,
   it adds one tag (`SHIRABE_METADATA`) after asking you, keeps a copy while it works, and puts the original back if
   anything looks wrong.
+- Rooms keep the people you have met in the `rooms` folder beside the library, and your identity key in the system's
+  secure storage. Songs sent through a room are kept in memory only. Send only music you may share.
 - Your own notes and fields are never overwritten by a rescan or by anything that comes from outside.
 - A Last.fm sign-in is kept in the system's secure storage (Windows Credential Manager, the macOS keychain, or the Secret Service
   on Linux), never in a file. On macOS you may be asked to allow Shirabe to use it again after an update.
@@ -176,6 +183,7 @@ You can tune the text size, background vocals, break markers and timing in **Set
 | `Shirabe.Client.Desktop` | The desktop program that starts it, and self-update                               |
 | `Shirabe.Core`           | The small interfaces everything else shares (playback, library, lyrics, metadata) |
 | `Shirabe.Audio`          | Playback of sound and video, using Hibiki.Audio                                   |
+| `Shirabe.Rooms`          | Listening together: invite links, encryption, finding each other, sending songs   |
 | `Shirabe.Library`        | The local library: SQLite, scanning, reading tags                                 |
 | `Shirabe.PluginHost`     | Installing and loading plugins, their permissions and the sandbox                 |
 | `Shirabe.PluginRunner`   | The separate program a sandboxed plugin runs in                                   |

@@ -19,7 +19,12 @@
             </Button>
         </Grid>
 
-        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+        <!-- The host's speed is everyone's in a room -->
+        <StackPanel Spacing="14" Background="Transparent">
+            <ToolTip.Tip>
+                <TextBlock Text="{loc:T Room_SpeedFollows}" IsVisible="{Binding IsRoomMember}" />
+            </ToolTip.Tip>
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4" IsEnabled="{Binding !IsRoomMember}">
             <Button Classes="segment" Classes.selected="{Binding IsSlowed}" Content="{loc:T Audio_Slowed}"
                     Command="{Binding UseSlowedSpeedCommand}" />
             <Button Grid.Column="1" Classes="segment" Classes.selected="{Binding IsNormalSpeed}"
@@ -30,7 +35,8 @@
 
         <Slider Theme="{StaticResource ShirabeSlider}" Minimum="0.5" Maximum="2" SmallChange="0.05" LargeChange="0.25"
                 TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Settings.PlaybackSpeed, Mode=TwoWay}"
-                AutomationProperties.Name="{loc:T Audio_Speed}" />
+                AutomationProperties.Name="{loc:T Audio_Speed}" IsEnabled="{Binding !IsRoomMember}" />
+        </StackPanel>
 
         <StackPanel Spacing="4">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto">

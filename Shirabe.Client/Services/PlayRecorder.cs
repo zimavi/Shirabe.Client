@@ -81,7 +81,11 @@ public sealed class PlayRecorder
         if (step == ScrobbleStep.Earned && _settings.KeepPlayHistory)
         {
             var startedAt = TimeZoneInfo.ConvertTime(_tracker.StartedAt!.Value, _time.LocalTimeZone);
-            var play = new Play(Guid.CreateVersion7(), _track.RecordingId, startedAt, _listened, _heard,
+            // A song sent into a room is heard like any other, and has no row in the library to point at.
+            Guid? recording = _track.MediaUri.StartsWith(PlayerViewModel.RoomScheme, StringComparison.Ordinal)
+                ? null
+                : _track.RecordingId;
+            var play = new Play(Guid.CreateVersion7(), recording, startedAt, _listened, _heard,
                 _track.Title, _track.Artist, _track.Album, _duration);
             _playId = play.Id;
             _written = _listened;
